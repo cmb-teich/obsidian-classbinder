@@ -77,7 +77,8 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 ![Auswertung: Endnoten, Kursschnitt je Bereich, Mitarbeit im Verlauf, Verteilung je Leistung](docs/assets/stats.png)
 
 **Verwaltung**
-- Klassen, Schülerinnen und Schüler, Fächer und Gewichte direkt in Obsidian; Grundeinstellung und Abweichungen je Fach. Bereiche lassen sich umbenennen, für alle Fächer oder nur für eines (*Verwaltung → Gewichtung*).
+- Klassen, Schülerinnen und Schüler, Fächer und Gewichte direkt in Obsidian; Grundeinstellung und Abweichungen je Fach. Bereiche lassen sich umbenennen, für alle Fächer oder nur für eines (*Verwaltung › Fächer und Noten › Gewichtung*).
+- Ordner und Dateien (Datenablage, Schlüsseldatei, PDF-Ordner) trägst du in ein Feld mit Vorschlagsliste ein oder wählst sie mit *Auswählen …*. *Daten neu laden* liest Änderungen ein, die außerhalb von Classbinder an den Dateien passiert sind.
 - Änderbare Notenschlüssel: anlegen, kopieren, bearbeiten (Note ab … Prozent, Bezeichnung) und löschen, und festlegen, welchen Schlüssel jede Anlage nutzt; einen Schlüssel als Datei exportieren und anderswo importieren, um ihn weiterzugeben. Beispielschlüssel für jede Anlage sind dabei, es muss also nichts eingerichtet werden. Ändert sich ein Schlüssel, der schon genutzt wird, behalten bestehende Fächer wahlweise die alte Fassung oder werden neu berechnet.
 - Import der Schülerinnen und Schüler aus einer CSV-Datei (z. B. der Untis-Bericht „Schüler*innen im Unterricht“), mit Vorschau, bevor etwas geschrieben wird.
 - Nächstes Halbjahr: Fächer anlegen und Endnoten als Vornoten übernehmen.
@@ -87,7 +88,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 ![Verwaltung: Notenschlüssel mit ihren Anlagen und die Zuordnung je Anlage](docs/assets/grading-keys.png)
 
 **Export**
-- Benotung je Person oder für den ganzen Kurs als PDF (A4), schlicht in Schwarz und Grau, ohne Zusatzprogramm. Was außer Name, Endnote und Bereichsnoten draufsteht, wählst du je Export (Einzelleistungen, Verlauf der Mitarbeit, Rechenweg, Bemerkungen aus den Stunden, Kursschnitt); die Grundeinstellung steht in den Einstellungen. Notizen kommen nie ins PDF. Das PDF gibt es auf Deutsch oder Englisch (Einstellung); die Noten in Worten bleiben deutsch.
+- Benotung je Person (Seitenleiste, Gesprächsansicht) oder für den ganzen Kurs (Menü ··· der Tabelle, *Benotungen als PDF …*) als PDF (A4), schlicht in Schwarz und Grau, ohne Zusatzprogramm. Was außer Name, Endnote und Bereichsnoten draufsteht, wählst du je Export (Einzelleistungen, Verlauf der Mitarbeit, Rechenweg, Bemerkungen aus den Stunden, Kursschnitt); die Grundeinstellung steht unter *Verwaltung › Drucken und PDF*. Notizen kommen nie ins PDF. Das PDF gibt es auf Deutsch oder Englisch (Einstellung); die Noten in Worten bleiben deutsch.
 - Titel, Schulname, Fußzeile und Unterschriftszeilen sind einstellbar, mit Vorschau. Wer mehr will, nutzt eine eigene Typst-Vorlage ([`docs/typst-vorlage.md`](docs/typst-vorlage.md)).
 
 ![Benotung als PDF mit Endnote, Bereichsnoten, Verlauf der Mitarbeit und allen Leistungen](docs/assets/sheet.png)
@@ -106,7 +107,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 4. **Vorhalbjahr (wahlweise).** Entweder als Anteil (z. B. 20 %) oder als zusätzliches Gewicht; eine wohlwollende Variante nimmt das bessere der beiden Ergebnisse.
 5. **Rundung.** Keine Zwischenrundung. Der letzte Schritt folgt der Regel des Kurses (Standard: auf eine Nachkommastelle abschneiden, dann die Notenstufen der Schule; in der Qualifikationsphase der gymnasialen Oberstufe: Punkte 15–0, halbe Punkte zugunsten der Schülerin oder des Schülers).
 
-Unterstützte Anlagen der APO-BK: **A**, **A-AV**, **B**, **C**, **D (EF)** und **D (Q1/Q2, Punkte 0–15)**, jede mit eigener Vorlage für Bereiche, Gewichte, Notenschlüssel und Rundung. Den Notenschlüssel jeder Anlage änderst du unter *Verwaltung → Notenschlüssel*.
+Unterstützte Anlagen der APO-BK: **A**, **A-AV**, **B**, **C**, **D (EF)** und **D (Q1/Q2, Punkte 0–15)**, jede mit eigener Vorlage für Bereiche, Gewichte, Notenschlüssel und Rundung. Den Notenschlüssel jeder Anlage änderst du unter *Verwaltung › Fächer und Noten › Notenschlüssel*.
 
 Alle Rechnungen nutzen Brüche mit `BigInt`-Zähler und -Nenner, so wird aus 2,45 nie 2,4499999. Regeln, Grenzfälle und von Hand gerechnete Referenzfälle prüfen die Tests in [`tests/core/`](tests/core/) und die unabhängige Gegenrechnung [`scripts/crosscheck.py`](scripts/crosscheck.py).
 
@@ -129,7 +130,7 @@ npm run plugin
 
 und kopiere den Inhalt von `dist/plugin/` wie oben in den Plugin-Ordner.
 
-Beim ersten Start in einem Vault ohne Daten bietet die Ansicht **Datenablage anlegen** an: Das legt `courses.json` (noch ohne Fächer) und `settings.json` mit den Standardgewichten an und öffnet dann die Verwaltung für die erste Klasse.
+Beim ersten Start in einem Vault ohne Daten zeigt Classbinder die Verwaltung und bietet unter *Daten und Sicherung* **Datenablage anlegen** an: Das legt `courses.json` (noch ohne Fächer) und `settings.json` mit den Standardgewichten an; danach legst du die erste Klasse an.
 
 Der PDF-Export läuft nur am Computer und braucht kein weiteres Programm. Wer eine eigene Vorlage nutzen will, braucht zusätzlich [Typst](https://typst.app), siehe [`docs/typst-vorlage.md`](docs/typst-vorlage.md).
 
@@ -146,7 +147,7 @@ npm run test-vault
 2. Das Plugin aktivieren, wenn gefragt; die Ansicht **Noten** öffnet sich über die Seitenleiste oder den Befehl *Classbinder: Ansicht öffnen*.
 3. Halbjahr, Klasse und Fach in der Kopfleiste wählen.
 4. *Stunde benoten* benotet eine Stunde; *Leistung hinzufügen* trägt eine Klassenarbeit oder Teilleistung ein, auf Wunsch mit Zusatz wie „Präsentation“: Er steht dann als „Teilleistung 1 (Präsentation)“ in Tabelle, Gespräch, Auswertung und PDF.
-5. *Verwaltung* (im Menü ···) verwaltet Klassen, Schülerinnen und Schüler, Fächer, Gewichte und Notenschlüssel.
+5. *Verwaltung* (oben rechts neben *Noten*) verwaltet Klassen, Schülerinnen und Schüler, Fächer, Gewichte und Notenschlüssel; Ordner, Schlüsseldatei und PDF-Einstellungen stehen unter *Daten und Sicherung* und *Drucken und PDF*.
 
 `npm run test-vault -- --reset` stellt die erfundenen Daten wieder her.
 
@@ -171,7 +172,7 @@ Hinweise für mehrere Geräte:
 
 ## Einstellungen
 
-Einstellungen des Plugins (*Einstellungen → Classbinder*):
+Diese Einstellungen stehen in der Verwaltung: Ordner der Datenablage und Schlüsseldatei unter *Daten und Sicherung*, alles zum PDF unter *Drucken und PDF*, der Farbpunkt unter *Fächer und Noten*. (Auf Obsidians eigener Einstellungsseite hat Classbinder nur einen Knopf, der dorthin führt.)
 
 | Einstellung | Standard | Beschreibung |
 |---|---|---|
@@ -185,7 +186,7 @@ Einstellungen des Plugins (*Einstellungen → Classbinder*):
 | Unterschriftszeilen | an | Datum und Unterschrift der Lehrkraft am Ende jeder Benotung. |
 | Ordner einer eigenen Typst-Vorlage | leer | *Auswählen …* öffnet die Ordnerauswahl, ✕ leert das Feld. Leer: das eingebaute Standard-PDF. Mit Ordner: Typst setzt die Benotung mit `benotung.typ` aus diesem Ordner. |
 | Typst-Programm | leer | Nur für eine eigene Vorlage; leer: übliche Orte. |
-| Endnoten mit Farbpunkt | *Nur Auffälliges* | Setzt einen farbigen Punkt vor die Endnote, wie eine Ampel: aus, nur 4–6 (orange, rot) oder die ganze Skala; auch im Menü ··· der Tabelle. |
+| Endnoten mit Farbpunkt | *Nur Auffälliges* | Setzt einen farbigen Punkt vor die Endnote, wie eine Ampel: aus, nur 4–6 (orange, rot) oder die ganze Skala. |
 
 Die Einstellungen zur Notenberechnung liegen in der Datenablage und werden in der Verwaltung bearbeitet:
 
@@ -228,7 +229,7 @@ Grundsätze:
 ## Qualität und Tests
 
 - **Laufende Integration.** Jeder Push startet auf GitHub Actions Typprüfung, alle Tests, die Python-Gegenrechnung und den Datenschutz-Wächter und baut das Plugin.
-- **671 Tests** (Vitest) für Notenkern, Kommandozeile, Datenablage, Plugin-Logik und Import.
+- **714 Tests** (Vitest) für Notenkern, Kommandozeile, Datenablage, Plugin-Logik und Import.
 - **Eigenschaftsbasierte Tests** (fast-check): Das Ergebnis liegt zwischen den Eingangsnoten, Reihenfolge und Skalierung der Gewichte spielen keine Rolle, Kürzel bleiben eindeutig, und mehr.
 - **Unabhängige Referenz.** [`scripts/crosscheck.py`](scripts/crosscheck.py) setzt die Rechenregeln unabhängig in Python um, ohne den TypeScript-Code anzusehen. Jeder Testlauf vergleicht beide an den Referenzfällen und an 60 zufälligen Kursen (mehr als 600 Personen).
 - **Abdeckung.** Notenkern 100 % der Zeilen, Kurslogik 100 %, Kommandozeile 97 %, Plugin-Logik (Datenablage, Tabellenmodell, Import, Planung) 93–100 %. Die Ansichten und Dialoge in Obsidian werden vor jeder Veröffentlichung im Test-Vault geprüft.

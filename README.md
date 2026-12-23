@@ -77,7 +77,8 @@ The user interface is German or English, following Obsidian's language. Code, id
 ![Statistics view: final grades, course average per category, participation over time, distribution per assessment](docs/assets/en/stats.png)
 
 **Administration**
-- Classes, students, subjects and weights inside Obsidian; default settings and per-subject deviations. Categories can be renamed, for all subjects or for a single one (*Administration → Weighting*).
+- Classes, students, subjects and weights inside Obsidian; default settings and per-subject deviations. Categories can be renamed, for all subjects or for a single one (*Administration › Subjects and grades › Weighting*).
+- Folders and files (data store, key file, PDF folder) are typed into a field with a list of suggestions or chosen with *Choose …*. *Reload data* picks up changes made to the files outside Classbinder.
 - Editable grading keys: create, copy, edit (grade from … percent, label) and delete keys, and choose which key each grading framework uses; export a key as a file and import it elsewhere to share it. Example keys for every framework are included, so nothing needs to be set up. When a key already in use changes, existing subjects either keep the previous version or are recalculated, as you choose.
 - Student import from CSV (e.g. the Untis report "Schüler*innen im Unterricht"), with a preview before anything is written.
 - Next term: create subjects and carry over final grades as previous-term grades.
@@ -87,7 +88,7 @@ The user interface is German or English, following Obsidian's language. Code, id
 ![Administration: grading keys with their frameworks and the assignment per framework](docs/assets/en/grading-keys.png)
 
 **Export**
-- Grade sheet per student or for the whole course as PDF (A4), plain black and grey, without any extra program. What it shows besides name, final grade and category grades is chosen per export (single assessments, participation trend, calculation, remarks from lessons, course average); the default is set in the settings. Notes never go into the PDF. The sheet is printed in German or English (setting); grades in words stay German.
+- Grade sheet per student (side panel, conversation view) or for the whole course (··· menu of the table, *Grade sheets as PDF …*) as PDF (A4), plain black and grey, without any extra program. What it shows besides name, final grade and category grades is chosen per export (single assessments, participation trend, calculation, remarks from lessons, course average); the default is set under *Administration › Printing and PDF*. Notes never go into the PDF. The sheet is printed in German or English (setting); grades in words stay German.
 - Title, school name, footer and signature lines can be set, with a preview. For more control, use your own Typst template ([`docs/typst-vorlage.md`](docs/typst-vorlage.md)).
 
 ![Grade sheet as PDF with final grade, category grades, participation trend and all assessments](docs/assets/en/sheet.png)
@@ -106,7 +107,7 @@ The user interface is German or English, following Obsidian's language. Code, id
 4. **Previous term (optional).** Either as a share (e.g. 20 %) or as an extra weight; a lenient mode takes the better of both results.
 5. **Rounding.** No intermediate rounding. The final step follows the rule set for the course (default: truncate to one decimal, then the school's grade bands; for the upper secondary Q phase: points 15–0, half points rounded in the student's favour).
 
-Supported grading frameworks (APO-BK appendices): **A**, **A-AV**, **B**, **C**, **D (EF)** and **D (Q1/Q2, points 0–15)**, each with its own template for categories, weights, grading key and rounding. The grading key of each framework can be changed in *Administration → Grading keys* (*Verwaltung → Notenschlüssel*).
+Supported grading frameworks (APO-BK appendices): **A**, **A-AV**, **B**, **C**, **D (EF)** and **D (Q1/Q2, points 0–15)**, each with its own template for categories, weights, grading key and rounding. The grading key of each framework can be changed in *Administration › Subjects and grades › Grading keys*.
 
 All arithmetic uses fractions with `BigInt` numerators and denominators, so results such as 2.45 never turn into 2.4499999. Rules, edge cases and hand-calculated reference cases are checked by the tests in [`tests/core/`](tests/core/) and the independent cross-check [`scripts/crosscheck.py`](scripts/crosscheck.py).
 
@@ -129,7 +130,7 @@ npm run plugin
 
 and copy the contents of `dist/plugin/` into the plugin folder as above.
 
-On first start in a vault without data the view offers **Create data store** (*Datenablage anlegen*): it creates `courses.json` (no subjects yet) and `settings.json` with the default weights, then opens the administration to add the first class.
+On first start in a vault without data Classbinder shows the administration and offers **Create data store** under *Data and backup*: it creates `courses.json` (no subjects yet) and `settings.json` with the default weights; then you add the first class.
 
 PDF export runs on desktop only and needs no other program. Your own template additionally needs [Typst](https://typst.app), see [`docs/typst-vorlage.md`](docs/typst-vorlage.md) (German).
 
@@ -146,7 +147,7 @@ npm run test-vault
 2. Enable the plugin when asked; the view **Grades** (*Noten*) opens from the ribbon or the command *Classbinder: Open view*.
 3. Pick term, class and subject in the toolbar.
 4. *Grade lesson* (*Stunde benoten*) grades a lesson; *Add assessment* (*Leistung hinzufügen*) enters a class test or partial assessment, optionally with an addition such as "Presentation", shown as "Partial assessment 1 (Presentation)" in the table, talk view, statistics and PDF.
-5. *Administration* (*Verwaltung*, in the ··· menu) manages classes, students, subjects, weights and grading keys.
+5. *Administration* (top right, next to *Grades*) manages classes, students, subjects, weights and grading keys; folders, key file and PDF settings are under *Data and backup* and *Printing and PDF*.
 
 `npm run test-vault -- --reset` restores the invented data.
 
@@ -171,7 +172,7 @@ Notes for using several devices:
 
 ## Settings
 
-Plugin settings (*Settings → Classbinder*):
+These settings are in the administration: data store folder and key file under *Data and backup*, everything about the PDF under *Printing and PDF*, the colour dot under *Subjects and grades*. (On Obsidian's own settings page Classbinder has only a button that leads there.)
 
 | Setting | Default | Description |
 |---|---|---|
@@ -185,7 +186,7 @@ Plugin settings (*Settings → Classbinder*):
 | Signature lines | on | Date and teacher's signature at the end of every grade sheet. |
 | Folder of your own Typst template | empty | *Choose …* opens the folder dialog, ✕ clears the field. Empty: the built-in standard PDF. With a folder: Typst typesets the grade sheet with `benotung.typ` from that folder. |
 | Typst program | empty | Only for your own template; empty: the plugin looks in the usual places. |
-| Colour dot for final grades | *Notable only* | Puts a coloured dot before the final grade, like a traffic light: off, only 4–6 (orange, red) or the full scale; also in the table's ··· menu. |
+| Colour dot for final grades | *Notable only* | Puts a coloured dot before the final grade, like a traffic light: off, only 4–6 (orange, red) or the full scale. |
 
 Grading settings live in the data store and are edited in the administration:
 
@@ -228,7 +229,7 @@ Principles:
 ## Quality and tests
 
 - **Continuous integration.** Every push runs the type check, all tests, the Python cross-check and the privacy guard on GitHub Actions, and builds the plugin.
-- **671 tests** (Vitest) covering the grading core, command line, data store, plugin logic and import.
+- **714 tests** (Vitest) covering the grading core, command line, data store, plugin logic and import.
 - **Property-based tests** (fast-check): the result lies between the input grades, order and scaling of weights do not matter, student IDs stay unique, and more.
 - **Independent reference.** [`scripts/crosscheck.py`](scripts/crosscheck.py) re-implements the grading rules independently in Python, without looking at the TypeScript code. Every test run compares both on the reference cases and on 60 random courses (more than 600 students).
 - **Coverage.** Grading core 100 % of lines, course logic 100 %, command line 97 %, plugin logic (data store, table model, import, planning) 93–100 %. The Obsidian views and dialogs are checked in the test vault before every release.
