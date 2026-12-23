@@ -19,7 +19,7 @@ export function group(parent: HTMLElement, title: string, action?: GroupAction):
 }
 
 /** A row that opens a sub page: the whole row is clickable and works with Enter and Space. */
-export function navRow(box: HTMLElement, options: { name: string; desc?: string; value?: string; onOpen: () => void }): Setting {
+export function navRow(box: HTMLElement, options: { name: string; desc?: string; value?: string; icon?: string; onOpen: () => void }): Setting {
   const setting = new Setting(box).setName(options.name);
   if (options.desc) setting.setDesc(options.desc);
   const el = setting.settingEl;
@@ -27,7 +27,7 @@ export function navRow(box: HTMLElement, options: { name: string; desc?: string;
   el.setAttr("role", "button");
   el.setAttr("tabindex", "0");
   if (options.value) setting.controlEl.createSpan({ cls: "classbinder-muted", text: options.value });
-  setIcon(setting.controlEl.createSpan({ cls: "classbinder-row-chevron", attr: { "aria-hidden": "true" } }), "chevron-right");
+  setIcon(setting.controlEl.createSpan({ cls: "classbinder-row-chevron", attr: { "aria-hidden": "true" } }), options.icon ?? "chevron-right");
   el.addEventListener("click", () => options.onOpen());
   el.addEventListener("keydown", (event) => {
     if (event.target !== el || (event.key !== "Enter" && event.key !== " ")) return;

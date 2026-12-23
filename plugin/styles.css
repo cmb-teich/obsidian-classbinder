@@ -920,9 +920,13 @@ body.is-mobile .classbinder-mark {
 
 .classbinder-admin-head {
   display: flex;
-  justify-content: flex-start;
+  justify-content: space-between;
   align-items: flex-start;
   gap: var(--size-4-2);
+}
+
+.classbinder-admin-head h3 {
+  margin: 0 0 var(--size-4-1);
 }
 
 .classbinder-admin-head h4 {
@@ -1602,7 +1606,8 @@ body.theme-dark {
   margin-bottom: var(--size-4-2);
 }
 
-.classbinder-group-head h4 {
+.classbinder-group-head h4,
+.classbinder-subheading {
   margin: 0;
   color: var(--text-muted);
   font-size: var(--font-ui-small);
@@ -1610,9 +1615,22 @@ body.theme-dark {
 }
 
 .classbinder-group-box {
+  overflow: hidden;
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-m);
-  padding: 0 var(--size-4-4);
+}
+
+/* The rows carry the padding, so a hovered row fills the box edge to edge. */
+.classbinder-group-box > .setting-item {
+  margin: 0;
+  padding-right: var(--size-4-4);
+  padding-left: var(--size-4-4);
+  border-radius: 0;
+  background: transparent;
+}
+
+.classbinder-group-box > .setting-item {
+  border-top: 1px solid var(--background-modifier-border);
 }
 
 .classbinder-group-box > .setting-item:first-child {
@@ -1640,7 +1658,7 @@ body.theme-dark {
   color: var(--text-muted);
 }
 
-.classbinder-back {
+.classbinder-view .classbinder-back {
   display: inline-flex;
   align-items: center;
   gap: var(--size-4-1);
@@ -1653,7 +1671,8 @@ body.theme-dark {
   cursor: pointer;
 }
 
-.classbinder-back:hover {
+.classbinder-view .classbinder-back:hover {
+  background: transparent;
   color: var(--text-normal);
 }
 

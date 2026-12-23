@@ -195,7 +195,7 @@ function renderClasses(main: HTMLElement, shell: AdminShell, ctx: AdminContext):
 function renderGrades(main: HTMLElement, shell: AdminShell, ctx: AdminContext): void {
   pageHead(main, admin.areas.grades, admin.gradesDescription);
   const open = (page: AdminPage) => () => showPage(ctx, page);
-  navRow(group(main, admin.subjectsGroup), { name: admin.subjectsPage, desc: admin.subjectsRowDescription, value: String(ctx.store.subjects.subjects.length), onOpen: open("subjects") });
+  navRow(group(main, admin.subjectsGroup), { name: admin.subjectsRowName, desc: admin.subjectsRowDescription, value: String(ctx.store.subjects.subjects.length), onOpen: open("subjects") });
   const calc = group(main, admin.calculationGroup);
   const weights = ctx.store.settings.defaults.categories.filter((c) => c.isActive).map((c) => shownNumber(c.weight));
   navRow(calc, { name: admin.weightsPage, desc: admin.weightsRowDescription, value: weights.join(" / "), onOpen: open("weights") });
@@ -221,14 +221,14 @@ function renderData(main: HTMLElement, shell: AdminShell, ctx: AdminContext | nu
 function renderAbout(main: HTMLElement, shell: AdminShell): void {
   pageHead(main, admin.aboutPage, admin.aboutDescription);
   const info = group(main, admin.aboutGroup);
-  new Setting(info).setName(admin.aboutVersionLabel).addText((field) => field.setValue(shell.version).setDisabled(true));
+  new Setting(info).setName(admin.aboutVersionLabel).controlEl.createSpan({ text: shell.version });
   new Setting(info).setName(admin.aboutLicenseLabel).setDesc(admin.aboutLicense);
   const help = group(main, admin.helpGroup);
   for (const [label, href] of [
     [admin.aboutManual, MANUAL_URL],
     [admin.aboutPrivacy, PRIVACY_URL],
     [admin.aboutIssues, ISSUES_URL],
-  ] as const) navRow(help, { name: label, onOpen: () => void window.open(href) });
+  ] as const) navRow(help, { name: label, icon: "external-link", onOpen: () => void window.open(href) });
   shell.panels.about(group(main, admin.responsibilityGroup));
 }
 
@@ -827,7 +827,7 @@ function renderWeights(main: HTMLElement, ctx: AdminContext): void {
   const previous = defaults.previousTerm;
   main.createEl("p", { text: previous.isActive ? admin.previousShareLine(shownNumber(previous.value)) : admin.previousShareTicked(shownNumber(previous.value)) });
 
-  main.createEl("h5", { text: admin.overridesHeading });
+  main.createEl("h4", { cls: "classbinder-subheading", text: admin.overridesHeading });
   const custom = ctx.store.courses.courses.filter((c) => weightsAreCustom(ctx, c.id));
   if (custom.length === 0) {
     main.createEl("p", { cls: "classbinder-muted", text: admin.noOverrides });
@@ -1004,7 +1004,7 @@ function renderKeys(main: HTMLElement, ctx: AdminContext): void {
     ctx.button(actions, { label: admin.deleteKey(keyLabel(key.name)), icon: "trash-2", iconOnly: true, onClick: () => void deleteGradeKey(ctx, key) });
   }
 
-  main.createEl("h5", { text: admin.assignmentHeading });
+  main.createEl("h4", { cls: "classbinder-subheading", text: admin.assignmentHeading });
   ctx.button(main.createDiv({ cls: "classbinder-admin-actions" }), { label: admin.editAssignment, icon: "pencil", cta: true, onClick: () => assignmentForm(ctx) });
   const assigned = main.createEl("table", { cls: "classbinder-admin-table classbinder-admin-table-narrow" });
   assigned.createEl("caption", { cls: "classbinder-sr-only", text: admin.assignmentHeading });
