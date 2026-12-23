@@ -112,7 +112,7 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
   const hasList = area === "classes" || pagesOf(area).length > 0;
   if (!hasList) body.addClass("is-single");
   if (ctx && area === "classes") renderClassList(body, ctx, state.page === "class" ? (selected?.name ?? null) : null);
-  else if (pagesOf(area).length > 0) renderPageList(body, shell, area);
+  else if (pagesOf(area).length > 0) renderPageList(body, shell, area, ctx !== null);
   const main = body.createDiv({ cls: "classbinder-admin-main" });
   switch (state.page) {
     case "subjects":
@@ -159,11 +159,12 @@ function renderAbout(main: HTMLElement, shell: AdminShell): void {
 }
 
 /** The pages of an area in the side list. */
-function renderPageList(parent: HTMLElement, shell: AdminShell, area: AdminArea): void {
+function renderPageList(parent: HTMLElement, shell: AdminShell, area: AdminArea, hasStore: boolean): void {
   const nav = parent.createEl("nav", { cls: "classbinder-admin-nav", attr: { "aria-label": admin.areas[area] } });
   const list = nav.createEl("ul");
   for (const page of pagesOf(area)) {
-    if (page === "class") continue;
+    // Pages that need the data store stay out of the list without it.
+    if (page === "class" || pageWhenAvailable(page, hasStore) !== page) continue;
     const { label, icon } = PAGE_LABELS[page];
     const b = list.createEl("li").createEl("button", { cls: "classbinder-admin-class classbinder-admin-page", attr: { type: "button", "aria-current": String(shell.state.page === page) } });
     setIcon(b.createSpan({ cls: "classbinder-admin-page-icon" }), icon);
