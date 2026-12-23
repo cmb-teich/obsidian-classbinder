@@ -2,6 +2,14 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org); a tag carries the plain version (`1.0.0`), as Obsidian expects.
 
+## 1.2.1 – 2026-12-24
+
+Maintenance release. Nothing changes in how the plugin works or in your data.
+
+- Changed: `manifest.json` now lies in the root of the repository, where the Obsidian community directory looks for it.
+- Changed: internal clean-up after a check with the lint rules for Obsidian plugins (unneeded type casts, promise handlers, checks that also hold in pop-out windows, `activeDocument` instead of `document`). No change in behaviour.
+- Docs: the readme now says which files outside the vault the plugin may read and write (only paths you set yourself, desktop only) and that your own PDF template starts the program Typst.
+
 ## 1.2.0 – 2026-12-23
 
 - New: the view has two tabs, **Grades** and **Administration**. The administration collects everything that used to be spread over the ··· menu and the settings page: an area list (Classes, Subjects and grades, Printing and PDF, Data and backup, About) with pages built from the same groups, buttons and rows. Classes have one page each (subjects and students, no sub tabs).
