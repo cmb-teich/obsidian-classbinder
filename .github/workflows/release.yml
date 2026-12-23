@@ -25,6 +25,8 @@ jobs:
           python-version: "3.x"
       - run: npm ci
       - run: npm run typecheck
+      # Obsidian's lint rules (errors fail the run, warnings are listed).
+      - run: npm run lint
       - run: npm test
       - run: npm run plugin
       - name: Check that the tag matches the versions

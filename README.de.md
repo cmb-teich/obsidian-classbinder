@@ -215,6 +215,7 @@ Voraussetzungen: Node.js 22.12+ oder 24+, Python 3 (für die unabhängige Gegenr
 |---|---|
 | `npm test` | Erzeugt die erfundenen Daten, startet die Python-Gegenrechnung und alle Tests. |
 | `npm run typecheck` | Strenge Typprüfung von Kern, Kommandozeile und Plugin. |
+| `npm run lint` | Obsidians Lint-Regeln ([`eslint-plugin-obsidianmd`](https://github.com/obsidianmd/eslint-plugin), getrennt unter `lint/` installiert) für den Plugin-Code; Fehler brechen ab, Warnungen werden aufgelistet. |
 | `npm run coverage` | Tests mit Abdeckungsbericht. |
 | `npm run plugin` | Baut das Plugin nach `dist/plugin/`. |
 | `npm run test-vault` | Baut das Plugin und richtet `out/test-vault` mit erfundenen Daten ein (`-- --reset` stellt sie wieder her). |

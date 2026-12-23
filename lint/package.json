@@ -1,0 +1,11 @@
+{
+  "name": "classbinder-lint",
+  "private": true,
+  "description": "Obsidian's lint rules for the plugin. Kept apart because typescript-eslint does not support the TypeScript version used for the build; nothing here is part of the plugin.",
+  "devDependencies": {
+    "eslint": "9.39.5",
+    "eslint-plugin-obsidianmd": "0.6.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
+  }
+}
