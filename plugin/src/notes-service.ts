@@ -26,14 +26,20 @@ export class NotesService {
 
   constructor(private readonly app: App) {}
 
+  /** The file of a note: one that exists under any language's names, else the path in the language in use. */
+  pathOf(listing: NoteListing): string {
+    return [listing.path, ...listing.alternatives].find((p) => this.app.vault.getFileByPath(p)) ?? listing.path;
+  }
+
   /** Opens the note with today's entry and puts the cursor into it; creates the file at the first entry. */
   async write(listing: NoteListing): Promise<void> {
     await this.clearPending();
+    const path = this.pathOf(listing);
     const date = today();
     const weekday = weekdayOf(date, messages.format.locale);
-    const existing = this.app.vault.getFileByPath(listing.path);
+    const existing = this.app.vault.getFileByPath(path);
     const head = headFor(listing.target);
-    const file = existing ?? (await this.createFile(listing.path, head));
+    const file = existing ?? (await this.createFile(path, head));
     let line = 0;
     let changed = false;
     await this.app.vault.process(file, (text) => {
@@ -45,18 +51,18 @@ export class NotesService {
     // An entry that was there before is only continued, never cleared.
     await this.open(file, line);
     // Registered after opening: a layout change while the leaf is made must not clear it.
-    if (changed) this.pending.push({ path: listing.path, date, created: existing === null, head });
+    if (changed) this.pending.push({ path, date, created: existing === null, head });
   }
 
   /** Opens a note as it is, without adding anything. */
-  async show(path: string): Promise<void> {
-    const file = this.app.vault.getFileByPath(path);
+  async show(listing: NoteListing): Promise<void> {
+    const file = this.app.vault.getFileByPath(this.pathOf(listing));
     if (file) await this.open(file, null);
   }
 
   /** For the list: whether the file is there and the date of its last entry. */
-  async state(path: string): Promise<NoteState> {
-    const file = this.app.vault.getFileByPath(path);
+  async state(listing: NoteListing): Promise<NoteState> {
+    const file = this.app.vault.getFileByPath(this.pathOf(listing));
     if (!file) return { exists: false, last: null };
     return { exists: true, last: lastEntryDate(await this.app.vault.cachedRead(file)) };
   }

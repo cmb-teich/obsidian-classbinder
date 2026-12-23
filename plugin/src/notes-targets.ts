@@ -6,6 +6,8 @@ export interface NoteListing {
   /** What the row shows: a name only while names are shown, else the code. */
   title: string;
   path: string;
+  /** The same file under the folder names of the other languages; an existing one wins over `path`. */
+  alternatives: string[];
   /** What the quick search matches besides the title. */
   searchText: string;
 }
@@ -20,6 +22,8 @@ export interface SectionInput {
   sortKeys: ReadonlyMap<string, string>;
   showNames: boolean;
   names: FolderNames;
+  /** The folder names of the other languages, for notes made while Obsidian was set to another language. */
+  otherNames?: readonly FolderNames[];
   /** Titles of the own notes found in the class folder. */
   ownTitles: readonly string[];
 }
@@ -40,6 +44,7 @@ export function noteSections(input: SectionInput): NoteSections {
     target: { kind, key, className, year },
     title,
     path: notePath({ root, year, className, kind, key, names }),
+    alternatives: (input.otherNames ?? []).map((other) => notePath({ root, year, className, kind, key, names: other })).filter((p) => p !== notePath({ root, year, className, kind, key, names })),
     searchText: `${className} ${searchText}`,
   });
   const studentKey = (id: string) => input.sortKeys.get(id) ?? input.displayNames.get(id) ?? "";
@@ -78,6 +83,7 @@ export function ownListing(general: NoteListing, title: string): NoteListing {
     target: { kind: "own", key: title, className, year },
     title,
     path: general.path.replace(/[^/]+$/, `${safeFileName(title)}.md`),
+    alternatives: [],
     searchText: `${className} ${title}`,
   };
 }

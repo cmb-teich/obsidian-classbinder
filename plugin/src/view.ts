@@ -479,6 +479,7 @@ export class GradesView extends ItemView {
   // ── Notes ──────────────────────────────────────────────────────────────────
 
   private renderNotesSection(root: HTMLElement): void {
+    const otherFolderNames = () => Object.values(translations).flatMap((t) => (t ? [{ general: t.plugin.noteFiles.general, subjects: t.plugin.noteFiles.subjects, students: t.plugin.noteFiles.students }] : []));
     const { course } = this.data!;
     const courses = this.store!.courses;
     const settings = this.plugin.settings;
@@ -518,6 +519,7 @@ export class GradesView extends ItemView {
           sortKeys: this.sortKeys,
           showNames: settings.showNames,
           names,
+          otherNames: otherFolderNames(),
           ownTitles: this.plugin.notes.ownTitles(folder, [names.general, ...Object.values(translations).map((t) => t?.plugin.noteFiles.general ?? "")]),
         });
       },

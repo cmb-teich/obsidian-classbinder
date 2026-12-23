@@ -84,7 +84,7 @@ async function fill(rows: Row[], ctx: NotesPageContext): Promise<void> {
 
 /** Date of the last entry and the link to the file, once the file exists. */
 async function refreshRow(r: Row, ctx: NotesPageContext): Promise<void> {
-  const state = await ctx.service.state(r.listing.path);
+  const state = await ctx.service.state(r.listing);
   const el = r.setting.settingEl;
   if (!state.exists) {
     el.removeClass("classbinder-row-link");
@@ -99,7 +99,7 @@ async function refreshRow(r: Row, ctx: NotesPageContext): Promise<void> {
   el.setAttr("role", "button");
   el.setAttr("tabindex", "0");
   el.setAttr("aria-label", r.listing.title);
-  const open = () => void ctx.service.show(r.listing.path);
+  const open = () => void ctx.service.show(r.listing);
   el.addEventListener("click", (event) => {
     if ((event.target as HTMLElement).closest(".clickable-icon")) return;
     open();

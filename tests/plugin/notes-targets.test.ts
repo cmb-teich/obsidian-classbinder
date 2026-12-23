@@ -58,3 +58,16 @@ describe("own notes", () => {
     expect(own.target).toEqual({ kind: "own", key: "Eltern: 3/4", className: "AX23", year: "2026-27" });
   });
 });
+
+describe("other languages", () => {
+  const en = (({ general, subjects, students }) => ({ general, subjects, students }))(translations.en!.plugin.noteFiles);
+  it("knows the file names of the other language for the same note", () => {
+    const sections = noteSections({ ...input, otherNames: [en] });
+    expect(sections.general.alternatives).toEqual(["Classbinder/Notizen/2026-27/AX23/General.md"]);
+    expect(sections.subjects[0]!.alternatives).toEqual(["Classbinder/Notizen/2026-27/AX23/Subjects/D.md"]);
+    expect(sections.students[0]!.alternatives[0]).toMatch(/\/Students\//);
+  });
+  it("has none when the names are the same", () => {
+    expect(noteSections({ ...input, otherNames: [names] }).general.alternatives).toEqual([]);
+  });
+});
