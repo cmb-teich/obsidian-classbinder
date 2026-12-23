@@ -56,6 +56,8 @@ export const rowHeight = (rows: number, room = ROWS_ROOM_MM): number => Math.min
 export const overviewRowHeight = (rows: number): number => rowHeight(rows, OVERVIEW_ROWS_ROOM_MM);
 
 export type ListTemplate = "lesson" | "overview";
+/** What stands in the name column: the names, or only the codes (a covered list). */
+export type ListDisplay = "names" | "ids";
 export const OVERVIEW_DATES = 12;
 
 export interface ParticipationList {
@@ -63,10 +65,35 @@ export interface ParticipationList {
   subject: string;
   term: string;
   names: readonly string[];
+  /** Header of the name column; default names. */
+  display?: ListDisplay;
   /** Lesson sheet: one lesson with grades to circle; overview sheet: empty columns for own marks. */
   template: ListTemplate;
   /** Lessons on an overview sheet, 1 to 16; a lesson sheet has one. */
   dates: number;
+}
+
+export interface ListPerson extends ListMember {
+  studentId: string;
+}
+
+/**
+ * The people of a list in print order. With codes the order follows the codes, so a covered sheet
+ * does not reveal who is who through the alphabet; the code list uses the same order and numbers.
+ */
+export function listPeople(
+  rows: readonly { studentId: string }[],
+  memberships: readonly ListMembership[] | undefined,
+  day: string,
+  names: ReadonlyMap<string, string>,
+  sortKeys: ReadonlyMap<string, string>,
+  display: ListDisplay,
+): (ListPerson & { name: string })[] {
+  const people = rows.map((r) => {
+    const name = names.get(r.studentId) ?? r.studentId;
+    return { studentId: r.studentId, name, label: display === "ids" ? r.studentId : name, sortKey: display === "ids" ? r.studentId : (sortKeys.get(r.studentId) ?? name) };
+  });
+  return membersOn(people, memberships, day);
 }
 
 export function clampDates(value: number): number {
@@ -77,13 +104,14 @@ function page(list: ParticipationList, names: readonly string[], first: number, 
   const t = messages.plugin.participationList;
   const e = escapeHtml;
   const single = list.template === "lesson";
+  const nameHead = list.display === "ids" ? t.code : t.name;
   const height = single ? rowHeight(names.length) : overviewRowHeight(names.length);
   const group = (i: number) => ((i + 1) % GROUP === 0 && i + 1 < list.dates ? " group" : "");
   const field = (label: string, value: string, cls = "") => `<div class="field ${cls}"><div class="label">${e(label)}</div><div class="value">${e(value)}</div></div>`;
   const dateField = single ? `<div class="field date"><div class="label">${e(t.date)}</div><div class="value line"></div></div>` : "";
   const head = single
-    ? `<th class="nr">${e(t.number)}</th><th>${e(t.name)}</th><th class="marks">${e(t.grade)}</th><th class="excused">${e(t.excused)}</th><th class="remark">${e(t.remark)}</th>`
-    : `<th class="nr">${e(t.number)}</th><th class="who"><span class="hint">${e(t.dateHint)}</span><span>${e(t.name)}</span></th>${Array.from({ length: list.dates }, (_, i) => `<th class="when${group(i)}"></th>`).join("")}`;
+    ? `<th class="nr">${e(t.number)}</th><th>${e(nameHead)}</th><th class="marks">${e(t.grade)}</th><th class="excused">${e(t.excused)}</th><th class="remark">${e(t.remark)}</th>`
+    : `<th class="nr">${e(t.number)}</th><th class="who"><span class="hint">${e(t.dateHint)}</span><span>${e(nameHead)}</span></th>${Array.from({ length: list.dates }, (_, i) => `<th class="when${group(i)}"></th>`).join("")}`;
   const cells = single
     ? `<td class="marks">${GRADES.map((g) => `<span>${g}</span>`).join("")}</td><td class="excused"><span class="box"></span></td><td class="remark"></td>`
     : Array.from({ length: list.dates }, (_, i) => `<td class="when${group(i)}"></td>`).join("");
@@ -95,6 +123,33 @@ function page(list: ParticipationList, names: readonly string[], first: number, 
 <div class="fields">${field(t.className, list.className)}${field(t.subject, list.subject)}${field(t.term, list.term, "term")}${dateField}</div>
 <table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>
 ${footer}
+</article>`;
+}
+
+export interface KeyListEntry {
+  studentId: string;
+  name: string;
+}
+
+export interface KeyList {
+  className: string;
+  subject: string;
+  term: string;
+  /** In the order and with the numbers of the covered sheets. */
+  entries: readonly KeyListEntry[];
+}
+
+function keyPage(list: KeyList, entries: readonly KeyListEntry[], first: number, number: number, total: number): string {
+  const t = messages.plugin.participationList;
+  const e = escapeHtml;
+  const height = rowHeight(entries.length);
+  const field = (label: string, value: string, cls = "") => `<div class="field ${cls}"><div class="label">${e(label)}</div><div class="value">${e(value)}</div></div>`;
+  const rows = entries.map((p, i) => `<tr style="height:${height}mm"><td class="nr">${first + i + 1}</td><td class="code">${e(p.studentId)}</td><td class="name"><div class="${p.name.length > VERY_LONG_NAME ? "n long very" : p.name.length > LONG_NAME ? "n long" : "n"}">${e(p.name)}</div></td></tr>`).join("");
+  return `<article class="page key">
+<h1>${e(t.keyHeading)}</h1>
+<div class="fields">${field(t.className, list.className)}${field(t.subject, list.subject)}${field(t.term, list.term, "term")}</div>
+<table><thead><tr><th class="nr">${e(t.number)}</th><th class="code">${e(t.code)}</th><th>${e(t.name)}</th></tr></thead><tbody>${rows}</tbody></table>
+<footer class="foot"><span>${e(t.keyHint)}</span>${total > 1 ? `<span>${e(t.page(number, total))}</span>` : ""}</footer>
 </article>`;
 }
 
@@ -128,6 +183,7 @@ th.excused, td.excused { width: 8mm; text-align: center; }
 .box { display: inline-block; width: 3.6mm; height: 3.6mm; border: 0.6pt solid #666; vertical-align: middle; }
 td.remark { border-left: 0.4pt solid #bbb; }
 .many th:nth-child(2) { width: 52mm; }
+.key th.code, .key td.code { width: 28mm; font-weight: 500; letter-spacing: 0.03em; }
 .many thead th { height: 20mm; vertical-align: bottom; }
 th.who { position: relative; }
 th.who .hint { position: absolute; top: 0; right: 1.5mm; font-size: 7pt; font-weight: 400; color: #666; }
@@ -149,8 +205,21 @@ export function participationListHtml(list: ParticipationList, language = "de"):
   return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><title>${escapeHtml(messages.plugin.participationList.heading)}</title>${STYLE}</head><body>${pages.join("\n")}</body></html>`;
 }
 
+/** Code list: the key to covered sheets. Same page logic as the sheets, so up to 32 people fit on one page. */
+export function keyListHtml(list: KeyList, language = "de"): string {
+  const sizes = pageSizes(list.entries.length);
+  let first = 0;
+  const pages = sizes.map((size, i) => {
+    const html = keyPage(list, list.entries.slice(first, first + size), first, i + 1, sizes.length);
+    first += size;
+    return html;
+  });
+  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><title>${escapeHtml(messages.plugin.participationList.keyHeading)}</title>${STYLE}</head><body>${pages.join("\n")}</body></html>`;
+}
+
 const UNSAFE = /[\\/:*?"<>|]/g;
 
-export function participationListFileName(className: string, subject: string, term: string): string {
-  return `${messages.plugin.participationList.fileName} ${className} ${subject} ${term.replace("/", "-")}.pdf`.replace(UNSAFE, "-");
+export function participationListFileName(className: string, subject: string, term: string, kind: "list" | "key" = "list"): string {
+  const t = messages.plugin.participationList;
+  return `${kind === "key" ? t.keyFileName : t.fileName} ${className} ${subject} ${term.replace("/", "-")}.pdf`.replace(UNSAFE, "-");
 }

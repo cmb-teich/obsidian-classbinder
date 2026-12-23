@@ -20,7 +20,7 @@ export interface FormField {
   /** For "text": e.g. folder suggestions while typing. */
   attach?: (input: HTMLInputElement) => void;
   /** Shown only while another field (a select) has this value. */
-  showWhen?: { key: string; value: string };
+  showWhen?: { key: string; value: string | readonly string[] };
 }
 
 /**
@@ -49,9 +49,9 @@ export class FormModal extends Modal {
     contentEl.addClass("classbinder-modal");
     const error = createDiv({ cls: "classbinder-error-text", attr: { role: "alert" } });
     let first: HTMLElement | null = null;
-    const dependent: { el: HTMLElement; when: { key: string; value: string } }[] = [];
+    const dependent: { el: HTMLElement; when: { key: string; value: string | readonly string[] } }[] = [];
     const current = (key: string) => this.values[key] ?? this.fields.find((f) => f.key === key)?.value ?? "";
-    const updateVisible = () => dependent.forEach((d) => d.el.toggleClass("classbinder-hidden", current(d.when.key) !== d.when.value));
+    const updateVisible = () => dependent.forEach((d) => d.el.toggleClass("classbinder-hidden", ![d.when.value].flat().includes(current(d.when.key))));
     for (const field of this.fields) {
       const setting = new Setting(contentEl).setName(field.label);
       if (field.showWhen) dependent.push({ el: setting.settingEl, when: field.showWhen });

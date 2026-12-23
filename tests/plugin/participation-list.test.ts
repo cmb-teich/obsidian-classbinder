@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   clampDates,
+  keyListHtml,
+  listPeople,
   membersOn,
   pageSizes,
   participationListFileName,
@@ -102,5 +104,41 @@ describe("participation list", () => {
     expect(html).toContain("<h1>Participation</h1>");
     expect(html).toContain('lang="en"');
     expect(participationListFileName("AX23", "D", "2026/27-1")).toBe("Mitarbeitsliste AX23 D 2026-27-1.pdf");
+  });
+
+  const rows = ["K3", "A2", "M1"].map((studentId) => ({ studentId }));
+  const names = new Map([["K3", "Anna Zorn"], ["A2", "Ben Adler"], ["M1", "Cem Mann"]]);
+  const sortKeys = new Map([["K3", "Zorn Anna"], ["A2", "Adler Ben"], ["M1", "Mann Cem"]]);
+
+  it("orders a covered list by code, so the alphabet does not reveal who is who", () => {
+    const covered = listPeople(rows, undefined, "2026-12-22", names, sortKeys, "ids");
+    expect(covered.map((p) => p.label)).toEqual(["A2", "K3", "M1"]);
+    expect(covered.map((p) => p.name)).toEqual(["Ben Adler", "Anna Zorn", "Cem Mann"]);
+    expect(listPeople(rows, undefined, "2026-12-22", names, sortKeys, "names").map((p) => p.label)).toEqual(["Ben Adler", "Cem Mann", "Anna Zorn"]);
+  });
+
+  it("heads the name column with the code and prints no name on a covered sheet", () => {
+    const html = participationListHtml({ ...list(0), names: ["A2", "K3"], display: "ids" });
+    expect(html).toContain("<th>Kürzel</th>");
+    expect(html).not.toContain("Testperson");
+    expect(html).not.toContain("<th>Name</th>");
+  });
+
+  it("prints a code list with number, code and name in the order of the covered sheets, up to 32 on a page", () => {
+    const people = listPeople(rows, undefined, "2026-12-22", names, sortKeys, "ids");
+    const html = keyListHtml({ className: "AX23", subject: "D", term: "1. Halbjahr 2026/27", entries: people.map((p) => ({ studentId: p.studentId, name: p.name })) });
+    expect(html).toContain("<h1>Kürzelliste</h1>");
+    expect(html).toContain('<td class="nr">1</td><td class="code">A2</td>');
+    expect(html).toContain("Ben Adler");
+    expect(html).toContain("Getrennt von den Mitarbeitslisten aufbewahren");
+    const many = keyListHtml({ className: "AX23", subject: "D", term: "t", entries: Array.from({ length: ROWS_PER_PAGE }, (_, i) => ({ studentId: `S${i}`, name: `Testperson ${i}` })) });
+    expect(pagesOf(many)).toBe(1);
+    expect(rowsOf(many)).toBe(ROWS_PER_PAGE);
+    expect(pagesOf(keyListHtml({ className: "A", subject: "B", term: "t", entries: Array.from({ length: 33 }, (_, i) => ({ studentId: `S${i}`, name: "N" })) }))).toBe(2);
+  });
+
+  it("names the files without a person's name", () => {
+    expect(participationListFileName("AX23", "D", "2026/27-1", "key")).toBe("Kürzelliste AX23 D 2026-27-1.pdf");
+    expect(inLanguage("en", () => keyListHtml({ className: "AX23", subject: "D", term: "t", entries: [] }))).toContain("<h1>Code list</h1>");
   });
 });

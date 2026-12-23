@@ -34,7 +34,7 @@ import { FolderSuggest } from "./folder-suggest.js";
 import { environment, findTypst, hasTemplate, printPdf, writeDataSheets } from "./pdf-export.js";
 import { lookOf } from "./settings-data.js";
 import { sheetsHtml } from "./sheet-html.js";
-import { clampDates, MAX_DATES, MIN_DATES, membersOn, OVERVIEW_DATES, participationListFileName, participationListHtml } from "./participation-list.js";
+import { clampDates, keyListHtml, listPeople, MAX_DATES, MIN_DATES, OVERVIEW_DATES, participationListFileName, participationListHtml, type ListDisplay } from "./participation-list.js";
 import { AssessmentModal, type AssessmentSetup, type Slot } from "./assessment-modal.js";
 import { cleanTopic, isAutoKind, TOPIC_MAX, topicOfKind, withTopic } from "./topic.js";
 import { CellModal, type CellChanges } from "./cell-modal.js";
@@ -1430,18 +1430,28 @@ export class GradesView extends ItemView {
     const t = text.participationList;
     const data = this.data;
     const settings = this.plugin.settings;
-    const people = membersOn(table.rows, data.run.memberships, today());
-    if (people.length === 0) return void new Notice(t.empty);
-    const showsIds = !settings.showNames || this.names.size === 0;
+    const hasNames = this.names.size > 0;
+    const peopleFor = (display: ListDisplay) => listPeople(table.rows, data.run.memberships, today(), this.names, this.sortKeys, display);
+    if (peopleFor("ids").length === 0) return void new Notice(t.empty);
     const counts = Array.from({ length: MAX_DATES - MIN_DATES + 1 }, (_, i) => MIN_DATES + i);
     const fields: FormField[] = [
       {
         key: "template",
         label: t.template,
-        description: [t.templateDescription, t.privacy, ...(showsIds ? [t.idsOnly] : [])].join(" "),
+        description: [t.templateDescription, t.privacy, ...(hasNames ? [] : [t.idsOnly])].join(" "),
         kind: "select",
         value: "lesson",
-        options: [["lesson", t.templates.lesson], ["overview", t.templates.overview]],
+        options: [["lesson", t.templates.lesson], ["overview", t.templates.overview], ["key", t.templates.key]],
+      },
+      {
+        key: "display",
+        label: t.display,
+        description: t.displayDescription,
+        kind: "select",
+        // As the view is set: hidden names mean codes on the sheet.
+        value: settings.showNames && hasNames ? "names" : "ids",
+        options: [["names", t.displays.names], ["ids", t.displays.ids]],
+        showWhen: { key: "template", value: ["lesson", "overview"] },
       },
       {
         key: "dates",
@@ -1468,11 +1478,18 @@ export class GradesView extends ItemView {
       if (problem) return problem;
       const vaultPath = (this.app.vault.adapter as { getBasePath?: () => string }).getBasePath?.() ?? "";
       const folder = absoluteFolder(exportFolderFor(base, data.course.term, data.course.className), vaultPath, env.home);
-      const target = env.join(folder, participationListFileName(data.course.className, data.course.subject, data.course.term));
-      const html = participationListHtml(
-        { className: data.course.className, subject: data.course.subject, term: text.term(data.course.term), names: people.map((p) => p.label), ...(v.template === "overview" ? { template: "overview" as const, dates: clampDates(Number(v.dates ?? OVERVIEW_DATES)) } : { template: "lesson" as const, dates: 1 }) },
-        languageInUse(),
-      );
+      const isKey = v.template === "key";
+      if (isKey && !hasNames) return t.noNamesForKey;
+      const target = env.join(folder, participationListFileName(data.course.className, data.course.subject, data.course.term, isKey ? "key" : "list"));
+      const header = { className: data.course.className, subject: data.course.subject, term: text.term(data.course.term) };
+      const display: ListDisplay = isKey || v.display === "ids" || !hasNames ? "ids" : "names";
+      const people = peopleFor(isKey ? "ids" : display);
+      const html = isKey
+        ? keyListHtml({ ...header, entries: people.map((p) => ({ studentId: p.studentId, name: p.name })) }, languageInUse())
+        : participationListHtml(
+            { ...header, names: people.map((p) => p.label), display, ...(v.template === "overview" ? { template: "overview" as const, dates: clampDates(Number(v.dates ?? OVERVIEW_DATES)) } : { template: "lesson" as const, dates: 1 }) },
+            languageInUse(),
+          );
       try {
         await printPdf(env, html, target);
       } catch (error) {
