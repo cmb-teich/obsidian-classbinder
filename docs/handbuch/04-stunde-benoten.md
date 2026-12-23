@@ -1,6 +1,6 @@
 # 4 Stunde benoten
 
-[← 3 Fächer, Gewichtung und Notenschlüssel (folgt)](README.md) · [Startseite](README.md)
+[← 3 Fächer, Gewichtung und Notenschlüssel](03-faecher-gewichtung-notenschluessel.md) · [Startseite](README.md)
 
 Mit **Stunde benoten** gibst du am Ende einer Stunde jeder Schülerin und jedem Schüler eine Mitarbeitsnote und schreibst bei Bedarf eine kurze Bemerkung dazu. Aus diesen Noten berechnet Classbinder den Bereich **Mitarbeit**.
 
@@ -22,6 +22,8 @@ Mit **Stunde benoten** gibst du am Ende einer Stunde jeder Schülerin und jedem 
 Jede Eingabe ist sofort gespeichert. Einen Knopf zum Speichern gibt es nicht. Unten bestätigt eine Zeile, was zuletzt gespeichert wurde; **Rückgängig** nimmt es zurück.
 
 ![Unterer Rand der Ansicht: Tastenhilfe, Meldung „Note 2 für Testperson 24 gespeichert.“ und der Knopf „Rückgängig“](bilder/lesson-end.png)
+
+In Fächern mit Notenpunkten (Q1/Q2) gibst du die Mitarbeit genauso mit 1 bis 6 ein; Classbinder rechnet sie in Punkte um (siehe [Seite 6](06-so-entsteht-die-note.md#fächer-mit-notenpunkten)).
 
 ## Schneller mit der Tastatur
 
@@ -51,4 +53,4 @@ Wenn du viele Noten nacheinander vergibst, geht es mit der Tastatur am schnellst
 
 ---
 
-[← Startseite](README.md) · Weiter: 5 Klassenarbeiten und Teilleistungen eintragen (folgt)
+[← 3 Fächer, Gewichtung und Notenschlüssel](03-faecher-gewichtung-notenschluessel.md) · [Startseite](README.md) · [Weiter: 5 Klassenarbeiten und Teilleistungen eintragen →](05-leistungen-eintragen.md)

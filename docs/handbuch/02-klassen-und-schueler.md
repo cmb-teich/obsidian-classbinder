@@ -1,0 +1,64 @@
+# 2 Klassen und Schülerinnen und Schüler anlegen
+
+Bevor du Noten einträgst, legst du deine Klassen an und füllst sie mit Namen. Das geht von Hand oder mit einer Klassenliste aus Untis. Alles dazu findest du in der **Verwaltung**: in der Notenansicht über das Menü ··· oben rechts.
+
+![Verwaltung mit der Klassenliste links und den Schülerinnen und Schülern der Klasse AX23](bilder/admin-class.png)
+
+## Eine Klasse anlegen
+
+1. Öffne die **Verwaltung** und klicke links auf **Klasse anlegen**.
+2. Trage den **Klassennamen** ein, wie er im Stundenplan steht, z. B. „AX24“.
+3. Trage den **Bildungsgang** als Kurzform ein, z. B. „AV“ oder „FISI“.
+4. Wähle die **Anlage**. Sie bestimmt, wie gerechnet wird, z. B. ob Noten oder Notenpunkte gelten.
+5. Klicke auf **Anlegen**.
+
+![Dialog „Klasse anlegen“ mit Klasse, Bildungsgang und Anlage](bilder/class-new.png)
+
+Die Fächer der Klasse legst du danach unter **Fächer** fest; das beschreibt Seite 3.
+
+## Namen von Hand eintragen
+
+1. Wähle links die Klasse und dann **Schüler hinzufügen**.
+2. Schreibe einen Namen je Zeile, als „Vorname Nachname“ oder „Nachname, Vorname“.
+3. Prüfe das Datum unter **Zugang ab**.
+4. Klicke auf **Schüler hinzufügen**.
+
+![Dialog „Schüler hinzufügen“ mit zwei Namen und dem Zugangsdatum](bilder/students-add.png)
+
+Jede Person bekommt ein zufälliges **Kürzel** wie „GV390“. In den Notendaten steht nur dieses Kürzel; der Name steht allein in der Schlüsseldatei (siehe [Seite 1](01-einrichten.md)). Ohne Schlüsseldatei kannst du keine Namen eintragen.
+
+## Klassenliste aus Untis übernehmen
+
+1. Exportiere in Untis die Klassenliste als CSV: *Unterricht › Klasse › Berichte › „Schüler\*innen im Unterricht“*.
+2. Wähle in der Verwaltung die Klasse und dann **Aus CSV importieren**.
+3. Klicke auf **Datei wählen** und wähle die exportierte Datei. Noch wird nichts gespeichert.
+4. Classbinder zeigt dir, was sich ändern würde:
+   - **Neu in der Klasse:** Namen, die noch fehlen.
+   - **Schon in der Klasse:** Namen, die es schon gibt. Fehlende E-Mail-Adressen werden ergänzt.
+   - **Ausgetreten laut Untis:** Namen mit Austrittsdatum. Sie bekommen dieses Datum als Abgang.
+   - **Andere Klasse, nicht übernommen:** Zeilen einer anderen Klasse. Steht hier fast alles, hast du vermutlich die falsche Datei gewählt.
+5. Klicke auf **Änderungen übernehmen**.
+
+Übernommen werden nur Name, Vorname, Klasse, Eintritt, Austritt und E-Mail. Geschlecht und Telefonnummern bleiben außen vor. Die Datei selbst wird nicht gespeichert; lösche sie nach dem Import aus deinem Download-Ordner.
+
+Du kannst den Import später mit einer neueren Liste wiederholen. Er ergänzt dann nur, was neu ist.
+
+## Wenn jemand geht oder wechselt
+
+Klicke in der Liste der Klasse auf ··· neben dem Namen:
+
+- **Abgang eintragen:** Wähle den letzten Tag in der Klasse. Noten und Kürzel bleiben erhalten.
+- **In andere Klasse wechseln:** Das Kürzel bleibt gleich; in der alten Klasse endet die Zugehörigkeit am Tag vor dem Wechsel.
+- **Name und E-Mail ändern:** etwa nach einer Namensänderung. Die Noten bleiben beim Kürzel.
+
+Eine Klasse, die du nicht mehr unterrichtest, kannst du über ··· neben dem Klassennamen **archivieren**. Sie steht dann unter „Archiviert“, ihre Noten und Kürzel bleiben erhalten, und du kannst sie jederzeit wieder aktivieren.
+
+## Stolperstellen
+
+- **„Für Namen brauchst du eine Schlüsseldatei.“** Lege sie zuerst in den Einstellungen fest ([Seite 1](01-einrichten.md)).
+- **Spalten fehlen beim Import.** Die Datei braucht die Spalten Langname (oder Nachname), Vorname und Klasse. Aus Untis passt der Bericht „Schüler\*innen im Unterricht“.
+- **Zeilen werden übersprungen.** Die Hinweise unter „Hinweise zur Datei“ nennen die Zeile und den Grund, z. B. ein Datum nicht im Format TT.MM.JJJJ.
+
+---
+
+[← 1 Einrichten](01-einrichten.md) · [Startseite](README.md) · [Weiter: 3 Fächer, Gewichtung und Notenschlüssel →](03-faecher-gewichtung-notenschluessel.md)

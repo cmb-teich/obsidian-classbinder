@@ -18,16 +18,14 @@ Dieses Handbuch erklärt Schritt für Schritt, wie du mit der Classbinder Noten 
 ## Inhalt
 
 1. [Einrichten](01-einrichten.md): Plugin installieren, Datenablage anlegen, Schlüsseldatei festlegen
-2. Klassen und Schülerinnen und Schüler anlegen, Import aus Untis
-3. Fächer, Gewichtung und Notenschlüssel
+2. [Klassen und Schülerinnen und Schüler anlegen](02-klassen-und-schueler.md): von Hand oder mit Import aus Untis
+3. [Fächer, Gewichtung und Notenschlüssel](03-faecher-gewichtung-notenschluessel.md): Fächer zuweisen, Bereiche gewichten, Notenschlüssel anpassen
 4. [Stunde benoten](04-stunde-benoten.md): Mitarbeitsnoten und Bemerkungen je Stunde
-5. Klassenarbeiten und Teilleistungen eintragen, die Notentabelle lesen
-6. So entsteht die Note, mit durchgerechnetem Beispiel
-7. Notengespräch, Auswertung und Benotung als PDF
-8. Halbjahr abschließen, Vornoten, Sicherungen
-9. Häufige Fragen, Datenschutz, mehrere Geräte
-
-Die Seiten ohne Link entstehen noch.
+5. [Klassenarbeiten und Teilleistungen eintragen](05-leistungen-eintragen.md): Leistung anlegen, Ergebnisse eintragen, die Notentabelle lesen
+6. [So entsteht die Note](06-so-entsteht-die-note.md): die Regeln und ein durchgerechnetes Beispiel
+7. [Notengespräch, Auswertung und Benotung als PDF](07-gespraech-auswertung-pdf.md): Gesprächsansicht, Überblick über den Kurs, PDF erstellen
+8. [Halbjahr abschließen, Vornoten, Sicherungen](08-halbjahr-vornoten-sicherungen.md): nächstes Halbjahr anlegen, Vornoten nutzen, Daten zurückholen
+9. [Häufige Fragen, Datenschutz, mehrere Geräte](09-fragen-datenschutz-geraete.md)
 
 Bevor du echte Noten einträgst, kläre mit deiner Schule, ob und wo du Notendaten mit eigener Software führen darfst. Hinweise dazu stehen in [Datenschutz](../datenschutz.md).
 

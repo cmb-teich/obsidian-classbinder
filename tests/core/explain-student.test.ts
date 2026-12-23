@@ -21,7 +21,7 @@ describe("T-AUS step list", () => {
     expect(stepWith(steps, "Teilleistung 2")).toMatch(/Gewicht 10.*10 %/);
   });
   it("shows the current average, the previous term and the rounding", () => {
-    expect(stepWith(steps, "Mittel der Kategorien")).toContain("2,00");
+    expect(stepWith(steps, "Mittel der Bereiche")).toContain("2,00");
     expect(stepWith(steps, "Vorhalbjahr")).toMatch(/Note 5.*20 %.*2,60/);
     expect(stepWith(steps, "Dezimalnote")).toMatch(/2,6.*Vorschlag 3 \(befriedigend\)/);
     expect(steps.at(-1)).toMatch(/Endnote 3 \(befriedigend\)/);
@@ -79,7 +79,7 @@ describe("T-AUS step list", () => {
   });
   it("explains why there is no grade", () => {
     const s = explain({ manualGrades: [manual("overall", 4)] });
-    expect(stepWith(s, "Mittel der Kategorien")).toContain("keine");
+    expect(stepWith(s, "Mittel der Bereiche")).toContain("keine");
     expect(s.at(-1)).toMatch(/Gesetzte Note 4.*kein Vorschlag/);
   });
 });

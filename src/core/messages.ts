@@ -18,7 +18,7 @@ const de = {
   },
   hints: {
     weightSum: (sum: string) => `Die aktiven Gewichte ergeben ${sum} statt 100 und werden umgerechnet.`,
-    noCategory: () => "Keine Kategorie mit Gewicht ist belegt, deshalb wird keine Note gebildet.",
+    noCategory: () => "Kein Bereich mit Gewicht ist belegt, deshalb wird keine Note gebildet.",
     onlyPreviousTerm: () => "Außer dem Vorhalbjahr gibt es keine Leistung, deshalb wird keine Note gebildet.",
     pendingWork: (entryIds: string[]) => `Leistung steht aus: Eintrag ${list(entryIds)}.`,
     otherTerm: (count: number) =>
@@ -27,7 +27,7 @@ const de = {
         : `${count} Einträge aus anderen Zeiträumen wurden nicht berücksichtigt.`,
     outsideMembership: (entryIds: string[]) => `Außerhalb der Zugehörigkeit zum Kurs: Eintrag ${list(entryIds)}.`,
     missingRequired: (category: string) => `Die Pflichtkategorie "${category}" hat noch keine Note.`,
-    inactiveCategory: (category: string) => `Die Kategorie "${category}" ist abgeschaltet, ihre Einträge zählen nicht.`,
+    inactiveCategory: (category: string) => `Der Bereich "${category}" ist abgeschaltet, seine Einträge zählen nicht.`,
   },
   /** Allowed values of the two grade systems, for error messages. */
   scales: { grade: "Noten von 1 bis 6", points: "Punkte von 0 bis 15" },
@@ -47,9 +47,9 @@ const de = {
       `Eintrag ${entryId}: Der Notenschlüssel "${id}" gehört zum anderen Notensystem (Noten 1 bis 6 oder Punkte 15 bis 0) als der Kurs.`,
     mixedEntries: () => "Die Einträge gehören zu mehr als einem Schüler oder Kurs.",
     unknownEntryCategory: (entryId: string, category: string) =>
-      `Eintrag ${entryId}, Feld categoryId: Die Kategorie "${category}" gibt es nicht.`,
+      `Eintrag ${entryId}, Feld categoryId: Den Bereich "${category}" gibt es nicht.`,
     unknownManualCategory: (studentId: string, category: string) =>
-      `Gesetzte Note für ${studentId}: Die Kategorie "${category}" gibt es nicht.`,
+      `Gesetzte Note für ${studentId}: Den Bereich "${category}" gibt es nicht.`,
     markInGradeCourse: (entryId: string) =>
       `Eintrag ${entryId}: Notenpunkte (0 bis 15) gibt es nur in Kursen mit Punkten (Q1/Q2); der Kurs rechnet in Noten 1 bis 6.`,
     decimalGradeNotAllowed: (entryId: string) => `Eintrag ${entryId}, Feld value: Das Profil erlaubt nur ganze Noten.`,
@@ -72,10 +72,10 @@ const de = {
     inactiveCategory: (name: string) => `${name}: abgeschaltet, zählt nicht.`,
     zeroWeightCategory: (name: string) => `${name}: Gewicht 0, zählt nicht.`,
     emptyCategory: (name: string) => `${name}: keine Note, zählt nicht; die übrigen Gewichte werden umgerechnet.`,
-    currentAverage: (mean: string, exact: string) => `Mittel der Kategorien: ${mean} (exakt ${exact}).`,
-    noAverage: () => "Mittel der Kategorien: keines, weil keine Kategorie mit Gewicht eine Note hat.",
-    previousTermInactive: () => "Vorhalbjahr: abgeschaltet; der Gesamtwert ist das Mittel der Kategorien.",
-    previousTermMissing: () => "Vorhalbjahr: keine Note vorhanden; der Gesamtwert ist das Mittel der Kategorien.",
+    currentAverage: (mean: string, exact: string) => `Mittel der Bereiche: ${mean} (exakt ${exact}).`,
+    noAverage: () => "Mittel der Bereiche: keines, weil kein Bereich mit Gewicht eine Note hat.",
+    previousTermInactive: () => "Vorhalbjahr: abgeschaltet; der Gesamtwert ist das Mittel der Bereiche.",
+    previousTermMissing: () => "Vorhalbjahr: keine Note vorhanden; der Gesamtwert ist das Mittel der Bereiche.",
     previousTermWithoutCurrentWork: (grade: number) =>
       `Vorhalbjahr: Note ${grade}, sie zählt nicht, weil es keine aktuelle Leistung gibt.`,
     previousTermIncluded: (grade: number, share: string, total: string) =>
@@ -101,7 +101,7 @@ const de = {
     empty: "–",
     manualMark: (grade: string) => `${grade}*`,
     notCounted: (grade: number) => `(${grade})`,
-    manualLegend: "Werte mit * sind gesetzte Noten der Kategorie.",
+    manualLegend: "Werte mit * sind gesetzte Noten des Bereichs.",
     notCountedLegend:
       "Ein Vorhalbjahr in Klammern zählt nicht: Es war wohlwollend und hat die Note nicht verbessert, oder es gibt keine aktuelle Leistung (W03).",
     runHints: "Hinweise zum Lauf",
@@ -636,7 +636,7 @@ const de = {
     detailOpen: "offen",
     detailAverage: "Ø",
     occasionTaken: (iso: string) =>
-      `Am ${iso.split("-").reverse().join(".")} gibt es in dieser Kategorie schon eine Leistung. Bitte ein anderes Datum wählen oder die andere Leistung bearbeiten.`,
+      `Am ${iso.split("-").reverse().join(".")} gibt es in diesem Bereich schon eine Leistung. Bitte ein anderes Datum wählen oder die andere Leistung bearbeiten.`,
     occasionMaxBelow: (value: string) => `Die Höchstpunkte liegen unter einem vergebenen Ergebnis (${value} Punkte). Bitte mindestens so viele eintragen.`,
     occasionMissing: "Diese Leistung gibt es nicht mehr. Bitte die Ansicht neu laden.",
     occasionEdit: (label: string) => `${label} bearbeiten`,
@@ -690,7 +690,7 @@ const de = {
     },
     manualTitle: (suggested: number | null) =>
       suggested === null ? "Selbst gesetzt." : `Selbst gesetzt; Vorschlag ${suggested}.`,
-    manualCategoryTitle: "Kategorie-Note selbst gesetzt.",
+    manualCategoryTitle: "Note des Bereichs selbst gesetzt.",
     hintTitle: "Hinweis",
     empty: "–",
     noStudents: "In diesem Kurs steht noch niemand. Füge in der Verwaltung Schüler hinzu oder importiere sie aus einer CSV-Datei.",
@@ -739,7 +739,7 @@ const de = {
     undo: "Rückgängig",
     undone: "Rückgängig gemacht.",
     nothingToUndo: "Nichts zum Rückgängigmachen.",
-    noGradeCategory: "Das Profil dieses Kurses hat keine Kategorie mit Noten für Stunden.",
+    noGradeCategory: "Das Profil dieses Kurses hat keinen Bereich mit Noten für Stunden.",
     otherLessonLoaded: (date: string) => `Noten vom ${date} geladen.`,
     // Adding an assessment
     assessmentTitle: "Leistung hinzufügen",
@@ -749,8 +749,8 @@ const de = {
     classTestOption: (category: string) => `Klassenarbeit (${category})`,
     /** Q1/Q2: the written work is a Klausur, the category is already called "Klausuren". */
     exam: "Klausur",
-    noAssessmentCategory: "Das Profil dieses Kurses hat außer der Mitarbeit keine Kategorie.",
-    category: "Kategorie",
+    noAssessmentCategory: "Das Profil dieses Kurses hat außer der Mitarbeit keinen Bereich.",
+    category: "Bereich",
     kind: "Art",
     kindPlaceholder: "z. B. Klassenarbeit",
     kindDescription: "Optional, erscheint in den Einträgen.",
@@ -785,14 +785,14 @@ const de = {
     assessmentHelp: "Leer lassen, wer nicht mitgeschrieben hat · Enter springt weiter · E markiert als entschuldigt",
     // Changing a cell
     cellLessonHint: "Einzelne Stunden änderst du unter „Stunde benoten“: dort das Datum der Stunde wählen.",
-    cellNoEntries: "Noch keine Leistung in dieser Kategorie. Eine Klassenarbeit oder Teilleistung legst du mit „Leistung hinzufügen“ an; nur sie zählt als gehaltene Leistung („1 von 2“). Die Note unten ersetzt dagegen nur den berechneten Wert.",
+    cellNoEntries: "Noch keine Leistung in diesem Bereich. Eine Klassenarbeit oder Teilleistung legst du mit „Leistung hinzufügen“ an; nur sie zählt als gehaltene Leistung („1 von 2“). Die Note unten ersetzt dagegen nur den berechneten Wert.",
     cellNoEntriesButton: "Leistung hinzufügen",
-    cellManual: { grade: "Note für die Kategorie", points: "Punkte für die Kategorie" },
+    cellManual: { grade: "Note für den Bereich", points: "Punkte für den Bereich" },
     cellManualDescription: (calculated: string, unit: "grade" | "points") =>
       `Ersetzt den berechneten Wert (${calculated}). Erlaubt sind ${unit === "grade" ? "1 bis 6 mit einer Nachkommastelle, z. B. 2,3" : "0 bis 15 Punkte mit einer Nachkommastelle, z. B. 12,5"}. Leer lassen, um den berechneten Wert zu nutzen.`,
     cellManualInvalid: {
-      grade: "Die Note für die Kategorie muss zwischen 1 und 6 liegen und darf höchstens eine Nachkommastelle haben, z. B. 2,3.",
-      points: "Die Punkte für die Kategorie müssen zwischen 0 und 15 liegen und dürfen höchstens eine Nachkommastelle haben, z. B. 12,5.",
+      grade: "Die Note für den Bereich muss zwischen 1 und 6 liegen und darf höchstens eine Nachkommastelle haben, z. B. 2,3.",
+      points: "Die Punkte für den Bereich müssen zwischen 0 und 15 liegen und dürfen höchstens eine Nachkommastelle haben, z. B. 12,5.",
     },
     cellValueLabel: (category: string) => `Wert für ${category}`,
     ofPoints: (max: string) => `von ${max} Punkten`,
@@ -822,7 +822,7 @@ const de = {
     statsTitle: "Auswertung",
     back: "Zurück zur Tabelle",
     finalsTitle: "Endnoten",
-    categoriesTitle: "Kursschnitt je Kategorie",
+    categoriesTitle: "Kursschnitt je Bereich",
     participationTitle: "Mitarbeit im Kurs",
     participationSummary: (count: number, first: string, last: string, from: string, to: string) =>
       `Kursschnitt der Mitarbeit in ${count} Stunden vom ${from} bis ${to}: zuerst ${first}, zuletzt ${last}.`,
@@ -838,7 +838,7 @@ const de = {
     gradeCount: (grade: number, count: number, unit: "grade" | "points") => (unit === "grade" ? `Note ${grade}: ${count}` : `${grade} Punkte: ${count}`),
     gradeColumn: { grade: "Note", points: "Punkte" },
     countColumn: "Anzahl",
-    categoryColumn: "Kategorie",
+    categoryColumn: "Bereich",
     meanColumn: "Schnitt",
     dateColumn: "Datum",
     valuesColumn: "Werte",
@@ -964,11 +964,11 @@ const de = {
   },
   validation: {
     studentId: "Kürzel passt nicht zum Muster (E01).",
-    duplicateCategory: "Doppelte Kategorie-ID.",
-    noCategories: "Die Grundeinstellung braucht mindestens eine Kategorie.",
+    duplicateCategory: "Doppelte Bereichs-ID.",
+    noCategories: "Die Grundeinstellung braucht mindestens einen Bereich.",
     duplicateCourse: "Doppelte Kurs-ID.",
     duplicateEntry: "Doppelte Eintrags-ID (E03).",
-    reservedCategory: 'Die Kategorie-ID "overall" ist reserviert.',
+    reservedCategory: 'Die Bereichs-ID "overall" ist reserviert.',
     shareRange: "Anteil muss zwischen 0 und 100 liegen.",
     gradeKeySteps: "Stufen müssen die Noten 1 bis 6 in Reihenfolge enthalten, streng fallen und bei 0 enden (E05).",
     pointKeySteps: "Stufen müssen die Punkte 15 bis 0 in Reihenfolge enthalten, streng fallen und bei 0 enden (E05).",

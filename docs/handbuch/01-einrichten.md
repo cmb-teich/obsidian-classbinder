@@ -64,4 +64,4 @@ Die Verwaltung ist offen, die Datenablage ist angelegt und die Schlüsseldatei f
 
 ---
 
-[← Startseite](README.md) · Weiter: 2 Klassen und Schülerinnen und Schüler anlegen (folgt)
+[← Startseite](README.md) · [Weiter: 2 Klassen und Schülerinnen und Schüler anlegen →](02-klassen-und-schueler.md)

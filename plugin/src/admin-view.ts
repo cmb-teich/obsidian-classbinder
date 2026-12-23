@@ -592,7 +592,7 @@ async function renderBackups(main: HTMLElement, ctx: AdminContext): Promise<void
     onClick: async () => {
       const name = await freeSnapshotName(ctx);
       await takeSnapshot(ctx.files, ctx.store.root, name);
-      new Notice(admin.backupTaken(name));
+      new Notice(admin.backupTaken(shownSnapshot(ctx, name)));
       ctx.rerender();
     },
   });

@@ -90,7 +90,7 @@ describe("categories and renormalisation", () => {
 
 describe("stops instead of calculating wrongly", () => {
   const one = [graded("participation", 2)];
-  it("for an unknown category", () => expect(() => calculate([graded("xy", 2)])).toThrow(/Kategorie/));
+  it("for an unknown category", () => expect(() => calculate([graded("xy", 2)])).toThrow(/Bereich/));
   it("for mixed students", () =>
     expect(() => calculate([...one, graded("assessment1", 2, { studentId: "S02" })])).toThrow(/Schüler/));
   it("for a decimal grade without permission", () => expect(() => calculate([graded("assessment1", 2.5)])).toThrow(/ganze/));
