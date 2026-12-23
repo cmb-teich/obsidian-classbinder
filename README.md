@@ -199,6 +199,8 @@ Grading settings live in the data store and are edited in the administration:
 ## Data storage and privacy
 
 - **Local only.** No network access, no telemetry. Everything is plain, versionable JSON in a vault folder; a file format description is in [`docs/schema.md`](docs/schema.md) and [`docs/data-storage.md`](docs/data-storage.md).
+- **Files outside the vault (desktop only).** Only where you set a path yourself: the key file (names), the folder for PDFs and the folder of your own Typst template can lie outside the vault, because names should not sit in the synchronised vault and PDFs belong in a school folder. Nothing else outside the vault is read or written. On mobile these functions are off.
+- **External program (optional).** Only with your own template, the plugin starts the program [Typst](https://typst.app) on your computer to typeset the PDF (it runs `typst compile` on a temporary data file, with no network access of the plugin). Without such a template no program is started. The plugin has no account, no payment and no advertising.
 - **Pseudonymous IDs.** Grade data contains only random student IDs with a check digit (e.g. `KX482`), never names. Free texts (remarks, notes) contain names only if you write them in yourself. A register keeps every ID ever issued so none is reused.
 - **Separate key file.** Names and e-mail addresses are only in the key file, which lies outside the data folder. Hiding names shows IDs throughout the view.
 - **Minimal import.** The CSV import reads the file in memory, keeps name, class, joining and leaving date and e-mail, and never stores gender or phone numbers.
