@@ -59,6 +59,13 @@ export function addPathField(setting: Setting, options: PathFieldOptions): { set
   });
   if (options.clearTooltip) {
     setting.addExtraButton((button) => button.setIcon("x").setTooltip(options.clearTooltip!).onClick(() => void apply("")));
+  } else {
+    // Keeps the place of the ✕, so the fields of all paths line up.
+    setting.addExtraButton((button) => {
+      button.setIcon("x").setDisabled(true);
+      button.extraSettingsEl.addClass("classbinder-path-spacer");
+      button.extraSettingsEl.setAttr("aria-hidden", "true");
+    });
   }
   return { setValue: (value) => field?.setValue(value) };
 }

@@ -1782,3 +1782,8 @@ tr.classbinder-row-link:hover {
 .classbinder-setting-stacked .setting-item-control {
   justify-content: flex-start;
 }
+
+.classbinder-path-spacer {
+  visibility: hidden;
+  pointer-events: none;
+}

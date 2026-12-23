@@ -1,24 +1,5 @@
 import { AbstractInputSuggest, TFile, TFolder, type App } from "obsidian";
-
-/**
- * Opens the list when the field is clicked or focused, with every entry; typing narrows it.
- * Without this a field that already holds a path (that may not exist yet) shows nothing on a click.
- */
-function openOnClick(input: HTMLInputElement, setShowAll: (value: boolean) => void): () => void {
-  const reveal = () => {
-    setShowAll(true);
-    // Not trusted, so Obsidian's own listener refreshes the list but nobody else reacts to a change.
-    input.dispatchEvent(new Event("input"));
-  };
-  input.addEventListener("focus", reveal);
-  input.addEventListener("click", reveal);
-  // Typing comes before its input event: from here on the text narrows the list.
-  input.addEventListener("beforeinput", () => setShowAll(false));
-  return () => {
-    input.focus();
-    reveal();
-  };
-}
+import { openOnClick } from "./open-on-click.js";
 
 /** Suggests vault folders when the field is clicked and while typing; a path outside the vault (/… or ~/…) is typed by hand. */
 export class FolderSuggest extends AbstractInputSuggest<TFolder> {
