@@ -167,7 +167,7 @@ export class FormModal extends Modal {
         if (this.submitIcon) styleButton(b.buttonEl, this.submitLabel, this.submitIcon, true);
         else b.setButtonText(this.submitLabel).setCta();
       });
-    window.setTimeout(() => ((this.focusSubmit ? submitButton : (first ?? submitButton)) as HTMLElement | null)?.focus(), 0);
+    window.setTimeout(() => (this.focusSubmit ? submitButton : (first ?? submitButton))?.focus(), 0);
   }
 
   private async submit(error: HTMLElement): Promise<void> {

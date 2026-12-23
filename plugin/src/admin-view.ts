@@ -207,7 +207,7 @@ function renderPrint(main: HTMLElement, shell: AdminShell): void {
 function renderData(main: HTMLElement, shell: AdminShell, ctx: AdminContext | null): void {
   pageHead(main, admin.areas.data, admin.dataDescription);
   shell.panels.storage(group(main, admin.storageGroup));
-  if (ctx) void renderBackupRows(group(main, admin.backupsGroup, { label: admin.backupNow, icon: "save", onClick: () => void backupNow(ctx!) }), ctx);
+  if (ctx) void renderBackupRows(group(main, admin.backupsGroup, { label: admin.backupNow, icon: "save", onClick: () => void backupNow(ctx) }), ctx);
   const reload = group(main, admin.reloadGroup);
   new Setting(reload).setName(admin.reloadRow).setDesc(admin.reloadDescription).addButton((b) => {
     styleButton(b.buttonEl, admin.reloadButton, "refresh-cw");
@@ -278,7 +278,7 @@ function renderClass(main: HTMLElement, ctx: AdminContext, c: AdminClass): void 
   const head = main.createDiv({ cls: "classbinder-admin-head" });
   const title = head.createDiv();
   title.createEl("h3", { text: c.name });
-  title.createDiv({ cls: "classbinder-muted", text: c.info ? `${c.info.program} · ${admin.tracks[c.info.track as (typeof TRACK_CHOICES)[number]] ?? c.info.track}${c.info.isArchived ? ` · ${admin.archivedMark}` : ""}` : admin.needsClassInfo });
+  title.createDiv({ cls: "classbinder-muted", text: c.info ? `${c.info.program} · ${admin.tracks[c.info.track] ?? c.info.track}${c.info.isArchived ? ` · ${admin.archivedMark}` : ""}` : admin.needsClassInfo });
   ctx.button(head, {
     label: admin.classMenu(c.name),
     icon: "more-horizontal",
@@ -498,7 +498,7 @@ function moveForm(ctx: AdminContext, c: AdminClass, m: ClassMember): void {
 
 // ── Subjects of a class ────────────────────────────────────────────────────
 
-const weightsAreCustom = (ctx: AdminContext, courseId: string) => ctx.store.settings.courses[courseId] !== undefined && hasWeightPatch(ctx.store.settings.courses[courseId]!);
+const weightsAreCustom = (ctx: AdminContext, courseId: string) => ctx.store.settings.courses[courseId] !== undefined && hasWeightPatch(ctx.store.settings.courses[courseId]);
 
 function hasWeightPatch(patch: ProfilePatch): boolean {
   const categories = patch.categories === undefined ? [] : Array.isArray(patch.categories) ? patch.categories : Object.values(patch.categories);

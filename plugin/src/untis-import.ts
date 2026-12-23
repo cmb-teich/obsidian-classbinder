@@ -67,7 +67,8 @@ function cells(line: string, separator: string): string[] {
   return out;
 }
 
-function isoDate(value: string): string | null | "invalid" {
+/** The date as ISO text, null if empty, and the text "invalid" if it is no date. */
+function isoDate(value: string): string | null {
   if (value === "") return null;
   const match = GERMAN_DATE.exec(value);
   if (!match) return "invalid";
@@ -109,7 +110,7 @@ export function parseUntisCsv(content: string): { rows: ImportRow[]; problems: s
     const email = get("email");
     const isEmail = EMAIL.test(email);
     if (email !== "" && !isEmail) problems.push(text.importEmailInvalid(line));
-    rows.push({ line, lastName, firstName, className, from: from as string | null, to: to as string | null, email: isEmail ? email : null });
+    rows.push({ line, lastName, firstName, className, from, to, email: isEmail ? email : null });
   });
   return { rows, problems };
 }

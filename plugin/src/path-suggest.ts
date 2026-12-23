@@ -41,7 +41,8 @@ export function attachPathSuggest(input: HTMLInputElement, options: PathSuggestO
 
   // The list itself scrolls too; only the page behind it moves the field away.
   const closeOnScroll = (event: Event) => {
-    if (!(event.target instanceof Node && list?.contains(event.target))) close();
+    const target = event.target as Node | null;
+    if (!(target !== null && target.instanceOf(Node) && list?.contains(target))) close();
   };
 
   const mark = (index: number) => {

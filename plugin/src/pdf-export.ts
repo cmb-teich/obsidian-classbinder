@@ -54,7 +54,7 @@ export function environment(): Environment | null {
     fs,
     home: os.homedir(),
     tmp: os.tmpdir(),
-    join: path.join,
+    join: (...parts) => path.join(...parts),
     run: (file, args) => new Promise((resolve, reject) => child.execFile(file, args, (error, _out, stderr) => (error ? reject(new Error(stderr || error.message)) : resolve()))),
     showInFolder: (p) => electron.shell?.showItemInFolder(p),
   };

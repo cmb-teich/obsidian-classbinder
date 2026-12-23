@@ -17,7 +17,7 @@ export default class ClassbinderPlugin extends Plugin {
 
   async onload(): Promise<void> {
     // The interface follows Obsidian's language (no language setting of its own).
-    const language = pickLanguage(typeof getLanguage === "function" ? getLanguage() : window.localStorage.getItem("language"));
+    const language = pickLanguage(getLanguage());
     useLanguage(language);
     const stored = (await this.loadData()) as Record<string, unknown> | null;
     // Without settings, a store of 1.0.0 in its old folder keeps its place.
@@ -34,7 +34,7 @@ export default class ClassbinderPlugin extends Plugin {
     this.addCommand({ id: "export-data-sheets", name: text.commands.exportDataSheets, callback: () => void this.withView((v) => v.exportDataSheets(null)) });
     this.addCommand({ id: "participation-list", name: text.commands.participationList, callback: () => void this.withView((v) => v.printParticipationList()) });
     this.addCommand({ id: "open-admin", name: text.commands.admin, callback: () => void this.openAdmin() });
-    this.addCommand({ id: "reload", name: text.commands.reload, callback: () => void this.withView((v) => v.reload(true)) });
+    this.addCommand({ id: "reload", name: text.commands.reload, callback: () => void this.withView((v) => void v.reload(true)) });
     this.addSettingTab(new ClassbinderSettingTab(this.app, this));
   }
 

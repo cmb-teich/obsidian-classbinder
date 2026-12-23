@@ -100,7 +100,7 @@ export function assignKeys(settings: Settings, courses: readonly Course[], assig
 
 /** Why a key cannot be deleted, or null: shipped keys back the track templates; used keys hold grades. */
 export function deleteProblem(settings: Settings, courses: readonly Course[], key: GradeKey): string | null {
-  if (Object.values(TRACKS).some((t) => t!.gradeKeyId === key.id)) return admin.keyShipped(keyLabel(key.name));
+  if (Object.values(TRACKS).some((t) => t.gradeKeyId === key.id)) return admin.keyShipped(keyLabel(key.name));
   if (keyUsedBy(settings, key.id).length > 0 || coursesUsing(settings, courses, key.id).length > 0) return admin.keyInUse(keyLabel(key.name));
   return null;
 }

@@ -58,7 +58,7 @@ export class NoteEditor {
   private async load(history: HTMLElement): Promise<void> {
     this.notes = await loadNotes(this.ctx.files, this.ctx.root, this.ctx.studentId);
     const own = this.notes.find((n) => n.courseId === this.ctx.courseId);
-    if (document.activeElement !== this.area) this.area.value = own?.text ?? "";
+    if (activeDocument.activeElement !== this.area) this.area.value = own?.text ?? "";
     this.showSaved(own);
     const entries = noteHistory(this.notes, this.ctx.courseId, this.ctx.courses);
     if (entries.length === 0) return;
@@ -93,7 +93,7 @@ export class NoteEditor {
 
   private update(studentId: string, courseId: string, value: string, own: ConversationNote | undefined): void {
     if (this.ctx.studentId !== studentId || this.ctx.courseId !== courseId) return;
-    if (document.activeElement !== this.area && this.timer === null) this.area.value = value;
+    if (activeDocument.activeElement !== this.area && this.timer === null) this.area.value = value;
     this.showSaved(own);
   }
 

@@ -16,10 +16,10 @@ export function upgradeKeyIds(data: unknown, isGradeKey: boolean): unknown {
   if (Array.isArray(data)) return data.map((item) => upgradeKeyIds(item, false));
   if (data === null || typeof data !== "object") return data;
   return Object.fromEntries(
-    Object.entries(data).map(([key, value]) => {
+    Object.entries(data as Record<string, unknown>).map(([key, value]) => {
       if (key === "gradeKeyId" || (key === "id" && isGradeKey)) return [key, renamed(value)];
       if (key === "trackGradeKeys" && value !== null && typeof value === "object") {
-        return [key, Object.fromEntries(Object.entries(value).map(([track, id]) => [track, renamed(id)]))];
+        return [key, Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([track, id]) => [track, renamed(id)]))];
       }
       return [key, upgradeKeyIds(value, false)];
     }),
