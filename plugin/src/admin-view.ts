@@ -15,7 +15,7 @@ import { formatKeyFile, sortName, type Person } from "./key-file.js";
 import { applyImport, isEmail } from "./untis-import.js";
 import { nextTerm, termsOf } from "./grade-book.js";
 import { areaOfPage, areasFor, firstPageOf, pageWhenAvailable, parentPage, type AdminArea, type AdminPage } from "./admin-areas.js";
-import { backBar, group, navRow, pageHead } from "./admin-rows.js";
+import { actionButton, backBar, group, navRow, pageHead, styleButton } from "./admin-rows.js";
 import type { SettingsPanels } from "./settings-panels.js";
 import { classPaths, coursePaths, REGISTER_PATH, SUBJECTS_PATH, type AdminClass, type StoreData } from "./store.js";
 
@@ -94,8 +94,7 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
     hint.createSpan({ cls: "classbinder-muted", text: admin.setupHint });
     if (shell.createStore) {
       const create = shell.createStore;
-      const button = hint.createEl("button", { cls: "classbinder-button mod-cta", text: text.setup.create, attr: { type: "button" } });
-      button.addEventListener("click", () => create());
+      actionButton(hint, { label: text.setup.create, icon: "plus", isPrimary: true, onClick: () => create() });
     }
   }
   const main = content.createDiv({ cls: "classbinder-admin-main" });
@@ -157,7 +156,7 @@ function renderClasses(main: HTMLElement, shell: AdminShell, ctx: AdminContext):
     ctx.state.className = name;
     showPage(ctx, "class");
   };
-  const box = group(main, admin.classesHeading, { label: admin.addClass, onClick: () => addClass(ctx) });
+  const box = group(main, admin.classesHeading, { label: admin.addClass, icon: "plus", isPrimary: true, onClick: () => addClass(ctx) });
   const rows = (classes: AdminClass[]) => {
     for (const c of classes) {
       const active = c.members.filter((m) => m.to === undefined).length;
@@ -207,7 +206,7 @@ function renderPrint(main: HTMLElement, shell: AdminShell): void {
 function renderData(main: HTMLElement, shell: AdminShell, ctx: AdminContext | null): void {
   pageHead(main, admin.areas.data, admin.dataDescription);
   shell.panels.storage(group(main, admin.storageGroup));
-  if (ctx) void renderBackupRows(group(main, admin.backupsGroup, { label: admin.backupNow, isPrimary: true, onClick: () => void backupNow(ctx!) }), ctx);
+  if (ctx) void renderBackupRows(group(main, admin.backupsGroup, { label: admin.backupNow, icon: "save", onClick: () => void backupNow(ctx!) }), ctx);
 }
 
 function renderAbout(main: HTMLElement, shell: AdminShell): void {
@@ -297,18 +296,18 @@ function renderClass(main: HTMLElement, ctx: AdminContext, c: AdminClass): void 
     admin.subjectsTab(courses.length),
     canAssign
       ? [
-          { label: admin.assignSubject, isPrimary: true, onClick: () => assignSubjectForm(ctx, c) },
-          ...(courses.length > 0 ? [{ label: admin.nextTerm, onClick: () => nextTermForm(ctx, c, courses) }] : []),
+          { label: admin.assignSubject, icon: "plus", isPrimary: true, onClick: () => assignSubjectForm(ctx, c) },
+          ...(courses.length > 0 ? [{ label: admin.nextTerm, icon: "calendar-plus", onClick: () => nextTermForm(ctx, c, courses) }] : []),
         ]
       : [],
   );
   subjects.addClass("is-table");
   renderSubjects(subjects, ctx, c, courses);
   const students = group(main, admin.studentsTab(c.members.filter((m) => m.to === undefined).length), [
-    { label: admin.addStudents, isPrimary: true, onClick: () => addStudentsForm(ctx, c) },
-    { label: admin.importStudents, onClick: () => importForm(ctx, c) },
+    { label: admin.addStudents, icon: "plus", isPrimary: true, onClick: () => addStudentsForm(ctx, c) },
+    { label: admin.importStudents, icon: "file-input", onClick: () => importForm(ctx, c) },
   ]);
-  students.addClass("is-table", "is-scroll");
+  students.addClass("is-table");
   renderStudents(students, ctx, c);
 }
 
@@ -651,7 +650,7 @@ function showPage(ctx: AdminContext, page: AdminPage): void {
 
 /** The subject list, directly on the page "Subjects and grades". */
 function renderSubjectGroup(main: HTMLElement, ctx: AdminContext): void {
-  const box = group(main, admin.subjectsGroup, { label: admin.addCatalogSubject, isPrimary: true, onClick: () => catalogForm(ctx, null) });
+  const box = group(main, admin.subjectsGroup, { label: admin.addCatalogSubject, icon: "plus", isPrimary: true, onClick: () => catalogForm(ctx, null) });
   const subjects = ctx.store.subjects.subjects;
   if (subjects.length === 0) {
     box.createEl("p", { cls: "classbinder-muted classbinder-group-empty", text: admin.noCatalogSubjects });
@@ -694,7 +693,7 @@ async function renderBackupRows(box: HTMLElement, ctx: AdminContext): Promise<vo
     new Setting(box)
       .setName(shownSnapshot(ctx, snapshot.name))
       .setDesc(admin.backupFiles(snapshot.fileCount))
-      .addButton((button) => button.setButtonText(admin.restore).setTooltip(admin.restoreOf(shownSnapshot(ctx, snapshot.name))).onClick(() => void restoreForm(ctx, snapshot.name)));
+      .addButton((button) => (styleButton(button.buttonEl, admin.restore, "history"), button).setTooltip(admin.restoreOf(shownSnapshot(ctx, snapshot.name))).onClick(() => void restoreForm(ctx, snapshot.name)));
   }
   navRow(box, { name: admin.allBackups, desc: admin.allBackupsDescription, value: admin.backupCount(snapshots.length), onOpen: () => showPage(ctx, "backups") });
 }
@@ -804,7 +803,7 @@ function parsedWeight(value: string): number | null | "invalid" {
 /** The default weights as rows, the sum with its check, and the subjects that have their own weights. */
 function renderWeightGroups(main: HTMLElement, ctx: AdminContext): void {
   const defaults = ctx.store.settings.defaults;
-  const box = group(main, admin.weightsPage, { label: admin.editWeights, isPrimary: true, onClick: () => weightsForm(ctx, null) });
+  const box = group(main, admin.weightsPage, { label: admin.editWeights, icon: "pencil", onClick: () => weightsForm(ctx, null) });
   for (const category of defaults.categories) {
     const setting = new Setting(box).setName(categoryLabel(category.name));
     if (!category.isActive) setting.setDesc(admin.areaInactive);
@@ -964,8 +963,8 @@ function weightsForm(ctx: AdminContext, course: Course | null): void {
 function renderKeyGroups(main: HTMLElement, ctx: AdminContext): void {
   const { settings, gradeKeys } = ctx.store;
   const box = group(main, admin.keysPage, [
-    { label: admin.addKey, isPrimary: true, onClick: () => newKeyForm(ctx) },
-    { label: admin.importKeys, onClick: () => void importGradeKey(ctx) },
+    { label: admin.addKey, icon: "plus", isPrimary: true, onClick: () => newKeyForm(ctx) },
+    { label: admin.importKeys, icon: "file-input", onClick: () => void importGradeKey(ctx) },
   ]);
   for (const key of gradeKeys) {
     const tracks = keyUsedBy(settings, key.id);
@@ -978,7 +977,7 @@ function renderKeyGroups(main: HTMLElement, ctx: AdminContext): void {
       .addExtraButton((b) => b.setIcon("download").setTooltip(admin.exportKey(label)).onClick(() => void exportGradeKey(ctx, key)))
       .addExtraButton((b) => b.setIcon("trash-2").setTooltip(admin.deleteKey(label)).onClick(() => void deleteGradeKey(ctx, key)));
   }
-  const assigned = group(main, admin.assignmentHeading, { label: admin.editAssignment, onClick: () => assignmentForm(ctx) });
+  const assigned = group(main, admin.assignmentHeading, { label: admin.editAssignment, icon: "pencil", onClick: () => assignmentForm(ctx) });
   for (const track of TRACK_CHOICES) {
     const row = new Setting(assigned).setName(admin.tracks[track]);
     row.controlEl.createSpan({ text: keyName(ctx, keyOf(ctx, track)) });

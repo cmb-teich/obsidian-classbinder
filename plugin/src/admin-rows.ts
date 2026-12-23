@@ -3,9 +3,28 @@ import { setIcon, Setting } from "obsidian";
 
 export interface GroupAction {
   label: string;
+  /** Lucide icon; every text button has one. */
+  icon: string;
   onClick: () => void;
-  /** The one main button of a group. */
+  /** Accent colour: creating, adding, assigning. All other buttons are grey. Accent buttons come first. */
   isPrimary?: boolean;
+}
+
+/** The one look of every text button: icon, then label; accent only for creating, adding and assigning. */
+export function styleButton(button: HTMLElement, label: string, icon: string, isPrimary = false): void {
+  button.empty();
+  button.addClass("classbinder-button");
+  button.toggleClass("mod-cta", isPrimary);
+  setIcon(button.createSpan({ cls: "classbinder-button-icon", attr: { "aria-hidden": "true" } }), icon);
+  button.createSpan({ text: label });
+}
+
+/** A button in the page, the same everywhere. */
+export function actionButton(parent: HTMLElement, action: GroupAction): HTMLButtonElement {
+  const button = parent.createEl("button", { attr: { type: "button" } });
+  styleButton(button, action.label, action.icon, action.isPrimary);
+  button.addEventListener("click", () => action.onClick());
+  return button;
 }
 
 /** A group: heading with an optional button at its right, then the box that holds the rows. Returns the box. */
@@ -16,11 +35,7 @@ export function group(parent: HTMLElement, title: string, actions: GroupAction |
   const list = Array.isArray(actions) ? actions : [actions];
   if (list.length > 0) {
     const buttons = head.createDiv({ cls: "classbinder-group-actions" });
-    for (const action of list) {
-      const button = buttons.createEl("button", { cls: "classbinder-button", text: action.label, attr: { type: "button" } });
-      if (action.isPrimary) button.addClass("mod-cta");
-      button.addEventListener("click", () => action.onClick());
-    }
+    for (const action of list) actionButton(buttons, action);
   }
   return wrap.createDiv({ cls: "classbinder-group-box" });
 }

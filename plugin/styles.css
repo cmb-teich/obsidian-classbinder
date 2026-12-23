@@ -879,6 +879,12 @@ body.is-mobile .classbinder-mark {
   overflow: auto;
 }
 
+/* The list of areas stays in view; only the page beside it scrolls. */
+.classbinder-admin-nav {
+  position: sticky;
+  top: 0;
+}
+
 .classbinder-admin-nav h4,
 .classbinder-admin-nav h5 {
   margin: 0 0 var(--size-4-2);
@@ -1686,6 +1692,10 @@ body.theme-dark {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .classbinder-admin-nav {
+    position: static;
+  }
+
   .classbinder-admin-nav > ul {
     display: none;
   }
@@ -1712,17 +1722,25 @@ body.theme-dark {
 
 /* A group that holds a table: the table gets room inside the box. */
 .classbinder-group-box.is-table {
-  padding: var(--size-4-2) var(--size-4-4);
+  padding: 0;
   overflow-x: auto;
+}
+
+/* Dividers and the hovered row run to the box edge like the rows of the other groups; the cells carry the padding. */
+.classbinder-group-box.is-table .classbinder-admin-table :is(th, td):first-child {
+  padding-left: var(--size-4-4);
+}
+
+.classbinder-group-box.is-table .classbinder-admin-table :is(th, td):last-child {
+  padding-right: var(--size-4-4);
+}
+
+.classbinder-group-box.is-table .classbinder-admin-table tbody tr:last-child > * {
+  border-bottom: none;
 }
 
 .classbinder-group-box.is-table .classbinder-admin-table {
   max-width: none;
-}
-
-.classbinder-group-box.is-scroll {
-  max-height: 28em;
-  overflow-y: auto;
 }
 
 tr.classbinder-row-link:hover {
@@ -1748,4 +1766,9 @@ tr.classbinder-row-link:hover {
 
 .classbinder-group-box .setting-item-control > span {
   font-size: var(--font-ui-medium);
+}
+
+.classbinder-path-input {
+  width: 16em;
+  max-width: 100%;
 }
