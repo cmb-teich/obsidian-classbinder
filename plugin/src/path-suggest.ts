@@ -43,8 +43,9 @@ export function attachPathSuggest(input: HTMLInputElement, options: PathSuggestO
 
   const choose = (entry: string) => {
     input.value = entry;
-    // As if typed: the field's own change handling saves it.
+    // As if typed and left: the field's own handling saves it.
     input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
     close();
   };
 
@@ -55,7 +56,9 @@ export function attachPathSuggest(input: HTMLInputElement, options: PathSuggestO
     if (!list) {
       list = input.ownerDocument.body.createDiv({ cls: "suggestion-container classbinder-suggest", attr: { role: "listbox" } });
       const box = input.getBoundingClientRect();
-      list.setCssProps({ "--classbinder-suggest-left": `${box.left}px`, "--classbinder-suggest-top": `${box.bottom + 4}px`, "--classbinder-suggest-width": `${box.width}px` });
+      // Grows to the left from the field's right edge: the fields sit at the right of their rows.
+      const edge = input.ownerDocument.documentElement.clientWidth - box.right;
+      list.setCssProps({ "--classbinder-suggest-right": `${edge}px`, "--classbinder-suggest-top": `${box.bottom + 4}px`, "--classbinder-suggest-width": `${box.width}px` });
       input.ownerDocument.addEventListener("scroll", close, true);
       window.addEventListener("resize", close);
       // The administration is drawn again after some changes and takes the field away without a blur.

@@ -36,7 +36,11 @@ export function addPathField(setting: Setting, options: PathFieldOptions): { set
     field = input;
     input.inputEl.addClass("classbinder-path-input");
     if (options.placeholder) input.setPlaceholder(options.placeholder);
-    input.setValue(options.value).onChange((value) => {
+    input.setValue(options.value);
+    // Saved when the user is done (leaves the field, Enter, takes a suggestion), not on every key:
+    // saving redraws the administration and would take the field away while typing.
+    input.inputEl.addEventListener("change", () => {
+      const value = input.getValue();
       // A folder suggested from the vault where the program wants a full path on the disk.
       const full = options.keepInsideAsVaultPath ? value : fullPath(value, vaultPath(app));
       if (full !== value) input.setValue(full);

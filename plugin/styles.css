@@ -1792,14 +1792,20 @@ tr.classbinder-row-link:hover {
 .classbinder-suggest {
   position: fixed;
   top: var(--classbinder-suggest-top);
-  left: var(--classbinder-suggest-left);
-  width: var(--classbinder-suggest-width);
+  right: var(--classbinder-suggest-right);
+  width: max-content;
+  min-width: var(--classbinder-suggest-width);
+  max-width: min(36em, 90vw);
   max-height: 40vh;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 
 .classbinder-suggest .suggestion-item {
+  overflow: hidden;
   cursor: pointer;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .classbinder-suggest-empty {
