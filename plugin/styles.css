@@ -381,7 +381,6 @@ th[aria-sort="descending"] .classbinder-column-name::after {
 .classbinder-entry-list {
   display: grid;
   grid-template-columns: minmax(5em, 14em) auto minmax(7.5em, auto) auto minmax(4.5rem, 1fr);
-  container-type: inline-size;
   column-gap: var(--size-4-3);
   align-content: start;
   overflow: auto;
@@ -801,9 +800,17 @@ body.is-mobile .classbinder-mark {
   grid-column: 5;
 }
 
+.classbinder-body.is-lesson {
+  container-type: inline-size;
+}
+
 @container (max-width: 44rem) {
   .classbinder-body.is-lesson .classbinder-previously {
     display: none;
+  }
+
+  .classbinder-body.is-lesson .classbinder-entry-list {
+    grid-template-columns: minmax(4.5em, 10em) auto auto 0 minmax(4.5rem, 1fr);
   }
 }
 
