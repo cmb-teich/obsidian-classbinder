@@ -706,7 +706,6 @@ async function renderBackups(main: HTMLElement, ctx: AdminContext): Promise<void
   ctx.button(actions, {
     label: admin.backupNow,
     icon: "save",
-    cta: true,
     onClick: () => void backupNow(ctx),
   });
   const snapshots = (await snapshotsOf(ctx.files, ctx.store.root)).filter((s) => s.name !== REMOVED_FOLDER);

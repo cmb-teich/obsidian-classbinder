@@ -1772,3 +1772,8 @@ tr.classbinder-row-link:hover {
   width: 16em;
   max-width: 100%;
 }
+
+/* A row with the controls below its text: stretch, not centre, or the text drifts to the middle. */
+.classbinder-group-box > .setting-item.classbinder-setting-stacked {
+  align-items: stretch;
+}
