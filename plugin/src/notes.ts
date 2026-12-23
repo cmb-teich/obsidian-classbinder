@@ -176,6 +176,12 @@ export function removeEmptyDay(text: string, date: string): string | null {
   return text.endsWith("\n") && !result.endsWith("\n") ? result + eol : result;
 }
 
+/** Where a note of `fromYear` lies in `toYear`: same class, same file name. Null for a path outside that class folder. */
+export function carriedPath(path: string, root: string, fromYear: string, toYear: string, className: string): string | null {
+  const prefix = `${root.replace(/\/+$/, "")}/${fromYear}/${className}/`;
+  return path.startsWith(prefix) ? `${root.replace(/\/+$/, "")}/${toYear}/${className}/${path.slice(prefix.length)}` : null;
+}
+
 // ── Taking over text ───────────────────────────────────────────────────────
 
 export interface ImportedNote {

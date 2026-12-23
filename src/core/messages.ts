@@ -212,6 +212,9 @@ const de = {
         `Vorausgewählt sind die Fächer aus ${from}; sie behalten ihre eigene Gewichtung. Abwählen, was wegfällt, neue Fächer ankreuzen. Fehlt ein Fach, lege es zuerst unter „Fächer“ an.` +
         (existing === "" ? "" : ` Schon angelegt: ${existing}.`),
       nextTermNoneChosen: "Bitte mindestens ein Fach ankreuzen.",
+      nextTermNotes: "Notizen kopieren",
+      nextTermNotesDescription: "Kopiert die Notizen der Klasse ins neue Schuljahr, mit einem Hinweis auf ihre Herkunft. Bei „Nein“ bleiben sie im alten Schuljahr.",
+      nextTermNotesCopied: (count: number) => `${count} ${count === 1 ? "Notiz" : "Notizen"} ins neue Schuljahr kopiert.`,
       nextTermPrevious: "Endnoten als Vorhalbjahr übernehmen",
       nextTermPreviousDescription: "Für die übernommenen Fächer: der Vorschlag und deine eigene Endnote. Neue Fächer haben kein Vorhalbjahr.",
       nextTermCreate: "Halbjahr anlegen",

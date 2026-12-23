@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addDay,
+  carriedPath,
   carryOver,
   dayHeading,
   findDays,
@@ -203,5 +204,16 @@ describe("weekday", () => {
   it("is short and without a dot", () => {
     expect(weekdayOf("2026-12-23", "de-DE")).toBe("Mi");
     expect(weekdayOf("2026-12-23", "en-US")).toBe("Wed");
+  });
+});
+
+describe("carried path", () => {
+  it("moves a note of the class folder into the next year, with its subfolder", () => {
+    expect(carriedPath("N/2026-27/AX23/Schüler/GV390.md", "N", "2026-27", "2027-28", "AX23")).toBe("N/2027-28/AX23/Schüler/GV390.md");
+    expect(carriedPath("N/2026-27/AX23/Allgemein.md", "N/", "2026-27", "2027-28", "AX23")).toBe("N/2027-28/AX23/Allgemein.md");
+  });
+  it("leaves other classes and years alone", () => {
+    expect(carriedPath("N/2026-27/AX24/Allgemein.md", "N", "2026-27", "2027-28", "AX23")).toBeNull();
+    expect(carriedPath("N/2025-26/AX23/Allgemein.md", "N", "2026-27", "2027-28", "AX23")).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
 /** Notes in the vault: open (and create) a note for today, read the last dates, and clear an entry that stayed empty. */
 import { MarkdownView, TFile, TFolder, type App, type WorkspaceLeaf } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { addDay, headFor, importedText, lastEntryDate, removeEmptyDay, weekdayOf } from "./notes.js";
+import { addDay, carriedPath, carryOver, headFor, importedText, lastEntryDate, removeEmptyDay, weekdayOf } from "./notes.js";
 import type { NoteListing } from "./notes-targets.js";
 import { today } from "./view-helpers.js";
 
@@ -60,6 +60,26 @@ export class NotesService {
     const file = this.app.vault.getFileByPath(path) ?? (await this.createFile(path, headFor(listing.target)));
     const weekday = weekdayOf(item.date, messages.format.locale);
     await this.app.vault.process(file, (text) => importedText(text, { date: item.date, weekday, intro: item.intro, note: item.note }));
+  }
+
+  /** Copies the notes of a class into the next school year; files that exist there are left alone. Returns how many were copied. */
+  async copyYear(root: string, className: string, fromYear: string, toYear: string, originLine: string): Promise<number> {
+    const folder = this.app.vault.getFolderByPath(`${root.replace(/\/+$/, "")}/${fromYear}/${className}`);
+    if (!folder) return 0;
+    let copied = 0;
+    const walk = async (parent: TFolder): Promise<void> => {
+      for (const child of parent.children) {
+        if (child instanceof TFolder) await walk(child);
+        else if (child instanceof TFile && child.extension === "md") {
+          const target = carriedPath(child.path, root, fromYear, toYear, className);
+          if (target === null || this.app.vault.getFileByPath(target)) continue;
+          await this.createFile(target, carryOver(await this.app.vault.read(child), fromYear, toYear, originLine));
+          copied++;
+        }
+      }
+    };
+    await walk(folder);
+    return copied;
   }
 
   /** Opens a note as it is, without adding anything. */

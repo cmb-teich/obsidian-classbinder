@@ -17,6 +17,8 @@ import { nextTerm, termsOf } from "./grade-book.js";
 import { areaOfPage, areasFor, firstPageOf, pageWhenAvailable, parentPage, type AdminArea, type AdminPage } from "./admin-areas.js";
 import { actionButton, backBar, group, navRow, pageHead, styleButton } from "./admin-rows.js";
 import type { SettingsPanels } from "./settings-panels.js";
+import { schoolYearOf } from "./notes.js";
+import { NotesService } from "./notes-service.js";
 import { classPaths, coursePaths, REGISTER_PATH, SUBJECTS_PATH, type AdminClass, type StoreData } from "./store.js";
 
 const text = messages.plugin;
@@ -49,6 +51,8 @@ export interface AdminContext {
   people: ReadonlyMap<string, Person>;
   showNames: boolean;
   keyFile: string;
+  /** The folder of the notes (a setting of the plugin). */
+  notesFolder: string;
   term: string;
   today: string;
   state: AdminState;
@@ -622,6 +626,9 @@ function subjectsForNextTerm(ctx: AdminContext, c: AdminClass, term: string): vo
   if (carriesPreviousGrades(term)) {
     fields.push({ key: "previous", label: admin.nextTermPrevious, description: admin.nextTermPreviousDescription, kind: "select", value: "yes", options: [["yes", admin.yes], ["no", admin.no]] });
   }
+  // Across school years the notes may come along; by default they stay with the old year.
+  const newYear = target !== null && schoolYearOf(target) !== schoolYearOf(term);
+  if (newYear) fields.push({ key: "notes", label: admin.nextTermNotes, description: admin.nextTermNotesDescription, kind: "select", value: "no", options: [["no", admin.no], ["yes", admin.yes]] });
   const title = `${admin.nextTermTitle(c.name)} · ${target ? text.term(target) : "–"}`;
   new FormModal(ctx.app, title, fields, admin.nextTermCreate, async (v) => {
     try {
@@ -639,7 +646,13 @@ function subjectsForNextTerm(ctx: AdminContext, c: AdminClass, term: string): vo
       }
       const created = transfer.created.map((x) => x.to.subject).join(", ");
       const shown = text.term(transfer.created[0]!.to.term);
+      const copyNotes = newYear && v.notes === "yes";
       await ctx.write(changes, withGrades ? admin.nextTermCreatedWithGrades(created, shown) : admin.nextTermCreated(created, shown));
+      if (copyNotes) {
+        const [from, to] = [schoolYearOf(term), schoolYearOf(target!)];
+        const copied = await new NotesService(ctx.app).copyYear(ctx.notesFolder, c.name, from, to, messages.plugin.noteFiles.carriedFrom(from));
+        new Notice(admin.nextTermNotesCopied(copied));
+      }
       return null;
     } catch (error) {
       if (error instanceof AdminError) return error.message;

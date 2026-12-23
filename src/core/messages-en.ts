@@ -195,6 +195,9 @@ export const en: Messages = {
         `The subjects from ${from} are preselected and keep their own weighting. Untick what ends, tick new subjects. If a subject is missing, add it under "Subjects" first.` +
         (existing === "" ? "" : ` Already created: ${existing}.`),
       nextTermNoneChosen: "Please tick at least one subject.",
+      nextTermNotes: "Copy notes",
+      nextTermNotesDescription: "Copies the notes of the class into the new school year, with a line about where they come from. With \"No\" they stay in the old school year.",
+      nextTermNotesCopied: (count: number) => `${count} ${count === 1 ? "note" : "notes"} copied to the new school year.`,
       nextTermPrevious: "Carry final grades over as previous term",
       nextTermPreviousDescription: "For the subjects carried over: the suggestion and your own final grade. New subjects have no previous term.",
       nextTermCreate: "Create term",

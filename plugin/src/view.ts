@@ -617,6 +617,7 @@ export class GradesView extends ItemView {
       people: this.people,
       showNames: this.plugin.settings.showNames,
       keyFile: this.plugin.settings.keyFile,
+      notesFolder: this.plugin.settings.notesFolder,
       // Without any course yet the admin offers the term of today (first start).
       term: this.data?.course.term ?? (currentTerm(termsOf(store.courses), today()) || termOfDate(today())),
       today: today(),
