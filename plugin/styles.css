@@ -1503,3 +1503,81 @@ body.theme-dark {
   font-weight: var(--font-normal);
   color: var(--text-muted);
 }
+
+/* Tab bar of the whole plugin, and the areas of the administration below it */
+.classbinder-tabs,
+.classbinder-subtabs {
+  display: flex;
+  gap: var(--size-4-1);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.classbinder-view .classbinder-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  height: auto;
+  padding: var(--size-4-2) var(--size-4-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.classbinder-view .classbinder-tab:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.classbinder-view .classbinder-tab[aria-selected="true"] {
+  border-bottom-color: var(--interactive-accent);
+  color: var(--text-normal);
+}
+
+.classbinder-view .classbinder-tab:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--background-modifier-border-focus);
+}
+
+.classbinder-tab.is-at-end {
+  margin-left: auto;
+}
+
+.classbinder-tab-icon {
+  display: inline-flex;
+}
+
+.classbinder-tab-icon svg {
+  width: var(--icon-s);
+  height: var(--icon-s);
+}
+
+.classbinder-subtabs .classbinder-tab {
+  font-size: var(--font-ui-small);
+}
+
+/* Narrow panes: icons only; the name stays as tooltip and accessible name. */
+@container (max-width: 640px) {
+  .classbinder-tab-label {
+    display: none;
+  }
+}
+
+.classbinder-admin.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.classbinder-admin-hint-line {
+  margin: 0;
+}
+
+.classbinder-admin-main > h4 {
+  margin: 0 0 var(--size-4-2);
+}
+
+.classbinder-about-links {
+  margin: 0 0 var(--size-4-3);
+  padding-left: var(--size-4-5);
+}

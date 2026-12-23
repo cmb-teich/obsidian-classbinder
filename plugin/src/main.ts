@@ -4,6 +4,7 @@ import { messages, pickLanguage, useLanguage } from "../../src/core/index.js";
 import { desktopFiles, routedFiles, type FileAccess } from "./file-access.js";
 import { DEFAULT_SETTINGS, ClassbinderSettingTab, migrateSettings, settingsNeedSaving, type PluginSettings } from "./settings.js";
 import { CONVERSATION_VIEW, ConversationView } from "./conversation-view.js";
+import type { AdminPage } from "./admin-areas.js";
 import { GradesView, VIEW_TYPE } from "./view.js";
 
 // No code generation at runtime: Obsidian's review forbids eval and new Function.
@@ -31,7 +32,7 @@ export default class ClassbinderPlugin extends Plugin {
     this.addCommand({ id: "add-assessment", name: text.commands.addAssessment, callback: () => void this.withView((v) => v.startAssessment()) });
     this.addCommand({ id: "toggle-names", name: text.commands.toggleNames, callback: () => void this.withView((v) => v.toggleNames()) });
     this.addCommand({ id: "export-data-sheets", name: text.commands.exportDataSheets, callback: () => void this.withView((v) => v.exportDataSheets(null)) });
-    this.addCommand({ id: "open-admin", name: text.commands.admin, callback: () => void this.withView((v) => v.startAdmin()) });
+    this.addCommand({ id: "open-admin", name: text.commands.admin, callback: () => void this.openAdmin() });
     this.addCommand({ id: "reload", name: text.commands.reload, callback: () => void this.withView((v) => v.reload(true)) });
     this.addSettingTab(new ClassbinderSettingTab(this.app, this));
   }
@@ -80,6 +81,11 @@ export default class ClassbinderPlugin extends Plugin {
     }
     await workspace.revealLeaf(leaf);
     return leaf.view as GradesView;
+  }
+
+  /** Opens the administration of the grades view, on a page if given. */
+  async openAdmin(page?: AdminPage): Promise<void> {
+    await this.withView((v) => void v.startAdmin(page));
   }
 
   private async withView(action: (view: GradesView) => void): Promise<void> {

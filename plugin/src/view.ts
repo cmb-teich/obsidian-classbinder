@@ -1,4 +1,4 @@
-import { ItemView, Menu, Notice, Platform, setIcon, setTooltip, type WorkspaceLeaf } from "obsidian";
+import { getIconIds, ItemView, Menu, Notice, Platform, setIcon, setTooltip, type WorkspaceLeaf } from "obsidian";
 import {
   explainStudent,
   Fraction,
@@ -20,6 +20,9 @@ import {
 import { asDate, ISO_DATE, isTyping, json, markText, shortDate, shownDate, today } from "./view-helpers.js";
 import { exportDataSheets, previewSheet, printParticipationList, type ExportHost } from "./view-export.js";
 import { renderAdmin, type AdminState, type FileChange } from "./admin-view.js";
+import type { AdminPage } from "./admin-areas.js";
+import { SettingsPanels } from "./settings-panels.js";
+import { renderTabs } from "./tabs.js";
 import { dailySnapshot } from "./backup.js";
 import { entryShort, type DataSheet } from "./data-sheet.js";
 import { conversationData, type ConversationData } from "./conversation.js";
@@ -70,6 +73,9 @@ const PANEL_ID = "classbinder-panel";
 const SET_APART = "is-set-apart";
 
 const text = messages.plugin;
+
+/** The grades tab icon: Lucide's file-badge where Obsidian has it, else the plugin's own graduation cap. */
+const gradesIcon = () => (getIconIds().includes("lucide-file-badge") ? "file-badge" : "graduation-cap");
 const GRADES = [1, 2, 3, 4, 5, 6] as const;
 const HUNDRED = Fraction.of(100);
 const MAX_REASON = 200;
@@ -167,7 +173,13 @@ export class GradesView extends ItemView {
       if (!(error instanceof StoreError)) throw error;
       this.error = error.message;
     }
-    this.render();
+    // A field of the settings keeps its focus while its value is saved and loaded; the page is drawn again when the field is left.
+    if (!this.isEditingSettings()) this.render();
+  }
+
+  private isEditingSettings(): boolean {
+    const active = document.activeElement;
+    return this.mode.kind === "admin" && active instanceof HTMLElement && this.contentEl.contains(active) && ["INPUT", "TEXTAREA"].includes(active.tagName) && active.closest(".classbinder-settings-panel") !== null;
   }
 
   /** The daily snapshot of the store; a failure is reported but does not stop the view. */
@@ -303,10 +315,13 @@ export class GradesView extends ItemView {
     this.render();
   }
 
-  async startAdmin(): Promise<void> {
-    if (!this.store) return void new Notice(text.noCourses);
-    this.adminClasses = await loadClasses(this.plugin.files, this.store.root, this.store.courses);
-    this.adminState.className ??= this.data?.course.className ?? null;
+  /** Opens the administration, on a page if given; without a data store only its settings pages work. */
+  async startAdmin(page?: AdminPage): Promise<void> {
+    if (page) this.adminState.page = page;
+    if (this.store) {
+      this.adminClasses = await loadClasses(this.plugin.files, this.store.root, this.store.courses);
+      this.adminState.className ??= this.data?.course.className ?? null;
+    }
     this.mode = { kind: "admin" };
     this.status = null;
     this.render();
@@ -402,12 +417,12 @@ export class GradesView extends ItemView {
   private renderPage(): void {
     const root = this.contentEl;
     root.empty();
+    // Grading a lesson and entering an assessment are focused tasks of their own; they bring their own bar.
+    const isTask = this.mode.kind === "lesson" || this.mode.kind === "assessment";
+    if (!isTask) this.renderTabBar(root);
+    if (this.mode.kind === "admin") return this.renderAdminSection(root);
     if (this.error !== null) return this.renderError(root, this.error);
     if (this.setupState !== null && this.setupState !== "store") return this.renderSetup(root, this.setupState);
-    if (this.mode.kind === "admin" && this.store) {
-      this.renderAdminSection(root);
-      return;
-    }
     const table = this.table();
     if (this.store && !this.data) return this.renderNoCourses(root);
     if (!this.store || !this.data || !table) return this.renderMessage(root, text.noCourses);
@@ -422,27 +437,55 @@ export class GradesView extends ItemView {
     this.renderStatus(root);
   }
 
+  /** One bar for the whole plugin: the grades, and the administration at the end. */
+  private renderTabBar(root: HTMLElement): void {
+    const isAdmin = this.mode.kind === "admin";
+    renderTabs(root, {
+      label: text.tabs.label,
+      cls: "classbinder-tabs",
+      tabs: [
+        { id: "grades", label: text.tabs.grades, icon: gradesIcon() },
+        { id: "admin", label: text.tabs.admin, icon: "settings", atEnd: true },
+      ],
+      active: isAdmin ? "admin" : "grades",
+      onSelect: (id) => {
+        if (id === "admin" && !isAdmin) void this.startAdmin();
+        else if (id === "grades" && isAdmin) this.leaveMode();
+      },
+    });
+  }
+
   // ── Evaluation ─────────────────────────────────────────────────────────────
 
   private renderAdminSection(root: HTMLElement): void {
-    renderAdmin(root, {
+    const shell = {
+      state: this.adminState,
+      panels: new SettingsPanels(this.app, this.plugin, () => this.render()),
+      version: this.plugin.manifest.version,
+      rerender: () => this.render(),
+    };
+    const store = this.store;
+    if (!store) {
+      renderAdmin(root, shell, null);
+      return this.renderStatus(root);
+    }
+    renderAdmin(root, shell, {
       app: this.app,
-      store: this.store!,
+      store,
       classes: this.adminClasses,
       names: this.names,
       people: this.people,
       showNames: this.plugin.settings.showNames,
       keyFile: this.plugin.settings.keyFile,
       // Without any course yet the admin offers the term of today (first start).
-      term: this.data?.course.term ?? (currentTerm(termsOf(this.store!.courses), today()) || termOfDate(today())),
+      term: this.data?.course.term ?? (currentTerm(termsOf(store.courses), today()) || termOfDate(today())),
       today: today(),
       state: this.adminState,
       shownDate: (iso) => asDate(iso).toLocaleDateString(messages.format.locale, { day: "2-digit", month: "2-digit", year: "numeric" }),
       write: (changes, status) => this.write(changes, status),
-      courseResult: async (courseId) => (await loadCourse(this.plugin.files, this.store!, courseId)).result,
+      courseResult: async (courseId) => (await loadCourse(this.plugin.files, store, courseId)).result,
       files: this.plugin.files,
       rerender: () => this.render(),
-      leave: () => this.leaveMode(),
       button: (parent, options) => this.button(parent, options),
     });
     this.renderStatus(root);
@@ -521,7 +564,7 @@ export class GradesView extends ItemView {
     }
     const buttons = box.createDiv({ cls: "classbinder-buttons" });
     if (state === "none") this.button(buttons, { label: text.setup.create, icon: "folder-plus", cta: true, onClick: () => void this.createStore() });
-    this.button(buttons, { label: text.setup.otherFolder, icon: "settings", onClick: () => this.openSettings() });
+    this.button(buttons, { label: text.setup.otherFolder, icon: "settings", onClick: () => void this.startAdmin("data") });
     box.createEl("p", { cls: "classbinder-muted", text: text.disclaimer });
   }
 
@@ -540,12 +583,6 @@ export class GradesView extends ItemView {
     box.createEl("p", { text: text.noCourses });
     this.button(box, { label: text.admin.open, icon: "users", cta: true, onClick: () => void this.startAdmin() });
     this.renderStatus(root);
-  }
-
-  private openSettings(): void {
-    const setting = (this.app as unknown as { setting?: { open(): void; openTabById(id: string): void } }).setting;
-    setting?.open();
-    setting?.openTabById(this.plugin.manifest.id);
   }
 
   private renderMessage(root: HTMLElement, message: string): void {
@@ -683,7 +720,6 @@ export class GradesView extends ItemView {
           menu.addItem((i) => i.setTitle(showNames ? text.hideNames : text.showNames).setIcon(showNames ? "eye-off" : "eye").setDisabled(!hasNames).onClick(() => this.toggleNames()));
           menu.addSeparator();
         }
-        menu.addItem((i) => i.setTitle(text.admin.open).setIcon("users").onClick(() => void this.startAdmin()));
         menu.addItem((i) => i.setTitle(text.pdf.menuCourse).setIcon("file-down").onClick(() => this.exportDataSheets(null)));
         menu.addItem((i) => i.setTitle(text.participationList.menu).setIcon("printer").onClick(() => this.printParticipationList()));
         if (table.previousTerm && !this.isReadOnly) {
@@ -709,7 +745,7 @@ export class GradesView extends ItemView {
             : i.setTitle(text.closeTerm(text.term(term))).setIcon("lock").onClick(() => void this.setTermClosed(term, true)),
         );
         menu.addItem((i) =>
-          i.setTitle(text.openSettings).setIcon("settings").onClick(() => this.openSettings()),
+          i.setTitle(text.openSettings).setIcon("settings").onClick(() => void this.startAdmin("print")),
         );
         menu.showAtMouseEvent(event);
       },

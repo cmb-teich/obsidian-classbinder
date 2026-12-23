@@ -165,6 +165,7 @@ const de = {
   /** Texts of the Obsidian plugin: sentence case, short, verbs on buttons. */
   plugin: {
     viewTitle: "Noten",
+    tabs: { label: "Classbinder", grades: "Noten", admin: "Verwaltung" },
     ribbon: "Noten öffnen",
     commands: {
       exportDataSheets: "Benotungen der Klasse als PDF",
@@ -353,6 +354,18 @@ const de = {
       moved: (label: string, name: string) => `${label} ist jetzt in ${name}.`,
       noOtherClass: "Es gibt keine andere aktive Klasse.",
       generalHeading: "Für alle Klassen",
+      areasLabel: "Bereiche der Verwaltung",
+      areas: { classes: "Klassen", grades: "Fächer und Noten", print: "Drucken und PDF", data: "Daten und Sicherung", about: "Über" },
+      dataPage: "Speicherort",
+      displayPage: "Anzeige",
+      printPage: "Drucken und PDF",
+      aboutPage: "Über Classbinder",
+      aboutVersion: (version: string) => `Version ${version}`,
+      aboutManual: "Handbuch (Deutsch)",
+      aboutPrivacy: "Datenschutz",
+      aboutIssues: "Fehler melden oder Vorschlag machen",
+      aboutLicense: "Classbinder ist freie Software unter der MIT-Lizenz.",
+      setupHint: "Ohne Datenablage stehen hier nur die Einstellungen. Lege die Datenablage in der Ansicht „Noten“ an.",
       subjectsPage: "Fächer",
       backupsPage: "Sicherungen",
       backupsDescription:
@@ -926,6 +939,8 @@ const de = {
         `Nur ${named} von ${all} Kürzeln der Datenablage ${named === 1 ? "hat" : "haben"} hier einen Namen. Passt die Datei zu dieser Datenablage?`,
       keyFileNone: (all: number) => `Kein Kürzel der Datenablage (${all}) steht in dieser Datei. Bitte die Schlüsseldatei zu dieser Datenablage wählen.`,
       disclaimerTitle: "Verantwortung für die Noten",
+      moved: "Alle Einstellungen findest du in der Verwaltung von Classbinder: Klassen, Fächer und Noten, Drucken und PDF, Daten und Sicherung.",
+      openAdmin: "Verwaltung öffnen",
       gradeColors: "Endnoten mit Farbpunkt",
       gradeColorsDescription:
         "Setzt in der Spalte Endnote einen farbigen Punkt vor die Note, wie bei einer Ampel. „Nur Auffälliges“: 4 orange, 5 und 6 rot. „Ganze Skala“: dazu 1 und 2 grün, 3 gelb. Punkte zählen wie die Note, für die sie stehen. Sind die Namen ausgeblendet (Beamer), bleibt die Tabelle ohne Farbpunkte.",

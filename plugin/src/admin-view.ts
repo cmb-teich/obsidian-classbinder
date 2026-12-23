@@ -14,11 +14,17 @@ import { ImportModal } from "./import-modal.js";
 import { formatKeyFile, sortName, type Person } from "./key-file.js";
 import { applyImport, isEmail } from "./untis-import.js";
 import { nextTerm, termsOf } from "./grade-book.js";
+import { areaOfPage, areasFor, firstPageOf, pagesOf, pageWhenAvailable, type AdminArea, type AdminPage } from "./admin-areas.js";
+import { renderTabs } from "./tabs.js";
+import type { SettingsPanels } from "./settings-panels.js";
 import { classPaths, coursePaths, REGISTER_PATH, SUBJECTS_PATH, type AdminClass, type StoreData } from "./store.js";
 
 const text = messages.plugin;
 const admin = messages.plugin.admin;
 const TRACK_CHOICES = ["A", "A-AV", "B", "C", "D-EF", "D-Q"] as const;
+const MANUAL_URL = "https://github.com/cmb-teich/obsidian-classbinder/blob/main/docs/handbuch/README.md";
+const PRIVACY_URL = "https://github.com/cmb-teich/obsidian-classbinder/blob/main/docs/datenschutz.md";
+const ISSUES_URL = "https://github.com/cmb-teich/obsidian-classbinder/issues/new/choose";
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 
 /** content null removes the file (undo writes it back). */
@@ -28,8 +34,8 @@ export interface FileChange {
 }
 
 export interface AdminState {
-  /** A class, or one of the pages for all classes. */
-  page: "class" | "subjects" | "weights" | "keys" | "backups";
+  /** A class, or one of the pages of the other areas. */
+  page: AdminPage;
   className: string | null;
   tab: "students" | "subjects";
 }
@@ -53,7 +59,6 @@ export interface AdminContext {
   /** For moving the files of a removed subject and for the backups. */
   files: FileAccess;
   rerender: () => void;
-  leave: () => void;
   button: (
     parent: HTMLElement,
     options: { label: string; icon?: string; cta?: boolean; iconOnly?: boolean; pressed?: boolean; tooltip?: string; onClick: (event: MouseEvent) => void },
@@ -62,25 +67,112 @@ export interface AdminContext {
 
 const trackOptions = TRACK_CHOICES.map((t) => [t, admin.tracks[t]] as const);
 
-export function renderAdmin(root: HTMLElement, ctx: AdminContext): void {
-  const bar = root.createDiv({ cls: "classbinder-toolbar" });
-  bar.createEl("h3", { cls: "classbinder-mode-title", text: admin.title });
-  const actions = bar.createDiv({ cls: "classbinder-actions" });
-  ctx.button(actions, { label: `${text.back} (Esc)`, icon: "table", cta: true, onClick: () => ctx.leave() });
+/** What every page of the administration needs, also without a data store. */
+export interface AdminShell {
+  state: AdminState;
+  panels: SettingsPanels;
+  version: string;
+  rerender: () => void;
+}
+
+const PAGE_LABELS: Record<Exclude<AdminPage, "class">, { label: string; icon: string }> = {
+  subjects: { label: admin.subjectsPage, icon: "book-open" },
+  weights: { label: admin.weightsPage, icon: "scale" },
+  keys: { label: admin.keysPage, icon: "percent" },
+  display: { label: admin.displayPage, icon: "circle-dot" },
+  data: { label: admin.dataPage, icon: "folder" },
+  backups: { label: admin.backupsPage, icon: "history" },
+  print: { label: admin.printPage, icon: "printer" },
+  about: { label: admin.aboutPage, icon: "info" },
+};
+
+const AREA_ICONS: Record<AdminArea, string> = { classes: "users", grades: "book-open", print: "printer", data: "database", about: "info" };
+
+/** The administration: areas along the top, the pages of an area in a list on the left. ctx is null without a data store. */
+export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminContext | null): void {
+  const { state } = shell;
+  state.page = pageWhenAvailable(state.page, ctx !== null);
+  const area = areaOfPage(state.page);
+  const areas = areasFor(ctx !== null);
+  renderTabs(root, {
+    label: admin.areasLabel,
+    cls: "classbinder-subtabs",
+    tabs: areas.map((a) => ({ id: a, label: admin.areas[a], icon: AREA_ICONS[a] })),
+    active: area,
+    onSelect: (next) => {
+      if (next === area) return;
+      state.page = firstPageOf(next);
+      shell.rerender();
+    },
+  });
+  if (!ctx) root.createEl("p", { cls: "classbinder-muted classbinder-admin-hint-line", text: admin.setupHint });
 
   const body = root.createDiv({ cls: "classbinder-admin" });
-  const selected = ctx.classes.find((c) => c.name === ctx.state.className) ?? ctx.classes.find((c) => !c.info?.isArchived) ?? ctx.classes[0];
-  renderClassList(body, ctx, ctx.state.page === "class" ? (selected?.name ?? null) : null);
+  const selected = ctx ? (ctx.classes.find((c) => c.name === state.className) ?? ctx.classes.find((c) => !c.info?.isArchived) ?? ctx.classes[0]) : undefined;
+  const hasList = area === "classes" || pagesOf(area).length > 0;
+  if (!hasList) body.addClass("is-single");
+  if (ctx && area === "classes") renderClassList(body, ctx, state.page === "class" ? (selected?.name ?? null) : null);
+  else if (pagesOf(area).length > 0) renderPageList(body, shell, area);
   const main = body.createDiv({ cls: "classbinder-admin-main" });
-  if (ctx.state.page === "subjects") return renderCatalog(main, ctx);
-  if (ctx.state.page === "weights") return renderWeights(main, ctx);
-  if (ctx.state.page === "keys") return renderKeys(main, ctx);
-  if (ctx.state.page === "backups") return void renderBackups(main, ctx);
-  if (!selected) {
-    main.createEl("p", { cls: "classbinder-muted", text: admin.noClasses });
-    return;
+  switch (state.page) {
+    case "subjects":
+      return renderCatalog(main, ctx!);
+    case "weights":
+      return renderWeights(main, ctx!);
+    case "keys":
+      return renderKeys(main, ctx!);
+    case "backups":
+      return void renderBackups(main, ctx!);
+    case "display":
+      return renderPanel(main, PAGE_LABELS.display.label, (el) => shell.panels.display(el));
+    case "data":
+      return renderPanel(main, PAGE_LABELS.data.label, (el) => shell.panels.storage(el));
+    case "print":
+      return renderPanel(main, PAGE_LABELS.print.label, (el) => shell.panels.printing(el));
+    case "about":
+      return renderAbout(main, shell);
+    default:
+      if (!selected) {
+        main.createEl("p", { cls: "classbinder-muted", text: admin.noClasses });
+        return;
+      }
+      renderClass(main, ctx!, selected);
   }
-  renderClass(main, ctx, selected);
+}
+
+function renderPanel(main: HTMLElement, title: string, fill: (el: HTMLElement) => void): void {
+  main.createEl("h4", { text: title });
+  fill(main.createDiv({ cls: "classbinder-settings-panel" }));
+}
+
+function renderAbout(main: HTMLElement, shell: AdminShell): void {
+  main.createEl("h4", { text: admin.aboutPage });
+  main.createEl("p", { text: admin.aboutVersion(shell.version) });
+  main.createEl("p", { cls: "classbinder-muted", text: admin.aboutLicense });
+  const list = main.createEl("ul", { cls: "classbinder-about-links" });
+  for (const [label, href] of [
+    [admin.aboutManual, MANUAL_URL],
+    [admin.aboutPrivacy, PRIVACY_URL],
+    [admin.aboutIssues, ISSUES_URL],
+  ] as const) list.createEl("li").createEl("a", { text: label, href });
+  shell.panels.about(main.createDiv({ cls: "classbinder-settings-panel" }));
+}
+
+/** The pages of an area in the side list. */
+function renderPageList(parent: HTMLElement, shell: AdminShell, area: AdminArea): void {
+  const nav = parent.createEl("nav", { cls: "classbinder-admin-nav", attr: { "aria-label": admin.areas[area] } });
+  const list = nav.createEl("ul");
+  for (const page of pagesOf(area)) {
+    if (page === "class") continue;
+    const { label, icon } = PAGE_LABELS[page];
+    const b = list.createEl("li").createEl("button", { cls: "classbinder-admin-class classbinder-admin-page", attr: { type: "button", "aria-current": String(shell.state.page === page) } });
+    setIcon(b.createSpan({ cls: "classbinder-admin-page-icon" }), icon);
+    b.createSpan({ text: label });
+    b.addEventListener("click", () => {
+      shell.state.page = page;
+      shell.rerender();
+    });
+  }
 }
 
 // ── Classes ────────────────────────────────────────────────────────────────
@@ -110,19 +202,6 @@ function renderClassList(parent: HTMLElement, ctx: AdminContext, selected: strin
     list(archived);
   }
   ctx.button(nav, { label: admin.addClass, icon: "plus", onClick: () => addClass(ctx) });
-
-  nav.createEl("h4", { text: admin.generalHeading });
-  const general = nav.createEl("ul");
-  const page = (key: AdminState["page"], label: string, icon: string) => {
-    const b = general.createEl("li").createEl("button", { cls: "classbinder-admin-class classbinder-admin-page", attr: { type: "button", "aria-current": String(ctx.state.page === key) } });
-    setIcon(b.createSpan({ cls: "classbinder-admin-page-icon" }), icon);
-    b.createSpan({ text: label });
-    b.addEventListener("click", () => showPage(ctx, key));
-  };
-  page("subjects", admin.subjectsPage, "book-open");
-  page("weights", admin.weightsPage, "scale");
-  page("keys", admin.keysPage, "percent");
-  page("backups", admin.backupsPage, "history");
 }
 
 function classFields(info: ClassInfo | null): FormField[] {
@@ -533,7 +612,7 @@ function subjectsForNextTerm(ctx: AdminContext, c: AdminClass, term: string): vo
 
 // ── Subject list (for all classes) ─────────────────────────────────────────
 
-function showPage(ctx: AdminContext, page: AdminState["page"]): void {
+function showPage(ctx: AdminContext, page: AdminPage): void {
   ctx.state.page = page;
   ctx.rerender();
 }

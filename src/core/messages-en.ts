@@ -149,6 +149,7 @@ export const en: Messages = {
   },
   plugin: {
     viewTitle: "Grades",
+    tabs: { label: "Classbinder", grades: "Grades", admin: "Administration" },
     ribbon: "Open grades",
     commands: {
       exportDataSheets: "Grade sheets of the class as PDF",
@@ -337,6 +338,18 @@ export const en: Messages = {
       moved: (label: string, name: string) => `${label} is now in ${name}.`,
       noOtherClass: "There is no other active class.",
       generalHeading: "For all classes",
+      areasLabel: "Administration areas",
+      areas: { classes: "Classes", grades: "Subjects and grades", print: "Printing and PDF", data: "Data and backup", about: "About" },
+      dataPage: "Storage",
+      displayPage: "Display",
+      printPage: "Printing and PDF",
+      aboutPage: "About Classbinder",
+      aboutVersion: (version: string) => `Version ${version}`,
+      aboutManual: "User manual (German)",
+      aboutPrivacy: "Privacy",
+      aboutIssues: "Report a problem or suggest something",
+      aboutLicense: "Classbinder is free software under the MIT licence.",
+      setupHint: "Without a data store only the settings are here. Create the data store in the “Grades” view.",
       subjectsPage: "Subjects",
       backupsPage: "Backups",
       backupsDescription:
@@ -898,6 +911,8 @@ export const en: Messages = {
         `Only ${named} of ${all} codes of the data store ${named === 1 ? "has" : "have"} a name here. Does the file belong to this data store?`,
       keyFileNone: (all: number) => `No code of the data store (${all}) is in this file. Please choose the key file of this data store.`,
       disclaimerTitle: "Responsibility for grades",
+      moved: "You find all settings in the administration of Classbinder: classes, subjects and grades, printing and PDF, data and backup.",
+      openAdmin: "Open administration",
       gradeColors: "Colour dot for final grades",
       gradeColorsDescription:
         "Puts a coloured dot before the final grade, like a traffic light. \"Notable only\": 4 orange, 5 and 6 red. \"Full scale\": also 1 and 2 green, 3 yellow. Points count like the grade they stand for. While names are hidden (projector), the table has no colour dots.",
