@@ -52,7 +52,7 @@ Nein. Die Endnote ist ein Vorschlag. Du kannst sie jederzeit selbst festlegen; d
 Ja, unter **Verwaltung › Gewichtung** für alle Fächer oder in der Klasse für ein einzelnes Fach (Seite 3). Die Noten bleiben erhalten.
 
 **Wo liegen meine Daten?**
-Im Ordner der Datenablage in deinem Vault, standardmäßig „Classbinder“. Es sind einfache Textdateien; du brauchst sie nicht zu öffnen.
+Im Ordner der Datenablage in deinem Vault, standardmäßig „Classbinder/Daten“. Es sind einfache Textdateien; du brauchst sie nicht zu öffnen.
 
 **Ich habe einen Fehler gefunden oder eine Idee.**
 Melde beides gern als [Issue auf GitHub](https://github.com/cmb-teich/obsidian-classbinder/issues/new/choose). Bitte nie echte Namen oder Noten in Meldungen oder Bildschirmfotos.

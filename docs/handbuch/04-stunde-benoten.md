@@ -51,7 +51,7 @@ So druckst du sie:
 1. Wähle oben Klasse und Fach.
 2. Klicke in **Stunde benoten** auf **Liste drucken** oder wähle im Menü ··· der Notentabelle **Mitarbeitsliste drucken …**.
 3. Wähle die **Vorlage**; bei Stunden- und Sammelblatt außerdem, ob **Namen** oder **Kürzel** auf dem Blatt stehen (vorbelegt wie die Ansicht: ausgeblendete Namen heißen Kürzel), und beim Sammelblatt die Zahl der **Stunden** (vorbelegt 12). Bei der Kürzelliste entfällt diese Wahl.
-4. Klicke auf **PDF erstellen**. Das PDF entsteht im Zielordner, z. B. `Benotungen/2026-27/AX23`. Klicke in der Rückmeldung auf **Im Ordner zeigen**, öffne das PDF und drucke es.
+4. Klicke auf **PDF erstellen**. Das PDF entsteht im Zielordner, z. B. `Classbinder/Ausdrucke/2026-27/AX23`. Klicke in der Rückmeldung auf **Im Ordner zeigen**, öffne das PDF und drucke es.
 
 ![Stundenblatt: Klasse, Fach, Halbjahr, leeres Datum, Namen mit Ziffern 1 bis 6, Kästchen E und Spalte Bemerkung](bilder/participation-list.png)
 

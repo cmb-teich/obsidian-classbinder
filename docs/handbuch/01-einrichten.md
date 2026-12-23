@@ -23,14 +23,14 @@ Danach siehst du links in der schmalen Leiste ein Symbol mit Doktorhut: **Noten 
 
 ## Datenablage anlegen
 
-Die Datenablage ist ein Ordner in deinem Vault, in dem Classbinder alle Noten speichert. Er heißt zunächst `Classbinder`.
+Die Datenablage ist ein Ordner in deinem Vault, in dem Classbinder alle Noten speichert. Er heißt zunächst `Classbinder/Daten`: ein Ordner „Classbinder“ im Vault, darin „Daten“. Daneben legt Classbinder später den Ordner „Ausdrucke“ für deine PDFs an, ebenfalls in „Classbinder“. Die Schlüsseldatei mit den Namen liegt bewusst nicht dort, sondern wo du sie hinlegst (siehe unten).
 
 1. Klicke links auf **Noten öffnen**. Die Ansicht **Noten** öffnet sich und meldet „Noch keine Datenablage“.
 2. Klicke auf **Datenablage anlegen**.
 
 ![Ansicht „Noten“ beim ersten Start mit den Knöpfen „Datenablage anlegen“ und „Anderen Ordner wählen“](bilder/setup.png)
 
-Danach öffnet sich die **Verwaltung**. Unten steht „Datenablage in „Classbinder“ angelegt“. Noch gibt es keine Klassen; die legst du im nächsten Kapitel an.
+Danach öffnet sich die **Verwaltung**. Unten steht „Datenablage in „Classbinder/Daten“ angelegt“. Noch gibt es keine Klassen; die legst du im nächsten Kapitel an.
 
 ![Verwaltung direkt nach dem Anlegen: noch keine Klassen, links „Klasse anlegen“ und die Bereiche für alle Klassen](bilder/created.png)
 

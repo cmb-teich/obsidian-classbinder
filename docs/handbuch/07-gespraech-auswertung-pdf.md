@@ -52,7 +52,7 @@ Die Benotung ist ein schlichtes A4-Blatt mit Endnote, Begründung je Bereich, Ve
 
 Im Dialog wählst du unter **Inhalt der Benotung**, was hinein soll: Einzelleistungen, Verlauf der Mitarbeit, Rechenweg, Bemerkungen aus den Stunden und den Kursschnitt. Die Auswahl gilt nur für diesen Export; die Grundeinstellung steht in den Einstellungen des Plugins. Deine Notizen kommen nie ins PDF.
 
-Die PDFs landen im Ordner **Benotungen**, darunter je Schuljahr und Klasse, z. B. `Benotungen/2026-27/AX23`. Den Ordner, deinen Namen unter der Unterschrift, Titel, Schulname und Fußzeile stellst du in den Einstellungen ein.
+Die PDFs landen im Ordner **Classbinder/Ausdrucke**, darunter je Schuljahr und Klasse, z. B. `Classbinder/Ausdrucke/2026-27/AX23`. Den Ordner, deinen Namen unter der Unterschrift, Titel, Schulname und Fußzeile stellst du in den Einstellungen ein.
 
 ## Stolperstellen
 

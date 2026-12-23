@@ -175,10 +175,10 @@ Plugin settings (*Settings → Classbinder*):
 
 | Setting | Default | Description |
 |---|---|---|
-| Data store folder | `Classbinder` | Vault folder with the grade data (`courses.json`, `settings.json`, `classes/`, `courses/`, own grading keys in `grade-keys/`, notes in `notes/`). Suggests folders while typing and checks that the folder is a data store. |
+| Data store folder | `Classbinder/Data` (German interface: `Classbinder/Daten`) | Vault folder with the grade data (`courses.json`, `settings.json`, `classes/`, `courses/`, own grading keys in `grade-keys/`, notes in `notes/`). Suggests folders while typing and checks that the folder is a data store. |
 | Key file | empty | CSV file with ID, last name, first name and e-mail, in the vault or anywhere on the disk (`/…`, `~/…`, desktop only); *Choose …* opens the system file dialog. Reports how many IDs of the data store have a name. Not part of the backups. Empty: only IDs are shown. |
 | Teacher's name | empty | Printed under the signature on every grade sheet. |
-| Folder for grade sheets (PDF) | `Benotungen` | Target folder in or outside the vault; one subfolder per school year and class. |
+| Folder for grade sheets (PDF) | `Classbinder/Printouts` (German: `Classbinder/Ausdrucke`) | Target folder in or outside the vault; one subfolder per school year and class. |
 | Content of the grade sheet (PDF) | single assessments, participation trend, calculation | Default for every export; remarks and course average can be added, each export can change it once. |
 | Language of the grade sheet | interface language | German or English, independent of the interface; grades in words stay German. |
 | Title, school name, footer | empty | Heading (empty: "Benotung"), school name at the top (empty: left out), small text at the end. *Open preview* shows the result. |
