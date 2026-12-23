@@ -1,0 +1,121 @@
+/** Notes in the vault: open (and create) a note for today, read the last dates, and clear an entry that stayed empty. */
+import { MarkdownView, TFile, TFolder, type App, type WorkspaceLeaf } from "obsidian";
+import { messages } from "../../src/core/index.js";
+import { addDay, headFor, lastEntryDate, removeEmptyDay, weekdayOf } from "./notes.js";
+import type { NoteListing } from "./notes-targets.js";
+import { today } from "./view-helpers.js";
+
+/** A day opened by "+" that must disappear again if nothing was written into it. */
+interface Pending {
+  path: string;
+  date: string;
+  /** The file was created for this entry; it goes away with the empty entry. */
+  created: boolean;
+  head: string;
+}
+
+export interface NoteState {
+  exists: boolean;
+  /** Date of the latest entry; null for a file without one. */
+  last: string | null;
+}
+
+export class NotesService {
+  private pending: Pending | null = null;
+
+  constructor(private readonly app: App) {}
+
+  /** Opens the note with today's entry and puts the cursor into it; creates the file at the first entry. */
+  async write(listing: NoteListing): Promise<void> {
+    await this.clearPending(listing.path);
+    const date = today();
+    const weekday = weekdayOf(date, messages.format.locale);
+    const existing = this.app.vault.getFileByPath(listing.path);
+    const head = headFor(listing.target);
+    const file = existing ?? (await this.createFile(listing.path, head));
+    let line = 0;
+    let changed = false;
+    await this.app.vault.process(file, (text) => {
+      const result = addDay(text, date, weekday);
+      line = result.line;
+      changed = result.text !== text;
+      return result.text;
+    });
+    // An entry that was there before is only continued, never cleared.
+    this.pending = changed ? { path: listing.path, date, created: existing === null, head } : null;
+    await this.open(file, line);
+  }
+
+  /** Opens a note as it is, without adding anything. */
+  async show(path: string): Promise<void> {
+    await this.clearPending(path);
+    const file = this.app.vault.getFileByPath(path);
+    if (file) await this.open(file, null);
+  }
+
+  /** For the list: whether the file is there and the date of its last entry. */
+  async state(path: string): Promise<NoteState> {
+    const file = this.app.vault.getFileByPath(path);
+    if (!file) return { exists: false, last: null };
+    return { exists: true, last: lastEntryDate(await this.app.vault.cachedRead(file)) };
+  }
+
+  /** The own notes of a class: the files next to the general note, which are not the general note. */
+  ownTitles(classFolder: string, general: readonly string[]): string[] {
+    const folder = this.app.vault.getFolderByPath(classFolder);
+    if (!folder) return [];
+    return folder.children
+      .filter((child): child is TFile => child instanceof TFile && child.extension === "md")
+      .map((file) => file.basename)
+      .filter((name) => !general.includes(name));
+  }
+
+  /** Removes the entry opened last when it is still empty and its file is not the one being looked at; files made for it go too. */
+  async clearPending(except?: string): Promise<void> {
+    const pending = this.pending;
+    if (!pending || pending.path === except) return;
+    this.pending = null;
+    const file = this.app.vault.getFileByPath(pending.path);
+    if (!file) return;
+    const active = this.app.workspace.getActiveFile();
+    if (active?.path === pending.path) {
+      this.pending = pending;
+      return;
+    }
+    let emptied = false;
+    await this.app.vault.process(file, (text) => {
+      const result = removeEmptyDay(text, pending.date);
+      if (result === null) return text;
+      emptied = pending.created && result.trim() === pending.head.trim();
+      return result;
+    });
+    if (emptied) await this.app.fileManager.trashFile(file);
+  }
+
+  private async createFile(path: string, content: string): Promise<TFile> {
+    await this.ensureFolder(path.slice(0, path.lastIndexOf("/")));
+    return this.app.vault.create(path, content);
+  }
+
+  private async ensureFolder(path: string): Promise<void> {
+    if (path === "" || this.app.vault.getAbstractFileByPath(path) instanceof TFolder) return;
+    await this.ensureFolder(path.slice(0, Math.max(0, path.lastIndexOf("/"))));
+    await this.app.vault.createFolder(path);
+  }
+
+  /** In a leaf that shows the note already, else in a new one beside the plugin view. */
+  private async open(file: TFile, line: number | null): Promise<void> {
+    const leaf = this.leafOf(file) ?? this.app.workspace.getLeaf("split", "vertical");
+    await leaf.openFile(file);
+    this.app.workspace.setActiveLeaf(leaf, { focus: true });
+    const view = leaf.view;
+    if (line === null || !(view instanceof MarkdownView)) return;
+    view.editor.focus();
+    view.editor.setCursor({ line, ch: 0 });
+    view.editor.scrollIntoView({ from: { line, ch: 0 }, to: { line, ch: 0 } }, true);
+  }
+
+  private leafOf(file: TFile): WorkspaceLeaf | null {
+    return this.app.workspace.getLeavesOfType("markdown").find((l) => l.view instanceof MarkdownView && l.view.file?.path === file.path) ?? null;
+  }
+}

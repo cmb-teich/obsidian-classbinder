@@ -11,6 +11,7 @@ import {
   removeEmptyDay,
   schoolYearOf,
   type NoteTarget,
+  weekdayOf,
 } from "../../plugin/src/notes.js";
 import { translations } from "../../src/core/index.js";
 
@@ -195,5 +196,12 @@ describe("carrying a note over to the next school year", () => {
     const after = carryOver("## 2026-12-23 Mi\ntext\n", "2026-27", "2027-28", "Übernommen aus 2026-27");
     expect(after.startsWith("Übernommen aus 2026-27")).toBe(true);
     expect(after).toContain("## 2026-12-23 Mi\ntext");
+  });
+});
+
+describe("weekday", () => {
+  it("is short and without a dot", () => {
+    expect(weekdayOf("2026-12-23", "de-DE")).toBe("Mi");
+    expect(weekdayOf("2026-12-23", "en-US")).toBe("Wed");
   });
 });

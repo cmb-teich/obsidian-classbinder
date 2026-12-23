@@ -206,3 +206,9 @@ export function carryOver(text: string, fromYear: string, toYear: string, origin
   lines.splice(end, 0, originLine, "");
   return lines.join(eol);
 }
+
+/** The short weekday for the heading, without the dot some languages add: "Mi", "Wed". */
+export function weekdayOf(date: string, locale: string): string {
+  const day = new Date(`${date}T12:00:00Z`);
+  return new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(day).replace(/\.$/, "");
+}
