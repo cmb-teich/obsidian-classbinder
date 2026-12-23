@@ -542,6 +542,13 @@ const de = {
       history: (count: number) => `Frühere Notizen (${count})`,
       hidden: "Notizen sind verborgen, solange die Namen ausgeblendet sind.",
     },
+    noteFiles: {
+      general: "Allgemein",
+      subjects: "Fächer",
+      students: "Schüler",
+      importedFrom: (origin: string) => `Aus der Gesprächsnotiz (${origin}):`,
+      carriedFrom: (year: string) => `Übernommen aus ${year}`,
+    },
     conversation: {
       tabTitle: "Gespräch",
       open: "Gesprächsansicht",

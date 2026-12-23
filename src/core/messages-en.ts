@@ -526,6 +526,13 @@ export const en: Messages = {
       history: (count: number) => `Earlier notes (${count})`,
       hidden: "Notes are hidden while names are hidden.",
     },
+    noteFiles: {
+      general: "General",
+      subjects: "Subjects",
+      students: "Students",
+      importedFrom: (origin: string) => `From the conversation note (${origin}):`,
+      carriedFrom: (year: string) => `Carried over from ${year}`,
+    },
     conversation: {
       tabTitle: "Conversation",
       open: "Conversation view",
