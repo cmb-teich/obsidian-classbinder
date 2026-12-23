@@ -1,18 +1,19 @@
 {
   "name": "classbinder",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "license": "MIT",
   "type": "module",
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.core.json && tsc -p tsconfig.plugin.json",
-    "lint": "npm ci --prefix lint --ignore-scripts --no-audit --no-fund && lint/node_modules/.bin/eslint --config lint/eslint.config.mjs plugin manifest.json package.json LICENSE",
-    "build": "tsc -p tsconfig.build.json",
+    "lint": "npm ci --prefix lint --ignore-scripts --no-audit --no-fund && lint/node_modules/.bin/eslint --config lint/eslint.config.mjs plugin src manifest.json package.json LICENSE",
+    "build": "node scripts/build-plugin.mjs",
+    "build:cli": "tsc -p tsconfig.build.json",
     "dummy": "tsx scripts/dummy.ts && tsx scripts/dummy-store.ts",
     "grades": "tsx src/cli/main.ts",
     "demo": "npm run -s dummy && tsx src/cli/main.ts calculate --data fixtures/dummy --course AX23-D",
-    "plugin": "node scripts/build-plugin.mjs",
+    "plugin": "npm run build",
     "test-vault": "node scripts/build-plugin.mjs && tsx scripts/test-vault.ts",
     "coverage": "vitest run --coverage --coverage.include=src/** --coverage.include=plugin/src/** --coverage.reporter=text"
   },

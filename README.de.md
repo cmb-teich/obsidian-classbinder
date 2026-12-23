@@ -125,7 +125,7 @@ Oder baue es aus dem Quellcode:
 git clone https://github.com/cmb-teich/obsidian-classbinder.git
 cd obsidian-classbinder
 npm ci
-npm run plugin
+npm run build
 ```
 
 und kopiere den Inhalt von `dist/plugin/` wie oben in den Plugin-Ordner.
@@ -200,6 +200,7 @@ Die Einstellungen zur Notenberechnung liegen in der Datenablage und werden in de
 
 - **Nur lokal.** Kein Netzzugriff, keine Telemetrie. Alles ist einfaches, versionierbares JSON in einem Ordner des Vaults; das Dateiformat beschreiben [`docs/schema.md`](docs/schema.md) und [`docs/data-storage.md`](docs/data-storage.md).
 - **Dateien außerhalb des Vaults (nur am Computer).** Nur dort, wo du den Pfad selbst einträgst: Die Schlüsseldatei (Namen), der PDF-Ordner und der Ordner einer eigenen Typst-Vorlage dürfen außerhalb des Vaults liegen, weil Namen nicht im synchronisierten Vault stehen sollen und PDFs in einen Schulordner gehören. Sonst wird nichts außerhalb des Vaults gelesen oder geschrieben. Am Handy sind diese Funktionen aus.
+- **Ordner- und Dateivorschläge.** Klickst du in der Verwaltung auf ein Ordner- oder Dateifeld, listet Classbinder die Ordner und Dateien deines Vaults auf, um sie vorzuschlagen. Die Liste gibt es nur im Arbeitsspeicher, solange die Vorschläge offen sind; sie wird nicht gespeichert, ausgewertet oder irgendwohin gesendet.
 - **Externes Programm (optional).** Nur mit eigener Vorlage startet das Plugin auf deinem Computer das Programm [Typst](https://typst.app), um das PDF zu setzen (es ruft `typst compile` mit einer temporären Datendatei auf; das Plugin greift dabei nicht auf das Netz zu). Ohne solche Vorlage wird kein Programm gestartet. Das Plugin hat kein Konto, keine Bezahlfunktion und keine Werbung.
 - **Pseudonyme Kürzel.** Die Notendaten enthalten nur zufällige Kürzel mit Prüfziffer (z. B. `KX482`), nie Namen. Freitexte (Bemerkungen, Notizen) enthalten Namen nur, wenn du sie selbst hineinschreibst. Ein Verzeichnis hält jedes je vergebene Kürzel fest, damit keines wiederverwendet wird.
 - **Eigene Schlüsseldatei.** Namen und E-Mail-Adressen stehen nur in der Schlüsseldatei, die außerhalb des Datenordners liegt. Namen ausblenden zeigt die ganze Ansicht mit Kürzeln.
@@ -217,7 +218,8 @@ Voraussetzungen: Node.js 22.12+ oder 24+, Python 3 (für die unabhängige Gegenr
 | `npm run typecheck` | Strenge Typprüfung von Kern, Kommandozeile und Plugin. |
 | `npm run lint` | Obsidians Lint-Regeln ([`eslint-plugin-obsidianmd`](https://github.com/obsidianmd/eslint-plugin), getrennt unter `lint/` installiert) für den Plugin-Code; Fehler brechen ab, Warnungen werden aufgelistet. |
 | `npm run coverage` | Tests mit Abdeckungsbericht. |
-| `npm run plugin` | Baut das Plugin nach `dist/plugin/`. |
+| `npm run build` | Baut das Plugin: `main.js` im Hauptordner (nicht eingecheckt) und die drei Release-Dateien in `dist/plugin/`. Das Ergebnis ist auf jedem Rechner gleich. |
+| `npm run build:cli` | Übersetzt das Kommandozeilenwerkzeug nach `dist/`. |
 | `npm run test-vault` | Baut das Plugin und richtet `out/test-vault` mit erfundenen Daten ein (`-- --reset` stellt sie wieder her). |
 | `npm run demo` | Berechnet einen Beispielkurs auf der Kommandozeile und schreibt `out/AX23-D/result.md` und `result.json`. |
 | `npm run grades -- --help` | Kommandozeile: `calculate`, `check`, `explain --student <Kürzel>` für einen Datenordner. |

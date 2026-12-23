@@ -33,6 +33,8 @@ export function addPathField(setting: Setting, options: PathFieldOptions): { set
   let field: TextComponent | null = null;
   let reveal: (() => void) | null = null;
   let inputEl: HTMLInputElement | null = null;
+  // Marks the row, so the stylesheet can restyle it in medium panes without the costly :has selector.
+  setting.settingEl.addClass("classbinder-path-setting");
   setting.addText((input) => {
     field = input;
     inputEl = input.inputEl;
@@ -83,7 +85,7 @@ export function addPathField(setting: Setting, options: PathFieldOptions): { set
       button.extraSettingsEl.setAttr("aria-hidden", "true");
     });
   }
-  return { setValue: (value) => field?.setValue(value), inputEl: inputEl! };
+  return { setValue: (value) => void field?.setValue(value), inputEl: inputEl! };
 }
 
 /** The folders of the vault, not the hidden ones. */

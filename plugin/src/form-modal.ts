@@ -60,8 +60,8 @@ export class FormModal extends Modal {
     const current = (key: string) => this.values[key] ?? this.fields.find((f) => f.key === key)?.value ?? "";
     const described: { setting: Setting; describe: (value: (key: string) => string) => string }[] = [];
     const updateVisible = () => {
-      described.forEach((d) => d.setting.setDesc(d.describe(current)));
-      dependent.forEach((d) => d.el.toggleClass("classbinder-hidden", ![d.when.value].flat().includes(current(d.when.key))));
+      for (const d of described) d.setting.setDesc(d.describe(current));
+      for (const d of dependent) d.el.toggleClass("classbinder-hidden", ![d.when.value].flat().includes(current(d.when.key)));
     };
     for (const field of this.fields) {
       const setting = new Setting(contentEl).setName(field.label);

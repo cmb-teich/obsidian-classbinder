@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# Built by npm run build (the release asset is built by the release workflow)
+/main.js
 coverage/
 .DS_Store
 data/

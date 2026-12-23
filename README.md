@@ -125,7 +125,7 @@ Or build it from source:
 git clone https://github.com/cmb-teich/obsidian-classbinder.git
 cd obsidian-classbinder
 npm ci
-npm run plugin
+npm run build
 ```
 
 and copy the contents of `dist/plugin/` into the plugin folder as above.
@@ -200,6 +200,7 @@ Grading settings live in the data store and are edited in the administration:
 
 - **Local only.** No network access, no telemetry. Everything is plain, versionable JSON in a vault folder; a file format description is in [`docs/schema.md`](docs/schema.md) and [`docs/data-storage.md`](docs/data-storage.md).
 - **Files outside the vault (desktop only).** Only where you set a path yourself: the key file (names), the folder for PDFs and the folder of your own Typst template can lie outside the vault, because names should not sit in the synchronised vault and PDFs belong in a school folder. Nothing else outside the vault is read or written. On mobile these functions are off.
+- **Folder and file suggestions.** When you click a folder or file field in the administration, Classbinder lists the folders and files of your vault to suggest them. The list exists only in memory while the suggestions are open; it is not saved, analysed or sent anywhere.
 - **External program (optional).** Only with your own template, the plugin starts the program [Typst](https://typst.app) on your computer to typeset the PDF (it runs `typst compile` on a temporary data file, with no network access of the plugin). Without such a template no program is started. The plugin has no account, no payment and no advertising.
 - **Pseudonymous IDs.** Grade data contains only random student IDs with a check digit (e.g. `KX482`), never names. Free texts (remarks, notes) contain names only if you write them in yourself. A register keeps every ID ever issued so none is reused.
 - **Separate key file.** Names and e-mail addresses are only in the key file, which lies outside the data folder. Hiding names shows IDs throughout the view.
@@ -217,7 +218,8 @@ Requirements: Node.js 22.12+ or 24+, Python 3 (for the independent cross-check, 
 | `npm run typecheck` | Strict type check of core, command line and plugin. |
 | `npm run lint` | Obsidian's lint rules ([`eslint-plugin-obsidianmd`](https://github.com/obsidianmd/eslint-plugin), installed separately under `lint/`) for the plugin code; errors fail, warnings are listed. |
 | `npm run coverage` | Tests with a coverage report. |
-| `npm run plugin` | Builds the plugin into `dist/plugin/`. |
+| `npm run build` | Builds the plugin: `main.js` in the root folder (not committed) and the three release files in `dist/plugin/`. The result is the same on every machine. |
+| `npm run build:cli` | Compiles the command line tool into `dist/`. |
 | `npm run test-vault` | Builds the plugin and sets up `out/test-vault` with invented data (`-- --reset` to restore). |
 | `npm run demo` | Calculates an example course on the command line and writes `out/AX23-D/result.md` and `result.json`. |
 | `npm run grades -- --help` | Command line: `calculate`, `check`, `explain --student <ID>` on a data folder. |

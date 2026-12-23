@@ -2,6 +2,15 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org); a tag carries the plain version (`1.0.0`), as Obsidian expects.
 
+## 1.2.2 – 2026-12-24
+
+Maintenance release in answer to the checks of the community directory. Nothing changes in how the plugin works or in your data.
+
+- Changed: the release now builds the same `main.js` on every machine (`npm run build`, fixed Node version, no timestamps or paths in the bundle); all three release files carry a GitHub provenance attestation.
+- Fixed: in the statistics, long category names no longer run out of the “Course average per category” card; the name column grows with the longest name.
+- Changed: internal clean-up from the lint rules for Obsidian plugins (type casts, promise handlers), the style sheet no longer uses `all: unset` and `:has`.
+- Docs: the readme says why the files of the vault are listed for folder and file suggestions.
+
 ## 1.2.1 – 2026-12-24
 
 Maintenance release. Nothing changes in how the plugin works or in your data.

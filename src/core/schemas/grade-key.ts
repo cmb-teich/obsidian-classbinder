@@ -17,7 +17,7 @@ const isCompleteScale = (best: number, worst: number) => (steps: Step[]) => {
 
 const labelsFor = (best: number, worst: number) => {
   const values = Array.from({ length: Math.abs(worst - best) + 1 }, (_, i) => String(Math.min(best, worst) + i));
-  return z.strictObject(Object.fromEntries(values.map((v) => [v, z.string()])) as Record<string, z.ZodString>);
+  return z.strictObject(Object.fromEntries(values.map((v) => [v, z.string()])));
 };
 
 const common = { schema: schemaVersion, id, name: z.string().min(1) };
