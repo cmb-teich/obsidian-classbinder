@@ -27,8 +27,8 @@ describe("plugin: stored settings", () => {
   });
 
   it("puts a new setup into Classbinder/Daten and Classbinder/Ausdrucke, in English Data and Printouts", () => {
-    expect(defaultFolders("de")).toEqual({ store: "Classbinder/Daten", export: "Classbinder/Ausdrucke" });
-    expect(defaultFolders("en")).toEqual({ store: "Classbinder/Data", export: "Classbinder/Printouts" });
+    expect(defaultFolders("de")).toEqual({ store: "Classbinder/Daten", export: "Classbinder/Ausdrucke", notes: "Classbinder/Notizen" });
+    expect(defaultFolders("en")).toEqual({ store: "Classbinder/Data", export: "Classbinder/Printouts", notes: "Classbinder/Notes" });
     expect(migrateSettings(null, "de")).toMatchObject({ storeFolder: "Classbinder/Daten", exportFolder: "Classbinder/Ausdrucke" });
     expect(migrateSettings(null, "en")).toMatchObject({ storeFolder: "Classbinder/Data", exportFolder: "Classbinder/Printouts" });
   });
@@ -42,6 +42,13 @@ describe("plugin: stored settings", () => {
     expect(migrateSettings({ teacherName: "A. Beispiel" }, "en")).toMatchObject({ storeFolder: "Classbinder", exportFolder: "Benotungen" });
   });
 
+  it("gives every setup a notes folder, also one saved by an earlier version", () => {
+    expect(migrateSettings({ storeFolder: "Classbinder/Daten", exportFolder: "Classbinder/Ausdrucke" }, "de").notesFolder).toBe("Classbinder/Notizen");
+    expect(migrateSettings({ storeFolder: "Classbinder/Data", exportFolder: "x" }, "en").notesFolder).toBe("Classbinder/Notes");
+    expect(migrateSettings({ notesFolder: "Schule/Notizen" }, "en").notesFolder).toBe("Schule/Notizen");
+    expect(migrateSettings({ notesFolder: "" }, "de").notesFolder).toBe("Classbinder/Notizen");
+  });
+
   it("leaves folders the user chose alone, whatever the language", () => {
     const own = migrateSettings({ storeFolder: "Schule/Noten", exportFolder: "~/Documents/PDF" }, "en");
     expect(own).toMatchObject({ storeFolder: "Schule/Noten", exportFolder: "~/Documents/PDF" });
@@ -51,6 +58,7 @@ describe("plugin: stored settings", () => {
     expect(settingsNeedSaving(null)).toBe(true);
     expect(settingsNeedSaving({ storeFolder: "Classbinder", exportFolder: "" })).toBe(true);
     expect(settingsNeedSaving({ teacherName: "x" })).toBe(true);
-    expect(settingsNeedSaving({ storeFolder: "Classbinder/Daten", exportFolder: "Classbinder/Ausdrucke" })).toBe(false);
+    expect(settingsNeedSaving({ storeFolder: "Classbinder/Daten", exportFolder: "Classbinder/Ausdrucke", notesFolder: "Classbinder/Notizen" })).toBe(false);
+    expect(settingsNeedSaving({ storeFolder: "Classbinder/Daten", exportFolder: "Classbinder/Ausdrucke" })).toBe(true);
   });
 });

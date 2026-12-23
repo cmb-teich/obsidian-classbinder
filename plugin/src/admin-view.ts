@@ -207,6 +207,7 @@ function renderPrint(main: HTMLElement, shell: AdminShell): void {
 function renderData(main: HTMLElement, shell: AdminShell, ctx: AdminContext | null): void {
   pageHead(main, admin.areas.data, admin.dataDescription);
   shell.panels.storage(group(main, admin.storageGroup));
+  shell.panels.notesLocation(group(main, admin.notesGroup));
   if (ctx) void renderBackupRows(group(main, admin.backupsGroup, { label: admin.backupNow, icon: "save", onClick: () => void backupNow(ctx!) }), ctx);
   const reload = group(main, admin.reloadGroup);
   new Setting(reload).setName(admin.reloadRow).setDesc(admin.reloadDescription).addButton((b) => {

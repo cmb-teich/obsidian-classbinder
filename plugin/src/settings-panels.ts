@@ -106,6 +106,27 @@ export class SettingsPanels {
     void this.check();
   }
 
+  /** Where the notes go, and what to keep in mind about them. */
+  notesLocation(containerEl: HTMLElement): void {
+    const defaults = defaultFolders(languageInUse());
+    const folder = new Setting(containerEl).setName(text.notesFolder).setDesc(text.notesFolderDescription);
+    addPathField(folder, {
+      app: this.app,
+      value: this.plugin.settings.notesFolder,
+      placeholder: defaults.notes,
+      kind: "folder",
+      suggestFromVault: true,
+      chooseTitle: text.notesFolderChooseTitle,
+      where: "vault",
+      keepInsideAsVaultPath: true,
+      onChange: async (value) => {
+        this.plugin.settings.notesFolder = normalizePath(value.trim() || defaults.notes);
+        await this.plugin.saveSettings();
+      },
+    });
+    containerEl.createEl("p", { cls: "classbinder-muted classbinder-group-empty", text: text.notesBackupHint });
+  }
+
   /** How the final grade looks in the table. */
   display(containerEl: HTMLElement): void {
     new Setting(containerEl)

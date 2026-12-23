@@ -18,6 +18,8 @@ export interface PluginSettings {
   /** Benotung (PDF): name under the signature; target folder in the vault or outside it (/…, ~/…). Always set, so a later change of language moves nothing. */
   teacherName: string;
   exportFolder: string;
+  /** Where the Markdown notes live (always in the vault); set once, so a later change of language moves nothing. */
+  notesFolder: string;
   /** Empty: the built-in standard PDF; a folder: Typst with the template there. */
   templateFolder: string;
   typstPath: string;
@@ -36,8 +38,10 @@ export interface PluginSettings {
 const LEGACY_FOLDERS = { store: "Classbinder", export: "Benotungen" };
 
 /** The folders of a new setup: one Classbinder folder with Daten (the plugin's data) and Ausdrucke (PDFs), named in the interface language. */
-export function defaultFolders(language: Language): { store: string; export: string } {
-  return language === "en" ? { store: "Classbinder/Data", export: "Classbinder/Printouts" } : { store: "Classbinder/Daten", export: "Classbinder/Ausdrucke" };
+export function defaultFolders(language: Language): { store: string; export: string; notes: string } {
+  return language === "en"
+    ? { store: "Classbinder/Data", export: "Classbinder/Printouts", notes: "Classbinder/Notes" }
+    : { store: "Classbinder/Daten", export: "Classbinder/Ausdrucke", notes: "Classbinder/Notizen" };
 }
 
 export const DEFAULT_SETTINGS: PluginSettings = {
@@ -51,6 +55,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   closedTerms: [],
   teacherName: "",
   exportFolder: defaultFolders("de").export,
+  notesFolder: defaultFolders("de").notes,
   templateFolder: "",
   typstPath: "",
   schoolName: "",
@@ -69,6 +74,8 @@ export function migrateSettings(stored: Record<string, unknown> | null, interfac
   const folders = stored !== null || legacyStoreFound ? LEGACY_FOLDERS : defaultFolders(interfaceLanguage);
   if (!("storeFolder" in rest)) settings.storeFolder = folders.store;
   if (!("exportFolder" in rest) || rest.exportFolder === "") settings.exportFolder = folders.export;
+  // Notes are new in 1.3.0: every setup gets the standard folder in the interface language.
+  if (!("notesFolder" in rest) || rest.notesFolder === "") settings.notesFolder = defaultFolders(interfaceLanguage).notes;
   if (typeof kanteFolder === "string" && !("templateFolder" in rest)) settings.templateFolder = kanteFolder;
   settings.sheetContents = { ...DEFAULT_SETTINGS.sheetContents, ...settings.sheetContents };
   if (!("sheetLanguage" in rest)) settings.sheetLanguage = interfaceLanguage;
@@ -77,7 +84,7 @@ export function migrateSettings(stored: Record<string, unknown> | null, interfac
 
 /** Whether the folders must be written to the settings now, so the first choice stays even if the language changes. */
 export const settingsNeedSaving = (stored: Record<string, unknown> | null): boolean =>
-  stored === null || !("storeFolder" in stored) || !("exportFolder" in stored) || stored.exportFolder === "";
+  stored === null || !("storeFolder" in stored) || !("exportFolder" in stored) || stored.exportFolder === "" || !("notesFolder" in stored);
 
 /** The look of the standard PDF from the settings. */
 export const lookOf = (s: PluginSettings): SheetLook => ({ title: s.sheetTitle, school: s.schoolName, footer: s.sheetFooter, signature: s.sheetSignature });
