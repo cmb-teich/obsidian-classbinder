@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
       - uses: actions/setup-python@v5
         with:
@@ -27,4 +27,4 @@ jobs:
       - run: npm run lint
       # Generates the invented data, runs the Python cross-check, all tests and the privacy guard.
       - run: npm test
-      - run: npm run plugin
+      - run: npm run build
