@@ -1002,7 +1002,7 @@ const de = {
       previewNoCourse: "Für die Vorschau zuerst in Classbinder einen Kurs öffnen.",
       previewName: "Testperson Beispiel",
       templateFolder: "Ordner einer eigenen Typst-Vorlage (optional)",
-      templateFolderDescription: "Leer: das eingebaute Standard-PDF, ohne weiteres Programm. Mit Ordner: das Plugin setzt die Benotung mit Typst und der Datei benotung.typ aus diesem Ordner (Anleitung: docs/typst-vorlage.md).",
+      templateFolderDescription: "Leer: das eingebaute Standard-PDF. Mit Ordner: Typst setzt die Benotung mit der Datei benotung.typ aus diesem Ordner (Anleitung: docs/typst-vorlage.md).",
       templateFolderChooseTitle: "Ordner der Typst-Vorlage auswählen",
       templateFolderClear: "Leeren (Standard-PDF)",
       typstChooseTitle: "Typst-Programm auswählen",

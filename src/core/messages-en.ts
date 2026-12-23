@@ -973,7 +973,7 @@ export const en: Messages = {
       previewNoCourse: "For the preview, first open a course in Classbinder.",
       previewName: "Testperson Beispiel",
       templateFolder: "Folder of your own Typst template (optional)",
-      templateFolderDescription: "Empty: the built-in standard PDF, without any other program. With a folder: the plugin typesets the grade sheet with Typst and the file benotung.typ from this folder (guide: docs/typst-vorlage.md).",
+      templateFolderDescription: "Empty: the built-in standard PDF. With a folder: Typst typesets the grade sheet with the file benotung.typ from this folder (guide: docs/typst-vorlage.md).",
       templateFolderChooseTitle: "Choose the folder of the Typst template",
       templateFolderClear: "Clear (standard PDF)",
       typstChooseTitle: "Choose the Typst program",

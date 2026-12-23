@@ -1777,3 +1777,8 @@ tr.classbinder-row-link:hover {
 .classbinder-group-box > .setting-item.classbinder-setting-stacked {
   align-items: stretch;
 }
+
+/* The check boxes under the text of a row start at the text, like the text itself. */
+.classbinder-setting-stacked .setting-item-control {
+  justify-content: flex-start;
+}

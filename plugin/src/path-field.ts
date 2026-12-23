@@ -48,7 +48,7 @@ export function addPathField(setting: Setting, options: PathFieldOptions): { set
   setting.addButton((button) => {
     styleButton(button.buttonEl, text.keyFileChoose, options.kind === "folder" ? "folder-open" : "file-search");
     button.onClick(async () => {
-      const chosen = chooseInDialog(dialogOptions(options));
+      const chosen = chooseInDialog(dialogOptions(options, startPlace(field?.getValue() ?? "", vaultPath(app))));
       // No system dialog (phone, tablet): the same button shows the places of the vault.
       if (chosen === undefined) return reveal ? reveal() : void new Notice(text.keyFileChooseDesktopOnly);
       if (chosen === null) return;
@@ -63,10 +63,19 @@ export function addPathField(setting: Setting, options: PathFieldOptions): { set
   return { setValue: (value) => field?.setValue(value) };
 }
 
-function dialogOptions(options: PathFieldOptions): object {
+/** Where the dialog starts: the place now in the field, else the vault; never the system's last folder. */
+function startPlace(value: string, vault: string): string | undefined {
+  const place = value.trim();
+  if (place === "") return vault || undefined;
+  if (place.startsWith("~")) return undefined;
+  return place.startsWith("/") ? place : vault ? `${vault.replace(/\/+$/, "")}/${place}` : undefined;
+}
+
+function dialogOptions(options: PathFieldOptions, defaultPath: string | undefined): object {
   const extensions = options.extensions ?? [];
   return {
     title: options.chooseTitle,
+    ...(defaultPath ? { defaultPath } : {}),
     properties: [options.kind === "folder" ? "openDirectory" : "openFile"],
     ...(extensions.length > 0 ? { filters: [{ name: extensions.join(", ").toUpperCase(), extensions: [...extensions] }] } : {}),
   };

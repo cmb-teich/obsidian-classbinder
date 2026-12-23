@@ -685,46 +685,35 @@ async function backupNow(ctx: AdminContext): Promise<void> {
   ctx.rerender();
 }
 
-/** On the data page: the latest backup with "Back up now", and the way to all of them. */
+const RECENT_BACKUPS = 3;
+
+/** One backup as a row with its restore button. */
+function backupRow(box: HTMLElement, ctx: AdminContext, snapshot: { name: string; fileCount: number }): void {
+  const shown = shownSnapshot(ctx, snapshot.name);
+  new Setting(box)
+    .setName(shown)
+    .setDesc(admin.backupFiles(snapshot.fileCount))
+    .addButton((button) => (styleButton(button.buttonEl, admin.restore, "history"), button).setTooltip(admin.restoreOf(shown)).onClick(() => void restoreForm(ctx, snapshot.name)));
+}
+
+const sortedSnapshots = async (ctx: AdminContext) =>
+  (await snapshotsOf(ctx.files, ctx.store.root)).filter((s) => s.name !== REMOVED_FOLDER).sort((a, b) => b.name.localeCompare(a.name));
+
+/** On the data page: the latest backups, and the way to all of them. */
 async function renderBackupRows(box: HTMLElement, ctx: AdminContext): Promise<void> {
-  const snapshots = (await snapshotsOf(ctx.files, ctx.store.root)).filter((s) => s.name !== REMOVED_FOLDER).sort((a, b) => b.name.localeCompare(a.name));
+  const snapshots = await sortedSnapshots(ctx);
   if (snapshots.length === 0) new Setting(box).setName(admin.lastBackup).setDesc(admin.noBackups);
-  for (const snapshot of snapshots.slice(0, RECENT_BACKUPS)) {
-    new Setting(box)
-      .setName(shownSnapshot(ctx, snapshot.name))
-      .setDesc(admin.backupFiles(snapshot.fileCount))
-      .addButton((button) => (styleButton(button.buttonEl, admin.restore, "history"), button).setTooltip(admin.restoreOf(shownSnapshot(ctx, snapshot.name))).onClick(() => void restoreForm(ctx, snapshot.name)));
-  }
+  for (const snapshot of snapshots.slice(0, RECENT_BACKUPS)) backupRow(box, ctx, snapshot);
   navRow(box, { name: admin.allBackups, desc: admin.allBackupsDescription, value: admin.backupCount(snapshots.length), onOpen: () => showPage(ctx, "backups") });
 }
 
-const RECENT_BACKUPS = 3;
-
+/** The sub page: every backup, built like the group on the data page. */
 async function renderBackups(main: HTMLElement, ctx: AdminContext): Promise<void> {
   pageHead(main, admin.backupsPage, admin.backupsDescription);
-  const actions = main.createDiv({ cls: "classbinder-admin-actions" });
-  ctx.button(actions, {
-    label: admin.backupNow,
-    icon: "save",
-    onClick: () => void backupNow(ctx),
-  });
-  const snapshots = (await snapshotsOf(ctx.files, ctx.store.root)).filter((s) => s.name !== REMOVED_FOLDER);
-  if (snapshots.length === 0) {
-    main.createEl("p", { cls: "classbinder-muted", text: admin.noBackups });
-    return;
-  }
-  const table = main.createEl("table", { cls: "classbinder-admin-table" });
-  table.createEl("caption", { cls: "classbinder-sr-only", text: admin.backupsCaption });
-  const headRow = table.createEl("thead").createEl("tr");
-  for (const h of [admin.backupColumns.name, admin.backupColumns.files, ""]) headRow.createEl("th", { text: h, attr: { scope: "col" } });
-  const body = table.createEl("tbody");
-  for (const snapshot of snapshots) {
-    const tr = body.createEl("tr");
-    tr.createEl("th", { text: shownSnapshot(ctx, snapshot.name), attr: { scope: "row" } });
-    tr.createEl("td", { text: admin.backupFiles(snapshot.fileCount) });
-    const b = ctx.button(tr.createEl("td"), { label: admin.restore, icon: "history", onClick: () => void restoreForm(ctx, snapshot.name) });
-    b.setAttr("aria-label", admin.restoreOf(shownSnapshot(ctx, snapshot.name)));
-  }
+  const box = group(main, admin.backupsGroup, { label: admin.backupNow, icon: "save", onClick: () => void backupNow(ctx) });
+  const snapshots = await sortedSnapshots(ctx);
+  if (snapshots.length === 0) new Setting(box).setName(admin.lastBackup).setDesc(admin.noBackups);
+  for (const snapshot of snapshots) backupRow(box, ctx, snapshot);
 }
 
 /** "2026-12-20" → "20.12.2026"; a suffix (before a restore) stays. */
