@@ -1,7 +1,7 @@
 import type { CourseStudentResult } from "../course/calculate-course.js";
 import type { EntryGrade } from "../grading/category.js";
 import type { CategoryResult } from "../grading/types.js";
-import { messages } from "../messages.js";
+import { categoryLabel, messages } from "../messages.js";
 import type { Category } from "../schemas/profile.js";
 import { formatDecimalString, formatFraction, formatNumber, formatSetGrade, formatShare } from "./format.js";
 
@@ -78,10 +78,24 @@ function finalStep({ manualGrade, suggestedGrade, finalGrade, finalGradeLabel }:
   return steps.suggestedFinal(finalGrade, finalGradeLabel!);
 }
 
-function originStep({ origins }: CourseStudentResult): string[] {
+const CATEGORY_PATH = /^categories\.([^.]+)\.(.+)$/;
+
+/** A settings path in words; a path without a text stays as it is, so nothing is hidden. */
+function settingLabel(path: string, categories: Category[]): string {
+  const match = CATEGORY_PATH.exec(path);
+  if (!match) return (messages.settingNames as Record<string, string>)[path] ?? path;
+  const [, id, field] = match;
+  const name = categories.find((c) => c.id === id)?.name ?? id!;
+  const fieldName = (messages.categorySettingNames as Record<string, string>)[field!] ?? field!;
+  return messages.categorySetting(fieldName, categoryLabel(name));
+}
+
+function originStep({ origins, profile }: CourseStudentResult): string[] {
   const changed = Object.entries(origins).filter(([, level]) => level !== "default");
   if (changed.length === 0) return [];
-  return [steps.changedSettings(changed.map(([path, level]) => steps.origin(path, messages.levels[level])))];
+  const origin = ([path, level]: [string, keyof typeof messages.levels]) =>
+    steps.origin(settingLabel(path, profile.categories), messages.levels[level]);
+  return [steps.changedSettings(changed.map(origin))];
 }
 
 /** "Wie kommt die Note zustande?" as plain-text steps in order. */

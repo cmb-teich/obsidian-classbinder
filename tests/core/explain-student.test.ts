@@ -4,7 +4,8 @@ import { first, manual, type Scenario } from "../support/course.js";
 import { entry, graded } from "../support/grading.js";
 
 const explain = (scenario: Scenario) => explainStudent(first(scenario));
-const stepWith = (steps: string[], text: string) => steps.find((s) => s.includes(text)) ?? `no step with "${text}"`;
+const stepWith = (steps: string[], text: string) =>
+  steps.find((s) => s.includes(text) && (text === "Abweichend" || !s.startsWith("Abweichend"))) ?? `no step with "${text}"`;
 
 const a9 = [
   entry({ categoryId: "written", scale: "percent", value: 75 }),
@@ -49,7 +50,12 @@ describe("T-AUS step list", () => {
   });
   it("lists settings that differ from the defaults", () => {
     const s = explain({ entries: a9, patch: { categories: { assessment2: { weight: 30 } } } });
-    expect(stepWith(s, "Abweichend")).toContain("categories.assessment2.weight (Kurs)");
+    expect(stepWith(s, "Abweichend")).toContain("Gewicht von „Teilleistung 2“ (Kurs)");
+  });
+  it("names a changed previous-term setting in words, not as a data path", () => {
+    const s = explain({ entries: a9, previousGrades: [{ studentId: "S01", suggested: 5 }], patch: { previousTerm: { isActive: true } } });
+    expect(stepWith(s, "Abweichend")).toContain("Vorhalbjahr einbeziehen (Kurs)");
+    expect(stepWith(s, "Abweichend")).not.toContain("previousTerm");
   });
   it("shows both ways for a lenient previous term", () => {
     const s = explain({
