@@ -4,6 +4,8 @@
 
 A local-first grade book for teachers at German vocational schools (Berufskolleg, NRW), built as an [Obsidian](https://obsidian.md) plugin with an exact grading core covered by automated tests. Other school types in North Rhine-Westphalia are planned after the first version ([roadmap](#roadmap)).
 
+**New: [User manual](docs/handbuch/README.md)** (in German) – step by step from setup to the grade sheet as PDF, with screenshots.
+
 [![CI](https://github.com/cmb-teich/obsidian-classbinder/actions/workflows/ci.yml/badge.svg)](https://github.com/cmb-teich/obsidian-classbinder/actions/workflows/ci.yml)
 ![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A5%201.8.7-7c3aed)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
