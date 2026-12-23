@@ -116,7 +116,7 @@ export function printParticipationList(host: ExportHost): void {
     const inVault = vaultPath !== "" && target.startsWith(`${vaultPath}/`);
     host.report({ message: t.written(inVault ? target.slice(vaultPath.length + 1) : target), canUndo: false, reveal: target });
     return null;
-  }, undefined, "file-down").open();
+  }, undefined, "file-down", true).open();
 }
 
 export function exportDataSheets(host: ExportHost, studentId: string | null): void {
@@ -197,7 +197,7 @@ export function exportDataSheets(host: ExportHost, studentId: string | null): vo
       }
     }).open();
     return null;
-  }, undefined, "file-down").open();
+  }, undefined, "file-down", true).open();
 }
 
 /** The standard sheet of the first row, for the preview in the settings; the name is replaced. */

@@ -11,3 +11,10 @@ export function moveSelection(current: number, delta: 1 | -1, count: number): nu
   if (count === 0) return -1;
   return Math.min(count - 1, Math.max(0, current + delta));
 }
+
+/** What the user does at the field. A bare focus (a dialog focusing its first field) must not open the list. */
+export type FieldAction = "focus" | "click" | "type" | "arrow-down";
+
+export function opensList(action: FieldAction): boolean {
+  return action !== "focus";
+}

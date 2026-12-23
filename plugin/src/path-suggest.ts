@@ -1,5 +1,5 @@
 import { Scope, type App } from "obsidian";
-import { moveSelection, suggestedEntries } from "./path-suggest-logic.js";
+import { moveSelection, opensList, suggestedEntries } from "./path-suggest-logic.js";
 
 export interface PathSuggestOptions {
   app: App;
@@ -113,8 +113,10 @@ export function attachPathSuggest(input: HTMLInputElement, options: PathSuggestO
     showAll = true;
     render();
   };
-  input.addEventListener("focus", open);
-  input.addEventListener("click", () => !list && open());
+  // No "focus" here: a dialog focuses its first field and the list would pop up unasked.
+  const openFor = (action: Parameters<typeof opensList>[0]) => opensList(action) && !list && open();
+  input.addEventListener("click", () => openFor("click"));
+  input.addEventListener("keydown", (event) => event.key === "ArrowDown" && openFor("arrow-down"));
   input.addEventListener("beforeinput", () => (showAll = false));
   input.addEventListener("input", () => (list || !showAll) && render());
   input.addEventListener("blur", close);

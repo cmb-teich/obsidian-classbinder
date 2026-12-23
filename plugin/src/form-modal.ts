@@ -43,6 +43,8 @@ export class FormModal extends Modal {
     private readonly extra?: { label: string; onClick: () => void },
     /** Lucide icon of the main button. */
     private readonly submitIcon?: string,
+    /** The first focus goes to the main button, so Enter creates at once (dialogs whose first field is a folder). */
+    private readonly focusSubmit = false,
   ) {
     super(app);
     for (const f of fields) this.values[f.key] = f.value;
@@ -165,7 +167,7 @@ export class FormModal extends Modal {
         if (this.submitIcon) styleButton(b.buttonEl, this.submitLabel, this.submitIcon, true);
         else b.setButtonText(this.submitLabel).setCta();
       });
-    window.setTimeout(() => ((first ?? submitButton) as HTMLElement | null)?.focus(), 0);
+    window.setTimeout(() => ((this.focusSubmit ? submitButton : (first ?? submitButton)) as HTMLElement | null)?.focus(), 0);
   }
 
   private async submit(error: HTMLElement): Promise<void> {

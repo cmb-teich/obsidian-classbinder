@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moveSelection, suggestedEntries } from "../../plugin/src/path-suggest-logic.js";
+import { moveSelection, opensList, suggestedEntries } from "../../plugin/src/path-suggest-logic.js";
 
 const folders = ["Classbinder", "Classbinder/Daten", "Schlüssel"];
 
@@ -19,5 +19,11 @@ describe("the suggestions of a path field", () => {
     expect(moveSelection(2, 1, 3)).toBe(2);
     expect(moveSelection(0, -1, 3)).toBe(0);
     expect(moveSelection(-1, 1, 0)).toBe(-1);
+  });
+  it("opens on a click, typing or arrow down, but not on a bare focus", () => {
+    expect(opensList("click")).toBe(true);
+    expect(opensList("type")).toBe(true);
+    expect(opensList("arrow-down")).toBe(true);
+    expect(opensList("focus")).toBe(false);
   });
 });
