@@ -4,16 +4,23 @@ import { setIcon, Setting } from "obsidian";
 export interface GroupAction {
   label: string;
   onClick: () => void;
+  /** The one main button of a group. */
+  isPrimary?: boolean;
 }
 
 /** A group: heading with an optional button at its right, then the box that holds the rows. Returns the box. */
-export function group(parent: HTMLElement, title: string, action?: GroupAction): HTMLElement {
+export function group(parent: HTMLElement, title: string, actions: GroupAction | GroupAction[] = []): HTMLElement {
   const wrap = parent.createDiv({ cls: "classbinder-group" });
   const head = wrap.createDiv({ cls: "classbinder-group-head" });
   head.createEl("h4", { text: title });
-  if (action) {
-    const button = head.createEl("button", { cls: "classbinder-button", text: action.label, attr: { type: "button" } });
-    button.addEventListener("click", () => action.onClick());
+  const list = Array.isArray(actions) ? actions : [actions];
+  if (list.length > 0) {
+    const buttons = head.createDiv({ cls: "classbinder-group-actions" });
+    for (const action of list) {
+      const button = buttons.createEl("button", { cls: "classbinder-button", text: action.label, attr: { type: "button" } });
+      if (action.isPrimary) button.addClass("mod-cta");
+      button.addEventListener("click", () => action.onClick());
+    }
   }
   return wrap.createDiv({ cls: "classbinder-group-box" });
 }

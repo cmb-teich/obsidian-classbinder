@@ -111,12 +111,6 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
       return renderClasses(main, shell, ctx!);
     case "grades":
       return renderGrades(main, shell, ctx!);
-    case "subjects":
-      return renderCatalog(main, ctx!);
-    case "weights":
-      return renderWeights(main, ctx!);
-    case "keys":
-      return renderKeys(main, ctx!);
     case "backups":
       return void renderBackups(main, ctx!);
     case "print":
@@ -194,12 +188,9 @@ function renderClasses(main: HTMLElement, shell: AdminShell, ctx: AdminContext):
 
 function renderGrades(main: HTMLElement, shell: AdminShell, ctx: AdminContext): void {
   pageHead(main, admin.areas.grades, admin.gradesDescription);
-  const open = (page: AdminPage) => () => showPage(ctx, page);
-  navRow(group(main, admin.subjectsGroup), { name: admin.subjectsRowName, desc: admin.subjectsRowDescription, value: String(ctx.store.subjects.subjects.length), onOpen: open("subjects") });
-  const calc = group(main, admin.calculationGroup);
-  const weights = ctx.store.settings.defaults.categories.filter((c) => c.isActive).map((c) => shownNumber(c.weight));
-  navRow(calc, { name: admin.weightsPage, desc: admin.weightsRowDescription, value: weights.join(" / "), onOpen: open("weights") });
-  navRow(calc, { name: admin.keysPage, desc: admin.keysRowDescription, value: String(ctx.store.gradeKeys.length), onOpen: open("keys") });
+  renderSubjectGroup(main, ctx);
+  renderWeightGroups(main, ctx);
+  renderKeyGroups(main, ctx);
   shell.panels.display(group(main, admin.lookGroup));
 }
 
@@ -215,7 +206,7 @@ function renderPrint(main: HTMLElement, shell: AdminShell): void {
 function renderData(main: HTMLElement, shell: AdminShell, ctx: AdminContext | null): void {
   pageHead(main, admin.areas.data, admin.dataDescription);
   shell.panels.storage(group(main, admin.storageGroup));
-  if (ctx) void renderBackupRows(group(main, admin.backupsGroup), ctx);
+  if (ctx) void renderBackupRows(group(main, admin.backupsGroup, { label: admin.backupNow, isPrimary: true, onClick: () => void backupNow(ctx!) }), ctx);
 }
 
 function renderAbout(main: HTMLElement, shell: AdminShell): void {
@@ -299,20 +290,25 @@ function renderClass(main: HTMLElement, ctx: AdminContext, c: AdminClass): void 
   });
 
   const courses = ctx.store.courses.courses.filter((x) => x.className === c.name);
-  const tabs = main.createDiv({ cls: "classbinder-admin-tabs", attr: { role: "group", "aria-label": admin.tabsLabel } });
-  const tab = (key: AdminState["tab"], label: string) =>
-    ctx.button(tabs, {
-      label,
-      pressed: ctx.state.tab === key,
-      onClick: () => {
-        ctx.state.tab = key;
-        ctx.rerender();
-      },
-    });
-  tab("students", admin.studentsTab(c.members.filter((m) => m.to === undefined).length));
-  tab("subjects", admin.subjectsTab(courses.length));
-  if (ctx.state.tab === "students") renderStudents(main, ctx, c);
-  else renderSubjects(main, ctx, c, courses);
+  const canAssign = c.info !== null && ctx.store.subjects.subjects.length > 0;
+  const subjects = group(
+    main,
+    admin.subjectsTab(courses.length),
+    canAssign
+      ? [
+          { label: admin.assignSubject, isPrimary: true, onClick: () => assignSubjectForm(ctx, c) },
+          ...(courses.length > 0 ? [{ label: admin.nextTerm, onClick: () => nextTermForm(ctx, c, courses) }] : []),
+        ]
+      : [],
+  );
+  subjects.addClass("is-table");
+  renderSubjects(subjects, ctx, c, courses);
+  const students = group(main, admin.studentsTab(c.members.filter((m) => m.to === undefined).length), [
+    { label: admin.addStudents, isPrimary: true, onClick: () => addStudentsForm(ctx, c) },
+    { label: admin.importStudents, onClick: () => importForm(ctx, c) },
+  ]);
+  students.addClass("is-table", "is-scroll");
+  renderStudents(students, ctx, c);
 }
 
 // ── Students ───────────────────────────────────────────────────────────────
@@ -325,9 +321,6 @@ const sortOf = (ctx: AdminContext, id: string) => {
 };
 
 function renderStudents(main: HTMLElement, ctx: AdminContext, c: AdminClass): void {
-  const actions = main.createDiv({ cls: "classbinder-admin-actions" });
-  ctx.button(actions, { label: admin.addStudents, icon: "user-plus", cta: true, onClick: () => addStudentsForm(ctx, c) });
-  ctx.button(actions, { label: admin.importStudents, icon: "file-input", onClick: () => importForm(ctx, c) });
   if (c.members.length === 0) {
     main.createEl("p", { cls: "classbinder-muted", text: admin.noStudentsYet });
     return;
@@ -343,8 +336,19 @@ function renderStudents(main: HTMLElement, ctx: AdminContext, c: AdminClass): vo
   const body = table.createEl("tbody");
   const sorted = [...c.members].sort((a, b) => Number(a.to !== undefined) - Number(b.to !== undefined) || sortOf(ctx, a.studentId).localeCompare(sortOf(ctx, b.studentId), "de", { numeric: true }));
   for (const m of sorted) {
-    const tr = body.createEl("tr");
+    const tr = body.createEl("tr", { cls: "classbinder-row-link", attr: { tabindex: "0", "aria-label": admin.editPersonOf(labelOf(ctx, m.studentId)) } });
     if (m.to !== undefined) tr.addClass("classbinder-muted");
+    // The row opens "edit"; the other actions are in the menu at its end.
+    const edit = () => renameForm(ctx, m.studentId);
+    tr.addEventListener("click", (event) => {
+      if (!(event.target as HTMLElement).closest(".classbinder-admin-menu")) edit();
+    });
+    tr.addEventListener("keydown", (event) => {
+      if (event.target === tr && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        edit();
+      }
+    });
     tr.createEl("th", { text: labelOf(ctx, m.studentId), attr: { scope: "row" } });
     if (withEmail) tr.createEl("td", { cls: "classbinder-muted", text: emailOf(m.studentId) ?? text.empty });
     tr.createEl("td", { cls: "classbinder-mono", text: m.studentId });
@@ -505,12 +509,9 @@ function renderSubjects(main: HTMLElement, ctx: AdminContext, c: AdminClass, cou
   if (ctx.store.subjects.subjects.length === 0) {
     const hint = main.createDiv({ cls: "classbinder-admin-hint" });
     hint.createEl("p", { text: admin.catalogEmpty });
-    ctx.button(hint, { label: admin.toCatalog, icon: "book-open", onClick: () => showPage(ctx, "subjects") });
+    ctx.button(hint, { label: admin.toCatalog, icon: "book-open", onClick: () => showPage(ctx, "grades") });
     return;
   }
-  const actions = main.createDiv({ cls: "classbinder-admin-actions" });
-  ctx.button(actions, { label: admin.assignSubject, icon: "plus", cta: true, onClick: () => assignSubjectForm(ctx, c) });
-  if (courses.length > 0) ctx.button(actions, { label: admin.nextTerm, icon: "calendar-plus", onClick: () => nextTermForm(ctx, c, courses) });
   if (courses.length === 0) {
     main.createEl("p", { cls: "classbinder-muted", text: admin.noSubjectsYet });
     return;
@@ -647,29 +648,21 @@ function showPage(ctx: AdminContext, page: AdminPage): void {
   ctx.rerender();
 }
 
-function renderCatalog(main: HTMLElement, ctx: AdminContext): void {
-  pageHead(main, admin.subjectsPage, admin.subjectsPageDescription);
-  const actions = main.createDiv({ cls: "classbinder-admin-actions" });
-  ctx.button(actions, { label: admin.addCatalogSubject, icon: "plus", cta: true, onClick: () => catalogForm(ctx, null) });
+/** The subject list, directly on the page "Subjects and grades". */
+function renderSubjectGroup(main: HTMLElement, ctx: AdminContext): void {
+  const box = group(main, admin.subjectsGroup, { label: admin.addCatalogSubject, isPrimary: true, onClick: () => catalogForm(ctx, null) });
   const subjects = ctx.store.subjects.subjects;
   if (subjects.length === 0) {
-    main.createEl("p", { cls: "classbinder-muted", text: admin.noCatalogSubjects });
+    box.createEl("p", { cls: "classbinder-muted classbinder-group-empty", text: admin.noCatalogSubjects });
     return;
   }
-  const table = main.createEl("table", { cls: "classbinder-admin-table" });
-  table.createEl("caption", { cls: "classbinder-sr-only", text: admin.catalogCaption });
-  const headRow = table.createEl("thead").createEl("tr");
-  for (const h of [admin.columns.code, admin.columns.subjectName, admin.columns.usedIn, ""]) headRow.createEl("th", { text: h, attr: { scope: "col" } });
-  const body = table.createEl("tbody");
   for (const subject of subjects) {
     const classes = [...new Set(ctx.store.courses.courses.filter((x) => x.subject === subject.code).map((x) => x.className))].sort();
-    const tr = body.createEl("tr");
-    tr.createEl("th", { text: subject.code, attr: { scope: "row" } });
-    tr.createEl("td", { text: subject.name ?? text.empty });
-    tr.createEl("td", { cls: classes.length === 0 ? "classbinder-muted" : "", text: classes.length === 0 ? admin.notUsed : classes.join(", ") });
-    const cell = tr.createEl("td", { cls: "classbinder-admin-menu" });
-    ctx.button(cell, { label: admin.editSubject(subject.code), icon: "pencil", iconOnly: true, onClick: () => catalogForm(ctx, subject) });
-    ctx.button(cell, { label: admin.removeCatalogSubject(subject.code), icon: "trash-2", iconOnly: true, onClick: () => void removeFromCatalog(ctx, subject.code) });
+    new Setting(box)
+      .setName(subject.name ?? subject.code)
+      .setDesc(`${subject.code} · ${classes.length === 0 ? admin.notUsed : classes.join(", ")}`)
+      .addExtraButton((button) => button.setIcon("pencil").setTooltip(admin.editSubject(subject.code)).onClick(() => catalogForm(ctx, subject)))
+      .addExtraButton((button) => button.setIcon("trash-2").setTooltip(admin.removeCatalogSubject(subject.code)).onClick(() => void removeFromCatalog(ctx, subject.code)));
   }
 }
 
@@ -694,14 +687,18 @@ async function backupNow(ctx: AdminContext): Promise<void> {
 
 /** On the data page: the latest backup with "Back up now", and the way to all of them. */
 async function renderBackupRows(box: HTMLElement, ctx: AdminContext): Promise<void> {
-  const snapshots = (await snapshotsOf(ctx.files, ctx.store.root)).filter((s) => s.name !== REMOVED_FOLDER).sort((a, b) => a.name.localeCompare(b.name));
-  const latest = snapshots[snapshots.length - 1];
-  new Setting(box)
-    .setName(admin.lastBackup)
-    .setDesc(latest ? shownSnapshot(ctx, latest.name) : admin.noBackups)
-    .addButton((button) => button.setButtonText(admin.backupNow).setCta().onClick(() => void backupNow(ctx)));
-  navRow(box, { name: admin.allBackups, desc: admin.allBackupsDescription, value: String(snapshots.length), onOpen: () => showPage(ctx, "backups") });
+  const snapshots = (await snapshotsOf(ctx.files, ctx.store.root)).filter((s) => s.name !== REMOVED_FOLDER).sort((a, b) => b.name.localeCompare(a.name));
+  if (snapshots.length === 0) new Setting(box).setName(admin.lastBackup).setDesc(admin.noBackups);
+  for (const snapshot of snapshots.slice(0, RECENT_BACKUPS)) {
+    new Setting(box)
+      .setName(shownSnapshot(ctx, snapshot.name))
+      .setDesc(admin.backupFiles(snapshot.fileCount))
+      .addButton((button) => button.setButtonText(admin.restore).setTooltip(admin.restoreOf(shownSnapshot(ctx, snapshot.name))).onClick(() => void restoreForm(ctx, snapshot.name)));
+  }
+  navRow(box, { name: admin.allBackups, desc: admin.allBackupsDescription, value: admin.backupCount(snapshots.length), onOpen: () => showPage(ctx, "backups") });
 }
+
+const RECENT_BACKUPS = 3;
 
 async function renderBackups(main: HTMLElement, ctx: AdminContext): Promise<void> {
   pageHead(main, admin.backupsPage, admin.backupsDescription);
@@ -803,40 +800,27 @@ function parsedWeight(value: string): number | null | "invalid" {
   return /^\d+(\.\d+)?$/.test(trimmed) ? Number(trimmed) : "invalid";
 }
 
-function renderWeights(main: HTMLElement, ctx: AdminContext): void {
+/** The default weights as rows, the sum with its check, and the subjects that have their own weights. */
+function renderWeightGroups(main: HTMLElement, ctx: AdminContext): void {
   const defaults = ctx.store.settings.defaults;
-  pageHead(main, admin.weightsPage, admin.weightsDescription);
-  const actions = main.createDiv({ cls: "classbinder-admin-actions" });
-  ctx.button(actions, { label: admin.editWeights, icon: "pencil", cta: true, onClick: () => weightsForm(ctx, null) });
-
-  const table = main.createEl("table", { cls: "classbinder-admin-table classbinder-admin-table-narrow" });
-  table.createEl("caption", { cls: "classbinder-sr-only", text: admin.weightsCaption });
-  const headRow = table.createEl("thead").createEl("tr");
-  for (const h of [admin.columns.category, admin.columns.weight]) headRow.createEl("th", { text: h, attr: { scope: "col" } });
-  const body = table.createEl("tbody");
+  const box = group(main, admin.weightsPage, { label: admin.editWeights, isPrimary: true, onClick: () => weightsForm(ctx, null) });
   for (const category of defaults.categories) {
-    const tr = body.createEl("tr");
-    tr.createEl("th", { text: categoryLabel(category.name), attr: { scope: "row" } });
-    tr.createEl("td", { cls: "classbinder-number", text: shownNumber(category.weight) });
+    const setting = new Setting(box).setName(categoryLabel(category.name));
+    if (!category.isActive) setting.setDesc(admin.areaInactive);
+    setting.controlEl.createSpan({ cls: "classbinder-number", text: `${shownNumber(category.weight)} %` });
   }
   const sum = defaults.categories.filter((c) => c.isActive).reduce((total, c) => total + c.weight, 0);
-  const sumRow = table.createEl("tfoot").createEl("tr");
-  sumRow.createEl("th", { text: admin.weightSum, attr: { scope: "row" } });
-  sumRow.createEl("td", { cls: "classbinder-number", text: shownNumber(sum) });
-  if (sum !== FULL_WEIGHT) main.createEl("p", { cls: "classbinder-muted", text: admin.weightSumNote(shownNumber(sum)) });
+  const sumRow = new Setting(box).setName(admin.weightSum);
+  if (sum !== FULL_WEIGHT) sumRow.setDesc(admin.weightSumNote(shownNumber(sum))).descEl.addClass("mod-warning");
+  sumRow.controlEl.createSpan({ cls: "classbinder-number", text: `${shownNumber(sum)} %` });
   const previous = defaults.previousTerm;
-  main.createEl("p", { text: previous.isActive ? admin.previousShareLine(shownNumber(previous.value)) : admin.previousShareTicked(shownNumber(previous.value)) });
+  new Setting(box).setName(admin.previousShare).setDesc(previous.isActive ? admin.previousShareLine(shownNumber(previous.value)) : admin.previousShareTicked(shownNumber(previous.value)));
 
-  main.createEl("h4", { cls: "classbinder-subheading", text: admin.overridesHeading });
   const custom = ctx.store.courses.courses.filter((c) => weightsAreCustom(ctx, c.id));
-  if (custom.length === 0) {
-    main.createEl("p", { cls: "classbinder-muted", text: admin.noOverrides });
-    return;
-  }
-  const list = main.createEl("ul", { cls: "classbinder-admin-overrides" });
+  if (custom.length === 0) return;
+  const own = group(main, admin.overridesHeading);
   for (const course of custom) {
-    const item = list.createEl("li");
-    ctx.button(item, { label: `${course.subject} ${course.className} · ${text.term(course.term)}`, icon: "scale", onClick: () => weightsForm(ctx, course) });
+    navRow(own, { name: `${course.subject} ${course.className}`, desc: text.term(course.term), onOpen: () => weightsForm(ctx, course) });
   }
 }
 
@@ -975,44 +959,28 @@ function weightsForm(ctx: AdminContext, course: Course | null): void {
   }).open();
 }
 
-function renderKeys(main: HTMLElement, ctx: AdminContext): void {
+/** The grading keys as rows with their actions, and which key each track uses. */
+function renderKeyGroups(main: HTMLElement, ctx: AdminContext): void {
   const { settings, gradeKeys } = ctx.store;
-  const courses = ctx.store.courses.courses;
-  pageHead(main, admin.keysPage, admin.keysDescription);
-  const keyActions = main.createDiv({ cls: "classbinder-admin-actions" });
-  ctx.button(keyActions, { label: admin.addKey, icon: "plus", cta: true, onClick: () => newKeyForm(ctx) });
-  ctx.button(keyActions, { label: admin.importKeys, icon: "upload", onClick: () => void importGradeKey(ctx) });
-
-  const table = main.createEl("table", { cls: "classbinder-admin-table" });
-  table.createEl("caption", { cls: "classbinder-sr-only", text: admin.keysCaption });
-  const headRow = table.createEl("thead").createEl("tr");
-  for (const h of [admin.keyColumns.name, admin.keyColumns.kind, admin.keyColumns.usedBy, ""]) headRow.createEl("th", { text: h, attr: { scope: "col" } });
-  const body = table.createEl("tbody");
+  const box = group(main, admin.keysPage, [
+    { label: admin.addKey, isPrimary: true, onClick: () => newKeyForm(ctx) },
+    { label: admin.importKeys, onClick: () => void importGradeKey(ctx) },
+  ]);
   for (const key of gradeKeys) {
     const tracks = keyUsedBy(settings, key.id);
-    const tr = body.createEl("tr");
-    tr.createEl("th", { cls: "classbinder-nowrap", text: keyLabel(key.name), attr: { scope: "row" } });
-    tr.createEl("td", { cls: "classbinder-nowrap", text: admin.keyKinds[key.type] });
-    const used = tr.createEl("td");
-    if (tracks.length === 0) used.createSpan({ cls: "classbinder-muted", text: admin.keyUnused });
-    const pills = used.createEl("ul", { cls: "classbinder-badges" });
-    for (const t of tracks) pills.createEl("li", { cls: "classbinder-badge", text: admin.tracks[t] });
-    const actions = tr.createEl("td", { cls: "classbinder-admin-menu" });
-    ctx.button(actions, { label: admin.editKey(keyLabel(key.name)), icon: "pencil", iconOnly: true, onClick: () => keyForm(ctx, key) });
-    ctx.button(actions, { label: admin.copyKey(keyLabel(key.name)), icon: "copy", iconOnly: true, onClick: () => void copyGradeKey(ctx, key) });
-    ctx.button(actions, { label: admin.exportKey(keyLabel(key.name)), icon: "download", iconOnly: true, onClick: () => void exportGradeKey(ctx, key) });
-    ctx.button(actions, { label: admin.deleteKey(keyLabel(key.name)), icon: "trash-2", iconOnly: true, onClick: () => void deleteGradeKey(ctx, key) });
+    const label = keyLabel(key.name);
+    new Setting(box)
+      .setName(label)
+      .setDesc(`${admin.keyKinds[key.type]} · ${tracks.length === 0 ? admin.keyUnused : tracks.map((t) => admin.tracks[t]).join(", ")}`)
+      .addExtraButton((b) => b.setIcon("pencil").setTooltip(admin.editKey(label)).onClick(() => keyForm(ctx, key)))
+      .addExtraButton((b) => b.setIcon("copy").setTooltip(admin.copyKey(label)).onClick(() => void copyGradeKey(ctx, key)))
+      .addExtraButton((b) => b.setIcon("download").setTooltip(admin.exportKey(label)).onClick(() => void exportGradeKey(ctx, key)))
+      .addExtraButton((b) => b.setIcon("trash-2").setTooltip(admin.deleteKey(label)).onClick(() => void deleteGradeKey(ctx, key)));
   }
-
-  main.createEl("h4", { cls: "classbinder-subheading", text: admin.assignmentHeading });
-  ctx.button(main.createDiv({ cls: "classbinder-admin-actions" }), { label: admin.editAssignment, icon: "pencil", cta: true, onClick: () => assignmentForm(ctx) });
-  const assigned = main.createEl("table", { cls: "classbinder-admin-table classbinder-admin-table-narrow" });
-  assigned.createEl("caption", { cls: "classbinder-sr-only", text: admin.assignmentHeading });
-  const rows = assigned.createEl("tbody");
+  const assigned = group(main, admin.assignmentHeading, { label: admin.editAssignment, onClick: () => assignmentForm(ctx) });
   for (const track of TRACK_CHOICES) {
-    const tr = rows.createEl("tr");
-    tr.createEl("th", { text: admin.tracks[track], attr: { scope: "row" } });
-    tr.createEl("td", { text: keyName(ctx, keyOf(ctx, track)) });
+    const row = new Setting(assigned).setName(admin.tracks[track]);
+    row.controlEl.createSpan({ text: keyName(ctx, keyOf(ctx, track)) });
   }
 }
 

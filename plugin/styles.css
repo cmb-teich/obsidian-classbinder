@@ -1704,3 +1704,36 @@ body.theme-dark {
 .classbinder-admin-main > .classbinder-admin-head:first-child {
   margin-top: var(--size-4-4);
 }
+
+.classbinder-group-actions {
+  display: flex;
+  gap: var(--size-4-2);
+}
+
+/* A group that holds a table: the table gets room inside the box. */
+.classbinder-group-box.is-table {
+  padding: var(--size-4-2) var(--size-4-4);
+  overflow-x: auto;
+}
+
+.classbinder-group-box.is-table .classbinder-admin-table {
+  max-width: none;
+}
+
+.classbinder-group-box.is-scroll {
+  max-height: 28em;
+  overflow-y: auto;
+}
+
+tr.classbinder-row-link:hover {
+  background: var(--background-modifier-hover);
+}
+
+.classbinder-view .classbinder-back {
+  min-height: 32px;
+}
+
+/* Check boxes in the settings: the size of the other labels. */
+.classbinder-checklist .classbinder-check {
+  font-size: var(--font-ui-small);
+}

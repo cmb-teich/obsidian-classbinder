@@ -23,7 +23,7 @@ describe("administration areas", () => {
   it("knows the area of every page", () => {
     expect(areaOfPage("classes")).toBe("classes");
     expect(areaOfPage("class")).toBe("classes");
-    for (const page of ["grades", "subjects", "weights", "keys"] as const) expect(areaOfPage(page)).toBe("grades");
+    expect(areaOfPage("grades")).toBe("grades");
     expect(areaOfPage("print")).toBe("print");
     expect(areaOfPage("data")).toBe("data");
     expect(areaOfPage("backups")).toBe("data");
@@ -34,7 +34,6 @@ describe("administration areas", () => {
   });
   it("leads back from a sub page to the top page of its area", () => {
     expect(parentPage("class")).toBe("classes");
-    for (const page of ["subjects", "weights", "keys"] as const) expect(parentPage(page)).toBe("grades");
     expect(parentPage("backups")).toBe("data");
     expect(parentPage("grades")).toBeNull();
     expect(parentPage("about")).toBeNull();
