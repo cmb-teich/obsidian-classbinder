@@ -122,17 +122,8 @@ export class SettingsPanels {
       );
   }
 
-  /** Who signs the sheets, where the PDFs go, and what they look like. */
-  printing(containerEl: HTMLElement): void {
-    new Setting(containerEl)
-      .setName(text.teacherName)
-      .setDesc(text.teacherNameDescription)
-      .addText((field) =>
-        field.setValue(this.plugin.settings.teacherName).onChange(async (value) => {
-          this.plugin.settings.teacherName = value.trim();
-          await this.plugin.saveData(this.plugin.settings);
-        }),
-      );
+  /** Where the PDFs go. */
+  printLocation(containerEl: HTMLElement): void {
     new Setting(containerEl)
       .setName(text.exportFolder)
       .setDesc(text.exportFolderDescription)
@@ -145,7 +136,6 @@ export class SettingsPanels {
         });
         new FolderSuggest(this.app, field.inputEl);
       });
-    this.pdfSettings(containerEl);
   }
 
   /** A quiet note: the teacher answers for every grade. */
@@ -153,10 +143,18 @@ export class SettingsPanels {
     new Setting(containerEl).setName(text.disclaimerTitle).setDesc(messages.plugin.disclaimer);
   }
 
-  /** PDF report: content, the few choices of the standard PDF, optionally an own Typst template. */
-  private pdfSettings(containerEl: HTMLElement): void {
+  /** What stands on the sheet: signature name, content and the few choices of the standard PDF. */
+  printSheet(containerEl: HTMLElement): void {
     const settings = this.plugin.settings;
-    new Setting(containerEl).setName(text.pdfHeading).setHeading();
+    new Setting(containerEl)
+      .setName(text.teacherName)
+      .setDesc(text.teacherNameDescription)
+      .addText((field) =>
+        field.setValue(settings.teacherName).onChange(async (value) => {
+          settings.teacherName = value.trim();
+          await this.plugin.saveData(settings);
+        }),
+      );
     this.contentsSetting(containerEl);
     const save = () => this.plugin.saveData(settings);
     new Setting(containerEl)
@@ -210,6 +208,12 @@ export class SettingsPanels {
         if (!sheet) return void new Notice(text.previewNoCourse);
         new PreviewModal(this.app, inLanguage(settings.sheetLanguage, () => sheetsHtml([sheet], lookOf(settings), settings.sheetLanguage))).open();
       }));
+  }
+
+  /** An own Typst template instead of the standard PDF. */
+  printTemplate(containerEl: HTMLElement): void {
+    const settings = this.plugin.settings;
+    const save = () => this.plugin.saveData(settings);
     const env = environment();
     const template = new Setting(containerEl).setName(text.templateFolder).setDesc(text.templateFolderDescription);
     const templateStatus = statusLine(template.settingEl);

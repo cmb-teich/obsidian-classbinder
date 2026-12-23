@@ -19,6 +19,7 @@ import {
 } from "../../src/core/index.js";
 import { asDate, ISO_DATE, isTyping, json, markText, shortDate, shownDate, today } from "./view-helpers.js";
 import { exportDataSheets, previewSheet, printParticipationList, type ExportHost } from "./view-export.js";
+import { parentPage } from "./admin-areas.js";
 import { renderAdmin, type AdminState, type FileChange } from "./admin-view.js";
 import type { AdminPage } from "./admin-areas.js";
 import { SettingsPanels } from "./settings-panels.js";
@@ -465,6 +466,8 @@ export class GradesView extends ItemView {
       version: this.plugin.manifest.version,
       rerender: () => this.render(),
       createStore: this.setupState === "none" ? () => void this.createStore() : undefined,
+      closedTerms: this.plugin.settings.closedTerms,
+      setTermClosed: (term: string, isClosed: boolean) => void this.setTermClosed(term, isClosed),
     };
     const store = this.store;
     if (!store) {
@@ -1588,6 +1591,14 @@ export class GradesView extends ItemView {
     await this.saveEntries(entries, status);
   }
 
+  /** Esc: from an administration sub page back to its area, otherwise out of the mode. */
+  private escape(): void {
+    const parent = this.mode.kind === "admin" ? parentPage(this.adminState.page) : null;
+    if (!parent) return this.leaveMode();
+    this.adminState.page = parent;
+    this.render();
+  }
+
   private leaveMode(): void {
     this.mode = { kind: "table" };
     this.status = null;
@@ -1733,7 +1744,7 @@ export class GradesView extends ItemView {
       return;
     }
     if (this.mode.kind === "lesson") this.onLessonKey(event);
-    else if (event.key === "Escape" && (this.mode.kind === "assessment" || this.mode.kind === "stats" || this.mode.kind === "admin") && !isTyping(event.target)) this.leaveMode();
+    else if (event.key === "Escape" && (this.mode.kind === "assessment" || this.mode.kind === "stats" || this.mode.kind === "admin") && !isTyping(event.target)) this.escape();
   }
 
   private onLessonKey(event: KeyboardEvent): void {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { nextTab } from "../../plugin/src/tab-navigation.js";
-import { areaOfPage, areasFor, firstPageOf, pagesOf, pageWhenAvailable } from "../../plugin/src/admin-areas.js";
+import { areaOfPage, areasFor, firstPageOf, pageWhenAvailable, parentPage } from "../../plugin/src/admin-areas.js";
 
 describe("nextTab", () => {
   const ids = ["grades", "admin"];
@@ -21,29 +21,31 @@ describe("nextTab", () => {
 
 describe("administration areas", () => {
   it("knows the area of every page", () => {
+    expect(areaOfPage("classes")).toBe("classes");
     expect(areaOfPage("class")).toBe("classes");
-    for (const page of ["subjects", "weights", "keys", "display"] as const) expect(areaOfPage(page)).toBe("grades");
+    for (const page of ["grades", "subjects", "weights", "keys"] as const) expect(areaOfPage(page)).toBe("grades");
     expect(areaOfPage("print")).toBe("print");
     expect(areaOfPage("data")).toBe("data");
     expect(areaOfPage("backups")).toBe("data");
     expect(areaOfPage("about")).toBe("about");
   });
-  it("opens each area on its first page", () => {
-    expect(firstPageOf("classes")).toBe("class");
-    expect(firstPageOf("grades")).toBe("subjects");
-    expect(firstPageOf("data")).toBe("data");
+  it("opens each area on its top page", () => {
+    for (const area of ["classes", "grades", "print", "data", "about"] as const) expect(firstPageOf(area)).toBe(area);
   });
-  it("lists the pages of an area", () => {
-    expect(pagesOf("grades")).toEqual(["subjects", "weights", "keys", "display"]);
-    expect(pagesOf("data")).toEqual(["data", "backups"]);
-    expect(pagesOf("print")).toEqual([]);
+  it("leads back from a sub page to the top page of its area", () => {
+    expect(parentPage("class")).toBe("classes");
+    for (const page of ["subjects", "weights", "keys"] as const) expect(parentPage(page)).toBe("grades");
+    expect(parentPage("backups")).toBe("data");
+    expect(parentPage("grades")).toBeNull();
+    expect(parentPage("about")).toBeNull();
   });
   it("offers only the areas that work without a data store", () => {
     expect(areasFor(true)).toEqual(["classes", "grades", "print", "data", "about"]);
     expect(areasFor(false)).toEqual(["print", "data", "about"]);
   });
-  it("falls back to the storage page when the data store is missing", () => {
+  it("falls back to the data page when the data store is missing", () => {
     expect(pageWhenAvailable("class", false)).toBe("data");
+    expect(pageWhenAvailable("grades", false)).toBe("data");
     expect(pageWhenAvailable("backups", false)).toBe("data");
     expect(pageWhenAvailable("print", false)).toBe("print");
     expect(pageWhenAvailable("class", true)).toBe("class");

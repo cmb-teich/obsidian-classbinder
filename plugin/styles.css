@@ -1582,7 +1582,7 @@ body.theme-dark {
   display: contents;
 }
 
-/* Chips: one choice out of a few, on top of a page of the administration. */
+/* Groups of rows on the pages of the administration. */
 .classbinder-admin-content {
   display: flex;
   flex-direction: column;
@@ -1590,47 +1590,75 @@ body.theme-dark {
   min-width: 0;
 }
 
-.classbinder-chips {
+.classbinder-group {
+  margin-top: var(--size-4-5);
+}
+
+.classbinder-group-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--size-4-2);
+  justify-content: space-between;
+  gap: var(--size-4-3);
+  margin-bottom: var(--size-4-2);
 }
 
-.classbinder-chips-label {
-  margin-left: var(--size-4-2);
+.classbinder-group-head h4 {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
 }
 
-.classbinder-view .classbinder-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--size-4-2);
-  height: auto;
-  padding: var(--size-4-1) var(--size-4-3);
+.classbinder-group-box {
   border: 1px solid var(--background-modifier-border);
-  border-radius: var(--radius-l);
-  background: transparent;
-  box-shadow: none;
-  color: var(--text-normal);
+  border-radius: var(--radius-m);
+  padding: 0 var(--size-4-4);
+}
+
+.classbinder-group-box > .setting-item:first-child {
+  border-top: none;
+}
+
+.classbinder-group-empty {
+  margin: var(--size-4-3) 0;
+}
+
+.classbinder-row-link {
   cursor: pointer;
 }
 
-.classbinder-view .classbinder-chip:hover {
+.classbinder-row-link:hover {
   background: var(--background-modifier-hover);
 }
 
-.classbinder-view .classbinder-chip[aria-pressed="true"] {
-  border-color: var(--interactive-accent);
-  background: var(--interactive-accent);
-  color: var(--text-on-accent);
+.classbinder-row-link .setting-item-control {
+  gap: var(--size-4-2);
 }
 
-.classbinder-chip[aria-pressed="true"] .classbinder-muted {
-  color: inherit;
-}
-
-.classbinder-chip.is-archived {
+.classbinder-row-chevron {
+  display: inline-flex;
   color: var(--text-muted);
+}
+
+.classbinder-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-1);
+  margin-bottom: var(--size-4-3);
+  padding: var(--size-4-1) var(--size-4-2) var(--size-4-1) 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.classbinder-back:hover {
+  color: var(--text-normal);
+}
+
+.classbinder-admin-select {
+  display: none;
 }
 
 /* Narrow panes: the areas go on top of the page instead of beside it. */
@@ -1640,8 +1668,11 @@ body.theme-dark {
   }
 
   .classbinder-admin-nav > ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--size-4-1);
+    display: none;
+  }
+
+  .classbinder-admin-select {
+    display: block;
+    width: 100%;
   }
 }
