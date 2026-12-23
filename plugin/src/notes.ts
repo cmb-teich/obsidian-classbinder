@@ -178,6 +178,17 @@ export function carriedPath(path: string, root: string, fromYear: string, toYear
   return path.startsWith(prefix) ? `${root.replace(/\/+$/, "")}/${toYear}/${className}/${path.slice(prefix.length)}` : null;
 }
 
+/** The folders between a file and the notes folder (deepest first), the ones to look at for removal once the file is gone. Never the notes folder. */
+export function foldersBelow(filePath: string, root: string): string[] {
+  const base = root.replace(/\/+$/, "");
+  if (!filePath.startsWith(`${base}/`)) return [];
+  const parts = filePath.slice(base.length + 1).split("/");
+  parts.pop();
+  const folders: string[] = [];
+  for (let i = parts.length; i > 0; i--) folders.push(`${base}/${parts.slice(0, i).join("/")}`);
+  return folders;
+}
+
 // ── Taking over text ───────────────────────────────────────────────────────
 
 export interface ImportedNote {

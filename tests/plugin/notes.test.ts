@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addDay,
   carriedPath,
+  foldersBelow,
   carryOver,
   latestDayEnd,
   dayHeading,
@@ -249,5 +250,19 @@ describe("what deleting does", () => {
     expect(trashKindOf("none")).toBe("none");
     expect(trashKindOf(undefined)).toBe("unknown");
     expect(trashKindOf("other")).toBe("unknown");
+  });
+});
+
+describe("foldersBelow", () => {
+  it("lists the folders between the file and the notes folder, deepest first", () => {
+    expect(foldersBelow("Notes/2026-27/AX23/Students/AB123.md", "Notes")).toEqual(["Notes/2026-27/AX23/Students", "Notes/2026-27/AX23", "Notes/2026-27"]);
+  });
+  it("never names the notes folder itself", () => {
+    expect(foldersBelow("Notes/Allgemein.md", "Notes")).toEqual([]);
+    expect(foldersBelow("Notes/2026-27/x.md", "Notes/")).toEqual(["Notes/2026-27"]);
+  });
+  it("names nothing for a file outside the notes folder", () => {
+    expect(foldersBelow("Other/2026-27/x.md", "Notes")).toEqual([]);
+    expect(foldersBelow("NotesExtra/2026-27/x.md", "Notes")).toEqual([]);
   });
 });

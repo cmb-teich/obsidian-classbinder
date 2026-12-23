@@ -1,7 +1,7 @@
 /** Notes in the vault: open (and create) a note for today, read the last dates, and clear an entry that stayed empty. */
 import { MarkdownView, TFile, TFolder, type App, type WorkspaceLeaf } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { addDay, carriedPath, carryOver, headFor, importedText, lastEntryDate, latestDayEnd, removeEmptyDay, trashKindOf, weekdayOf, type TrashKind } from "./notes.js";
+import { addDay, carriedPath, carryOver, foldersBelow, headFor, importedText, lastEntryDate, latestDayEnd, removeEmptyDay, trashKindOf, weekdayOf, type TrashKind } from "./notes.js";
 import type { NoteListing } from "./notes-targets.js";
 import { today } from "./view-helpers.js";
 
@@ -26,7 +26,7 @@ export class NotesService {
   /** Called when an empty entry or file was removed, so the list of notes can be drawn again. */
   onCleared: (() => void) | null = null;
 
-  constructor(private readonly app: App) {}
+  constructor(private readonly app: App, private readonly rootFolder: () => string = () => "") {}
 
   /** The file of a note: one that exists under any language's names, else the path in the language in use. */
   pathOf(listing: NoteListing): string {
@@ -98,6 +98,7 @@ export class NotesService {
     this.pending = this.pending.filter((p) => p.path !== path);
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) if (leaf.view instanceof MarkdownView && leaf.view.file?.path === path) leaf.detach();
     await this.app.fileManager.trashFile(file);
+    await this.removeEmptyFolders(path);
     this.onCleared?.();
   }
 
@@ -147,9 +148,26 @@ export class NotesService {
         emptied = pending.created && result.trim() === pending.head.trim();
         return result;
       });
-      if (emptied) await this.app.fileManager.trashFile(file);
+      if (emptied) {
+        await this.app.fileManager.trashFile(file);
+        await this.removeEmptyFolders(pending.path);
+      }
     }
     if (removed) this.onCleared?.();
+  }
+
+  /** After a note is gone: the folders it leaves empty, up to but not including the notes folder. A folder with any file in it, hidden or not, stays. */
+  private async removeEmptyFolders(filePath: string): Promise<void> {
+    const root = this.rootFolder();
+    if (root === "") return;
+    for (const path of foldersBelow(filePath, root)) {
+      const folder = this.app.vault.getFolderByPath(path);
+      if (!folder) continue;
+      // The adapter lists hidden files too, which the vault does not show.
+      const listing = await this.app.vault.adapter.list(path);
+      if (listing.files.length > 0 || listing.folders.length > 0) return;
+      await this.app.fileManager.trashFile(folder);
+    }
   }
 
   private async createFile(path: string, content: string): Promise<TFile> {

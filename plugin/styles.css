@@ -380,7 +380,8 @@ th[aria-sort="descending"] .classbinder-column-name::after {
 /* One grid for the whole list, the rows take its columns (subgrid): every column starts at the same place in every row. */
 .classbinder-entry-list {
   display: grid;
-  grid-template-columns: minmax(10em, 14em) auto minmax(7.5em, auto) auto minmax(10em, 1fr);
+  grid-template-columns: minmax(5em, 14em) auto minmax(7.5em, auto) auto minmax(4.5rem, 1fr);
+  container-type: inline-size;
   column-gap: var(--size-4-3);
   align-content: start;
   overflow: auto;
@@ -788,6 +789,22 @@ body.is-mobile .classbinder-mark {
 /* The list scrolls inside the view, so help line and status stay visible. */
 .classbinder-body.is-lesson .classbinder-entry-list {
   align-self: stretch;
+}
+
+/* Place the average and the remark explicitly: when the list is narrow the average goes, the buttons stay. */
+.classbinder-body.is-lesson .classbinder-previously {
+  grid-column: 4;
+  white-space: nowrap;
+}
+
+.classbinder-body.is-lesson .classbinder-remark-cell {
+  grid-column: 5;
+}
+
+@container (max-width: 44rem) {
+  .classbinder-body.is-lesson .classbinder-previously {
+    display: none;
+  }
 }
 
 /* Editing an entry: status, input, value and maximum in one row, wrapping when narrow */

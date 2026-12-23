@@ -26,7 +26,7 @@ export default class ClassbinderPlugin extends Plugin {
     const legacyStore = stored === null && (await this.app.vault.adapter.exists("Classbinder/courses.json"));
     this.settings = migrateSettings(stored, language, legacyStore);
     if (settingsNeedSaving(stored)) await this.saveData(this.settings);
-    this.notes = new NotesService(this.app);
+    this.notes = new NotesService(this.app, () => this.settings.notesFolder);
     // An entry that was started and left empty goes away once another file is looked at.
     this.registerEvent(this.app.workspace.on("layout-change", () => void this.notes.clearPending()));
     this.registerEvent(this.app.workspace.on("active-leaf-change", () => void this.notes.clearPending()));
