@@ -33,6 +33,8 @@ export function addPathField(setting: Setting, options: PathFieldOptions): { set
   let field: TextComponent | null = null;
   let reveal: (() => void) | null = null;
   let inputEl: HTMLInputElement | null = null;
+  // Marks the row, so the stylesheet can restyle it in medium panes without the costly :has selector.
+  setting.settingEl.addClass("classbinder-path-setting");
   setting.addText((input) => {
     field = input;
     inputEl = input.inputEl;

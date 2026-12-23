@@ -432,7 +432,19 @@ th[aria-sort="descending"] .classbinder-column-name::after {
 
 /* Table cells open the editor; they look like plain text until hovered. */
 .classbinder-view button.classbinder-cell-button {
-  all: unset;
+  appearance: none;
+  margin: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  outline: none;
+  height: auto;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+  color: inherit;
+  transition: none;
   box-sizing: border-box;
   display: inline-block;
   min-width: 2.5em;
@@ -1191,7 +1203,19 @@ body.is-mobile .classbinder-mark {
 
 /* Header of a single assessment: a quiet button over the whole cell. */
 .classbinder-table .classbinder-detail-head {
-  all: unset;
+  appearance: none;
+  margin: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  outline: none;
+  height: auto;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+  color: inherit;
+  transition: none;
   display: block;
   cursor: var(--cursor);
   border-radius: var(--radius-s);
@@ -1815,12 +1839,12 @@ tr.classbinder-row-link:hover {
 
 /* Medium panes (a note or sidebar beside the view): the path field goes below its text, so long hints do not wrap into a tall, thin column. */
 @container (max-width: 900px) {
-  .classbinder-group-box > .setting-item:has(.classbinder-path-input) {
+  .classbinder-group-box > .setting-item.classbinder-path-setting {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .classbinder-group-box > .setting-item:has(.classbinder-path-input) .setting-item-control {
+  .classbinder-group-box > .setting-item.classbinder-path-setting .setting-item-control {
     justify-content: flex-start;
   }
 }
