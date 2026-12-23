@@ -24,7 +24,8 @@ import { parentPage } from "./admin-areas.js";
 import { renderAdmin, type AdminState, type FileChange } from "./admin-view.js";
 import type { AdminPage } from "./admin-areas.js";
 import { SettingsPanels } from "./settings-panels.js";
-import { noteSections } from "./notes-targets.js";
+import { noteSections, type NoteListing, type NoteSections } from "./notes-targets.js";
+import { NoteSearchModal } from "./notes-search.js";
 import { renderNotesPage } from "./notes-view.js";
 import { selectField } from "./select-field.js";
 import { renderTabs } from "./tabs.js";
@@ -343,6 +344,30 @@ export class GradesView extends ItemView {
     this.render();
   }
 
+  /** Every note target of the classes in the open term, for the quick search; null without data. */
+  async noteTargets(): Promise<NoteListing[] | null> {
+    if (!this.store || !this.data) return null;
+    this.notesClasses = await loadClasses(this.plugin.files, this.store.root, this.store.courses);
+    const term = this.data.course.term;
+    return classesOf(this.store.courses, term).flatMap((className) => {
+      const sections = this.sectionsOf(className, term);
+      return [sections.general, ...sections.own, ...sections.subjects, ...sections.students];
+    });
+  }
+
+  /** Opens the search for a note to write; a name is shown only while names are shown. */
+  async writeNote(): Promise<void> {
+    const targets = await this.noteTargets();
+    if (!targets) return void new Notice(text.noCourses);
+    new NoteSearchModal(this.app, targets, (listing) => void this.writeTo(listing)).open();
+  }
+
+  /** Today's entry in a note; the view tells where it went. */
+  private async writeTo(listing: NoteListing): Promise<void> {
+    await this.plugin.notes.write(listing);
+    this.status = { message: messages.plugin.notesTab.noteWritten(listing.title), canUndo: false };
+  }
+
   startStats(): void {
     this.mode = { kind: "stats" };
     this.status = null;
@@ -479,13 +504,11 @@ export class GradesView extends ItemView {
   // ── Notes ──────────────────────────────────────────────────────────────────
 
   private renderNotesSection(root: HTMLElement): void {
-    const otherFolderNames = () => Object.values(translations).flatMap((t) => (t ? [{ general: t.plugin.noteFiles.general, subjects: t.plugin.noteFiles.subjects, students: t.plugin.noteFiles.students }] : []));
     const { course } = this.data!;
     const courses = this.store!.courses;
     const settings = this.plugin.settings;
     const closed = settings.closedTerms;
     const termName = (term: string) => (closed.includes(term) ? text.closedTerm(text.termShort(term)) : text.termShort(term));
-    const names = messages.plugin.noteFiles;
     renderNotesPage(root, {
       app: this.app,
       service: this.plugin.notes,
@@ -493,36 +516,7 @@ export class GradesView extends ItemView {
       classes: classesOf(courses, course.term).map((c) => [c, c]),
       term: course.term,
       className: course.className,
-      sections: () => {
-        const members = this.notesClasses.find((c) => c.name === course.className)?.members ?? [];
-        const now = today();
-        const probe = noteSections({
-          root: settings.notesFolder,
-          term: course.term,
-          className: course.className,
-          subjects: [],
-          studentIds: [],
-          displayNames: new Map(),
-          sortKeys: new Map(),
-          showNames: false,
-          names,
-          ownTitles: [],
-        });
-        const folder = probe.general.path.replace(/\/[^/]+$/, "");
-        return noteSections({
-          root: settings.notesFolder,
-          term: course.term,
-          className: course.className,
-          subjects: subjectsOf(courses, course.className, course.term).map((c) => c.subject),
-          studentIds: members.filter((m) => m.to === undefined || m.to >= now).map((m) => m.studentId),
-          displayNames: this.names,
-          sortKeys: this.sortKeys,
-          showNames: settings.showNames,
-          names,
-          otherNames: otherFolderNames(),
-          ownTitles: this.plugin.notes.ownTitles(folder, [names.general, ...Object.values(translations).map((t) => t?.plugin.noteFiles.general ?? "")]),
-        });
-      },
+      sections: () => this.sectionsOf(course.className, course.term),
       shownDate,
       chooseTerm: (term) => void this.chooseNotesClass(term, course.className),
       chooseClass: (className) => void this.chooseNotesClass(course.term, className),
@@ -533,6 +527,31 @@ export class GradesView extends ItemView {
       rerender: () => this.render(),
     });
     this.renderStatus(root);
+  }
+
+  /** What can have a note in a class and term: the class, its own notes, subjects and students (those still in the class). */
+  private sectionsOf(className: string, term: string): NoteSections {
+    const courses = this.store!.courses;
+    const settings = this.plugin.settings;
+    const names = messages.plugin.noteFiles;
+    const otherNames = Object.values(translations).flatMap((t) => (t ? [{ general: t.plugin.noteFiles.general, subjects: t.plugin.noteFiles.subjects, students: t.plugin.noteFiles.students }] : []));
+    const members = this.notesClasses.find((c) => c.name === className)?.members ?? [];
+    const now = today();
+    const base = {
+      root: settings.notesFolder,
+      term,
+      className,
+      subjects: subjectsOf(courses, className, term).map((c) => c.subject),
+      studentIds: members.filter((m) => m.to === undefined || m.to >= now).map((m) => m.studentId),
+      displayNames: this.names,
+      sortKeys: this.sortKeys,
+      showNames: settings.showNames,
+      names,
+      otherNames,
+    };
+    const folder = noteSections({ ...base, subjects: [], studentIds: [], ownTitles: [] }).general.path.replace(/\/[^/]+$/, "");
+    const general = otherNames.map((n) => n.general);
+    return noteSections({ ...base, ownTitles: this.plugin.notes.ownTitles(folder, [names.general, ...general]) });
   }
 
   /** The class of the notes is the class of the grades: the choice carries over to the tab "Noten". */

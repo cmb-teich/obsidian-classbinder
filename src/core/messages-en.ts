@@ -545,6 +545,7 @@ export const en: Messages = {
       noClasses: "There is no class for this term yet.",
       footer: "Notes are Markdown files in your vault and are not part of Classbinder's backups.",
       searchPlaceholder: "Class, subject or person, e.g. \"AX23 D\"",
+      kinds: { general: "Class", own: "Own note", subject: "Subject", student: "Student" },
       searchEmpty: "Nothing found.",
       noteWritten: (title: string) => `Entry for today created: ${title}`,
       classOf: (className: string) => `Class ${className}`,

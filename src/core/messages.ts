@@ -561,6 +561,7 @@ const de = {
       noClasses: "Für dieses Halbjahr gibt es noch keine Klasse.",
       footer: "Notizen liegen als Markdown-Dateien im Vault und sind nicht in den Sicherungen von Classbinder.",
       searchPlaceholder: "Klasse, Fach oder Person, z. B. „AX23 D“",
+      kinds: { general: "Klasse", own: "Eigene Notiz", subject: "Fach", student: "Schüler" },
       searchEmpty: "Nichts gefunden.",
       noteWritten: (title: string) => `Eintrag für heute angelegt: ${title}`,
       classOf: (className: string) => `Klasse ${className}`,
