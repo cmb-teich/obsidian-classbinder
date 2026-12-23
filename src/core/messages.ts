@@ -557,6 +557,36 @@ const de = {
       reveal: "Im Ordner zeigen",
       desktopOnly: "Benotungen als PDF gehen nur in Obsidian auf dem Computer.",
     },
+    participationList: {
+      menu: "Mitarbeitsliste drucken …",
+      lessonButton: "Liste drucken",
+      title: (course: string) => `Mitarbeitsliste drucken · ${course}`,
+      template: "Vorlage",
+      templateDescription: "Stundenblatt: eine Stunde mit Noten 1–6 zum Einkreisen, „E“ und Bemerkung. Sammelblatt: je Stunde eine leere Spalte für eigene Zeichen oder Noten.",
+      templates: { lesson: "Stundenblatt", overview: "Sammelblatt" },
+      dates: "Stunden auf dem Sammelblatt",
+      datesDescription: "Je Stunde eine leere Spalte mit Linie für das Datum.",
+      datesOption: (count: number) => (count === 1 ? "1 Stunde" : `${count} Stunden`),
+      privacy: "Die Liste enthält Namen. Bewahre sie sicher auf und vernichte sie, wenn die Noten nachgetragen sind.",
+      idsOnly: "Die Namen sind ausgeblendet oder es gibt keine Schlüsseldatei: Auf der Liste stehen Kürzel statt Namen.",
+      create: "PDF erstellen",
+      heading: "Mitarbeit",
+      className: "Klasse",
+      subject: "Fach",
+      term: "Halbjahr",
+      date: "Datum",
+      number: "Nr.",
+      name: "Name",
+      grade: "Note",
+      excused: "E",
+      remark: "Bemerkung",
+      legendSingle: "Note einkreisen · E = entschuldigt · Nachtragen unter „Stunde benoten“ mit dem Datum der Stunde",
+      legendMany: "Eigene Zeichen oder Noten eintragen, z. B. + o –, e = entschuldigt · Nachtragen unter „Stunde benoten“ mit dem Datum der Stunde",
+      page: (n: number, total: number) => `Seite ${n} von ${total}`,
+      fileName: "Mitarbeitsliste",
+      written: (path: string) => `Mitarbeitsliste gespeichert: ${path}`,
+      empty: "In diesem Fach gehört heute niemand zur Klasse.",
+    },
     dataSheet: {
       fileSingular: "Benotung",
       filePlural: "Benotungen",
@@ -1027,6 +1057,9 @@ export const messages: Messages = copyInto({}, de as unknown as Mutable) as unkn
 
 /** Switches every text to a language, or to German while that language has no translation yet. */
 let current: Language = "de";
+
+/** The language whose texts are in use, e.g. for the lang attribute of a printed page. */
+export const languageInUse = (): Language => current;
 
 export function useLanguage(language: Language): void {
   current = language;

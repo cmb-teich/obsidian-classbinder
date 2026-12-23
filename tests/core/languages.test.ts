@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { categoryLabel, keyLabel, LANGUAGES, messages, pickLanguage, shownDecimal, translations, useLanguage } from "../../src/core/index.js";
+import { categoryLabel, inLanguage, keyLabel, languageInUse, LANGUAGES, messages, pickLanguage, shownDecimal, translations, useLanguage } from "../../src/core/index.js";
 
 /** Every key path of a text tree, with the number of placeholders of each function. */
 function shape(value: unknown, path = ""): string[] {
@@ -51,6 +51,14 @@ describe("core: languages", () => {
       "Partial assessment 2",
     ]);
     expect(categoryLabel("Projektarbeit")).toBe("Projektarbeit");
+  });
+
+  it("tells which language is in use", () => {
+    useLanguage("en");
+    expect(languageInUse()).toBe("en");
+    expect(inLanguage("de", () => languageInUse())).toBe("de");
+    expect(languageInUse()).toBe("en");
+    useLanguage("de");
   });
 
   it("names the keys of the lesson view as the Mac or the PC shows them", () => {

@@ -59,6 +59,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 
 - Mitarbeitsnote je Stunde in höchstens zwei Schritten, mit kurzer Bemerkung je Person.
 - Mitarbeitsverlauf je Person als kleines Diagramm.
+- **Mitarbeitsliste zum Ausdrucken** (PDF, A4): Klasse, Fach und Halbjahr, ein leeres Datumsfeld und die Namen; als Stundenblatt mit Notenziffern zum Einkreisen, „E“ und Bemerkung oder als Sammelblatt für bis zu acht Stunden mit je einer leeren Spalte für eigene Zeichen oder Noten. Ohne Noten oder Kürzel neben den Namen; zum Nachtragen unter „Stunde benoten“.
 - Gesprächsansicht für Gespräche mit einer Schülerin oder einem Schüler: das Datenblatt als ruhige Bildschirmseite mit Endnote, allen Leistungen, Mitarbeitsverlauf und Herleitung, nur für diese eine Person. Bereichsnoten stehen gut sichtbar auf Karten mit ihrem eingestellten Gewicht; der Kursschnitt steht immer neben der Dezimalnote; Bemerkungen aus den Stunden klappen bei Bedarf auf; Pfeiltasten wechseln zur nächsten Person; die Seite lässt sich in ein eigenes Fenster verschieben (z. B. auf einen zweiten Bildschirm). Eine **Notiz** je Person und Kurs (speichert automatisch, auch in der Seitenleiste) hält Vorbereitung und Absprachen fest; ältere Notizen aus anderen Fächern und Halbjahren stehen darunter. Notizen werden nie gedruckt und sind verborgen, solange Namen ausgeblendet sind. Funktioniert auch mobil, dort ohne PDF.
 
 ![Gesprächsansicht: Noten einer Person, Mitarbeitsverlauf und Herleitung](docs/assets/conversation.png)
@@ -158,7 +159,7 @@ Das Plugin läuft am Computer und auf Smartphone und Tablet (`isDesktopOnly: fal
 | Import aus CSV (Dateiauswahl des Systems) | ✓ | ✓ |
 | Schlüsseldatei **im** Vault (Namen am Bildschirm) | ✓ | ✓ |
 | Schlüsseldatei **außerhalb** des Vaults (`/…`, `~/…`) und der Knopf *Auswählen …* | ✓ | – (nur Kürzel) |
-| Benotungen als PDF | ✓ | – |
+| Benotungen und Mitarbeitsliste als PDF | ✓ | – |
 | PDF-Ordner außerhalb des Vaults | ✓ | – |
 | Import und Export von Notenschlüsseln als Datei | ✓ | – |
 

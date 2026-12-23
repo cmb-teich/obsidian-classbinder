@@ -21,7 +21,7 @@ Classbinder läuft am Computer, auf dem Tablet und auf dem Handy. Was überall g
 | Import aus CSV | ✓ | ✓ |
 | Namen aus einer Schlüsseldatei **im** Vault | ✓ | ✓ |
 | Schlüsseldatei **außerhalb** des Vaults | ✓ | – (nur Kürzel) |
-| Benotung als PDF | ✓ | – |
+| Benotung und Mitarbeitsliste als PDF | ✓ | – |
 | Notenschlüssel als Datei importieren und exportieren | ✓ | – |
 
 So klappt es mit mehreren Geräten:

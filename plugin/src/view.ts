@@ -1,5 +1,6 @@
 import { ItemView, Menu, Notice, Platform, setIcon, setTooltip, type WorkspaceLeaf } from "obsidian";
 import {
+  languageInUse,
   explainStudent,
   Fraction,
   formatDecimalString,
@@ -33,6 +34,7 @@ import { FolderSuggest } from "./folder-suggest.js";
 import { environment, findTypst, hasTemplate, printPdf, writeDataSheets } from "./pdf-export.js";
 import { lookOf } from "./settings-data.js";
 import { sheetsHtml } from "./sheet-html.js";
+import { clampDates, MAX_DATES, MIN_DATES, membersOn, OVERVIEW_DATES, participationListFileName, participationListHtml } from "./participation-list.js";
 import { AssessmentModal, type AssessmentSetup, type Slot } from "./assessment-modal.js";
 import { cleanTopic, isAutoKind, TOPIC_MAX, topicOfKind, withTopic } from "./topic.js";
 import { CellModal, type CellChanges } from "./cell-modal.js";
@@ -705,6 +707,7 @@ export class GradesView extends ItemView {
         }
         menu.addItem((i) => i.setTitle(text.admin.open).setIcon("users").onClick(() => void this.startAdmin()));
         menu.addItem((i) => i.setTitle(text.pdf.menuCourse).setIcon("file-down").onClick(() => this.exportDataSheets(null)));
+        menu.addItem((i) => i.setTitle(text.participationList.menu).setIcon("printer").onClick(() => this.printParticipationList()));
         if (table.previousTerm && !this.isReadOnly) {
           const better = improvingStudents(table.rows).length;
           menu.addItem((i) => i.setTitle(text.previous.includeBetter(better)).setIcon("trending-up").setDisabled(better === 0).onClick(() => void this.includeWhereBetter(table)));
@@ -1417,6 +1420,71 @@ export class GradesView extends ItemView {
     this.exportDataSheets(studentId);
   }
 
+  /** A sheet to note participation by hand; nothing but class, subject, term and the names of today's members. */
+  printParticipationList(): void {
+    if (!this.store || !this.data) return void new Notice(text.noCourses);
+    const env = environment();
+    if (!env) return void new Notice(text.pdf.desktopOnly);
+    const table = this.table();
+    if (!table) return;
+    const t = text.participationList;
+    const data = this.data;
+    const settings = this.plugin.settings;
+    const people = membersOn(table.rows, data.run.memberships, today());
+    if (people.length === 0) return void new Notice(t.empty);
+    const showsIds = !settings.showNames || this.names.size === 0;
+    const counts = Array.from({ length: MAX_DATES - MIN_DATES + 1 }, (_, i) => MIN_DATES + i);
+    const fields: FormField[] = [
+      {
+        key: "template",
+        label: t.template,
+        description: [t.templateDescription, t.privacy, ...(showsIds ? [t.idsOnly] : [])].join(" "),
+        kind: "select",
+        value: "lesson",
+        options: [["lesson", t.templates.lesson], ["overview", t.templates.overview]],
+      },
+      {
+        key: "dates",
+        label: t.dates,
+        description: t.datesDescription,
+        kind: "select",
+        value: String(OVERVIEW_DATES),
+        options: counts.map((n) => [String(n), t.datesOption(n)] as const),
+        showWhen: { key: "template", value: "overview" },
+      },
+      {
+        key: "folder",
+        label: text.pdf.folder,
+        description: text.pdf.folderDescription,
+        kind: "text",
+        value: settings.exportFolder || DEFAULT_EXPORT_FOLDER,
+        placeholder: DEFAULT_EXPORT_FOLDER,
+        attach: (input) => new FolderSuggest(this.app, input),
+      },
+    ];
+    new FormModal(this.app, t.title(this.courseName()), fields, t.create, async (v) => {
+      const base = (v.folder ?? "").trim().replace(/\/+$/, "") || DEFAULT_EXPORT_FOLDER;
+      const problem = folderProblem(base);
+      if (problem) return problem;
+      const vaultPath = (this.app.vault.adapter as { getBasePath?: () => string }).getBasePath?.() ?? "";
+      const folder = absoluteFolder(exportFolderFor(base, data.course.term, data.course.className), vaultPath, env.home);
+      const target = env.join(folder, participationListFileName(data.course.className, data.course.subject, data.course.term));
+      const html = participationListHtml(
+        { className: data.course.className, subject: data.course.subject, term: text.term(data.course.term), names: people.map((p) => p.label), ...(v.template === "overview" ? { template: "overview" as const, dates: clampDates(Number(v.dates ?? OVERVIEW_DATES)) } : { template: "lesson" as const, dates: 1 }) },
+        languageInUse(),
+      );
+      try {
+        await printPdf(env, html, target);
+      } catch (error) {
+        return text.pdf.failed(error instanceof Error ? error.message.split("\n")[0]! : String(error));
+      }
+      const inVault = vaultPath !== "" && target.startsWith(`${vaultPath}/`);
+      this.status = { message: t.written(inVault ? target.slice(vaultPath.length + 1) : target), canUndo: false, reveal: target };
+      this.render();
+      return null;
+    }).open();
+  }
+
   exportDataSheets(studentId: string | null): void {
     if (!this.store || !this.data) return void new Notice(text.noCourses);
     const env = environment();
@@ -1529,6 +1597,7 @@ export class GradesView extends ItemView {
       this.render();
     });
     const actions = bar.createDiv({ cls: "classbinder-actions" });
+    if (Platform.isDesktopApp) this.button(actions, { label: text.participationList.lessonButton, icon: "printer", onClick: () => this.printParticipationList() });
     this.button(actions, { label: text.done, icon: "check", cta: true, onClick: () => this.leaveMode() });
 
     const lesson = { courseId: this.data!.course.id, categoryId: category.id, date };

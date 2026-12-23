@@ -20,7 +20,7 @@ export { GRADE_SCALE, isBetter, isWholeIn, isWithin, POINT_SCALE, pointsOfGrade,
 export type { EntryGrade } from "./grading/category.js";
 export type { CategoryResult, ExcludedCounts, StudentInput, StudentResult } from "./grading/types.js";
 export { Fraction } from "./math/fraction.js";
-export { categoryLabel, inLanguage, keyLabel, LANGUAGES, messages, pickLanguage, shownDecimal, translations, useLanguage, type Language, type Messages } from "./messages.js";
+export { categoryLabel, inLanguage, keyLabel, languageInUse, LANGUAGES, messages, pickLanguage, shownDecimal, translations, useLanguage, type Language, type Messages } from "./messages.js";
 export { explainStudent } from "./report/explain-student.js";
 export { buildJsonReport, jsonReportSchema, renderJsonReport, type JsonReport } from "./report/json-report.js";
 export { renderMarkdownReport } from "./report/markdown-report.js";

@@ -58,6 +58,7 @@ The user interface is German or English, following Obsidian's language. Code, id
 ![Grading a lesson: one participation grade per student, running average and remark](docs/assets/en/lesson.png)
 
 - Participation grade per lesson in at most two steps, with a short remark per student.
+- **Printable participation list** (PDF, A4) for noting grades by hand: class, subject and term, an empty date field and the names; as a lesson sheet with grade digits to circle, an "E" box and a remark column, or as an overview sheet for up to eight lessons with one empty column each for your own marks or grades. No grades or codes beside the names; enter them later under *Grade lesson*.
 - Participation trend per student as a small chart.
 - Conversation view for talks with a student: the grade sheet as a calm screen page with the final grade, every assessment, the participation trend and the derivation, for this one person only. Category grades stand out on cards with their set weight; the course average is always shown next to the decimal grade; lesson remarks fold out on demand; arrow keys move to the next student; the page can be moved to its own window (e.g. a second screen). A **note** (*Notiz*) per student and course (saved automatically, also in the side panel) keeps preparation and agreements; older notes from other subjects and terms are listed below it. Notes are never printed and stay hidden while names are hidden. Works on mobile, where no PDF can be made.
 
@@ -158,7 +159,7 @@ The plugin runs on desktop and on phones and tablets (`isDesktopOnly: false`); i
 | Student import from CSV (file picker of the system) | ✓ | ✓ |
 | Key file **inside** the vault (names on screen) | ✓ | ✓ |
 | Key file **outside** the vault (`/…`, `~/…`) and the *Choose …* button | ✓ | – (only IDs are shown) |
-| Grade sheets as PDF | ✓ | – |
+| Grade sheets and participation list as PDF | ✓ | – |
 | PDF folder outside the vault | ✓ | – |
 | Import and export of grading keys as files | ✓ | – |
 

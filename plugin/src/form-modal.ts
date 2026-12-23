@@ -19,6 +19,8 @@ export interface FormField {
   check?: (value: string) => string | null;
   /** For "text": e.g. folder suggestions while typing. */
   attach?: (input: HTMLInputElement) => void;
+  /** Shown only while another field (a select) has this value. */
+  showWhen?: { key: string; value: string };
 }
 
 /**
@@ -47,8 +49,12 @@ export class FormModal extends Modal {
     contentEl.addClass("classbinder-modal");
     const error = createDiv({ cls: "classbinder-error-text", attr: { role: "alert" } });
     let first: HTMLElement | null = null;
+    const dependent: { el: HTMLElement; when: { key: string; value: string } }[] = [];
+    const current = (key: string) => this.values[key] ?? this.fields.find((f) => f.key === key)?.value ?? "";
+    const updateVisible = () => dependent.forEach((d) => d.el.toggleClass("classbinder-hidden", current(d.when.key) !== d.when.value));
     for (const field of this.fields) {
       const setting = new Setting(contentEl).setName(field.label);
+      if (field.showWhen) dependent.push({ el: setting.settingEl, when: field.showWhen });
       if (field.description) setting.setDesc(field.description);
       if (field.kind === "checklist") {
         setting.settingEl.addClass("classbinder-setting-stacked");
@@ -69,7 +75,10 @@ export class FormModal extends Modal {
       } else if (field.kind === "select") {
         setting.addDropdown((d) => {
           for (const [value, label] of field.options ?? []) d.addOption(value, label);
-          d.setValue(field.value).onChange((v) => (this.values[field.key] = v));
+          d.setValue(field.value).onChange((v) => {
+            this.values[field.key] = v;
+            updateVisible();
+          });
           first ??= d.selectEl;
         });
       } else if (field.kind === "textarea") {
@@ -105,6 +114,7 @@ export class FormModal extends Modal {
         });
       }
     }
+    updateVisible();
     contentEl.appendChild(error);
     const buttons = new Setting(contentEl);
     if (this.extra) {
