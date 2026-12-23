@@ -15,7 +15,6 @@ import { formatKeyFile, sortName, type Person } from "./key-file.js";
 import { applyImport, isEmail } from "./untis-import.js";
 import { nextTerm, termsOf } from "./grade-book.js";
 import { areaOfPage, areasFor, firstPageOf, pagesOf, pageWhenAvailable, type AdminArea, type AdminPage } from "./admin-areas.js";
-import { renderTabs } from "./tabs.js";
 import type { SettingsPanels } from "./settings-panels.js";
 import { classPaths, coursePaths, REGISTER_PATH, SUBJECTS_PATH, type AdminClass, type StoreData } from "./store.js";
 
@@ -90,26 +89,16 @@ const PAGE_LABELS: Record<Exclude<AdminPage, "class">, { label: string; icon: st
 
 const AREA_ICONS: Record<AdminArea, string> = { classes: "users", grades: "book-open", print: "printer", data: "database", about: "info" };
 
-/** The administration: areas along the top, the pages of an area in a list on the left. ctx is null without a data store. */
+/** The administration: the areas in a list on the left, the pages (or classes) of an area as chips on top of its page. ctx is null without a data store. */
 export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminContext | null): void {
   const { state } = shell;
   state.page = pageWhenAvailable(state.page, ctx !== null);
   const area = areaOfPage(state.page);
-  const areas = areasFor(ctx !== null);
-  const panel = renderTabs(root, {
-    label: admin.areasLabel,
-    idPrefix: "classbinder-areas",
-    cls: "classbinder-subtabs",
-    tabs: areas.map((a) => ({ id: a, label: admin.areas[a], icon: AREA_ICONS[a] })),
-    active: area,
-    onSelect: (next) => {
-      if (next === area) return;
-      state.page = firstPageOf(next);
-      shell.rerender();
-    },
-  });
+  const layout = root.createDiv({ cls: "classbinder-admin" });
+  renderAreaList(layout, shell, area, ctx !== null);
+  const content = layout.createDiv({ cls: "classbinder-admin-content" });
   if (!ctx) {
-    const hint = panel.createDiv({ cls: "classbinder-admin-hint-line" });
+    const hint = content.createDiv({ cls: "classbinder-admin-hint-line" });
     hint.createSpan({ cls: "classbinder-muted", text: admin.setupHint });
     if (shell.createStore) {
       const create = shell.createStore;
@@ -117,14 +106,10 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
       button.addEventListener("click", () => create());
     }
   }
-
-  const body = panel.createDiv({ cls: "classbinder-admin" });
   const selected = ctx ? (ctx.classes.find((c) => c.name === state.className) ?? ctx.classes.find((c) => !c.info?.isArchived) ?? ctx.classes[0]) : undefined;
-  const hasList = area === "classes" || pagesOf(area).length > 0;
-  if (!hasList) body.addClass("is-single");
-  if (ctx && area === "classes") renderClassList(body, ctx, state.page === "class" ? (selected?.name ?? null) : null);
-  else if (pagesOf(area).length > 0) renderPageList(body, shell, area, ctx !== null);
-  const main = body.createDiv({ cls: "classbinder-admin-main" });
+  if (ctx && area === "classes") renderClassChips(content, ctx, state.page === "class" ? (selected?.name ?? null) : null);
+  else renderPageChips(content, shell, area, ctx !== null);
+  const main = content.createDiv({ cls: "classbinder-admin-main" });
   switch (state.page) {
     case "subjects":
       return renderCatalog(main, ctx!);
@@ -135,11 +120,11 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
     case "backups":
       return void renderBackups(main, ctx!);
     case "display":
-      return renderPanel(main, PAGE_LABELS.display.label, (el) => shell.panels.display(el));
+      return renderPanel(main, PAGE_LABELS.display.label, admin.displayDescription, (el) => shell.panels.display(el));
     case "data":
-      return renderPanel(main, PAGE_LABELS.data.label, (el) => shell.panels.storage(el));
+      return renderPanel(main, PAGE_LABELS.data.label, admin.dataDescription, (el) => shell.panels.storage(el));
     case "print":
-      return shell.panels.printing(main.createDiv({ cls: "classbinder-settings-panel" }));
+      return renderPanel(main, PAGE_LABELS.print.label, admin.printDescription, (el) => shell.panels.printing(el));
     case "about":
       return renderAbout(main, shell);
     default:
@@ -151,14 +136,60 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
   }
 }
 
-function renderPanel(main: HTMLElement, title: string, fill: (el: HTMLElement) => void): void {
-  main.createEl("h4", { text: title });
+/** Every page of the administration starts the same way: title, then a short line on what it is for. */
+function pageHead(main: HTMLElement, title: string, description: string): HTMLElement {
+  const head = main.createDiv({ cls: "classbinder-admin-head" });
+  const titles = head.createDiv();
+  titles.createEl("h4", { text: title });
+  titles.createDiv({ cls: "classbinder-muted", text: description });
+  return head;
+}
+
+/** The areas, like the pages of Obsidian's own settings: a list on the left, apart from the tab bar. */
+function renderAreaList(parent: HTMLElement, shell: AdminShell, current: AdminArea, hasStore: boolean): void {
+  const nav = parent.createEl("nav", { cls: "classbinder-admin-nav", attr: { "aria-label": admin.areasLabel } });
+  const list = nav.createEl("ul");
+  for (const area of areasFor(hasStore)) {
+    const b = list.createEl("li").createEl("button", { cls: "classbinder-admin-class classbinder-admin-page", attr: { type: "button", "aria-current": String(area === current) } });
+    setIcon(b.createSpan({ cls: "classbinder-admin-page-icon" }), AREA_ICONS[area]);
+    b.createSpan({ text: admin.areas[area] });
+    b.addEventListener("click", () => {
+      if (area === current) return;
+      shell.state.page = firstPageOf(area);
+      shell.rerender();
+    });
+  }
+}
+
+/** Chips: one choice out of a few, on top of a page. */
+function chip(row: HTMLElement, label: string, isCurrent: boolean, onClick: () => void, extra?: (el: HTMLButtonElement) => void): HTMLButtonElement {
+  const el = row.createEl("button", { cls: "classbinder-chip", attr: { type: "button", "aria-pressed": String(isCurrent) } });
+  el.createSpan({ text: label });
+  extra?.(el);
+  el.addEventListener("click", onClick);
+  return el;
+}
+
+/** The pages of an area; an area with one page has no chips. */
+function renderPageChips(parent: HTMLElement, shell: AdminShell, area: AdminArea, hasStore: boolean): void {
+  const pages = pagesOf(area).filter((page) => page !== "class" && pageWhenAvailable(page, hasStore) === page);
+  if (pages.length < 2) return;
+  const row = parent.createDiv({ cls: "classbinder-chips", attr: { role: "group", "aria-label": admin.areas[area] } });
+  for (const page of pages) {
+    chip(row, PAGE_LABELS[page as Exclude<AdminPage, "class">].label, shell.state.page === page, () => {
+      shell.state.page = page;
+      shell.rerender();
+    });
+  }
+}
+
+function renderPanel(main: HTMLElement, title: string, description: string, fill: (el: HTMLElement) => void): void {
+  pageHead(main, title, description);
   fill(main.createDiv({ cls: "classbinder-settings-panel" }));
 }
 
 function renderAbout(main: HTMLElement, shell: AdminShell): void {
-  main.createEl("p", { cls: "classbinder-about-version", text: admin.aboutVersion(shell.version) });
-  main.createEl("p", { cls: "classbinder-muted", text: admin.aboutLicense });
+  pageHead(main, PAGE_LABELS.about.label, `${admin.aboutVersion(shell.version)} · ${admin.aboutLicense}`);
   const list = main.createEl("ul", { cls: "classbinder-about-links" });
   for (const [label, href] of [
     [admin.aboutManual, MANUAL_URL],
@@ -168,51 +199,30 @@ function renderAbout(main: HTMLElement, shell: AdminShell): void {
   shell.panels.about(main.createDiv({ cls: "classbinder-settings-panel" }));
 }
 
-/** The pages of an area in the side list. */
-function renderPageList(parent: HTMLElement, shell: AdminShell, area: AdminArea, hasStore: boolean): void {
-  const nav = parent.createEl("nav", { cls: "classbinder-admin-nav", attr: { "aria-label": admin.areas[area] } });
-  const list = nav.createEl("ul");
-  for (const page of pagesOf(area)) {
-    // Pages that need the data store stay out of the list without it.
-    if (page === "class" || pageWhenAvailable(page, hasStore) !== page) continue;
-    const { label, icon } = PAGE_LABELS[page];
-    const b = list.createEl("li").createEl("button", { cls: "classbinder-admin-class classbinder-admin-page", attr: { type: "button", "aria-current": String(shell.state.page === page) } });
-    setIcon(b.createSpan({ cls: "classbinder-admin-page-icon" }), icon);
-    b.createSpan({ text: label });
-    b.addEventListener("click", () => {
-      shell.state.page = page;
-      shell.rerender();
-    });
-  }
-}
-
 // ── Classes ────────────────────────────────────────────────────────────────
 
-function renderClassList(parent: HTMLElement, ctx: AdminContext, selected: string | null): void {
-  const nav = parent.createEl("nav", { cls: "classbinder-admin-nav", attr: { "aria-label": admin.classesHeading } });
-  nav.createEl("h4", { text: admin.classesHeading });
-  const list = (classes: AdminClass[]) => {
-    const ul = nav.createEl("ul");
+function renderClassChips(parent: HTMLElement, ctx: AdminContext, selected: string | null): void {
+  const row = parent.createDiv({ cls: "classbinder-chips", attr: { role: "group", "aria-label": admin.classesHeading } });
+  const add = (classes: AdminClass[], isArchived: boolean) => {
     for (const c of classes) {
-      const item = ul.createEl("li");
-      const b = item.createEl("button", { cls: "classbinder-admin-class", attr: { type: "button", "aria-current": String(c.name === selected) } });
-      b.createSpan({ text: c.name });
       const active = c.members.filter((m) => m.to === undefined).length;
-      b.createSpan({ cls: "classbinder-muted", text: String(active), attr: { "aria-hidden": "true" } });
-      b.createSpan({ cls: "classbinder-sr-only", text: text.studentCount(active) });
-      b.addEventListener("click", () => {
+      const el = chip(row, c.name, c.name === selected, () => {
         ctx.state.className = c.name;
         showPage(ctx, "class");
+      }, (b) => {
+        b.createSpan({ cls: "classbinder-muted", text: String(active), attr: { "aria-hidden": "true" } });
+        b.createSpan({ cls: "classbinder-sr-only", text: text.studentCount(active) });
       });
+      if (isArchived) el.addClass("is-archived");
     }
   };
-  list(ctx.classes.filter((c) => !c.info?.isArchived));
+  add(ctx.classes.filter((c) => !c.info?.isArchived), false);
   const archived = ctx.classes.filter((c) => c.info?.isArchived);
   if (archived.length > 0) {
-    nav.createEl("h5", { cls: "classbinder-muted", text: admin.archivedHeading });
-    list(archived);
+    row.createSpan({ cls: "classbinder-muted classbinder-chips-label", text: admin.archivedHeading });
+    add(archived, true);
   }
-  ctx.button(nav, { label: admin.addClass, icon: "plus", onClick: () => addClass(ctx) });
+  ctx.button(row, { label: admin.addClass, icon: "plus", onClick: () => addClass(ctx) });
 }
 
 function classFields(info: ClassInfo | null): FormField[] {

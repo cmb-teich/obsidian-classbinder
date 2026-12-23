@@ -1505,8 +1505,7 @@ body.theme-dark {
 }
 
 /* Tab bar of the whole plugin, and the areas of the administration below it */
-.classbinder-tabs,
-.classbinder-subtabs {
+.classbinder-tabs {
   display: flex;
   gap: var(--size-4-1);
   border-bottom: 1px solid var(--background-modifier-border);
@@ -1554,19 +1553,11 @@ body.theme-dark {
   height: var(--icon-s);
 }
 
-.classbinder-subtabs .classbinder-tab {
-  font-size: var(--font-ui-small);
-}
-
 /* Narrow panes: icons only; the name stays as tooltip and accessible name. */
 @container (max-width: 640px) {
   .classbinder-tab-label {
     display: none;
   }
-}
-
-.classbinder-admin.is-single {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 .classbinder-admin-hint-line {
@@ -1589,4 +1580,68 @@ body.theme-dark {
 /* The panel of a tab only labels its content for assistive technology; it adds no box. */
 .classbinder-tabpanel {
   display: contents;
+}
+
+/* Chips: one choice out of a few, on top of a page of the administration. */
+.classbinder-admin-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+  min-width: 0;
+}
+
+.classbinder-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.classbinder-chips-label {
+  margin-left: var(--size-4-2);
+}
+
+.classbinder-view .classbinder-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  height: auto;
+  padding: var(--size-4-1) var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-l);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+  cursor: pointer;
+}
+
+.classbinder-view .classbinder-chip:hover {
+  background: var(--background-modifier-hover);
+}
+
+.classbinder-view .classbinder-chip[aria-pressed="true"] {
+  border-color: var(--interactive-accent);
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.classbinder-chip[aria-pressed="true"] .classbinder-muted {
+  color: inherit;
+}
+
+.classbinder-chip.is-archived {
+  color: var(--text-muted);
+}
+
+/* Narrow panes: the areas go on top of the page instead of beside it. */
+@container (max-width: 640px) {
+  .classbinder-admin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .classbinder-admin-nav > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-4-1);
+  }
 }
