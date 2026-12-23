@@ -23,6 +23,8 @@ jobs:
           python-version: "3.x"
       - run: npm ci
       - run: npm run typecheck
+      # Obsidian's lint rules (errors fail the run, warnings are listed).
+      - run: npm run lint
       # Generates the invented data, runs the Python cross-check, all tests and the privacy guard.
       - run: npm test
       - run: npm run plugin

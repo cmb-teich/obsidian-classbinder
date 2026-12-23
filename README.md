@@ -215,6 +215,7 @@ Requirements: Node.js 22.12+ or 24+, Python 3 (for the independent cross-check, 
 |---|---|
 | `npm test` | Generates the invented data, runs the Python cross-check and all tests. |
 | `npm run typecheck` | Strict type check of core, command line and plugin. |
+| `npm run lint` | Obsidian's lint rules ([`eslint-plugin-obsidianmd`](https://github.com/obsidianmd/eslint-plugin), installed separately under `lint/`) for the plugin code; errors fail, warnings are listed. |
 | `npm run coverage` | Tests with a coverage report. |
 | `npm run plugin` | Builds the plugin into `dist/plugin/`. |
 | `npm run test-vault` | Builds the plugin and sets up `out/test-vault` with invented data (`-- --reset` to restore). |
