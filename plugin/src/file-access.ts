@@ -63,6 +63,14 @@ export function vaultRelative(absolute: string, vaultPath: string): string {
   return absolute.startsWith(`${base}/`) ? absolute.slice(base.length + 1) : absolute;
 }
 
+/** A place chosen in the system dialog as it is saved; null where it is not allowed. */
+export function toSettingsPath(chosen: string, options: { where: "vault" | "anywhere"; keepInsideAsVaultPath: boolean }, vault: string): string | null {
+  const relative = vaultRelative(chosen, vault);
+  const inside = relative !== chosen;
+  if (inside) return options.keepInsideAsVaultPath ? relative : chosen;
+  return options.where === "vault" ? null : chosen;
+}
+
 /** Node's fs in Obsidian on the desktop; null on phones and tablets. */
 export function desktopFiles(): FileAccess | null {
   const req = typeof window === "undefined" ? undefined : (window as unknown as { require?: (id: string) => unknown }).require;

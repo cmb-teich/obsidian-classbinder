@@ -1,7 +1,8 @@
 import { folderProblem } from "./export-folder.js";
-import { FileSuggest, FolderSuggest } from "./folder-suggest.js";
+import { addPathField } from "./path-field.js";
+import { styleButton } from "./admin-rows.js";
 import { normalizePath, Notice, Setting, TFile, TFolder, type App, type TextComponent } from "obsidian";
-import { isOutsidePath, vaultRelative } from "./file-access.js";
+import { isOutsidePath } from "./file-access.js";
 import { parseKeyFilePeople } from "./key-file.js";
 import { keyFileStatus, storeFolderStatus, type PathStatus } from "./settings-check.js";
 import { REGISTER_PATH } from "./store.js";
@@ -70,38 +71,37 @@ export class SettingsPanels {
       // A moment later, so a click that caused the blur is not lost to the new page.
       window.setTimeout(() => this.redraw(), REDRAW_DELAY_MS);
     });
-    new Setting(containerEl)
-      .setName(text.storeFolder)
-      .setDesc(text.storeFolderDescription)
-      .addText((field) => {
-        field.setPlaceholder(defaultFolders(languageInUse()).store).setValue(this.plugin.settings.storeFolder).onChange(async (value) => {
-          this.plugin.settings.storeFolder = normalizePath(value.trim() || defaultFolders(languageInUse()).store);
-          await this.plugin.saveSettings();
-          await this.check();
-        });
-        new FolderSuggest(this.app, field.inputEl);
-      });
+    const defaults = defaultFolders(languageInUse());
+    const store = new Setting(containerEl).setName(text.storeFolder).setDesc(text.storeFolderDescription);
+    addPathField(store, {
+      app: this.app,
+      value: this.plugin.settings.storeFolder,
+      placeholder: defaults.store,
+      kind: "folder",
+      suggestFromVault: true,
+      chooseTitle: text.storeFolderChooseTitle,
+      where: "vault",
+      keepInsideAsVaultPath: true,
+      onChange: async (value) => {
+        this.plugin.settings.storeFolder = normalizePath(value.trim() || defaults.store);
+        await this.plugin.saveSettings();
+        await this.check();
+      },
+    });
     this.storeStatus = statusLine(containerEl.lastElementChild as HTMLElement);
-    let keyField: TextComponent | null = null;
-    new Setting(containerEl)
-      .setName(text.keyFile)
-      .setDesc(text.keyFileDescription)
-      .addText((field) => {
-        keyField = field;
-        field.setValue(this.plugin.settings.keyFile).onChange((value) => void this.setKeyFile(value));
-        new FileSuggest(this.app, field.inputEl, ["csv"]);
-      })
-      // One field for both places: the system dialog may pick any file, in the vault or outside.
-      .addButton((button) =>
-        button.setButtonText(text.keyFileChoose).onClick(async () => {
-          const chosen = chooseCsv(text.keyFileChooseTitle);
-          if (chosen === undefined) return void new Notice(text.keyFileChooseDesktopOnly);
-          if (chosen === null) return;
-          const path = vaultRelative(chosen, vaultPath(this.app));
-          keyField?.setValue(path);
-          await this.setKeyFile(path);
-        }),
-      );
+    const key = new Setting(containerEl).setName(text.keyFile).setDesc(text.keyFileDescription);
+    addPathField(key, {
+      app: this.app,
+      value: this.plugin.settings.keyFile,
+      kind: "file",
+      extensions: ["csv"],
+      suggestFromVault: true,
+      chooseTitle: text.keyFileChooseTitle,
+      where: "anywhere",
+      keepInsideAsVaultPath: true,
+      clearTooltip: text.pathClear,
+      onChange: (value) => this.setKeyFile(value),
+    });
     this.keyStatus = statusLine(containerEl.lastElementChild as HTMLElement);
     void this.check();
   }
@@ -124,18 +124,25 @@ export class SettingsPanels {
 
   /** Where the PDFs go. */
   printLocation(containerEl: HTMLElement): void {
-    new Setting(containerEl)
-      .setName(text.exportFolder)
-      .setDesc(text.exportFolderDescription)
-      .addText((field) => {
-        field.setPlaceholder(defaultFolders(languageInUse()).export).setValue(this.plugin.settings.exportFolder).onChange(async (value) => {
-          const folder = value.trim().replace(/\/+$/, "") || defaultFolders(languageInUse()).export;
-          if (folderProblem(folder)) return;
-          this.plugin.settings.exportFolder = folder;
-          await this.plugin.saveData(this.plugin.settings);
-        });
-        new FolderSuggest(this.app, field.inputEl);
-      });
+    const defaults = defaultFolders(languageInUse());
+    const folder = new Setting(containerEl).setName(text.exportFolder).setDesc(text.exportFolderDescription);
+    addPathField(folder, {
+      app: this.app,
+      value: this.plugin.settings.exportFolder,
+      placeholder: defaults.export,
+      kind: "folder",
+      suggestFromVault: true,
+      chooseTitle: text.exportFolderChooseTitle,
+      where: "anywhere",
+      keepInsideAsVaultPath: true,
+      clearTooltip: text.pathClear,
+      onChange: async (value) => {
+        const trimmed = value.trim().replace(/\/+$/, "") || defaults.export;
+        if (folderProblem(trimmed)) return;
+        this.plugin.settings.exportFolder = trimmed;
+        await this.plugin.saveData(this.plugin.settings);
+      },
+    });
   }
 
   /** A quiet note: the teacher answers for every grade. */
@@ -203,7 +210,7 @@ export class SettingsPanels {
     new Setting(containerEl)
       .setName(text.preview)
       .setDesc(text.previewDescription)
-      .addButton((button) => button.setButtonText(text.previewButton).onClick(() => {
+      .addButton((button) => (styleButton(button.buttonEl, text.previewButton, "eye"), button).onClick(() => {
         const sheet = this.plugin.gradesView()?.previewSheet() ?? null;
         if (!sheet) return void new Notice(text.previewNoCourse);
         new PreviewModal(this.app, inLanguage(settings.sheetLanguage, () => sheetsHtml([sheet], lookOf(settings), settings.sheetLanguage))).open();
@@ -222,34 +229,22 @@ export class SettingsPanels {
       const found = hasTemplate(env, settings.templateFolder);
       show(templateStatus, { text: found ? text.templateFound : text.templateNotFound, isProblem: !found });
     };
-    let templateField: TextComponent | null = null;
     const setTemplate = async (value: string) => {
       settings.templateFolder = value.trim().replace(/^~(?=\/|$)/, env?.home ?? "~").replace(/\/+$/, "");
       showTemplate();
       await save();
     };
-    template
-      .addText((field) => {
-        templateField = field;
-        field.inputEl.addClass("classbinder-wide-input");
-        field.setValue(settings.templateFolder).onChange((value) => void setTemplate(value));
-      })
-      .addButton((button) =>
-        button.setButtonText(text.keyFileChoose).onClick(async () => {
-          const chosen = chooseFolder(text.templateFolderChooseTitle);
-          if (chosen === undefined) return void new Notice(text.keyFileChooseDesktopOnly);
-          if (chosen === null) return;
-          templateField?.setValue(chosen);
-          await setTemplate(chosen);
-        }),
-      )
-      // Empty again means the standard PDF.
-      .addExtraButton((button) =>
-        button.setIcon("x").setTooltip(text.templateFolderClear).onClick(async () => {
-          templateField?.setValue("");
-          await setTemplate("");
-        }),
-      );
+    addPathField(template, {
+      app: this.app,
+      value: settings.templateFolder,
+      kind: "folder",
+      suggestFromVault: false,
+      chooseTitle: text.templateFolderChooseTitle,
+      where: "anywhere",
+      keepInsideAsVaultPath: false,
+      clearTooltip: text.templateFolderClear,
+      onChange: setTemplate,
+    });
     showTemplate();
     const typst = new Setting(containerEl).setName(text.typstPath).setDesc(text.typstPathDescription);
     const typstStatus = statusLine(typst.settingEl);
@@ -258,26 +253,23 @@ export class SettingsPanels {
       const found = findTypst(env, settings.typstPath);
       show(typstStatus, { text: found ? text.typstFound(found) : text.typstNotFound, isProblem: !found });
     };
-    let typstField: TextComponent | null = null;
     const setTypst = async (value: string) => {
       settings.typstPath = value.trim();
       showTypst();
       await save();
     };
-    typst
-      .addText((field) => {
-        typstField = field;
-        field.setPlaceholder("/opt/homebrew/bin/typst").setValue(settings.typstPath).onChange((value) => void setTypst(value));
-      })
-      .addButton((button) =>
-        button.setButtonText(text.keyFileChoose).onClick(async () => {
-          const chosen = chooseInDialog({ title: text.typstChooseTitle, properties: ["openFile"] });
-          if (chosen === undefined) return void new Notice(text.keyFileChooseDesktopOnly);
-          if (chosen === null) return;
-          typstField?.setValue(chosen);
-          await setTypst(chosen);
-        }),
-      );
+    addPathField(typst, {
+      app: this.app,
+      value: settings.typstPath,
+      placeholder: "/opt/homebrew/bin/typst",
+      kind: "file",
+      suggestFromVault: false,
+      chooseTitle: text.typstChooseTitle,
+      where: "anywhere",
+      keepInsideAsVaultPath: false,
+      clearTooltip: text.pathClear,
+      onChange: setTypst,
+    });
     showTypst();
   }
 
@@ -307,29 +299,6 @@ function show(el: HTMLElement | null, status: PathStatus | null): void {
   if (!el) return;
   el.setText(status?.text ?? "");
   el.toggleClass("mod-warning", status?.isProblem === true);
-}
-
-/** The vault's folder on the disk; empty on phones and tablets. */
-function vaultPath(app: App): string {
-  const adapter = app.vault.adapter as { getBasePath?: () => string };
-  return adapter.getBasePath?.() ?? "";
-}
-
-/** The system's open dialog for a CSV file: the chosen path, null when cancelled, undefined without a desktop. */
-const chooseCsv = (title: string) => chooseInDialog({ title, properties: ["openFile"], filters: [{ name: "CSV", extensions: ["csv"] }] });
-/** The same for a folder. */
-const chooseFolder = (title: string) => chooseInDialog({ title, properties: ["openDirectory"] });
-
-function chooseInDialog(options: object): string | null | undefined {
-  const req = (window as unknown as { require?: (id: string) => unknown }).require;
-  if (!req) return undefined;
-  try {
-    const remote = req("@electron/remote") as { dialog: { showOpenDialogSync(options: object): string[] | undefined } };
-    const chosen = remote.dialog.showOpenDialogSync(options);
-    return chosen?.[0] ?? null;
-  } catch {
-    return undefined;
-  }
 }
 
 /** The standard PDF on screen, scaled down; the frame runs no scripts. */

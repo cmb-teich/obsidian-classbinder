@@ -953,15 +953,20 @@ const de = {
     // Settings
     settings: {
       storeFolder: "Ordner der Datenablage",
-      storeFolderDescription: "Ordner im Vault, in dem Classbinder deine Noten speichert. Beim Tippen erscheinen passende Ordner.",
-      exportFolder: "Ordner für Benotungen (PDF)",
-      exportFolderDescription: "Ordner im Vault (leer = Classbinder/Ausdrucke) oder vollständiger Pfad außerhalb (/… oder ~/…). Darunter je Schuljahr und Klasse ein Unterordner, z. B. Classbinder/Ausdrucke/2026-27/AX23. Die PDFs enthalten Namen.",
+      storeFolderDescription: "Ordner im Vault, in dem Classbinder deine Noten speichert.",
+      exportFolder: "Ordner für PDFs",
+      exportFolderDescription:
+        "Ordner im Vault (leer = Classbinder/Ausdrucke) oder ein Pfad außerhalb. Darunter je Schuljahr und Klasse ein Unterordner. Die PDFs enthalten Namen.",
       keyFile: "Schlüsseldatei",
       keyFileDescription:
-        "Datei mit den Namen deiner Schülerinnen und Schüler, z. B. Schluessel/klassen.csv. Sie entsteht beim ersten Namen, den du einträgst. Nicht in den Sicherungen: bitte selbst sichern. Leer: Es stehen nur Kürzel da.",
+        "Datei mit den Namen deiner Schülerinnen und Schüler. Sie entsteht beim ersten Namen, den du einträgst, und ist nicht in den Sicherungen. Leer: Es stehen nur Kürzel da.",
       keyFileChoose: "Auswählen …",
       keyFileChooseTitle: "Schlüsseldatei auswählen",
       keyFileChooseDesktopOnly: "Die Dateiauswahl gibt es nur am Desktop. Bitte den Pfad eintippen.",
+      pathClear: "Feld leeren",
+      pathMustBeInVault: "Dieser Ort muss im Vault liegen. Bitte wähle einen Ordner darin.",
+      storeFolderChooseTitle: "Ordner der Datenablage auswählen",
+      exportFolderChooseTitle: "Ordner für PDFs auswählen",
       folderMissing: "Diesen Ordner gibt es im Vault noch nicht. Classbinder bietet an, hier eine neue Datenablage anzulegen.",
       storeWithoutCourses: "In diesem Ordner liegt noch keine Datenablage (courses.json fehlt). Classbinder bietet an, sie anzulegen.",
       storeFound: "Datenablage gefunden.",

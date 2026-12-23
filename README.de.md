@@ -178,7 +178,7 @@ Einstellungen des Plugins (*Einstellungen → Classbinder*):
 | Ordner der Datenablage | `Classbinder/Daten` | Ordner im Vault mit den Notendaten (`courses.json`, `settings.json`, `classes/`, `courses/`, eigene Notenschlüssel in `grade-keys/`, Notizen in `notes/`). Schlägt beim Tippen Ordner vor und prüft, ob der Ordner eine Datenablage ist. |
 | Schlüsseldatei | leer | CSV-Datei mit Kürzel, Nachname, Vorname und E-Mail, im Vault oder irgendwo auf der Festplatte (`/…`, `~/…`, nur am Computer); *Auswählen …* öffnet die Dateiauswahl des Systems. Meldet, wie viele Kürzel der Datenablage einen Namen haben. Nicht Teil der Sicherungen. Leer: nur Kürzel. |
 | Name der Lehrkraft | leer | Steht auf jeder Benotung unter der Unterschrift. |
-| Ordner für Benotungen (PDF) | `Classbinder/Ausdrucke` | Zielordner im Vault oder außerhalb; je Schuljahr und Klasse ein Unterordner. |
+| Ordner für PDFs | `Classbinder/Ausdrucke` | Zielordner im Vault oder außerhalb; je Schuljahr und Klasse ein Unterordner. |
 | Inhalt der Benotung (PDF) | Einzelleistungen, Verlauf der Mitarbeit, Rechenweg | Grundeinstellung für jeden Export; Bemerkungen und Kursschnitt lassen sich dazunehmen, jeder Export kann es einmalig ändern. |
 | Sprache der Benotung | Sprache der Oberfläche | Deutsch oder Englisch, unabhängig von der Oberfläche; Noten in Worten bleiben deutsch. |
 | Titel, Schulname, Fußzeile | leer | Überschrift (leer: „Benotung“), Schulname oben (leer: weggelassen), kleiner Text am Ende. *Vorschau öffnen* zeigt das Ergebnis. |
