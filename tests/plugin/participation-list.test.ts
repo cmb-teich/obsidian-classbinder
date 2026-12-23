@@ -5,6 +5,7 @@ import {
   pageSizes,
   participationListFileName,
   participationListHtml,
+  overviewRowHeight,
   rowHeight,
   ROWS_PER_PAGE,
 } from "../../plugin/src/participation-list.js";
@@ -48,21 +49,29 @@ describe("participation list", () => {
 
   it("has one empty column per lesson and no remark column for several lessons", () => {
     const html = participationListHtml(list(3, 5));
-    expect(html.match(/<th class="when">/g)).toHaveLength(5);
-    expect(html.match(/<td class="when"><\/td>/g)).toHaveLength(15);
+    expect(html.match(/<th class="when/g)).toHaveLength(5);
+    expect(html.match(/<td class="when[^"]*"><\/td>/g)).toHaveLength(15);
+    expect(html).toContain("Datum →");
     expect(html).not.toContain("Bemerkung</th>");
     expect(html).not.toContain("<span>6</span>");
   });
 
   it("keeps one wide empty column on an overview sheet for a single lesson, with neutral instructions", () => {
     const html = participationListHtml({ ...list(3), template: "overview", dates: 1 });
-    expect(html.match(/<th class="when">/g)).toHaveLength(1);
+    expect(html.match(/<th class="when/g)).toHaveLength(1);
     expect(html).not.toContain("<span>6</span>");
     expect(html).toContain("Eigene Zeichen oder Noten");
   });
 
-  it("allows 1 to 8 lessons", () => {
-    expect([0, 1, 4, 8, 9, Number.NaN].map(clampDates)).toEqual([1, 1, 4, 8, 8, 1]);
+  it("fits 16 upright date columns, marks every fifth and keeps 32 names on one page", () => {
+    const html = participationListHtml(list(ROWS_PER_PAGE, 16));
+    expect(pagesOf(html)).toBe(1);
+    expect(html.match(/<th class="when group">/g)).toHaveLength(3);
+    expect(overviewRowHeight(ROWS_PER_PAGE)).toBeGreaterThanOrEqual(6.5);
+  });
+
+  it("allows 1 to 16 lessons", () => {
+    expect([0, 1, 4, 16, 17, Number.NaN].map(clampDates)).toEqual([1, 1, 4, 16, 16, 1]);
   });
 
   it("escapes names and shows nothing but the names", () => {

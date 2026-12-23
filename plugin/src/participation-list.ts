@@ -7,16 +7,22 @@ import { messages } from "../../src/core/index.js";
 import { escapeHtml } from "./sheet-html.js";
 
 export const MIN_DATES = 1;
-export const MAX_DATES = 8;
+/** With the date written upright in the head, 16 columns of 7.5 mm fit beside number and name. */
+export const MAX_DATES = 16;
 /** Up to this many names fit on one A4 page with rows that are still easy to write in. */
 export const ROWS_PER_PAGE = 32;
 /** Room for the rows on one page, in mm: 273 mm of page content minus heading, fields, table head and footer. */
 const ROWS_ROOM_MM = 220;
+/** The overview sheet has a taller head for the upright dates. */
+const OVERVIEW_ROWS_ROOM_MM = 212;
+/** Every fifth date column gets a stronger line, to find a column quickly. */
+const GROUP = 5;
 /** Short lists do not get huge rows. */
 const MAX_ROW_MM = 11;
 const GRADES = [1, 2, 3, 4, 5, 6];
 /** Longer names get a smaller font and at most two lines, so every row keeps its height. */
 const LONG_NAME = 26;
+const VERY_LONG_NAME = 52;
 
 export interface ListMember {
   label: string;
@@ -44,10 +50,13 @@ export function pageSizes(count: number): number[] {
 }
 
 /** Row height in mm for a page with that many names. */
-export const rowHeight = (rows: number): number => Math.min(MAX_ROW_MM, Math.floor((ROWS_ROOM_MM / Math.max(rows, 1)) * 10) / 10);
+export const rowHeight = (rows: number, room = ROWS_ROOM_MM): number => Math.min(MAX_ROW_MM, Math.floor((room / Math.max(rows, 1)) * 10) / 10);
+
+/** Row height on an overview sheet. */
+export const overviewRowHeight = (rows: number): number => rowHeight(rows, OVERVIEW_ROWS_ROOM_MM);
 
 export type ListTemplate = "lesson" | "overview";
-export const OVERVIEW_DATES = 5;
+export const OVERVIEW_DATES = 12;
 
 export interface ParticipationList {
   className: string;
@@ -56,7 +65,7 @@ export interface ParticipationList {
   names: readonly string[];
   /** Lesson sheet: one lesson with grades to circle; overview sheet: empty columns for own marks. */
   template: ListTemplate;
-  /** Lessons on an overview sheet, 1 to 8; a lesson sheet has one. */
+  /** Lessons on an overview sheet, 1 to 16; a lesson sheet has one. */
   dates: number;
 }
 
@@ -68,16 +77,17 @@ function page(list: ParticipationList, names: readonly string[], first: number, 
   const t = messages.plugin.participationList;
   const e = escapeHtml;
   const single = list.template === "lesson";
-  const height = rowHeight(names.length);
+  const height = single ? rowHeight(names.length) : overviewRowHeight(names.length);
+  const group = (i: number) => ((i + 1) % GROUP === 0 && i + 1 < list.dates ? " group" : "");
   const field = (label: string, value: string, cls = "") => `<div class="field ${cls}"><div class="label">${e(label)}</div><div class="value">${e(value)}</div></div>`;
   const dateField = single ? `<div class="field date"><div class="label">${e(t.date)}</div><div class="value line"></div></div>` : "";
   const head = single
     ? `<th class="nr">${e(t.number)}</th><th>${e(t.name)}</th><th class="marks">${e(t.grade)}</th><th class="excused">${e(t.excused)}</th><th class="remark">${e(t.remark)}</th>`
-    : `<th class="nr">${e(t.number)}</th><th>${e(t.name)}</th>${Array.from({ length: list.dates }, () => `<th class="when"><span class="label">${e(t.date)}</span><span class="line"></span></th>`).join("")}`;
+    : `<th class="nr">${e(t.number)}</th><th class="who"><span class="hint">${e(t.dateHint)}</span><span>${e(t.name)}</span></th>${Array.from({ length: list.dates }, (_, i) => `<th class="when${group(i)}"></th>`).join("")}`;
   const cells = single
     ? `<td class="marks">${GRADES.map((g) => `<span>${g}</span>`).join("")}</td><td class="excused"><span class="box"></span></td><td class="remark"></td>`
-    : Array.from({ length: list.dates }, () => `<td class="when"></td>`).join("");
-  const rows = names.map((name, i) => `<tr style="height:${height}mm"><td class="nr">${first + i + 1}</td><td class="name"><div class="${name.length > LONG_NAME ? "n long" : "n"}">${e(name)}</div></td>${cells}</tr>`).join("");
+    : Array.from({ length: list.dates }, (_, i) => `<td class="when${group(i)}"></td>`).join("");
+  const rows = names.map((name, i) => `<tr style="height:${height}mm"><td class="nr">${first + i + 1}</td><td class="name"><div class="${name.length > VERY_LONG_NAME ? "n long very" : name.length > LONG_NAME ? "n long" : "n"}">${e(name)}</div></td>${cells}</tr>`).join("");
   const legend = single ? t.legendSingle : t.legendMany;
   const footer = `<footer class="foot"><span>${e(legend)}</span>${total > 1 ? `<span>${e(t.page(number, total))}</span>` : ""}</footer>`;
   return `<article class="page${single ? " single" : " many"}">
@@ -109,6 +119,7 @@ td { padding: 0 1.5mm; border-bottom: 0.4pt solid #bbb; vertical-align: middle; 
 th.nr, td.nr { width: 8mm; text-align: right; color: #666; }
 td.name .n { overflow-wrap: anywhere; line-height: 1.1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 td.name .n.long { font-size: 8pt; }
+td.name .n.very { font-size: 6.5pt; -webkit-line-clamp: 3; }
 .single th:nth-child(2) { width: 52mm; }
 th.marks, td.marks { width: 46mm; }
 td.marks { display: table-cell; }
@@ -117,10 +128,11 @@ th.excused, td.excused { width: 8mm; text-align: center; }
 .box { display: inline-block; width: 3.6mm; height: 3.6mm; border: 0.6pt solid #666; vertical-align: middle; }
 td.remark { border-left: 0.4pt solid #bbb; }
 .many th:nth-child(2) { width: 52mm; }
-th.when { border-left: 0.4pt solid #bbb; }
-th.when .label { display: block; font-weight: 400; }
-th.when .line { display: block; height: 5mm; border-bottom: 0.6pt solid #666; margin-top: 0.5mm; }
-td.when { border-left: 0.4pt solid #bbb; }
+.many thead th { height: 20mm; vertical-align: bottom; }
+th.who { position: relative; }
+th.who .hint { position: absolute; top: 0; right: 1.5mm; font-size: 7pt; font-weight: 400; color: #666; }
+th.when, td.when { border-left: 0.4pt solid #bbb; }
+th.when.group, td.when.group { border-right: 0.9pt solid #555; }
 tr { break-inside: avoid; }
 .foot { margin-top: auto; padding-top: 2mm; display: flex; justify-content: space-between; font-size: 7.5pt; color: #666; }
 </style>`;

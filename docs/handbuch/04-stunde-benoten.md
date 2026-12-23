@@ -43,20 +43,20 @@ Wenn du viele Noten nacheinander vergibst, geht es mit der Tastatur am schnellst
 Wer im Unterricht lieber auf Papier notiert, druckt sich eine **Mitarbeitsliste**. Es gibt zwei Vorlagen:
 
 - **Stundenblatt** für eine Stunde: neben jedem Namen die Ziffern 1 bis 6 zum Einkreisen, ein Kästchen „E“ für entschuldigt und eine Spalte für Bemerkungen.
-- **Sammelblatt** für 1 bis 8 Stunden: je Stunde eine leere Spalte, das Datum schreibst du oben darüber. Hier trägst du ein, was du willst, auch eigene Zeichen wie + o – statt Noten.
+- **Sammelblatt** für 1 bis 16 Stunden: je Stunde eine schmale leere Spalte, das Datum schreibst du senkrecht oben in den Kopf. Jede fünfte Spalte hat eine kräftigere Linie, damit du die richtige Spalte schnell findest. Hier trägst du ein, was du willst, auch eigene Zeichen wie + o – statt Noten.
 
 So druckst du sie:
 
 1. Wähle oben Klasse und Fach.
 2. Klicke in **Stunde benoten** auf **Liste drucken** oder wähle im Menü ··· der Notentabelle **Mitarbeitsliste drucken …**.
-3. Wähle die **Vorlage**; beim Sammelblatt außerdem die Zahl der **Stunden** (vorbelegt 5).
+3. Wähle die **Vorlage**; beim Sammelblatt außerdem die Zahl der **Stunden** (vorbelegt 12).
 4. Klicke auf **PDF erstellen**. Das PDF entsteht im Zielordner, z. B. `Benotungen/2026-27/AX23`. Klicke in der Rückmeldung auf **Im Ordner zeigen**, öffne das PDF und drucke es.
 
 ![Stundenblatt: Klasse, Fach, Halbjahr, leeres Datum, Namen mit Ziffern 1 bis 6, Kästchen E und Spalte Bemerkung](bilder/participation-list.png)
 
 Auf der Liste stehen nur die Namen der Personen, die heute zur Klasse gehören, ohne Noten oder Schnitte. Bis 32 Namen passen auf eine Seite; bei mehr geht es auf einer zweiten Seite mit demselben Kopf weiter. Sind die Namen ausgeblendet oder fehlt die Schlüsseldatei, stehen Kürzel auf der Liste.
 
-![Sammelblatt für fünf Stunden: je Stunde eine leere Spalte mit Linie für das Datum](bilder/participation-list-lessons.png)
+![Sammelblatt für zwölf Stunden: je Stunde eine schmale leere Spalte, oben Platz für das Datum](bilder/participation-list-lessons.png)
 
 **Nachtragen:** Öffne **Stunde benoten**, stelle oben das **Datum** der Stunde ein und trage die Noten wie gewohnt ein. Eigene Zeichen vom Sammelblatt übersetzt du erst dabei in eine Note von 1 bis 6. Die Liste enthält Namen: Bewahre sie sicher auf und vernichte sie, wenn alles nachgetragen ist.
 
