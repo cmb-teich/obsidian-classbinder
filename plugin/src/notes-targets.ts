@@ -1,5 +1,5 @@
 /** What can have a note in one class: the class itself, its own notes, its subjects and its students. Pure. */
-import { notePath, schoolYearOf, type FolderNames, type NoteTarget } from "./notes.js";
+import { notePath, safeFileName, schoolYearOf, type FolderNames, type NoteTarget } from "./notes.js";
 
 export interface NoteListing {
   target: NoteTarget;
@@ -69,4 +69,15 @@ export function searchTargets(targets: readonly NoteListing[], query: string): N
     const tokens = t.searchText.toLowerCase().split(/\s+/);
     return words.every((w) => tokens.some((token) => token.startsWith(w)));
   });
+}
+
+/** A new own note of the class of `general`: its file stands next to the general note. */
+export function ownListing(general: NoteListing, title: string): NoteListing {
+  const { className, year } = general.target;
+  return {
+    target: { kind: "own", key: title, className, year },
+    title,
+    path: general.path.replace(/[^/]+$/, `${safeFileName(title)}.md`),
+    searchText: `${className} ${title}`,
+  };
 }

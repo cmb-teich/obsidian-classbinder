@@ -11,6 +11,7 @@ import {
   entriesSchema,
   messages,
   resolveProfile,
+  translations,
   type Category,
   type Course,
   type Entries,
@@ -23,6 +24,9 @@ import { parentPage } from "./admin-areas.js";
 import { renderAdmin, type AdminState, type FileChange } from "./admin-view.js";
 import type { AdminPage } from "./admin-areas.js";
 import { SettingsPanels } from "./settings-panels.js";
+import { noteSections } from "./notes-targets.js";
+import { renderNotesPage } from "./notes-view.js";
+import { selectField } from "./select-field.js";
 import { renderTabs } from "./tabs.js";
 import { dailySnapshot } from "./backup.js";
 import { entryShort, type DataSheet } from "./data-sheet.js";
@@ -86,6 +90,7 @@ type Mode =
   | { kind: "lesson"; date: string; category: Category }
   | { kind: "assessment"; setup: AssessmentSetup }
   | { kind: "stats" }
+  | { kind: "notes" }
   | { kind: "admin" };
 
 /** One user action can change several files (entries and manual grades); undo restores all of them. Content null removes a file. */
@@ -107,6 +112,8 @@ export class GradesView extends ItemView {
   private mode: Mode = { kind: "table" };
   private readonly adminState: AdminState = { page: "class", className: null, tab: "students" };
   private adminClasses: AdminClass[] = [];
+  /** The classes with their students, for the tab "Notizen". */
+  private notesClasses: AdminClass[] = [];
   private selectedId: string | null = null;
   private sort: Sort = { column: "name", ascending: true };
   /** Detail columns per category, by course and category; unset: open when there is more than one assessment. */
@@ -328,6 +335,14 @@ export class GradesView extends ItemView {
     this.render();
   }
 
+  /** Opens the tab "Notizen". */
+  async startNotes(): Promise<void> {
+    if (this.store) this.notesClasses = await loadClasses(this.plugin.files, this.store.root, this.store.courses);
+    this.mode = { kind: "notes" };
+    this.status = null;
+    this.render();
+  }
+
   startStats(): void {
     this.mode = { kind: "stats" };
     this.status = null;
@@ -427,6 +442,7 @@ export class GradesView extends ItemView {
     const table = this.table();
     if (this.store && !this.data) return this.renderNoCourses(page);
     if (!this.store || !this.data || !table) return this.renderMessage(page, text.noCourses);
+    if (this.mode.kind === "notes") return this.renderNotesSection(page);
     if (this.mode.kind === "lesson") return this.renderLesson(page, table, this.mode.date, this.mode.category);
     if (this.mode.kind === "assessment") return this.renderAssessment(page, table, this.mode.setup);
     if (this.mode.kind === "stats") return this.renderStats(page, table);
@@ -441,20 +457,91 @@ export class GradesView extends ItemView {
   /** One bar for the whole plugin: the grades, and the administration at the end. */
   private renderTabBar(root: HTMLElement): HTMLElement {
     const isAdmin = this.mode.kind === "admin";
+    const isNotes = this.mode.kind === "notes";
     return renderTabs(root, {
       label: text.tabs.label,
       idPrefix: "classbinder-main",
       cls: "classbinder-tabs",
       tabs: [
         { id: "grades", label: text.tabs.grades, icon: gradesIcon() },
+        { id: "notes", label: text.tabs.notes, icon: "notebook-pen" },
         { id: "admin", label: text.tabs.admin, icon: "settings", atEnd: true },
       ],
-      active: isAdmin ? "admin" : "grades",
+      active: isAdmin ? "admin" : isNotes ? "notes" : "grades",
       onSelect: (id) => {
         if (id === "admin" && !isAdmin) void this.startAdmin();
-        else if (id === "grades" && isAdmin) this.leaveMode();
+        else if (id === "notes" && !isNotes) void this.startNotes();
+        else if (id === "grades" && (isAdmin || isNotes)) this.leaveMode();
       },
     });
+  }
+
+  // ── Notes ──────────────────────────────────────────────────────────────────
+
+  private renderNotesSection(root: HTMLElement): void {
+    const { course } = this.data!;
+    const courses = this.store!.courses;
+    const settings = this.plugin.settings;
+    const closed = settings.closedTerms;
+    const termName = (term: string) => (closed.includes(term) ? text.closedTerm(text.termShort(term)) : text.termShort(term));
+    const names = messages.plugin.noteFiles;
+    renderNotesPage(root, {
+      app: this.app,
+      service: this.plugin.notes,
+      terms: termsOf(courses).map((t) => [t, termName(t)]),
+      classes: classesOf(courses, course.term).map((c) => [c, c]),
+      term: course.term,
+      className: course.className,
+      sections: () => {
+        const members = this.notesClasses.find((c) => c.name === course.className)?.members ?? [];
+        const now = today();
+        const probe = noteSections({
+          root: settings.notesFolder,
+          term: course.term,
+          className: course.className,
+          subjects: [],
+          studentIds: [],
+          displayNames: new Map(),
+          sortKeys: new Map(),
+          showNames: false,
+          names,
+          ownTitles: [],
+        });
+        const folder = probe.general.path.replace(/\/[^/]+$/, "");
+        return noteSections({
+          root: settings.notesFolder,
+          term: course.term,
+          className: course.className,
+          subjects: subjectsOf(courses, course.className, course.term).map((c) => c.subject),
+          studentIds: members.filter((m) => m.to === undefined || m.to >= now).map((m) => m.studentId),
+          displayNames: this.names,
+          sortKeys: this.sortKeys,
+          showNames: settings.showNames,
+          names,
+          ownTitles: this.plugin.notes.ownTitles(folder, [names.general, ...Object.values(translations).map((t) => t?.plugin.noteFiles.general ?? "")]),
+        });
+      },
+      shownDate,
+      chooseTerm: (term) => void this.chooseNotesClass(term, course.className),
+      chooseClass: (className) => void this.chooseNotesClass(course.term, className),
+      written: (title) => {
+        this.status = { message: messages.plugin.notesTab.noteWritten(title), canUndo: false };
+        this.renderStatus(root);
+      },
+      rerender: () => this.render(),
+    });
+    this.renderStatus(root);
+  }
+
+  /** The class of the notes is the class of the grades: the choice carries over to the tab "Noten". */
+  private async chooseNotesClass(term: string, className: string): Promise<void> {
+    const courses = this.store!.courses;
+    const inTerm = classesOf(courses, term);
+    const course = subjectsOf(courses, inTerm.includes(className) ? className : (inTerm[0] ?? ""), term)[0];
+    if (!course) return;
+    await this.remember(course);
+    this.data = await loadCourse(this.plugin.files, this.store!, course.id);
+    this.render();
   }
 
   // ── Evaluation ─────────────────────────────────────────────────────────────
@@ -628,13 +715,7 @@ export class GradesView extends ItemView {
 
   /** A choice whose label is read out but not shown: the value says what it is ("1. Hj. 26/27 · CZ24 · IF"). */
   private select(parent: HTMLElement, label: string, options: [string, string][], value: string, onChange: (value: string) => void, long?: (key: string) => string): void {
-    const wrap = parent.createEl("label", { cls: "classbinder-select" });
-    wrap.createSpan({ cls: "classbinder-sr-only", text: label });
-    const el = wrap.createEl("select", { cls: "dropdown" });
-    for (const [key, name] of options) el.createEl("option", { value: key, text: name, attr: long ? { title: long(key) } : {} });
-    el.value = value;
-    if (long) setTooltip(el, `${label}: ${long(value)}`);
-    el.addEventListener("change", () => onChange(el.value));
+    selectField(parent, label, options, value, onChange, long);
   }
 
   /** Table and evaluation as two views of the same course. */

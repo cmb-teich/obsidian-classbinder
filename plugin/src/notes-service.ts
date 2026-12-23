@@ -21,13 +21,14 @@ export interface NoteState {
 }
 
 export class NotesService {
-  private pending: Pending | null = null;
+  /** Entries that were started here; each is looked at again when a leaf closes or changes. */
+  private pending: Pending[] = [];
 
   constructor(private readonly app: App) {}
 
   /** Opens the note with today's entry and puts the cursor into it; creates the file at the first entry. */
   async write(listing: NoteListing): Promise<void> {
-    await this.clearPending(listing.path);
+    await this.clearPending();
     const date = today();
     const weekday = weekdayOf(date, messages.format.locale);
     const existing = this.app.vault.getFileByPath(listing.path);
@@ -42,13 +43,13 @@ export class NotesService {
       return result.text;
     });
     // An entry that was there before is only continued, never cleared.
-    this.pending = changed ? { path: listing.path, date, created: existing === null, head } : null;
     await this.open(file, line);
+    // Registered after opening: a layout change while the leaf is made must not clear it.
+    if (changed) this.pending.push({ path: listing.path, date, created: existing === null, head });
   }
 
   /** Opens a note as it is, without adding anything. */
   async show(path: string): Promise<void> {
-    await this.clearPending(path);
     const file = this.app.vault.getFileByPath(path);
     if (file) await this.open(file, null);
   }
@@ -70,26 +71,27 @@ export class NotesService {
       .filter((name) => !general.includes(name));
   }
 
-  /** Removes the entry opened last when it is still empty and its file is not the one being looked at; files made for it go too. */
-  async clearPending(except?: string): Promise<void> {
-    const pending = this.pending;
-    if (!pending || pending.path === except) return;
-    this.pending = null;
-    const file = this.app.vault.getFileByPath(pending.path);
-    if (!file) return;
-    const active = this.app.workspace.getActiveFile();
-    if (active?.path === pending.path) {
-      this.pending = pending;
-      return;
+  /** Removes every started entry that is still empty once its file is no longer open anywhere; a file made only for it goes too. */
+  async clearPending(): Promise<void> {
+    const waiting = this.pending;
+    this.pending = [];
+    for (const pending of waiting) {
+      const file = this.app.vault.getFileByPath(pending.path);
+      if (!file) continue;
+      // While the note is open the entry stays, even empty: the next keystroke goes under its heading.
+      if (this.leafOf(file)) {
+        this.pending.push(pending);
+        continue;
+      }
+      let emptied = false;
+      await this.app.vault.process(file, (text) => {
+        const result = removeEmptyDay(text, pending.date);
+        if (result === null) return text;
+        emptied = pending.created && result.trim() === pending.head.trim();
+        return result;
+      });
+      if (emptied) await this.app.fileManager.trashFile(file);
     }
-    let emptied = false;
-    await this.app.vault.process(file, (text) => {
-      const result = removeEmptyDay(text, pending.date);
-      if (result === null) return text;
-      emptied = pending.created && result.trim() === pending.head.trim();
-      return result;
-    });
-    if (emptied) await this.app.fileManager.trashFile(file);
   }
 
   private async createFile(path: string, content: string): Promise<TFile> {

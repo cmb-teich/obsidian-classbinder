@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { noteSections, searchTargets, type SectionInput } from "../../plugin/src/notes-targets.js";
+import { noteSections, ownListing, searchTargets, type SectionInput } from "../../plugin/src/notes-targets.js";
 import { translations } from "../../src/core/index.js";
 
 const names = (({ general, subjects, students }) => ({ general, subjects, students }))(translations.de!.plugin.noteFiles);
@@ -47,5 +47,14 @@ describe("search", () => {
   });
   it("lists everything for an empty query", () => {
     expect(searchTargets([all.general, ...all.subjects], "")).toHaveLength(3);
+  });
+});
+
+describe("own notes", () => {
+  it("puts a new own note next to the general note, with a safe file name", () => {
+    const own = ownListing(noteSections(input).general, "Eltern: 3/4");
+    expect(own.path).toBe("Classbinder/Notizen/2026-27/AX23/Eltern 3-4.md");
+    expect(own.title).toBe("Eltern: 3/4");
+    expect(own.target).toEqual({ kind: "own", key: "Eltern: 3/4", className: "AX23", year: "2026-27" });
   });
 });

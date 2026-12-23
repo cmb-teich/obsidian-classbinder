@@ -5,6 +5,7 @@ import { desktopFiles, routedFiles, type FileAccess } from "./file-access.js";
 import { DEFAULT_SETTINGS, ClassbinderSettingTab, migrateSettings, settingsNeedSaving, type PluginSettings } from "./settings.js";
 import { CONVERSATION_VIEW, ConversationView } from "./conversation-view.js";
 import type { AdminPage } from "./admin-areas.js";
+import { NotesService } from "./notes-service.js";
 import { GradesView, VIEW_TYPE } from "./view.js";
 
 // No code generation at runtime: Obsidian's review forbids eval and new Function.
@@ -14,6 +15,7 @@ const text = messages.plugin;
 
 export default class ClassbinderPlugin extends Plugin {
   settings: PluginSettings = { ...DEFAULT_SETTINGS };
+  notes!: NotesService;
 
   async onload(): Promise<void> {
     // The interface follows Obsidian's language (no language setting of its own).
@@ -24,6 +26,10 @@ export default class ClassbinderPlugin extends Plugin {
     const legacyStore = stored === null && (await this.app.vault.adapter.exists("Classbinder/courses.json"));
     this.settings = migrateSettings(stored, language, legacyStore);
     if (settingsNeedSaving(stored)) await this.saveData(this.settings);
+    this.notes = new NotesService(this.app);
+    // An entry that was started and left empty goes away once another file is looked at.
+    this.registerEvent(this.app.workspace.on("layout-change", () => void this.notes.clearPending()));
+    this.registerEvent(this.app.workspace.on("active-leaf-change", () => void this.notes.clearPending()));
     this.registerView(VIEW_TYPE, (leaf) => new GradesView(leaf, this));
     this.registerView(CONVERSATION_VIEW, (leaf) => new ConversationView(leaf, () => this.gradesView()));
     this.addRibbonIcon("graduation-cap", text.ribbon, () => void this.openView());
@@ -36,6 +42,10 @@ export default class ClassbinderPlugin extends Plugin {
     this.addCommand({ id: "open-admin", name: text.commands.admin, callback: () => void this.openAdmin() });
     this.addCommand({ id: "reload", name: text.commands.reload, callback: () => void this.withView((v) => v.reload(true)) });
     this.addSettingTab(new ClassbinderSettingTab(this.app, this));
+  }
+
+  onunload(): void {
+    void this.notes.clearPending();
   }
 
   /** Vault paths through the vault adapter (desktop and mobile); "/…" and "~/…" through Node's fs, desktop only. */

@@ -165,7 +165,7 @@ const de = {
   /** Texts of the Obsidian plugin: sentence case, short, verbs on buttons. */
   plugin: {
     viewTitle: "Classbinder",
-    tabs: { label: "Classbinder", grades: "Noten", admin: "Verwaltung" },
+    tabs: { label: "Classbinder", grades: "Noten", notes: "Notizen", admin: "Verwaltung" },
     ribbon: "Classbinder öffnen",
     commands: {
       exportDataSheets: "Benotungen als PDF",
@@ -176,6 +176,7 @@ const de = {
       toggleNames: "Namen zeigen oder ausblenden",
       reload: "Daten neu laden",
       admin: "Verwaltung öffnen",
+      writeNote: "Notiz schreiben",
     },
     idProblems: (lines: readonly string[]) =>
       `Kürzel prüfen (${lines.length}): ${lines.slice(0, 3).join(" · ")}${lines.length > 3 ? " · …" : ""}`,
@@ -542,6 +543,28 @@ const de = {
       saved: (date: string) => `Gespeichert · zuletzt geändert am ${date}`,
       history: (count: number) => `Frühere Notizen (${count})`,
       hidden: "Notizen sind verborgen, solange die Namen ausgeblendet sind.",
+    },
+    notesTab: {
+      classGroup: "Klasse",
+      subjectsGroup: "Fächer",
+      studentsGroup: "Schüler",
+      addOwn: "Eigene Notiz",
+      newEntry: "Neuer Eintrag für heute",
+      newEntryFor: (title: string) => `Neuer Eintrag für heute: ${title}`,
+      lastEntry: (date: string) => `Letzter Eintrag ${date}`,
+      noEntryYet: "Noch kein Eintrag",
+      ownTitle: "Titel",
+      ownTitlePlaceholder: "Elternabend",
+      ownTitleEmpty: "Bitte gib einen Titel ein.",
+      ownTitleTaken: (title: string) => `Es gibt schon eine Notiz „${title}“ in dieser Klasse.`,
+      create: "Anlegen",
+      noClasses: "Für dieses Halbjahr gibt es noch keine Klasse.",
+      footer: "Notizen liegen als Markdown-Dateien im Vault und sind nicht in den Sicherungen von Classbinder.",
+      searchPlaceholder: "Klasse, Fach oder Person, z. B. „AX23 D“",
+      searchEmpty: "Nichts gefunden.",
+      noteWritten: (title: string) => `Eintrag für heute angelegt: ${title}`,
+      classOf: (className: string) => `Klasse ${className}`,
+      subjectOf: (className: string, subject: string) => `${className} · ${subject}`,
     },
     noteFiles: {
       general: "Allgemein",
