@@ -118,6 +118,9 @@ describe("T-EIN single cases not covered elsewhere", () => {
     ["manual-grades.json", "two manual grades on one level", (l: Json) => [...(l as unknown as Json[]), (l as unknown as Json[])[0]]],
     ["previous-grades.json", "previous grade 7", (l: Json) => [{ studentId: "S01", suggested: 7 }, ...(l as unknown as Json[]).slice(1)]],
     ["courses.json", "track that does not fit the profile (E06)", (f: Json) => ((f.courses as Json[])[0]!.profileId = "track-a", f)],
+    // Found by fuzzing: an object with a "toString" key could not be turned into text for the message.
+    ["manual-grades.json", "student id that is an object with a toString key", firstManual({ studentId: { toString: {} } })],
+    ["entries.json", "entry id that is an object with a toString key", (f: Json) => ((f.entries as Json[])[0]!.id = { toString: {} }, f)],
     ["settings.json", "typo in a course patch", (s: Json) => ({ ...s, courses: { [COURSE_ID]: { rouding: {} } } })],
   ])("%s: %s is an input error", (file, _name, change) => {
     const r = calculate(withFile(file, change as (c: Json) => unknown));

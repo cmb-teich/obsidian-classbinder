@@ -90,17 +90,22 @@ function readJson(path: string): unknown {
 
 type Path = readonly PropertyKey[];
 
+/** Text of a value from a file for a message; anything that is no plain text or number (an object, a list) has none. */
+function plainText(value: unknown): string | undefined {
+  return typeof value === "string" || typeof value === "number" || typeof value === "boolean" ? String(value) : undefined;
+}
+
 /** "Eintrag e004, Feld value" where an entry can be named, otherwise the path of the field. */
 function locationOf(data: unknown, path: Path): string {
   const field = (rest: Path) => (rest.length === 0 ? "" : messages.cli.field(rest.map(String).join(".")));
   const [first, second, ...rest] = path;
   if (first === "entries" && typeof second === "number") {
     const entry = (data as { entries?: { id?: unknown }[] }).entries?.[second];
-    return messages.cli.entry(String(entry?.id ?? second + 1), field(rest));
+    return messages.cli.entry(plainText(entry?.id) ?? String(second + 1), field(rest));
   }
   if (Array.isArray(data) && typeof first === "number") {
     const item = data[first] as { studentId?: unknown } | undefined;
-    return messages.cli.listItem(first + 1, item?.studentId === undefined ? "" : String(item.studentId), field(path.slice(1)));
+    return messages.cli.listItem(first + 1, plainText(item?.studentId) ?? "", field(path.slice(1)));
   }
   return path.length === 0 ? messages.cli.wholeFile : field(path);
 }
