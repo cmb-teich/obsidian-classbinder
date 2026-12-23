@@ -1,6 +1,8 @@
+import { Scope, type App } from "obsidian";
 import { moveSelection, suggestedEntries } from "./path-suggest-logic.js";
 
 export interface PathSuggestOptions {
+  app: App;
   /** The places to offer, read each time the list opens. */
   entries: () => string[];
   /** Shown instead of the list when there is nothing to offer. */
@@ -21,6 +23,7 @@ export function attachPathSuggest(input: HTMLInputElement, options: PathSuggestO
   let selected = -1;
   let showAll = true;
   let gone: number | null = null;
+  let scope: Scope | null = null;
 
   const close = () => {
     list?.remove();
@@ -30,8 +33,15 @@ export function attachPathSuggest(input: HTMLInputElement, options: PathSuggestO
     selected = -1;
     if (gone !== null) window.clearInterval(gone);
     gone = null;
-    input.ownerDocument.removeEventListener("scroll", close, true);
+    input.ownerDocument.removeEventListener("scroll", closeOnScroll, true);
+    if (scope) options.app.keymap.popScope(scope);
+    scope = null;
     window.removeEventListener("resize", close);
+  };
+
+  // The list itself scrolls too; only the page behind it moves the field away.
+  const closeOnScroll = (event: Event) => {
+    if (!(event.target instanceof Node && list?.contains(event.target))) close();
   };
 
   const mark = (index: number) => {
@@ -49,6 +59,20 @@ export function attachPathSuggest(input: HTMLInputElement, options: PathSuggestO
     close();
   };
 
+  // Keys go through a scope pushed on Obsidian's keymap (as its own suggestions do), so Esc closes only the list and not the dialog under it.
+  const keys = (): Scope => {
+    const scope = new Scope(options.app.scope);
+    scope.register([], "Escape", () => (close(), false));
+    scope.register([], "ArrowDown", () => (mark(moveSelection(selected, 1, shown.length)), false));
+    scope.register([], "ArrowUp", () => (mark(moveSelection(selected, -1, shown.length)), false));
+    scope.register([], "Enter", () => {
+      if (selected < 0 || shown[selected] === undefined) return true;
+      choose(shown[selected]!);
+      return false;
+    });
+    return scope;
+  };
+
   const render = () => {
     const all = options.entries();
     shown = suggestedEntries(all, input.value, showAll);
@@ -59,7 +83,9 @@ export function attachPathSuggest(input: HTMLInputElement, options: PathSuggestO
       // Grows to the left from the field's right edge: the fields sit at the right of their rows.
       const edge = input.ownerDocument.documentElement.clientWidth - box.right;
       list.setCssProps({ "--classbinder-suggest-right": `${edge}px`, "--classbinder-suggest-top": `${box.bottom + 4}px`, "--classbinder-suggest-width": `${box.width}px` });
-      input.ownerDocument.addEventListener("scroll", close, true);
+      input.ownerDocument.addEventListener("scroll", closeOnScroll, true);
+      scope = keys();
+      options.app.keymap.pushScope(scope);
       window.addEventListener("resize", close);
       // The administration is drawn again after some changes and takes the field away without a blur.
       gone = window.setInterval(() => !input.isConnected && close(), GONE_CHECK_MS);
@@ -92,22 +118,6 @@ export function attachPathSuggest(input: HTMLInputElement, options: PathSuggestO
   input.addEventListener("beforeinput", () => (showAll = false));
   input.addEventListener("input", () => (list || !showAll) && render());
   input.addEventListener("blur", close);
-  input.addEventListener("keydown", (event) => {
-    if (!list) return;
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      return close();
-    }
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      return mark(moveSelection(selected, event.key === "ArrowDown" ? 1 : -1, shown.length));
-    }
-    if (event.key === "Enter" && selected >= 0 && shown[selected] !== undefined) {
-      event.preventDefault();
-      choose(shown[selected]!);
-    }
-  });
   return {
     reveal: () => {
       input.focus();

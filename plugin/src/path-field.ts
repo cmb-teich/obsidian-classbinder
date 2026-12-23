@@ -51,6 +51,7 @@ export function addPathField(setting: Setting, options: PathFieldOptions): { set
     if (options.suggestFromVault) {
       const isFolder = options.kind === "folder";
       reveal = attachPathSuggest(input.inputEl, {
+        app,
         entries: () => (isFolder ? vaultFolders(app) : vaultFiles(app, options.extensions ?? [])),
         emptyText: isFolder ? text.noFolders : text.noCsvFiles,
       }).reveal;
