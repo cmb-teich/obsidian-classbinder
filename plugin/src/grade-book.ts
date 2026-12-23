@@ -204,7 +204,7 @@ export function setOccasionKind(file: Entries, at: Occasion, kind: string): Entr
     entries: file.entries.map((e) => {
       if (!isAt(e, at)) return e;
       const { kind: _kind, ...rest } = e;
-      return (kind === "" ? rest : { ...rest, kind }) as Entry;
+      return kind === "" ? rest : { ...rest, kind };
     }),
   };
 }

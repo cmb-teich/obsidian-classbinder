@@ -83,7 +83,7 @@ export function addPathField(setting: Setting, options: PathFieldOptions): { set
       button.extraSettingsEl.setAttr("aria-hidden", "true");
     });
   }
-  return { setValue: (value) => field?.setValue(value), inputEl: inputEl! };
+  return { setValue: (value) => void field?.setValue(value), inputEl: inputEl! };
 }
 
 /** The folders of the vault, not the hidden ones. */

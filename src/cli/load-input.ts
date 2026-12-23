@@ -34,7 +34,7 @@ const FILE_NAMES: Record<Exclude<keyof InputPaths, "gradeKeys">, string> = {
 /** The grade keys of the school are public and ship with the repository. */
 const DEFAULT_GRADE_KEYS = fileURLToPath(new URL("../../fixtures/grade-keys/", import.meta.url));
 
-const OPTIONAL = ["manualGrades", "previousGrades", "memberships"] as const;
+type OptionalFile = "manualGrades" | "previousGrades" | "memberships";
 
 /** Files that belong to one course; in a store they lie in courses/<course-id>/. */
 const COURSE_FILES = new Set<keyof typeof FILE_NAMES>(["entries", "manualGrades", "previousGrades", "memberships"]);
@@ -61,7 +61,7 @@ export function resolvePaths(options: Options): InputPaths {
   const { files } = options;
   const standard = (key: keyof typeof FILE_NAMES) => join(folderOf(key, options), FILE_NAMES[key]);
   const fromData = (key: keyof typeof FILE_NAMES) => files[key] ?? standard(key);
-  const optional = (key: (typeof OPTIONAL)[number]) => {
+  const optional = (key: OptionalFile) => {
     if (files[key] !== undefined) return files[key];
     const path = standard(key);
     return existsSync(path) ? path : undefined;

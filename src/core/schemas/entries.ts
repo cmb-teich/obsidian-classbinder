@@ -38,7 +38,7 @@ export const entrySchema = z.discriminatedUnion("scale", [
   z
     .strictObject({ ...commonFields, scale: z.literal("points"), value: z.number().min(0).optional(), max: z.number().positive() })
     .refine(hasValueIfGraded, valueRequired)
-    .refine((e) => e.value === undefined || e.value <= e.max, { message: messages.validation.pointsAboveMaximum, path: ["value"] }),
+    .refine((e) => e.value === undefined || e.value <= e.max, { error: messages.validation.pointsAboveMaximum, path: ["value"] }),
 ]);
 
 export const entriesSchema = z.strictObject({

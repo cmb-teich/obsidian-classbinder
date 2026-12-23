@@ -1141,13 +1141,13 @@ const isGroup = (value: unknown): value is Mutable => typeof value === "object" 
 
 function copyInto(target: Mutable, source: Mutable): Mutable {
   for (const [key, value] of Object.entries(source)) {
-    target[key] = isGroup(value) ? copyInto(isGroup(target[key]) ? (target[key] as Mutable) : {}, value) : value;
+    target[key] = isGroup(value) ? copyInto(isGroup(target[key]) ? target[key] : {}, value) : value;
   }
   return target;
 }
 
 /** The texts in use. Groups are kept as objects, so `const text = messages.plugin` stays valid after a switch. */
-export const messages: Messages = copyInto({}, de as unknown as Mutable) as unknown as Messages;
+export const messages: Messages = copyInto({}, de) as unknown as Messages;
 
 /** Switches every text to a language, or to German while that language has no translation yet. */
 let current: Language = "de";
@@ -1157,7 +1157,7 @@ export const languageInUse = (): Language => current;
 
 export function useLanguage(language: Language): void {
   current = language;
-  copyInto(messages as unknown as Mutable, (translations[language] ?? de) as unknown as Mutable);
+  copyInto(messages, translations[language] ?? de);
 }
 
 /** Runs one task in another language, e.g. the grade sheet that stays German, and switches back. */

@@ -16,7 +16,7 @@ const manualGradeSchema = z
     setOn: z.iso.date(),
   })
   .refine((g) => g.level !== OVERALL_LEVEL || wholeGrade.safeParse(g.grade).success, {
-    message: messages.validation.wholeOverallGrade,
+    error: messages.validation.wholeOverallGrade,
     path: ["grade"],
   });
 
