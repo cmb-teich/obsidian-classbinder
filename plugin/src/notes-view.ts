@@ -42,16 +42,16 @@ export function renderNotesPage(root: HTMLElement, ctx: NotesPageContext): void 
   const sections = ctx.sections();
   const classBox = group(main, notes.classGroup, { label: notes.addOwn, icon: "plus", isPrimary: true, onClick: () => askOwnTitle(ctx, sections) });
   const rows: Row[] = [];
-  for (const listing of [sections.general, ...sections.own]) rows.push(row(classBox, listing, ctx, true));
+  for (const listing of [sections.general, ...sections.own]) rows.push(row(classBox, listing, ctx));
   const subjects = sections.subjects;
   if (subjects.length > 0) {
     const box = group(main, notes.subjectsGroup);
-    for (const listing of subjects) rows.push(row(box, listing, ctx, false));
+    for (const listing of subjects) rows.push(row(box, listing, ctx));
   }
   const students = sections.students;
   if (students.length > 0) {
     const box = group(main, notes.studentsGroup);
-    for (const listing of students) rows.push(row(box, listing, ctx, false));
+    for (const listing of students) rows.push(row(box, listing, ctx));
   }
   main.createEl("p", { cls: "classbinder-muted classbinder-notes-footer", text: notes.footer });
   void fill(rows, ctx);
@@ -60,16 +60,15 @@ export function renderNotesPage(root: HTMLElement, ctx: NotesPageContext): void 
 interface Row {
   listing: NoteListing;
   setting: Setting;
-  alwaysShown: boolean;
   /** The trash symbol keeps its place in every row; it is only invisible while there is no note. */
   trash: HTMLElement;
 }
 
 /** One row: a click opens the note, or starts today's entry when there is no note yet; "+" always starts today's entry. */
-function row(box: HTMLElement, listing: NoteListing, ctx: NotesPageContext, alwaysShown: boolean): Row {
+function row(box: HTMLElement, listing: NoteListing, ctx: NotesPageContext): Row {
   const setting = new Setting(box).setName(listing.title);
   let trash!: HTMLElement;
-  const result = { listing, setting, alwaysShown } as Row;
+  const result = { listing, setting } as Row;
   const write = async () => {
     await ctx.service.write(listing);
     ctx.say(notes.noteWritten(listing.title));
@@ -120,7 +119,7 @@ async function fill(rows: Row[], ctx: NotesPageContext): Promise<void> {
 /** The date of the last entry, once the file is read. */
 async function refreshRow(r: Row, ctx: NotesPageContext): Promise<void> {
   const state = await ctx.service.state(r.listing);
-  const desc = !state.exists ? (r.alwaysShown ? notes.noEntryYet : "") : state.last === null ? notes.noEntryYet : notes.lastEntry(ctx.shownDate(state.last));
+  const desc = !state.exists ? "" : state.last === null ? notes.noEntryYet : notes.lastEntry(ctx.shownDate(state.last));
   r.setting.setDesc(desc);
   r.trash.toggleClass("is-absent", !state.exists);
 }
