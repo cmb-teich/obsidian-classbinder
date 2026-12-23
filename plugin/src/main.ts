@@ -32,6 +32,7 @@ export default class ClassbinderPlugin extends Plugin {
     this.addCommand({ id: "add-assessment", name: text.commands.addAssessment, callback: () => void this.withView((v) => v.startAssessment()) });
     this.addCommand({ id: "toggle-names", name: text.commands.toggleNames, callback: () => void this.withView((v) => v.toggleNames()) });
     this.addCommand({ id: "export-data-sheets", name: text.commands.exportDataSheets, callback: () => void this.withView((v) => v.exportDataSheets(null)) });
+    this.addCommand({ id: "participation-list", name: text.commands.participationList, callback: () => void this.withView((v) => v.printParticipationList()) });
     this.addCommand({ id: "open-admin", name: text.commands.admin, callback: () => void this.openAdmin() });
     this.addCommand({ id: "reload", name: text.commands.reload, callback: () => void this.withView((v) => v.reload(true)) });
     this.addSettingTab(new ClassbinderSettingTab(this.app, this));

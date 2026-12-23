@@ -1,12 +1,15 @@
 import { Modal, Setting, type App } from "obsidian";
 import { messages } from "../../src/core/index.js";
+import { addPathField } from "./path-field.js";
+import { styleButton } from "./admin-rows.js";
 
 const text = messages.plugin;
 
 export interface FormField {
   key: string;
   label: string;
-  description?: string;
+  /** A function when the text depends on other fields (it gets a reader of their current values). */
+  description?: string | ((value: (key: string) => string) => string);
   /** "checklist": several of `options`; the value holds the chosen ones, one per line. */
   kind: "text" | "textarea" | "date" | "select" | "checklist";
   value: string;
@@ -17,8 +20,8 @@ export interface FormField {
   inputMode?: "decimal" | "numeric";
   /** For "text": checked while typing; a message marks the field at once instead of only on saving. */
   check?: (value: string) => string | null;
-  /** For "text": e.g. folder suggestions while typing. */
-  attach?: (input: HTMLInputElement) => void;
+  /** For "text": a place on the disk, with the list of vault folders, the choose button and ✕ of every path in the plugin. */
+  path?: { chooseTitle: string; clearTooltip: string };
   /** Shown only while another field (a select) has this value. */
   showWhen?: { key: string; value: string | readonly string[] };
 }
@@ -38,6 +41,8 @@ export class FormModal extends Modal {
     private readonly onSubmit: (values: Record<string, string>) => Promise<string | null>,
     /** A further action at the left of the buttons, e.g. "Leistung löschen"; it closes the form first. */
     private readonly extra?: { label: string; onClick: () => void },
+    /** Lucide icon of the main button. */
+    private readonly submitIcon?: string,
   ) {
     super(app);
     for (const f of fields) this.values[f.key] = f.value;
@@ -51,11 +56,16 @@ export class FormModal extends Modal {
     let first: HTMLElement | null = null;
     const dependent: { el: HTMLElement; when: { key: string; value: string | readonly string[] } }[] = [];
     const current = (key: string) => this.values[key] ?? this.fields.find((f) => f.key === key)?.value ?? "";
-    const updateVisible = () => dependent.forEach((d) => d.el.toggleClass("classbinder-hidden", ![d.when.value].flat().includes(current(d.when.key))));
+    const described: { setting: Setting; describe: (value: (key: string) => string) => string }[] = [];
+    const updateVisible = () => {
+      described.forEach((d) => d.setting.setDesc(d.describe(current)));
+      dependent.forEach((d) => d.el.toggleClass("classbinder-hidden", ![d.when.value].flat().includes(current(d.when.key))));
+    };
     for (const field of this.fields) {
       const setting = new Setting(contentEl).setName(field.label);
       if (field.showWhen) dependent.push({ el: setting.settingEl, when: field.showWhen });
-      if (field.description) setting.setDesc(field.description);
+      if (typeof field.description === "function") described.push({ setting, describe: field.description });
+      else if (field.description) setting.setDesc(field.description);
       if (field.kind === "checklist") {
         setting.settingEl.addClass("classbinder-setting-stacked");
         const group = setting.controlEl.createDiv({ cls: "classbinder-checklist", attr: { role: "group", "aria-label": field.label } });
@@ -93,6 +103,26 @@ export class FormModal extends Modal {
           });
           first ??= t.inputEl;
         });
+      } else if (field.path) {
+        const input = addPathField(setting, {
+          app: this.app,
+          value: field.value,
+          ...(field.placeholder ? { placeholder: field.placeholder } : {}),
+          kind: "folder",
+          suggestFromVault: true,
+          chooseTitle: field.path.chooseTitle,
+          where: "anywhere",
+          keepInsideAsVaultPath: true,
+          clearTooltip: field.path.clearTooltip,
+          onChange: (value) => void (this.values[field.key] = value),
+        }).inputEl;
+        // Typed text counts at once, e.g. when Enter submits before the field was left.
+        input.addEventListener("input", () => void (this.values[field.key] = input.value));
+        input.setAttr("aria-label", field.label);
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" && !activeDocument.querySelector(".classbinder-suggest")) void this.submit(error);
+        });
+        first ??= input;
       } else {
         setting.addText((t) => {
           t.inputEl.type = field.kind === "date" ? "date" : "text";
@@ -107,9 +137,8 @@ export class FormModal extends Modal {
           if (field.inputMode) t.inputEl.setAttr("inputmode", field.inputMode);
           // Enter submits, unless it picks an open suggestion.
           t.inputEl.addEventListener("keydown", (event) => {
-            if (event.key === "Enter" && !activeDocument.querySelector(".suggestion-container")) void this.submit(error);
+            if (event.key === "Enter") void this.submit(error);
           });
-          field.attach?.(t.inputEl);
           first ??= t.inputEl;
         });
       }
@@ -129,7 +158,11 @@ export class FormModal extends Modal {
     }
     buttons
       .addButton((b) => b.setButtonText(text.cancel).onClick(() => this.close()))
-      .addButton((b) => b.setButtonText(this.submitLabel).setCta().onClick(() => void this.submit(error)));
+      .addButton((b) => {
+        b.onClick(() => void this.submit(error));
+        if (this.submitIcon) styleButton(b.buttonEl, this.submitLabel, this.submitIcon, true);
+        else b.setButtonText(this.submitLabel).setCta();
+      });
     window.setTimeout(() => (first as HTMLElement | null)?.focus(), 0);
   }
 

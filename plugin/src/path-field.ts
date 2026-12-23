@@ -28,12 +28,14 @@ export interface PathFieldOptions {
 }
 
 /** The one look and behaviour of every path in the settings: text field (list of vault places on a click), choose button, optional ✕. */
-export function addPathField(setting: Setting, options: PathFieldOptions): { setValue: (value: string) => void } {
+export function addPathField(setting: Setting, options: PathFieldOptions): { setValue: (value: string) => void; inputEl: HTMLInputElement } {
   const { app } = options;
   let field: TextComponent | null = null;
   let reveal: (() => void) | null = null;
+  let inputEl: HTMLInputElement | null = null;
   setting.addText((input) => {
     field = input;
+    inputEl = input.inputEl;
     input.inputEl.addClass("classbinder-path-input");
     if (options.placeholder) input.setPlaceholder(options.placeholder);
     input.setValue(options.value);
@@ -80,7 +82,7 @@ export function addPathField(setting: Setting, options: PathFieldOptions): { set
       button.extraSettingsEl.setAttr("aria-hidden", "true");
     });
   }
-  return { setValue: (value) => field?.setValue(value) };
+  return { setValue: (value) => field?.setValue(value), inputEl: inputEl! };
 }
 
 /** The folders of the vault, not the hidden ones. */

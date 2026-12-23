@@ -72,6 +72,7 @@ export interface AdminShell {
   state: AdminState;
   panels: SettingsPanels;
   version: string;
+  reload: () => void;
   rerender: () => void;
   /** Offered next to the hint while the folder holds no data store yet. */
   createStore?: () => void;
@@ -207,6 +208,11 @@ function renderData(main: HTMLElement, shell: AdminShell, ctx: AdminContext | nu
   pageHead(main, admin.areas.data, admin.dataDescription);
   shell.panels.storage(group(main, admin.storageGroup));
   if (ctx) void renderBackupRows(group(main, admin.backupsGroup, { label: admin.backupNow, icon: "save", onClick: () => void backupNow(ctx!) }), ctx);
+  const reload = group(main, admin.reloadGroup);
+  new Setting(reload).setName(admin.reloadRow).setDesc(admin.reloadDescription).addButton((b) => {
+    styleButton(b.buttonEl, admin.reloadButton, "refresh-cw");
+    b.onClick(() => shell.reload());
+  });
 }
 
 function renderAbout(main: HTMLElement, shell: AdminShell): void {

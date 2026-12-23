@@ -464,6 +464,7 @@ export class GradesView extends ItemView {
       state: this.adminState,
       panels: new SettingsPanels(this.app, this.plugin, () => this.render()),
       version: this.plugin.manifest.version,
+      reload: () => void this.reload(true),
       rerender: () => this.render(),
       createStore: this.setupState === "none" ? () => void this.createStore() : undefined,
       closedTerms: this.plugin.settings.closedTerms,
@@ -726,24 +727,13 @@ export class GradesView extends ItemView {
           menu.addSeparator();
         }
         menu.addItem((i) => i.setTitle(text.pdf.menuCourse).setIcon("file-down").onClick(() => this.exportDataSheets(null)));
-        menu.addItem((i) => i.setTitle(text.participationList.menu).setIcon("printer").onClick(() => this.printParticipationList()));
-        menu.addItem((i) => i.setTitle(text.openSettings).setIcon("settings").onClick(() => void this.startAdmin("print")));
+        menu.addItem((i) => i.setTitle(text.participationList.menu).setIcon("file-down").onClick(() => this.printParticipationList()));
         if (table.previousTerm && !this.isReadOnly) {
           const better = improvingStudents(table.rows).length;
+          menu.addSeparator();
           menu.addItem((i) => i.setTitle(text.previous.includeBetter(better)).setIcon("trending-up").setDisabled(better === 0).onClick(() => void this.includeWhereBetter(table)));
         }
         menu.addSeparator();
-        for (const [mode, label] of Object.entries(text.settings.gradeColorModes) as [GradeColors, string][]) {
-          menu.addItem((i) =>
-            i.setTitle(text.gradeColorsMenu(label)).setChecked(this.plugin.settings.gradeColors === mode).onClick(async () => {
-              this.plugin.settings.gradeColors = mode;
-              await this.plugin.saveData(this.plugin.settings);
-              this.render();
-            }),
-          );
-        }
-        menu.addSeparator();
-        menu.addItem((i) => i.setTitle(text.reload).setIcon("refresh-cw").onClick(() => void this.reload(true)));
         const term = this.data!.course.term;
         menu.addItem((i) =>
           this.isReadOnly
@@ -1488,7 +1478,7 @@ export class GradesView extends ItemView {
       this.render();
     });
     const actions = bar.createDiv({ cls: "classbinder-actions" });
-    if (Platform.isDesktopApp) this.button(actions, { label: text.participationList.lessonButton, icon: "printer", onClick: () => this.printParticipationList() });
+    if (Platform.isDesktopApp) this.button(actions, { label: text.participationList.lessonButton, icon: "file-down", onClick: () => this.printParticipationList() });
     this.button(actions, { label: text.done, icon: "check", cta: true, onClick: () => this.leaveMode() });
 
     const lesson = { courseId: this.data!.course.id, categoryId: category.id, date };

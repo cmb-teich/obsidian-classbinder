@@ -5,7 +5,6 @@ import { contentsField, parseContents } from "./sheet-contents.js";
 import { ConfirmModal, FormModal, type FormField } from "./form-modal.js";
 import { absoluteFolder, exportFolderFor, folderProblem } from "./export-folder.js";
 import { defaultFolders, lookOf, type PluginSettings } from "./settings-data.js";
-import { FolderSuggest } from "./folder-suggest.js";
 import { environment, findTypst, hasTemplate, printPdf, writeDataSheets } from "./pdf-export.js";
 import { sheetsHtml } from "./sheet-html.js";
 import { clampDates, keyListHtml, listPeople, MAX_DATES, MIN_DATES, OVERVIEW_DATES, participationListFileName, participationListHtml, type ListDisplay } from "./participation-list.js";
@@ -48,7 +47,13 @@ export function printParticipationList(host: ExportHost): void {
     {
       key: "template",
       label: t.template,
-      description: [t.templateDescription, t.privacy, ...(hasNames ? [] : [t.idsOnly])].join(" "),
+      description: (value) => {
+        const template = value("template") as keyof typeof t.templateDescriptions;
+        const display = value("display");
+        // Names only where they are on the sheet: always on the code list, on the others when chosen.
+        const withNames = template === "key" || (display === "names" && hasNames);
+        return [t.templateDescriptions[template], ...(withNames ? [t.privacy] : []), ...(hasNames ? [] : [t.idsOnly])].join(" ");
+      },
       kind: "select",
       value: "lesson",
       options: [["lesson", t.templates.lesson], ["overview", t.templates.overview], ["key", t.templates.key]],
@@ -56,7 +61,7 @@ export function printParticipationList(host: ExportHost): void {
     {
       key: "display",
       label: t.display,
-      description: t.displayDescription,
+      description: (value) => (value("display") === "ids" ? t.displayDescription : ""),
       kind: "select",
       // As the view is set: hidden names mean codes on the sheet.
       value: settings.showNames && hasNames ? "names" : "ids",
@@ -75,11 +80,14 @@ export function printParticipationList(host: ExportHost): void {
     {
       key: "folder",
       label: text.pdf.folder,
-      description: text.pdf.folderDescription,
+      description: (value) => {
+        const withNames = value("template") === "key" || (value("display") === "names" && hasNames);
+        return withNames ? `${text.pdf.folderDescription} ${t.folderNames}` : text.pdf.folderDescription;
+      },
       kind: "text",
       value: settings.exportFolder || defaultFolders(languageInUse()).export,
       placeholder: defaultFolders(languageInUse()).export,
-      attach: (input) => new FolderSuggest(host.app, input),
+      path: { chooseTitle: text.settings.exportFolderChooseTitle, clearTooltip: text.settings.pathClear },
     },
   ];
   new FormModal(host.app, t.title(host.courseName()), fields, t.create, async (v) => {
@@ -108,7 +116,7 @@ export function printParticipationList(host: ExportHost): void {
     const inVault = vaultPath !== "" && target.startsWith(`${vaultPath}/`);
     host.report({ message: t.written(inVault ? target.slice(vaultPath.length + 1) : target), canUndo: false, reveal: target });
     return null;
-  }).open();
+  }, undefined, "file-down").open();
 }
 
 export function exportDataSheets(host: ExportHost, studentId: string | null): void {
@@ -122,11 +130,11 @@ export function exportDataSheets(host: ExportHost, studentId: string | null): vo
     {
       key: "folder",
       label: text.pdf.folder,
-      description: text.pdf.folderDescription,
+      description: host.names.size > 0 ? `${text.pdf.folderDescription} ${text.pdf.folderNames}` : text.pdf.folderDescription,
       kind: "text",
       value: settings.exportFolder || defaultFolders(languageInUse()).export,
       placeholder: defaultFolders(languageInUse()).export,
-      attach: (input) => new FolderSuggest(host.app, input),
+      path: { chooseTitle: text.settings.exportFolderChooseTitle, clearTooltip: text.settings.pathClear },
     },
     contentsField(settings.sheetContents),
   ];
@@ -189,7 +197,7 @@ export function exportDataSheets(host: ExportHost, studentId: string | null): vo
       }
     }).open();
     return null;
-  }).open();
+  }, undefined, "file-down").open();
 }
 
 /** The standard sheet of the first row, for the preview in the settings; the name is replaced. */
