@@ -6,7 +6,7 @@ Auf dieser Seite installierst du Classbinder in Obsidian, legst den Ordner für 
 
 Du brauchst:
 
-- Obsidian auf deinem Computer (Windows, Mac oder Linux) und einen Vault, also einen Ordner, den Obsidian geöffnet hat.
+- [Obsidian](https://obsidian.md/download) (kostenlos herunterladen) auf deinem Computer (Windows, Mac oder Linux) und einen Vault, also einen Ordner, den Obsidian geöffnet hat.
 - Die drei Dateien des Plugins aus dem [neuesten Release](https://github.com/cmb-teich/obsidian-classbinder/releases/latest): `main.js`, `manifest.json` und `styles.css`.
 
 ## Plugin installieren

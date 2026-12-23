@@ -1,6 +1,6 @@
 # Handbuch zur Classbinder
 
-Dieses Handbuch erklärt Schritt für Schritt, wie du mit der Classbinder Noten führst. Es richtet sich an Lehrkräfte; Vorwissen über Technik brauchst du nicht. Alle Bilder stammen aus einem Übungs-Vault mit erfundenen Namen („Testperson 01“ usw.).
+Dieses Handbuch erklärt Schritt für Schritt, wie du mit der Classbinder Noten führst. Es richtet sich an Lehrkräfte; Vorwissen über Technik brauchst du nicht. Classbinder ist eine Erweiterung (Plugin) für [Obsidian](https://obsidian.md), ein kostenloses Programm für Notizen auf dem eigenen Rechner. Du brauchst also zuerst Obsidian; wie du Classbinder dort einrichtest, steht im ersten Kapitel. Alle Bilder stammen aus einem Übungs-Vault mit erfundenen Namen („Testperson 01“ usw.).
 
 ## Was Classbinder kann
 
