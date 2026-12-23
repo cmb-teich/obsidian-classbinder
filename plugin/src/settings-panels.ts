@@ -238,7 +238,7 @@ export class SettingsPanels {
       app: this.app,
       value: settings.templateFolder,
       kind: "folder",
-      suggestFromVault: false,
+      suggestFromVault: true,
       chooseTitle: text.templateFolderChooseTitle,
       where: "anywhere",
       keepInsideAsVaultPath: false,

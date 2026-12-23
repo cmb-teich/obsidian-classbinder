@@ -936,6 +936,8 @@ export const en: Messages = {
       keyFileChooseDesktopOnly: "The file picker is only available on desktop. Please type the path.",
       pathClear: "Clear field",
       pathMustBeInVault: "This place must be inside the vault. Please choose a folder in it.",
+      noFolders: "No folders in the vault.",
+      noCsvFiles: "No CSV file found in the vault.",
       storeFolderChooseTitle: "Choose data store folder",
       exportFolderChooseTitle: "Choose folder for PDFs",
       folderMissing: "This folder does not exist in the vault yet. Classbinder offers to create a new data store here.",

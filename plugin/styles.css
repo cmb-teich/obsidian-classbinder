@@ -1787,3 +1787,22 @@ tr.classbinder-row-link:hover {
   visibility: hidden;
   pointer-events: none;
 }
+
+/* The list under a path field: Obsidian's suggestion look, placed under the field. */
+.classbinder-suggest {
+  position: fixed;
+  top: var(--classbinder-suggest-top);
+  left: var(--classbinder-suggest-left);
+  width: var(--classbinder-suggest-width);
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.classbinder-suggest .suggestion-item {
+  cursor: pointer;
+}
+
+.classbinder-suggest-empty {
+  padding: var(--size-4-2) var(--size-4-3);
+  color: var(--text-muted);
+}

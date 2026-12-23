@@ -965,6 +965,8 @@ const de = {
       keyFileChooseDesktopOnly: "Die Dateiauswahl gibt es nur am Desktop. Bitte den Pfad eintippen.",
       pathClear: "Feld leeren",
       pathMustBeInVault: "Dieser Ort muss im Vault liegen. Bitte wähle einen Ordner darin.",
+      noFolders: "Keine Ordner im Vault.",
+      noCsvFiles: "Keine CSV-Datei im Vault gefunden.",
       storeFolderChooseTitle: "Ordner der Datenablage auswählen",
       exportFolderChooseTitle: "Ordner für PDFs auswählen",
       folderMissing: "Diesen Ordner gibt es im Vault noch nicht. Classbinder bietet an, hier eine neue Datenablage anzulegen.",

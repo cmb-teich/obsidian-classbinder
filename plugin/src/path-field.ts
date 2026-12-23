@@ -1,7 +1,7 @@
-import { Notice, Setting, type App, type TextComponent } from "obsidian";
+import { Notice, Setting, TFolder, type App, type TextComponent } from "obsidian";
 import { messages } from "../../src/core/index.js";
 import { toSettingsPath } from "./file-access.js";
-import { FileSuggest, FolderSuggest } from "./folder-suggest.js";
+import { attachPathSuggest } from "./path-suggest.js";
 import { styleButton } from "./admin-rows.js";
 
 const text = messages.plugin.settings;
@@ -36,9 +36,18 @@ export function addPathField(setting: Setting, options: PathFieldOptions): { set
     field = input;
     input.inputEl.addClass("classbinder-path-input");
     if (options.placeholder) input.setPlaceholder(options.placeholder);
-    input.setValue(options.value).onChange((value) => void options.onChange(value));
+    input.setValue(options.value).onChange((value) => {
+      // A folder suggested from the vault where the program wants a full path on the disk.
+      const full = options.keepInsideAsVaultPath ? value : fullPath(value, vaultPath(app));
+      if (full !== value) input.setValue(full);
+      void options.onChange(full);
+    });
     if (options.suggestFromVault) {
-      reveal = (options.kind === "folder" ? new FolderSuggest(app, input.inputEl) : new FileSuggest(app, input.inputEl, options.extensions ?? [])).reveal;
+      const isFolder = options.kind === "folder";
+      reveal = attachPathSuggest(input.inputEl, {
+        entries: () => (isFolder ? vaultFolders(app) : vaultFiles(app, options.extensions ?? [])),
+        emptyText: isFolder ? text.noFolders : text.noCsvFiles,
+      }).reveal;
     }
   });
   const apply = async (value: string) => {
@@ -68,6 +77,31 @@ export function addPathField(setting: Setting, options: PathFieldOptions): { set
     });
   }
   return { setValue: (value) => field?.setValue(value) };
+}
+
+/** The folders of the vault, not the hidden ones. */
+function vaultFolders(app: App): string[] {
+  return app.vault
+    .getAllLoadedFiles()
+    .filter((f): f is TFolder => f instanceof TFolder && !f.isRoot() && !f.path.split("/").some((part) => part.startsWith(".")))
+    .map((f) => f.path)
+    .sort((a, b) => a.localeCompare(b, "de"));
+}
+
+/** The files of the vault with one of the extensions. */
+function vaultFiles(app: App, extensions: readonly string[]): string[] {
+  return app.vault
+    .getFiles()
+    .filter((f) => extensions.includes(f.extension.toLowerCase()))
+    .map((f) => f.path)
+    .sort((a, b) => a.localeCompare(b, "de"));
+}
+
+/** A vault path made absolute; a full path (/… or ~/…) and an empty field stay as they are. */
+function fullPath(value: string, vault: string): string {
+  const place = value.trim();
+  if (place === "" || place.startsWith("/") || place.startsWith("~") || vault === "") return value;
+  return `${vault.replace(/\/+$/, "")}/${place}`;
 }
 
 /** Where the dialog starts: the place now in the field, else the vault; never the system's last folder. */

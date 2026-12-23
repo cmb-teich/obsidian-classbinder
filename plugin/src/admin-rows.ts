@@ -6,7 +6,7 @@ export interface GroupAction {
   /** Lucide icon; every text button has one. */
   icon: string;
   onClick: () => void;
-  /** Accent colour: creating, adding, assigning. All other buttons are grey. Accent buttons come first. */
+  /** Accent colour. Default: the first button of a group, its main action; the others are grey. */
   isPrimary?: boolean;
 }
 
@@ -35,7 +35,7 @@ export function group(parent: HTMLElement, title: string, actions: GroupAction |
   const list = Array.isArray(actions) ? actions : [actions];
   if (list.length > 0) {
     const buttons = head.createDiv({ cls: "classbinder-group-actions" });
-    for (const action of list) actionButton(buttons, action);
+    list.forEach((action, index) => actionButton(buttons, { ...action, isPrimary: action.isPrimary ?? index === 0 }));
   }
   return wrap.createDiv({ cls: "classbinder-group-box" });
 }
