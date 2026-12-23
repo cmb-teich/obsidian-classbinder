@@ -122,7 +122,7 @@ export class FormModal extends Modal {
         input.addEventListener("keydown", (event) => {
           if (event.key === "Enter" && !activeDocument.querySelector(".classbinder-suggest")) void this.submit(error);
         });
-        first ??= input;
+        // Not the first focus: it would open the list of folders as the dialog opens.
       } else {
         setting.addText((t) => {
           t.inputEl.type = field.kind === "date" ? "date" : "text";
@@ -145,6 +145,7 @@ export class FormModal extends Modal {
     }
     updateVisible();
     contentEl.appendChild(error);
+    let submitButton: HTMLElement | null = null;
     const buttons = new Setting(contentEl);
     if (this.extra) {
       const { label, onClick } = this.extra;
@@ -159,11 +160,12 @@ export class FormModal extends Modal {
     buttons
       .addButton((b) => b.setButtonText(text.cancel).onClick(() => this.close()))
       .addButton((b) => {
+        submitButton = b.buttonEl;
         b.onClick(() => void this.submit(error));
         if (this.submitIcon) styleButton(b.buttonEl, this.submitLabel, this.submitIcon, true);
         else b.setButtonText(this.submitLabel).setCta();
       });
-    window.setTimeout(() => (first as HTMLElement | null)?.focus(), 0);
+    window.setTimeout(() => ((first ?? submitButton) as HTMLElement | null)?.focus(), 0);
   }
 
   private async submit(error: HTMLElement): Promise<void> {
