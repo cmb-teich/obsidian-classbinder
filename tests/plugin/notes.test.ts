@@ -3,6 +3,7 @@ import {
   addDay,
   carriedPath,
   carryOver,
+  latestDayEnd,
   dayHeading,
   findDays,
   headFor,
@@ -56,15 +57,13 @@ describe("paths", () => {
 
 describe("file head", () => {
   const target = (kind: NoteTarget["kind"], key = ""): NoteTarget => ({ kind, key, className: "AX23", year: "2026-27" });
-  it("names the code, class and year of a student file, never a name", () => {
-    expect(headFor(target("student", "GV390"))).toBe("---\nstudentId: GV390\nclass: AX23\nyear: 2026-27\n---\n");
+  it("has no head for a person, the class or an own note: year, class and code are in the path and the file name", () => {
+    expect(headFor(target("student", "GV390"))).toBe("");
+    expect(headFor(target("general"))).toBe("");
+    expect(headFor(target("own", "Elternabend"))).toBe("");
   });
-  it("gives a subject the alias class and subject", () => {
-    expect(headFor(target("subject", "D"))).toBe("---\nclass: AX23\nsubject: D\nyear: 2026-27\naliases:\n  - AX23 D\n---\n");
-  });
-  it("gives class and own notes class and year", () => {
-    expect(headFor(target("general"))).toBe("---\nclass: AX23\nyear: 2026-27\n---\n");
-    expect(headFor(target("own", "Elternabend"))).toBe("---\nclass: AX23\nyear: 2026-27\n---\n");
+  it("gives a subject only the alias class and subject, so \"AX23 D\" finds it", () => {
+    expect(headFor(target("subject", "D"))).toBe("---\naliases:\n  - AX23 D\n---\n");
   });
 });
 
@@ -184,17 +183,16 @@ describe("taking over old conversation notes", () => {
 });
 
 describe("carrying a note over to the next school year", () => {
-  it("marks the origin above the first day, keeps every day and sets the new year in the head", () => {
-    const before = "---\nstudentId: GV390\nclass: AX23\nyear: 2026-27\n---\n## 2026-12-23 Mi\ntext\n";
-    const after = carryOver(before, "2026-27", "2027-28", "Übernommen aus 2026-27");
-    expect(after).toContain("year: 2027-28");
-    expect(after).not.toContain("year: 2026-27");
+  it("marks the origin below the head and above the first day, and keeps every day", () => {
+    const before = "---\naliases:\n  - AX23 D\n---\n## 2026-12-23 Mi\ntext\n";
+    const after = carryOver(before, "Übernommen aus 2026-27");
+    expect(after.startsWith("---\naliases:\n  - AX23 D\n---\n")).toBe(true);
     expect(after).toContain("Übernommen aus 2026-27");
     expect(after.indexOf("Übernommen aus")).toBeLessThan(after.indexOf("## 2026-12-23 Mi"));
     expect(after).toContain("## 2026-12-23 Mi\ntext\n");
   });
   it("handles a file without a head", () => {
-    const after = carryOver("## 2026-12-23 Mi\ntext\n", "2026-27", "2027-28", "Übernommen aus 2026-27");
+    const after = carryOver("## 2026-12-23 Mi\ntext\n", "Übernommen aus 2026-27");
     expect(after.startsWith("Übernommen aus 2026-27")).toBe(true);
     expect(after).toContain("## 2026-12-23 Mi\ntext");
   });
@@ -217,3 +215,28 @@ describe("carried path", () => {
     expect(carriedPath("N/2025-26/AX23/Allgemein.md", "N", "2026-27", "2027-28", "AX23")).toBeNull();
   });
 });
+
+describe("where the cursor goes when a note is opened", () => {
+  it("is the end of the text of the newest day, not its heading", () => {
+    const text = "---\naliases:\n  - x\n---\n## 2026-12-23 Mi\nfirst\nsecond\n\n## 2026-12-01 Di\nold\n";
+    expect(linesAt(text, latestDayEnd(text))).toBe("second");
+  });
+  it("takes the newest date even when the days are not sorted", () => {
+    const text = "## 2026-12-01 Di\nold\n\n## 2026-12-23 Mi\nnew\n";
+    expect(linesAt(text, latestDayEnd(text))).toBe("new");
+  });
+  it("goes below the heading of an empty day", () => {
+    const text = "## 2026-12-23 Mi\n\n## 2026-12-01 Di\nold\n";
+    expect(latestDayEnd(text)).toBe(1);
+  });
+  it("is the end of the text for a file without days and 0 for an empty file", () => {
+    expect(linesAt("Intro\nmore\n", latestDayEnd("Intro\nmore\n"))).toBe("more");
+    expect(latestDayEnd("")).toBe(0);
+  });
+  it("works with Windows line breaks", () => {
+    const text = "## 2026-12-23 Mi\r\nline\r\n";
+    expect(linesAt(text, latestDayEnd(text))).toBe("line");
+  });
+});
+
+const linesAt = (text: string, line: number) => text.split(/\r?\n/)[line];

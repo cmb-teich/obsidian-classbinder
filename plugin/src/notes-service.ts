@@ -1,7 +1,7 @@
 /** Notes in the vault: open (and create) a note for today, read the last dates, and clear an entry that stayed empty. */
 import { MarkdownView, TFile, TFolder, type App, type WorkspaceLeaf } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { addDay, carriedPath, carryOver, headFor, importedText, lastEntryDate, removeEmptyDay, weekdayOf } from "./notes.js";
+import { addDay, carriedPath, carryOver, headFor, importedText, lastEntryDate, latestDayEnd, removeEmptyDay, weekdayOf } from "./notes.js";
 import type { NoteListing } from "./notes-targets.js";
 import { today } from "./view-helpers.js";
 
@@ -23,6 +23,8 @@ export interface NoteState {
 export class NotesService {
   /** Entries that were started here; each is looked at again when a leaf closes or changes. */
   private pending: Pending[] = [];
+  /** Called when an empty entry or file was removed, so the list of notes can be drawn again. */
+  onCleared: (() => void) | null = null;
 
   constructor(private readonly app: App) {}
 
@@ -73,7 +75,7 @@ export class NotesService {
         else if (child instanceof TFile && child.extension === "md") {
           const target = carriedPath(child.path, root, fromYear, toYear, className);
           if (target === null || this.app.vault.getFileByPath(target)) continue;
-          await this.createFile(target, carryOver(await this.app.vault.read(child), fromYear, toYear, originLine));
+          await this.createFile(target, carryOver(await this.app.vault.read(child), originLine));
           copied++;
         }
       }
@@ -83,9 +85,11 @@ export class NotesService {
   }
 
   /** Opens a note as it is, without adding anything. */
-  async show(listing: NoteListing): Promise<void> {
+  async show(listing: NoteListing): Promise<boolean> {
     const file = this.app.vault.getFileByPath(this.pathOf(listing));
-    if (file) await this.open(file, null);
+    if (!file) return false;
+    await this.open(file, "latest");
+    return true;
   }
 
   /** For the list: whether the file is there and the date of its last entry. */
@@ -109,6 +113,7 @@ export class NotesService {
   async clearPending(): Promise<void> {
     const waiting = this.pending;
     this.pending = [];
+    let removed = false;
     for (const pending of waiting) {
       const file = this.app.vault.getFileByPath(pending.path);
       if (!file) continue;
@@ -121,11 +126,13 @@ export class NotesService {
       await this.app.vault.process(file, (text) => {
         const result = removeEmptyDay(text, pending.date);
         if (result === null) return text;
+        removed = true;
         emptied = pending.created && result.trim() === pending.head.trim();
         return result;
       });
       if (emptied) await this.app.fileManager.trashFile(file);
     }
+    if (removed) this.onCleared?.();
   }
 
   private async createFile(path: string, content: string): Promise<TFile> {
@@ -140,15 +147,19 @@ export class NotesService {
   }
 
   /** In a leaf that shows the note already, else in a new one beside the plugin view. */
-  private async open(file: TFile, line: number | null): Promise<void> {
+  private async open(file: TFile, where: number | "latest"): Promise<void> {
     const leaf = this.leafOf(file) ?? this.app.workspace.getLeaf("split", "vertical");
     await leaf.openFile(file);
     this.app.workspace.setActiveLeaf(leaf, { focus: true });
     const view = leaf.view;
-    if (line === null || !(view instanceof MarkdownView)) return;
-    view.editor.focus();
-    view.editor.setCursor({ line, ch: 0 });
-    view.editor.scrollIntoView({ from: { line, ch: 0 }, to: { line, ch: 0 } }, true);
+    if (!(view instanceof MarkdownView)) return;
+    const { editor } = view;
+    // Only the cursor moves; the file is not changed.
+    const line = where === "latest" ? latestDayEnd(editor.getValue()) : where;
+    const position = { line, ch: editor.getLine(line).length };
+    editor.focus();
+    editor.setCursor(position);
+    editor.scrollIntoView({ from: position, to: position }, true);
   }
 
   private leafOf(file: TFile): WorkspaceLeaf | null {

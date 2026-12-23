@@ -63,52 +63,50 @@ interface Row {
   alwaysShown: boolean;
 }
 
-/** One row: the title opens the note, "+" starts today's entry. Without a file the row only offers "+". */
+/** One row: a click opens the note, or starts today's entry when there is no note yet; "+" always starts today's entry. */
 function row(box: HTMLElement, listing: NoteListing, ctx: NotesPageContext, alwaysShown: boolean): Row {
   const setting = new Setting(box).setName(listing.title);
-  setting.addExtraButton((button) =>
-    button.setIcon("plus").setTooltip(notes.newEntryFor(listing.title)).onClick(() => {
-      void ctx.service.write(listing).then(() => {
-        ctx.written(listing.title);
-        void refreshRow({ listing, setting, alwaysShown }, ctx);
-      });
-    }),
-  );
-  setting.settingEl.addClass("classbinder-note-row");
-  return { listing, setting, alwaysShown };
+  const result: Row = { listing, setting, alwaysShown };
+  const write = async () => {
+    await ctx.service.write(listing);
+    ctx.written(listing.title);
+    await refreshRow(result, ctx);
+  };
+  setting.addExtraButton((button) => {
+    button.setIcon("plus").setTooltip(notes.newEntryFor(listing.title)).onClick(() => void write());
+    button.extraSettingsEl.setAttr("aria-label", notes.newEntryFor(listing.title));
+  });
+  const el = setting.settingEl;
+  el.addClass("classbinder-note-row", "classbinder-row-link");
+  el.setAttr("role", "button");
+  el.setAttr("tabindex", "0");
+  // The state is read when clicked: the file may be gone since the list was drawn.
+  const open = async () => {
+    const state = await ctx.service.state(listing);
+    if (state.exists && (await ctx.service.show(listing))) return;
+    await write();
+  };
+  el.addEventListener("click", (event) => {
+    if ((event.target as HTMLElement).closest(".clickable-icon")) return;
+    void open();
+  });
+  el.addEventListener("keydown", (event) => {
+    if (event.target !== el || (event.key !== "Enter" && event.key !== " ")) return;
+    event.preventDefault();
+    void open();
+  });
+  return result;
 }
 
 async function fill(rows: Row[], ctx: NotesPageContext): Promise<void> {
   await Promise.all(rows.map((r) => refreshRow(r, ctx)));
 }
 
-/** Date of the last entry and the link to the file, once the file exists. */
+/** The date of the last entry, once the file is read. */
 async function refreshRow(r: Row, ctx: NotesPageContext): Promise<void> {
   const state = await ctx.service.state(r.listing);
-  const el = r.setting.settingEl;
-  if (!state.exists) {
-    el.removeClass("classbinder-row-link");
-    el.removeAttribute("role");
-    el.removeAttribute("tabindex");
-    r.setting.setDesc(r.alwaysShown ? notes.noEntryYet : "");
-    return;
-  }
-  r.setting.setDesc(state.last === null ? notes.noEntryYet : notes.lastEntry(ctx.shownDate(state.last)));
-  if (el.hasClass("classbinder-row-link")) return;
-  el.addClass("classbinder-row-link");
-  el.setAttr("role", "button");
-  el.setAttr("tabindex", "0");
-  el.setAttr("aria-label", r.listing.title);
-  const open = () => void ctx.service.show(r.listing);
-  el.addEventListener("click", (event) => {
-    if ((event.target as HTMLElement).closest(".clickable-icon")) return;
-    open();
-  });
-  el.addEventListener("keydown", (event) => {
-    if (event.target !== el || (event.key !== "Enter" && event.key !== " ")) return;
-    event.preventDefault();
-    open();
-  });
+  const desc = !state.exists ? (r.alwaysShown ? notes.noEntryYet : "") : state.last === null ? notes.noEntryYet : notes.lastEntry(ctx.shownDate(state.last));
+  r.setting.setDesc(desc);
 }
 
 function askOwnTitle(ctx: NotesPageContext, sections: NoteSections): void {

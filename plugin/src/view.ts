@@ -149,6 +149,10 @@ export class GradesView extends ItemView {
     this.contentEl.addClass("classbinder-view");
     this.contentEl.setAttr("lang", "de");
     this.registerDomEvent(this.contentEl, "keydown", (event) => this.onKeyDown(event));
+    // A note that was removed because its entry stayed empty must not stay in the list.
+    this.plugin.notes.onCleared = () => {
+      if (this.mode.kind === "notes") this.render();
+    };
     await this.reload(false);
     this.markReady();
   }
@@ -568,6 +572,7 @@ export class GradesView extends ItemView {
       term,
       className,
       subjects: subjectsOf(courses, className, term).map((c) => c.subject),
+      subjectNames: new Map(this.store!.subjects.subjects.flatMap((s) => (s.name ? [[s.code, s.name] as const] : []))),
       studentIds: onlyStudents ?? members.filter((m) => m.to === undefined || m.to >= now).map((m) => m.studentId),
       displayNames: this.names,
       sortKeys: this.sortKeys,

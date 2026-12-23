@@ -71,3 +71,18 @@ describe("other languages", () => {
     expect(noteSections({ ...input, otherNames: [names] }).general.alternatives).toEqual([]);
   });
 });
+
+describe("subject names", () => {
+  const named = { ...input, subjectNames: new Map([["M", "Mathematik"], ["D", "Deutsch"]]) };
+  it("shows the name with the code in brackets, and the code alone without a name", () => {
+    expect(noteSections(named).subjects.map((l) => l.title)).toEqual(["Deutsch (D)", "Mathematik (M)"]);
+    expect(noteSections({ ...named, subjectNames: new Map([["D", "Deutsch"]]) }).subjects.map((l) => l.title)).toEqual(["Deutsch (D)", "M"]);
+    expect(noteSections(input).subjects.map((l) => l.title)).toEqual(["D", "M"]);
+  });
+  it("keeps the code as file name and finds the subject by class and code or by name", () => {
+    const { subjects } = noteSections(named);
+    expect(subjects[1]!.path).toBe("Classbinder/Notizen/2026-27/AX23/Fächer/M.md");
+    expect(searchTargets(subjects, "AX23 M").map((l) => l.target.key)).toEqual(["M"]);
+    expect(searchTargets(subjects, "mathe").map((l) => l.target.key)).toEqual(["M"]);
+  });
+});

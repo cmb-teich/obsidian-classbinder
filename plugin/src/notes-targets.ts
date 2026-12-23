@@ -17,6 +17,8 @@ export interface SectionInput {
   term: string;
   className: string;
   subjects: readonly string[];
+  /** Names of subjects by code, from the subject list; a subject without one shows its code. */
+  subjectNames?: ReadonlyMap<string, string>;
   studentIds: readonly string[];
   displayNames: ReadonlyMap<string, string>;
   sortKeys: ReadonlyMap<string, string>;
@@ -59,7 +61,13 @@ export function noteSections(input: SectionInput): NoteSections {
   return {
     general: listing("general", "", names.general),
     own: [...input.ownTitles].sort(collator.compare).map((title) => listing("own", title, title)),
-    subjects: [...input.subjects].sort(collator.compare).map((s) => listing("subject", s, s)),
+    subjects: [...input.subjects]
+      .map((code) => {
+        const name = input.subjectNames?.get(code);
+        return { code, title: name ? `${name} (${code})` : code, search: name ? `${code} ${name}` : code };
+      })
+      .sort((a, b) => collator.compare(a.title, b.title))
+      .map(({ code, title, search }) => listing("subject", code, title, search)),
     students: students.map((id) => {
       const name = input.showNames ? input.displayNames.get(id) : undefined;
       return listing("student", id, name ?? id, name === undefined ? id : `${id} ${name}`);

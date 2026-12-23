@@ -62,16 +62,12 @@ export function notePath({ root, year, className, kind, key = "", names }: PathO
   }
 }
 
-/** The head (frontmatter) of a new file: code, class and year tell the plugin and Obsidian what the file is about; never a name. */
-export function headFor({ kind, key, className, year }: NoteTarget): string {
-  const lines = ["---"];
-  if (kind === "student") lines.push(`studentId: ${key}`);
-  lines.push(`class: ${className}`);
-  if (kind === "subject") lines.push(`subject: ${key}`);
-  lines.push(`year: ${year}`);
-  if (kind === "subject") lines.push("aliases:", `  - ${className} ${key}`);
-  lines.push("---");
-  return lines.join("\n") + "\n";
+/**
+ * The head (frontmatter) of a new file. Year, class and code are in the path and the file name, so a file has no head
+ * of its own; only a subject note gets the alias "AX23 D", so Obsidian's link search finds it by class and subject.
+ */
+export function headFor({ kind, key, className }: NoteTarget): string {
+  return kind === "subject" ? `---\naliases:\n  - ${className} ${key}\n---\n` : "";
 }
 
 // ── The day sections ───────────────────────────────────────────────────────
@@ -203,14 +199,28 @@ export function importedText(text: string, { date, weekday, intro, note }: Impor
   return lines.join(eol);
 }
 
-/** A note file copied into the next school year: the new year in the head, a line of origin above the first day, every day unchanged. */
-export function carryOver(text: string, fromYear: string, toYear: string, originLine: string): string {
+/** A note file copied into the next school year: a line of origin below the head and above the first day, every day unchanged. */
+export function carryOver(text: string, originLine: string): string {
   const eol = eolOf(text);
   const lines = linesOf(text);
-  const end = headEnd(lines);
-  for (let i = 0; i < end; i++) if (lines[i]!.trim() === `year: ${fromYear}`) lines[i] = `year: ${toYear}`;
-  lines.splice(end, 0, originLine, "");
+  lines.splice(headEnd(lines), 0, originLine, "");
   return lines.join(eol);
+}
+
+/**
+ * The line where the cursor goes when a note is opened: the last text of the newest day (below its heading if that is empty),
+ * or the last text of a file without days. Nothing is written.
+ */
+export function latestDayEnd(text: string): number {
+  const lines = linesOf(text);
+  const days = findDays(text);
+  const newest = days.reduce<Day | null>((best, d) => (best === null || d.date > best.date ? d : best), null);
+  const from = newest === null ? headEnd(lines) : newest.line + 1;
+  const to = newest === null ? lines.length : sectionEnd(days, newest, lines.length);
+  let last = -1;
+  for (let i = from; i < to; i++) if (lines[i]!.trim() !== "") last = i;
+  if (last >= 0) return last;
+  return newest === null ? 0 : Math.min(newest.line + 1, lines.length - 1);
 }
 
 /** The short weekday for the heading, without the dot some languages add: "Mi", "Wed". */
