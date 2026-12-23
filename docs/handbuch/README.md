@@ -1,0 +1,36 @@
+# Handbuch zur Classbinder
+
+Dieses Handbuch erklärt Schritt für Schritt, wie du mit der Classbinder Noten führst. Es richtet sich an Lehrkräfte; Vorwissen über Technik brauchst du nicht. Alle Bilder stammen aus einem Übungs-Vault mit erfundenen Namen („Testperson 01“ usw.).
+
+## Was Classbinder kann
+
+- Sie führt die Noten je Klasse und Fach in einer Tabelle: Klassenarbeiten, Teilleistungen und die Mitarbeit aus jeder Stunde.
+- Sie rechnet die Halbjahresnote nach festen Regeln aus und zeigt zu jeder Note den Rechenweg.
+- Sie hilft beim Notengespräch mit einer ruhigen Ansicht für eine einzelne Schülerin oder einen einzelnen Schüler und erstellt auf Wunsch eine Benotung als PDF.
+- Sie speichert alles in deinem Obsidian-Vault auf deinem Rechner. Namen stehen in einer eigenen Datei, getrennt von den Noten.
+
+## Was sie nicht kann
+
+- Sie ersetzt nicht die Notenverwaltung deiner Schule und überträgt nichts dorthin.
+- Sie verschickt nichts, weder Mails noch Daten an einen Server.
+- Sie nimmt dir die Entscheidung über eine Note nicht ab: Jede berechnete Note ist ein Vorschlag, den du prüfst und bei Bedarf selbst festlegst.
+
+## Inhalt
+
+1. [Einrichten](01-einrichten.md): Plugin installieren, Datenablage anlegen, Schlüsseldatei festlegen
+2. Klassen und Schülerinnen und Schüler anlegen, Import aus Untis
+3. Fächer, Gewichtung und Notenschlüssel
+4. [Stunde benoten](04-stunde-benoten.md): Mitarbeitsnoten und Bemerkungen je Stunde
+5. Klassenarbeiten und Teilleistungen eintragen, die Notentabelle lesen
+6. So entsteht die Note, mit durchgerechnetem Beispiel
+7. Notengespräch, Auswertung und Benotung als PDF
+8. Halbjahr abschließen, Vornoten, Sicherungen
+9. Häufige Fragen, Datenschutz, mehrere Geräte
+
+Die Seiten ohne Link entstehen noch.
+
+Bevor du echte Noten einträgst, kläre mit deiner Schule, ob und wo du Notendaten mit eigener Software führen darfst. Hinweise dazu stehen in [Datenschutz](../datenschutz.md).
+
+---
+
+[Weiter: 1 Einrichten →](01-einrichten.md)

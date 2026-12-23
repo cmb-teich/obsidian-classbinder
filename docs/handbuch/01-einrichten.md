@@ -1,0 +1,67 @@
+# 1 Einrichten
+
+[← Startseite](README.md)
+
+Auf dieser Seite installierst du Classbinder in Obsidian, legst den Ordner für deine Noten an und bestimmst, wo die Namen deiner Schülerinnen und Schüler stehen. Das machst du einmal, am besten am Computer. Rechne mit etwa zehn Minuten.
+
+Du brauchst:
+
+- Obsidian auf deinem Computer (Windows, Mac oder Linux) und einen Vault, also einen Ordner, den Obsidian geöffnet hat.
+- Die drei Dateien des Plugins aus dem [neuesten Release](https://github.com/cmb-teich/obsidian-classbinder/releases/latest): `main.js`, `manifest.json` und `styles.css`.
+
+## Plugin installieren
+
+1. Lade die drei Dateien aus dem Release herunter (unter „Assets“ jeweils anklicken).
+2. Öffne in Obsidian die **Einstellungen** (Zahnrad unten links) und dort **Externe Erweiterungen**.
+3. Ist der **Eingeschränkte Modus** eingeschaltet, schalte ihn aus. Sonst lädt Obsidian keine Erweiterungen, die nicht von Obsidian selbst stammen.
+4. Klicke neben **Installierte Erweiterungen** auf das Ordner-Symbol. Es öffnet den Ordner, in dem Obsidian die Erweiterungen sucht.
+5. Lege dort einen Ordner mit dem Namen `classbinder` an und kopiere die drei Dateien hinein.
+6. Klicke in Obsidian neben **Installierte Erweiterungen** auf das Symbol zum Neuladen. In der Liste erscheint **Classbinder**.
+7. Schalte **Classbinder** mit dem Schalter rechts ein.
+
+Danach siehst du links in der schmalen Leiste ein Symbol mit Doktorhut: **Noten öffnen**.
+
+## Datenablage anlegen
+
+Die Datenablage ist ein Ordner in deinem Vault, in dem Classbinder alle Noten speichert. Er heißt zunächst `Classbinder`.
+
+1. Klicke links auf **Noten öffnen**. Die Ansicht **Noten** öffnet sich und meldet „Noch keine Datenablage“.
+2. Klicke auf **Datenablage anlegen**.
+
+![Ansicht „Noten“ beim ersten Start mit den Knöpfen „Datenablage anlegen“ und „Anderen Ordner wählen“](bilder/setup.png)
+
+Danach öffnet sich die **Verwaltung**. Unten steht „Datenablage in „Classbinder“ angelegt“. Noch gibt es keine Klassen; die legst du im nächsten Kapitel an.
+
+![Verwaltung direkt nach dem Anlegen: noch keine Klassen, links „Klasse anlegen“ und die Bereiche für alle Klassen](bilder/created.png)
+
+Möchtest du einen anderen Ordner, klicke statt auf „Datenablage anlegen“ auf **Anderen Ordner wählen**. Das öffnet die Einstellungen; trage dort unter **Ordner der Datenablage** den Ordner ein und öffne danach wieder die Ansicht **Noten**.
+
+## Schlüsseldatei festlegen
+
+In den Noten stehen keine Namen, sondern nur Kürzel wie `KX482`. Die Namen stehen in einer eigenen Datei, der **Schlüsseldatei**. So kannst du die Noten zeigen oder sichern, ohne dass Namen daran hängen. Ohne Schlüsseldatei siehst du überall nur Kürzel und kannst keine Namen eintragen.
+
+1. Öffne die **Einstellungen** und links unter **Externe Erweiterungen** den Eintrag **Classbinder**.
+2. Trage bei **Schlüsseldatei** ein, wo die Datei liegen soll, zum Beispiel `Schluessel/klassen.csv`. Die Datei muss es noch nicht geben: Classbinder legt sie an, sobald du die ersten Namen einträgst.
+3. Hast du schon eine passende Datei, klicke auf **Auswählen …** und wähle sie aus.
+
+![Einstellungen der Classbinder: Ordner der Datenablage und Schlüsseldatei mit dem Knopf „Auswählen …“](bilder/settings.png)
+
+Unter dem Feld meldet Classbinder, wie viele Namen sie in der Datei gefunden hat.
+
+Die Schlüsseldatei darf auch außerhalb des Vaults liegen, etwa in einem verschlüsselten Ordner. Dann siehst du die Namen aber nur am Computer; auf Tablet und Smartphone stehen dort Kürzel.
+
+## Was du danach siehst
+
+Die Verwaltung ist offen, die Datenablage ist angelegt und die Schlüsseldatei festgelegt. Als Nächstes legst du deine erste Klasse an.
+
+## Stolperstellen
+
+- **„Classbinder“ fehlt in der Liste der Erweiterungen.** Prüfe, ob der Ordner genau `classbinder` heißt und die drei Dateien direkt darin liegen, nicht in einem weiteren Unterordner. Danach erneut neu laden.
+- **Der Ordner `.obsidian` ist nicht zu sehen.** Er ist versteckt. Öffne ihn über das Ordner-Symbol in den Einstellungen (Schritt 4), dann musst du ihn nicht suchen.
+- **Nach einer Aktualisierung des Plugins.** Ersetze die drei Dateien im Ordner `classbinder` und starte Obsidian neu. Deine Noten liegen in der Datenablage und bleiben erhalten.
+- **Die Schlüsseldatei ist nicht in den Sicherungen.** Classbinder sichert jeden Tag die Noten, aber nie die Namen. Sichere die Schlüsseldatei selbst, zum Beispiel mit der Sicherung deines Computers.
+- **„Nur 3 von 24 Kürzeln haben hier einen Namen.“** Die gewählte Schlüsseldatei gehört vermutlich zu einer anderen Datenablage. Wähle die richtige Datei.
+
+---
+
+[← Startseite](README.md) · Weiter: 2 Klassen und Schülerinnen und Schüler anlegen (folgt)
