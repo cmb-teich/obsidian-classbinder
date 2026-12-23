@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { noteSections, searchTargets, type SectionInput } from "../../plugin/src/notes-targets.js";
+import { translations } from "../../src/core/index.js";
+
+const names = (({ general, subjects, students }) => ({ general, subjects, students }))(translations.de!.plugin.noteFiles);
+
+const input: SectionInput = {
+  root: "Classbinder/Notizen",
+  term: "2026/27-1",
+  className: "AX23",
+  subjects: ["M", "D"],
+  studentIds: ["GV390", "AB123", "QQ777"],
+  displayNames: new Map([["GV390", "Zora Zeder"], ["AB123", "Anna Beispiel"]]),
+  sortKeys: new Map([["GV390", "zeder zora"], ["AB123", "beispiel anna"]]),
+  showNames: true,
+  names,
+  ownTitles: ["Elternabend", "Fahrt"],
+};
+
+describe("note sections of a class", () => {
+  it("lists general, own, subjects and students with their files", () => {
+    const sections = noteSections(input);
+    expect(sections.general.path).toBe("Classbinder/Notizen/2026-27/AX23/Allgemein.md");
+    expect(sections.own.map((t) => [t.title, t.path])).toEqual([
+      ["Elternabend", "Classbinder/Notizen/2026-27/AX23/Elternabend.md"],
+      ["Fahrt", "Classbinder/Notizen/2026-27/AX23/Fahrt.md"],
+    ]);
+    expect(sections.subjects.map((t) => t.title)).toEqual(["D", "M"]);
+    expect(sections.subjects[0]!.path).toBe("Classbinder/Notizen/2026-27/AX23/Fächer/D.md");
+  });
+  it("sorts students by name, then by code for those without a name, and shows the name only while names are shown", () => {
+    expect(noteSections(input).students.map((t) => t.title)).toEqual(["Anna Beispiel", "Zora Zeder", "QQ777"]);
+    expect(noteSections({ ...input, showNames: false }).students.map((t) => t.title)).toEqual(["AB123", "GV390", "QQ777"]);
+  });
+  it("never puts a name into a file path or the head", () => {
+    for (const t of noteSections(input).students) expect(t.path).not.toMatch(/Anna|Zora/);
+  });
+});
+
+describe("search", () => {
+  const all = noteSections(input);
+  it("finds by class and subject, by code and by name", () => {
+    const targets = [all.general, ...all.subjects, ...all.students];
+    expect(searchTargets(targets, "AX23 D").map((t) => t.title)).toEqual(["D"]);
+    expect(searchTargets(targets, "gv39").map((t) => t.target.key)).toEqual(["GV390"]);
+    expect(searchTargets(targets, "zora").map((t) => t.target.key)).toEqual(["GV390"]);
+  });
+  it("lists everything for an empty query", () => {
+    expect(searchTargets([all.general, ...all.subjects], "")).toHaveLength(3);
+  });
+});
