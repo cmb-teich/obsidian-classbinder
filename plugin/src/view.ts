@@ -419,29 +419,30 @@ export class GradesView extends ItemView {
     root.empty();
     // Grading a lesson and entering an assessment are focused tasks of their own; they bring their own bar.
     const isTask = this.mode.kind === "lesson" || this.mode.kind === "assessment";
-    if (!isTask) this.renderTabBar(root);
-    if (this.mode.kind === "admin") return this.renderAdminSection(root);
-    if (this.error !== null) return this.renderError(root, this.error);
-    if (this.setupState !== null && this.setupState !== "store") return this.renderSetup(root, this.setupState);
+    const page = isTask ? root : this.renderTabBar(root);
+    if (this.mode.kind === "admin") return this.renderAdminSection(page);
+    if (this.error !== null) return this.renderError(page, this.error);
+    if (this.setupState !== null && this.setupState !== "store") return this.renderSetup(page, this.setupState);
     const table = this.table();
-    if (this.store && !this.data) return this.renderNoCourses(root);
-    if (!this.store || !this.data || !table) return this.renderMessage(root, text.noCourses);
-    if (this.mode.kind === "lesson") return this.renderLesson(root, table, this.mode.date, this.mode.category);
-    if (this.mode.kind === "assessment") return this.renderAssessment(root, table, this.mode.setup);
-    if (this.mode.kind === "stats") return this.renderStats(root, table);
-    this.renderToolbar(root, table);
-    const body = root.createDiv({ cls: "classbinder-body" });
+    if (this.store && !this.data) return this.renderNoCourses(page);
+    if (!this.store || !this.data || !table) return this.renderMessage(page, text.noCourses);
+    if (this.mode.kind === "lesson") return this.renderLesson(page, table, this.mode.date, this.mode.category);
+    if (this.mode.kind === "assessment") return this.renderAssessment(page, table, this.mode.setup);
+    if (this.mode.kind === "stats") return this.renderStats(page, table);
+    this.renderToolbar(page, table);
+    const body = page.createDiv({ cls: "classbinder-body" });
     this.renderTable(body, table);
     const selected = table.rows.find((r) => r.studentId === this.selectedId);
     if (selected) this.renderPanel(body, selected);
-    this.renderStatus(root);
+    this.renderStatus(page);
   }
 
   /** One bar for the whole plugin: the grades, and the administration at the end. */
-  private renderTabBar(root: HTMLElement): void {
+  private renderTabBar(root: HTMLElement): HTMLElement {
     const isAdmin = this.mode.kind === "admin";
-    renderTabs(root, {
+    return renderTabs(root, {
       label: text.tabs.label,
+      idPrefix: "classbinder-main",
       cls: "classbinder-tabs",
       tabs: [
         { id: "grades", label: text.tabs.grades, icon: gradesIcon() },
@@ -722,6 +723,7 @@ export class GradesView extends ItemView {
         }
         menu.addItem((i) => i.setTitle(text.pdf.menuCourse).setIcon("file-down").onClick(() => this.exportDataSheets(null)));
         menu.addItem((i) => i.setTitle(text.participationList.menu).setIcon("printer").onClick(() => this.printParticipationList()));
+        menu.addItem((i) => i.setTitle(text.openSettings).setIcon("settings").onClick(() => void this.startAdmin("print")));
         if (table.previousTerm && !this.isReadOnly) {
           const better = improvingStudents(table.rows).length;
           menu.addItem((i) => i.setTitle(text.previous.includeBetter(better)).setIcon("trending-up").setDisabled(better === 0).onClick(() => void this.includeWhereBetter(table)));
@@ -743,9 +745,6 @@ export class GradesView extends ItemView {
           this.isReadOnly
             ? i.setTitle(text.openTerm(text.term(term))).setIcon("unlock").onClick(() => void this.setTermClosed(term, false))
             : i.setTitle(text.closeTerm(text.term(term))).setIcon("lock").onClick(() => void this.setTermClosed(term, true)),
-        );
-        menu.addItem((i) =>
-          i.setTitle(text.openSettings).setIcon("settings").onClick(() => void this.startAdmin("print")),
         );
         menu.showAtMouseEvent(event);
       },

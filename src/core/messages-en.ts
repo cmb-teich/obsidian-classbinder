@@ -658,7 +658,7 @@ export const en: Messages = {
     noKeyFile: "Without a key file the codes are shown here. Set the file in the settings.",
     more: "More actions",
     reload: "Reload data",
-    openSettings: "Settings",
+    openSettings: "Printing and PDF settings …",
     reloaded: "Data reloaded.",
     columns: { name: "Name", previousTerm: "Previous", decimal: { grade: "Grade", points: "Average" }, final: "Final" },
     weight: (percent: string) => `${percent} %`,

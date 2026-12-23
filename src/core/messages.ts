@@ -675,7 +675,7 @@ const de = {
     noKeyFile: "Ohne Schlüsseldatei stehen hier die Kürzel. Die Datei legst du in den Einstellungen fest.",
     more: "Weitere Aktionen",
     reload: "Daten neu laden",
-    openSettings: "Einstellungen",
+    openSettings: "Einstellungen für Druck und PDF …",
     reloaded: "Daten neu geladen.",
     columns: { name: "Name", previousTerm: "Vornote", decimal: { grade: "Note", points: "Schnitt" }, final: "Endnote" },
     weight: (percent: string) => `${percent} %`,

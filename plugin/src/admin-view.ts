@@ -94,8 +94,9 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
   state.page = pageWhenAvailable(state.page, ctx !== null);
   const area = areaOfPage(state.page);
   const areas = areasFor(ctx !== null);
-  renderTabs(root, {
+  const panel = renderTabs(root, {
     label: admin.areasLabel,
+    idPrefix: "classbinder-areas",
     cls: "classbinder-subtabs",
     tabs: areas.map((a) => ({ id: a, label: admin.areas[a], icon: AREA_ICONS[a] })),
     active: area,
@@ -105,9 +106,9 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
       shell.rerender();
     },
   });
-  if (!ctx) root.createEl("p", { cls: "classbinder-muted classbinder-admin-hint-line", text: admin.setupHint });
+  if (!ctx) panel.createEl("p", { cls: "classbinder-muted classbinder-admin-hint-line", text: admin.setupHint });
 
-  const body = root.createDiv({ cls: "classbinder-admin" });
+  const body = panel.createDiv({ cls: "classbinder-admin" });
   const selected = ctx ? (ctx.classes.find((c) => c.name === state.className) ?? ctx.classes.find((c) => !c.info?.isArchived) ?? ctx.classes[0]) : undefined;
   const hasList = area === "classes" || pagesOf(area).length > 0;
   if (!hasList) body.addClass("is-single");
@@ -128,7 +129,7 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
     case "data":
       return renderPanel(main, PAGE_LABELS.data.label, (el) => shell.panels.storage(el));
     case "print":
-      return renderPanel(main, PAGE_LABELS.print.label, (el) => shell.panels.printing(el));
+      return shell.panels.printing(main.createDiv({ cls: "classbinder-settings-panel" }));
     case "about":
       return renderAbout(main, shell);
     default:
@@ -146,8 +147,7 @@ function renderPanel(main: HTMLElement, title: string, fill: (el: HTMLElement) =
 }
 
 function renderAbout(main: HTMLElement, shell: AdminShell): void {
-  main.createEl("h4", { text: admin.aboutPage });
-  main.createEl("p", { text: admin.aboutVersion(shell.version) });
+  main.createEl("p", { cls: "classbinder-about-version", text: admin.aboutVersion(shell.version) });
   main.createEl("p", { cls: "classbinder-muted", text: admin.aboutLicense });
   const list = main.createEl("ul", { cls: "classbinder-about-links" });
   for (const [label, href] of [
