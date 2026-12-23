@@ -45,4 +45,16 @@ describe("plugin: automatic backup of the data store", () => {
   it("refuses an unknown snapshot", async () => {
     await expect(restoreChanges(store(), ROOT, "1999-01-01")).rejects.toThrow();
   });
+
+  it("backs up and restores a store in a nested folder like Classbinder/Daten", async () => {
+    const nested = "Classbinder/Daten";
+    const files = new MemoryFiles();
+    for (const path of ["courses.json", "settings.json", "courses/A/entries.json"]) await files.write(`${nested}/${path}`, path);
+    expect(await dailySnapshot(files, nested, "2026-12-20")).toBe(true);
+    await files.write(`${nested}/courses/A/entries.json`, "changed");
+    const changes = await restoreChanges(files, nested, "2026-12-20");
+    expect(changes.length).toBeGreaterThan(0);
+    expect((await snapshotsOf(files, nested)).map((s) => s.name)).toEqual(["2026-12-20"]);
+    expect(await storeFilesOf(files, nested)).toHaveLength(3);
+  });
 });

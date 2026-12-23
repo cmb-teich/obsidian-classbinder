@@ -1,4 +1,4 @@
-import { DEFAULT_EXPORT_FOLDER, folderProblem } from "./export-folder.js";
+import { folderProblem } from "./export-folder.js";
 import { FileSuggest, FolderSuggest } from "./folder-suggest.js";
 import { normalizePath, Notice, PluginSettingTab, Setting, TFile, TFolder, type App, type TextComponent } from "obsidian";
 import { isOutsidePath, vaultRelative } from "./file-access.js";
@@ -7,15 +7,15 @@ import { keyFileStatus, storeFolderStatus, type PathStatus } from "./settings-ch
 import { REGISTER_PATH } from "./store.js";
 import type { GradeColors } from "./grade-tone.js";
 import { SHEET_CONTENT_KEYS } from "./data-sheet.js";
-import { inLanguage, messages, type Language } from "../../src/core/index.js";
+import { inLanguage, languageInUse, messages, type Language } from "../../src/core/index.js";
 import { environment, findTypst, hasTemplate } from "./pdf-export.js";
 import { lookOf } from "./settings-data.js";
 import { sheetsHtml } from "./sheet-html.js";
 import { Modal } from "obsidian";
 import type ClassbinderPlugin from "./main.js";
 
-export { DEFAULT_SETTINGS, migrateSettings, type PluginSettings } from "./settings-data.js";
-import { DEFAULT_SETTINGS, type PluginSettings } from "./settings-data.js";
+export { DEFAULT_SETTINGS, migrateSettings, settingsNeedSaving, type PluginSettings } from "./settings-data.js";
+import { defaultFolders, type PluginSettings } from "./settings-data.js";
 
 const text = messages.plugin.settings;
 
@@ -62,8 +62,8 @@ export class ClassbinderSettingTab extends PluginSettingTab {
       .setName(text.storeFolder)
       .setDesc(text.storeFolderDescription)
       .addText((field) => {
-        field.setPlaceholder(DEFAULT_SETTINGS.storeFolder).setValue(this.plugin.settings.storeFolder).onChange(async (value) => {
-          this.plugin.settings.storeFolder = normalizePath(value.trim() || DEFAULT_SETTINGS.storeFolder);
+        field.setPlaceholder(defaultFolders(languageInUse()).store).setValue(this.plugin.settings.storeFolder).onChange(async (value) => {
+          this.plugin.settings.storeFolder = normalizePath(value.trim() || defaultFolders(languageInUse()).store);
           await this.plugin.saveSettings();
           await this.check();
         });
@@ -116,8 +116,8 @@ export class ClassbinderSettingTab extends PluginSettingTab {
       .setName(text.exportFolder)
       .setDesc(text.exportFolderDescription)
       .addText((field) => {
-        field.setPlaceholder(DEFAULT_EXPORT_FOLDER).setValue(this.plugin.settings.exportFolder).onChange(async (value) => {
-          const folder = value.trim().replace(/\/+$/, "");
+        field.setPlaceholder(defaultFolders(languageInUse()).export).setValue(this.plugin.settings.exportFolder).onChange(async (value) => {
+          const folder = value.trim().replace(/\/+$/, "") || defaultFolders(languageInUse()).export;
           if (folderProblem(folder)) return;
           this.plugin.settings.exportFolder = folder;
           await this.plugin.saveData(this.plugin.settings);

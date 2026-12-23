@@ -26,4 +26,15 @@ describe("plugin: setting up a new data store", () => {
     expect(store.settings.defaults.allowsDecimalGrades).toBe(true);
     expect(store.register).toEqual([]);
   });
+
+  it("works the same in a folder below another one, as in Classbinder/Daten", async () => {
+    const nested = "Classbinder/Daten";
+    const files = new MemoryFiles();
+    expect(await storeState(files, nested)).toBe("none");
+    for (const f of newStoreFiles(nested)) await files.write(f.path, f.content);
+    expect(await storeState(files, nested)).toBe("store");
+    expect((await loadStore(files, nested)).courses.courses).toEqual([]);
+    // The PDFs go to the folder beside it, so the data folder stays free of names.
+    expect(await files.list("Classbinder")).toEqual([]);
+  });
 });

@@ -2,7 +2,7 @@ import { getLanguage, Plugin, type WorkspaceLeaf } from "obsidian";
 import { z } from "zod";
 import { messages, pickLanguage, useLanguage } from "../../src/core/index.js";
 import { desktopFiles, routedFiles, type FileAccess } from "./file-access.js";
-import { DEFAULT_SETTINGS, ClassbinderSettingTab, migrateSettings, type PluginSettings } from "./settings.js";
+import { DEFAULT_SETTINGS, ClassbinderSettingTab, migrateSettings, settingsNeedSaving, type PluginSettings } from "./settings.js";
 import { CONVERSATION_VIEW, ConversationView } from "./conversation-view.js";
 import { GradesView, VIEW_TYPE } from "./view.js";
 
@@ -18,7 +18,11 @@ export default class ClassbinderPlugin extends Plugin {
     // The interface follows Obsidian's language (no language setting of its own).
     const language = pickLanguage(typeof getLanguage === "function" ? getLanguage() : window.localStorage.getItem("language"));
     useLanguage(language);
-    this.settings = migrateSettings((await this.loadData()) as Record<string, unknown> | null, language);
+    const stored = (await this.loadData()) as Record<string, unknown> | null;
+    // Without settings, a store of 1.0.0 in its old folder keeps its place.
+    const legacyStore = stored === null && (await this.app.vault.adapter.exists("Classbinder/courses.json"));
+    this.settings = migrateSettings(stored, language, legacyStore);
+    if (settingsNeedSaving(stored)) await this.saveData(this.settings);
     this.registerView(VIEW_TYPE, (leaf) => new GradesView(leaf, this));
     this.registerView(CONVERSATION_VIEW, (leaf) => new ConversationView(leaf, () => this.gradesView()));
     this.addRibbonIcon("graduation-cap", text.ribbon, () => void this.openView());

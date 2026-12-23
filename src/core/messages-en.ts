@@ -528,8 +528,7 @@ export const en: Messages = {
       teacherMissing: "Please enter the teacher's name; it is printed below the signature.",
       folder: "Target folder",
       folderDescription: "Folder in the vault or full path outside it (/… or ~/…). Below it one subfolder per school year and class. The PDFs contain names.",
-      defaultFolder: "Benotungen",
-      folderClimbs: "The folder must not contain \"..\". Enter a folder in the vault (e.g. Benotungen) or a full path (e.g. ~/Documents/Benotungen).",
+      folderClimbs: "The folder must not contain \"..\". Enter a folder in the vault (e.g. Classbinder/Printouts) or a full path (e.g. ~/Documents/Printouts).",
       typstMissing: "The program Typst was not found. Install it (e.g. with Homebrew: brew install typst) or enter its path in the settings.",
       templateMissing: "The folder of your own Typst template has no file benotung.typ.",
       templateTitle: "Your own Typst template cannot be used",
@@ -882,7 +881,7 @@ export const en: Messages = {
       storeFolderDescription: "Folder in the vault where Classbinder stores your grades. Matching folders appear as you type.",
       exportFolder: "Folder for grade sheets (PDF)",
       exportFolderDescription:
-        "Folder in the vault (empty = Benotungen) or full path outside it (/… or ~/…). Below it one subfolder per school year and class, e.g. Benotungen/2026-27/AX23. The PDFs contain names.",
+        "Folder in the vault (empty = Classbinder/Printouts) or full path outside it (/… or ~/…). Below it one subfolder per school year and class, e.g. Classbinder/Printouts/2026-27/AX23. The PDFs contain names.",
       keyFile: "Key file",
       keyFileDescription:
         "File with your students' names, e.g. Keys/classes.csv. It is created with the first name you enter. Not in the backups: please back it up yourself. Empty: only codes are shown.",

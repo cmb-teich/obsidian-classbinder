@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SETTINGS, migrateSettings } from "../../plugin/src/settings-data.js";
+import { DEFAULT_SETTINGS, defaultFolders, migrateSettings, settingsNeedSaving } from "../../plugin/src/settings-data.js";
 
 describe("plugin: stored settings", () => {
   it("takes over the former template folder, so an existing setup keeps its look", () => {
@@ -24,5 +24,33 @@ describe("plugin: stored settings", () => {
   it("writes the grade sheet in the interface language until it is set", () => {
     expect(migrateSettings(null, "en").sheetLanguage).toBe("en");
     expect(migrateSettings({ sheetLanguage: "de" }, "en").sheetLanguage).toBe("de");
+  });
+
+  it("puts a new setup into Classbinder/Daten and Classbinder/Ausdrucke, in English Data and Printouts", () => {
+    expect(defaultFolders("de")).toEqual({ store: "Classbinder/Daten", export: "Classbinder/Ausdrucke" });
+    expect(defaultFolders("en")).toEqual({ store: "Classbinder/Data", export: "Classbinder/Printouts" });
+    expect(migrateSettings(null, "de")).toMatchObject({ storeFolder: "Classbinder/Daten", exportFolder: "Classbinder/Ausdrucke" });
+    expect(migrateSettings(null, "en")).toMatchObject({ storeFolder: "Classbinder/Data", exportFolder: "Classbinder/Printouts" });
+  });
+
+  it("keeps a setup of version 1.0.0: data directly in Classbinder, PDFs in Benotungen", () => {
+    const saved = migrateSettings({ storeFolder: "Classbinder", exportFolder: "", teacherName: "A. Beispiel" }, "de");
+    expect(saved).toMatchObject({ storeFolder: "Classbinder", exportFolder: "Benotungen", teacherName: "A. Beispiel" });
+    // Never configured, but a data store of 1.0.0 lies in the old default folder.
+    expect(migrateSettings(null, "de", true)).toMatchObject({ storeFolder: "Classbinder", exportFolder: "Benotungen" });
+    // Settings without the folder keys come from 1.0.0 as well.
+    expect(migrateSettings({ teacherName: "A. Beispiel" }, "en")).toMatchObject({ storeFolder: "Classbinder", exportFolder: "Benotungen" });
+  });
+
+  it("leaves folders the user chose alone, whatever the language", () => {
+    const own = migrateSettings({ storeFolder: "Schule/Noten", exportFolder: "~/Documents/PDF" }, "en");
+    expect(own).toMatchObject({ storeFolder: "Schule/Noten", exportFolder: "~/Documents/PDF" });
+  });
+
+  it("asks to save the folders once, so a later change of language moves nothing", () => {
+    expect(settingsNeedSaving(null)).toBe(true);
+    expect(settingsNeedSaving({ storeFolder: "Classbinder", exportFolder: "" })).toBe(true);
+    expect(settingsNeedSaving({ teacherName: "x" })).toBe(true);
+    expect(settingsNeedSaving({ storeFolder: "Classbinder/Daten", exportFolder: "Classbinder/Ausdrucke" })).toBe(false);
   });
 });

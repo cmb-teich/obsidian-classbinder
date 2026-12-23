@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { absoluteFolder, DEFAULT_EXPORT_FOLDER, exportFolderFor, folderProblem, isOutsideVault } from "../../plugin/src/export-folder.js";
+import { absoluteFolder, exportFolderFor, folderProblem, isOutsideVault } from "../../plugin/src/export-folder.js";
 
 describe("plugin: folder for the Benotung PDFs", () => {
   it("lies in the vault by default, with a folder per school year and class", () => {
-    expect(exportFolderFor("", "2026/27-1", "AX23")).toBe(`${DEFAULT_EXPORT_FOLDER}/2026-27/AX23`);
+    expect(exportFolderFor("", "2026/27-1", "AX23")).toBe("Classbinder/Ausdrucke/2026-27/AX23");
+    expect(exportFolderFor("Benotungen", "2026/27-1", "AX23")).toBe("Benotungen/2026-27/AX23");
     expect(exportFolderFor("Unterricht/Noten/", "2026/27-2", "BY25")).toBe("Unterricht/Noten/2026-27/BY25");
   });
 

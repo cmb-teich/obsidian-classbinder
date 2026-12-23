@@ -544,8 +544,7 @@ const de = {
       teacherMissing: "Bitte den Namen der Lehrkraft eintragen; er steht unter der Unterschrift.",
       folder: "Zielordner",
       folderDescription: "Ordner im Vault oder vollständiger Pfad außerhalb (/… oder ~/…). Darunter je Schuljahr und Klasse ein Unterordner. Die PDFs enthalten Namen.",
-      defaultFolder: "Benotungen",
-      folderClimbs: "Der Ordner darf kein „..“ enthalten. Trage einen Ordner im Vault ein (z. B. Benotungen) oder einen vollständigen Pfad (z. B. ~/Documents/Benotungen).",
+      folderClimbs: "Der Ordner darf kein „..“ enthalten. Trage einen Ordner im Vault ein (z. B. Classbinder/Ausdrucke) oder einen vollständigen Pfad (z. B. ~/Documents/Ausdrucke).",
       typstMissing: "Das Programm Typst wurde nicht gefunden. Installiere es (z. B. mit Homebrew: brew install typst) oder trage seinen Pfad in den Einstellungen ein.",
       templateMissing: "Im Ordner der eigenen Typst-Vorlage fehlt die Datei benotung.typ.",
       templateTitle: "Eigene Typst-Vorlage nicht nutzbar",
@@ -910,7 +909,7 @@ const de = {
       storeFolder: "Ordner der Datenablage",
       storeFolderDescription: "Ordner im Vault, in dem Classbinder deine Noten speichert. Beim Tippen erscheinen passende Ordner.",
       exportFolder: "Ordner für Benotungen (PDF)",
-      exportFolderDescription: "Ordner im Vault (leer = Benotungen) oder vollständiger Pfad außerhalb (/… oder ~/…). Darunter je Schuljahr und Klasse ein Unterordner, z. B. Benotungen/2026-27/AX23. Die PDFs enthalten Namen.",
+      exportFolderDescription: "Ordner im Vault (leer = Classbinder/Ausdrucke) oder vollständiger Pfad außerhalb (/… oder ~/…). Darunter je Schuljahr und Klasse ein Unterordner, z. B. Classbinder/Ausdrucke/2026-27/AX23. Die PDFs enthalten Namen.",
       keyFile: "Schlüsseldatei",
       keyFileDescription:
         "Datei mit den Namen deiner Schülerinnen und Schüler, z. B. Schluessel/klassen.csv. Sie entsteht beim ersten Namen, den du einträgst. Nicht in den Sicherungen: bitte selbst sichern. Leer: Es stehen nur Kürzel da.",

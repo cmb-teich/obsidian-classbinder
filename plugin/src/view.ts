@@ -29,7 +29,8 @@ import { CONVERSATION_VIEW } from "./conversation-view.js";
 import { NoteEditor, type NoteContext } from "./conversation-notes.js";
 import { ConfirmModal, FormModal, type FormField } from "./form-modal.js";
 import { improvingStudents, setPreviousIncluded } from "./previous-term.js";
-import { absoluteFolder, DEFAULT_EXPORT_FOLDER, exportFolderFor, folderProblem } from "./export-folder.js";
+import { absoluteFolder, exportFolderFor, folderProblem } from "./export-folder.js";
+import { defaultFolders } from "./settings-data.js";
 import { FolderSuggest } from "./folder-suggest.js";
 import { environment, findTypst, hasTemplate, printPdf, writeDataSheets } from "./pdf-export.js";
 import { lookOf } from "./settings-data.js";
@@ -1467,13 +1468,13 @@ export class GradesView extends ItemView {
         label: text.pdf.folder,
         description: text.pdf.folderDescription,
         kind: "text",
-        value: settings.exportFolder || DEFAULT_EXPORT_FOLDER,
-        placeholder: DEFAULT_EXPORT_FOLDER,
+        value: settings.exportFolder || defaultFolders(languageInUse()).export,
+        placeholder: defaultFolders(languageInUse()).export,
         attach: (input) => new FolderSuggest(this.app, input),
       },
     ];
     new FormModal(this.app, t.title(this.courseName()), fields, t.create, async (v) => {
-      const base = (v.folder ?? "").trim().replace(/\/+$/, "") || DEFAULT_EXPORT_FOLDER;
+      const base = (v.folder ?? "").trim().replace(/\/+$/, "") || defaultFolders(languageInUse()).export;
       const problem = folderProblem(base);
       if (problem) return problem;
       const vaultPath = (this.app.vault.adapter as { getBasePath?: () => string }).getBasePath?.() ?? "";
@@ -1515,8 +1516,8 @@ export class GradesView extends ItemView {
         label: text.pdf.folder,
         description: text.pdf.folderDescription,
         kind: "text",
-        value: settings.exportFolder || DEFAULT_EXPORT_FOLDER,
-        placeholder: DEFAULT_EXPORT_FOLDER,
+        value: settings.exportFolder || defaultFolders(languageInUse()).export,
+        placeholder: defaultFolders(languageInUse()).export,
         attach: (input) => new FolderSuggest(this.app, input),
       },
       contentsField(settings.sheetContents),
@@ -1531,13 +1532,13 @@ export class GradesView extends ItemView {
     new FormModal(this.app, title, fields, text.pdf.create, async (v) => {
       const teacher = settings.teacherName || (v.teacher ?? "").trim();
       if (teacher === "") return text.pdf.teacherMissing;
-      const base = (v.folder ?? "").trim().replace(/\/+$/, "") || DEFAULT_EXPORT_FOLDER;
+      const base = (v.folder ?? "").trim().replace(/\/+$/, "") || defaultFolders(languageInUse()).export;
       const problem = folderProblem(base);
       if (problem) return problem;
       const vaultPath = (this.app.vault.adapter as { getBasePath?: () => string }).getBasePath?.() ?? "";
       const folder = absoluteFolder(exportFolderFor(base, data.course.term, data.course.className), vaultPath, env.home);
       settings.teacherName = teacher;
-      settings.exportFolder = base === DEFAULT_EXPORT_FOLDER ? "" : base;
+      settings.exportFolder = base;
       await this.plugin.saveData(settings);
       const options = { teacher, exportDate: today(), contents: parseContents(v.contents ?? ""), courseAverage: table.averages.decimal };
       const sheets = inLanguage(sheetLanguage, () => rows.map((row) => buildDataSheet(store, data, row, options)));
