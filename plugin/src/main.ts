@@ -40,7 +40,7 @@ export default class ClassbinderPlugin extends Plugin {
     this.addCommand({ id: "export-data-sheets", name: text.commands.exportDataSheets, callback: () => void this.withView((v) => v.exportDataSheets(null)) });
     this.addCommand({ id: "participation-list", name: text.commands.participationList, callback: () => void this.withView((v) => v.printParticipationList()) });
     // No default hotkey: the user chooses one, if wanted.
-    this.addCommand({ id: "write-note", name: text.commands.writeNote, callback: () => void this.withView((v) => v.writeNote()) });
+    this.addCommand({ id: "write-note", name: text.commands.writeNote, callback: () => void this.withView((v) => void v.writeNote()) });
     this.addCommand({ id: "open-admin", name: text.commands.admin, callback: () => void this.openAdmin() });
     this.addCommand({ id: "reload", name: text.commands.reload, callback: () => void this.withView((v) => void v.reload(true)) });
     this.addSettingTab(new ClassbinderSettingTab(this.app, this));

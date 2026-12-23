@@ -649,7 +649,7 @@ function subjectsForNextTerm(ctx: AdminContext, c: AdminClass, term: string): vo
       const copyNotes = newYear && v.notes === "yes";
       await ctx.write(changes, withGrades ? admin.nextTermCreatedWithGrades(created, shown) : admin.nextTermCreated(created, shown));
       if (copyNotes) {
-        const [from, to] = [schoolYearOf(term), schoolYearOf(target!)];
+        const [from, to] = [schoolYearOf(term), schoolYearOf(target)];
         const copied = await new NotesService(ctx.app).copyYear(ctx.notesFolder, c.name, from, to, messages.plugin.noteFiles.carriedFrom(from));
         new Notice(admin.nextTermNotesCopied(copied));
       }
