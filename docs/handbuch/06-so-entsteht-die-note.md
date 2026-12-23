@@ -1,6 +1,6 @@
 # 6 So entsteht die Note
 
-Classbinder rechnet jede Note nach denselben festen Regeln aus. Diese Seite erklärt die Regeln und rechnet ein Beispiel ganz durch. Die Rechnung siehst du auch in der Classbinder selbst, zu jeder Schülerin und jedem Schüler.
+Classbinder rechnet jede Note nach denselben festen Regeln aus. Diese Seite erklärt die Regeln und rechnet ein Beispiel ganz durch. Die Rechnung siehst du auch in Classbinder selbst, zu jeder Schülerin und jedem Schüler.
 
 ## Den Rechenweg ansehen
 
@@ -39,7 +39,7 @@ Testperson 03 aus dem Übungs-Vault hat diese Noten:
 
 **Vorschlag.** 3,88 wird auf 3,8 abgeschnitten. 3,8 liegt über 3,5, also lautet der Vorschlag **4**.
 
-Classbinder rechnet intern mit exakten Brüchen und rundet erst bei der Anzeige. Deshalb kann eine Rechnung mit gerundeten Zwischenwerten in der letzten Stelle abweichen; maßgeblich ist der Wert in der Classbinder.
+Classbinder rechnet intern mit exakten Brüchen und rundet erst bei der Anzeige. Deshalb kann eine Rechnung mit gerundeten Zwischenwerten in der letzten Stelle abweichen; maßgeblich ist der Wert in Classbinder.
 
 ## Fächer mit Notenpunkten
 

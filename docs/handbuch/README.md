@@ -1,19 +1,19 @@
-# Handbuch zur Classbinder
+# Handbuch zu Classbinder
 
-Dieses Handbuch erklärt Schritt für Schritt, wie du mit der Classbinder Noten führst. Es richtet sich an Lehrkräfte; Vorwissen über Technik brauchst du nicht. Classbinder ist eine Erweiterung (Plugin) für [Obsidian](https://obsidian.md), ein kostenloses Programm für Notizen auf dem eigenen Rechner. Du brauchst also zuerst Obsidian; wie du Classbinder dort einrichtest, steht im ersten Kapitel. Alle Bilder stammen aus einem Übungs-Vault mit erfundenen Namen („Testperson 01“ usw.).
+Dieses Handbuch erklärt Schritt für Schritt, wie du mit Classbinder Noten führst. Es richtet sich an Lehrkräfte; Vorwissen über Technik brauchst du nicht. Classbinder ist eine Erweiterung (Plugin) für [Obsidian](https://obsidian.md), ein kostenloses Programm für Notizen auf dem eigenen Rechner. Du brauchst also zuerst Obsidian; wie du Classbinder dort einrichtest, steht im ersten Kapitel. Alle Bilder stammen aus einem Übungs-Vault mit erfundenen Namen („Testperson 01“ usw.).
 
 ## Was Classbinder kann
 
-- Sie führt die Noten je Klasse und Fach in einer Tabelle: Klassenarbeiten, Teilleistungen und die Mitarbeit aus jeder Stunde.
-- Sie rechnet die Halbjahresnote nach festen Regeln aus und zeigt zu jeder Note den Rechenweg.
-- Sie hilft beim Notengespräch mit einer ruhigen Ansicht für eine einzelne Schülerin oder einen einzelnen Schüler und erstellt auf Wunsch eine Benotung als PDF.
-- Sie speichert alles in deinem Obsidian-Vault auf deinem Rechner. Namen stehen in einer eigenen Datei, getrennt von den Noten.
+- Es führt die Noten je Klasse und Fach in einer Tabelle: Klassenarbeiten, Teilleistungen und die Mitarbeit aus jeder Stunde.
+- Es rechnet die Halbjahresnote nach festen Regeln aus und zeigt zu jeder Note den Rechenweg.
+- Es hilft beim Notengespräch mit einer ruhigen Ansicht für eine einzelne Schülerin oder einen einzelnen Schüler und erstellt auf Wunsch eine Benotung als PDF.
+- Es speichert alles in deinem Obsidian-Vault auf deinem Rechner. Namen stehen in einer eigenen Datei, getrennt von den Noten.
 
-## Was sie nicht kann
+## Was es nicht kann
 
-- Sie ersetzt nicht die Notenverwaltung deiner Schule und überträgt nichts dorthin.
-- Sie verschickt nichts, weder Mails noch Daten an einen Server.
-- Sie nimmt dir die Entscheidung über eine Note nicht ab: Jede berechnete Note ist ein Vorschlag, den du prüfst und bei Bedarf selbst festlegst.
+- Es ersetzt nicht die Notenverwaltung deiner Schule und überträgt nichts dorthin.
+- Es verschickt nichts, weder Mails noch Daten an einen Server.
+- Es nimmt dir die Entscheidung über eine Note nicht ab: Jede berechnete Note ist ein Vorschlag, den du prüfst und bei Bedarf selbst festlegst.
 
 ## Inhalt
 

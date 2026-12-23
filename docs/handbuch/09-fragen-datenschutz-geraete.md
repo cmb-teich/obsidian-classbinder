@@ -2,7 +2,7 @@
 
 ## Datenschutz in Kürze
 
-- **Alles bleibt bei dir.** Classbinder speichert nur in deinem Vault. Sie hat keinen Server, schickt keine Daten weg und zählt nichts mit.
+- **Alles bleibt bei dir.** Classbinder speichert nur in deinem Vault. Es hat keinen Server, schickt keine Daten weg und zählt nichts mit.
 - **Noten ohne Namen.** In den Notendaten steht je Person nur ein zufälliges Kürzel wie „GV390“. Die Namen stehen allein in der Schlüsseldatei.
 - **Namen ausblenden.** Vor dem Beamer blendet das durchgestrichene Auge in der Notentabelle alle Namen aus.
 - **Freitexte.** Bemerkungen und Notizen enthalten nur dann Namen, wenn du sie hineinschreibst. Schreibe dort keine Namen anderer Personen und keine Gesundheitsangaben.

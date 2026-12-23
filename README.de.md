@@ -4,7 +4,7 @@
 
 Eine lokale Notenverwaltung für Lehrkräfte an Berufskollegs in NRW, gebaut als [Obsidian](https://obsidian.md)-Plugin mit einem exakt rechnenden Notenkern, den automatische Tests abdecken. Andere Schulformen in NRW sind nach der ersten Version geplant ([Ausblick](#ausblick)).
 
-**Neu: [Handbuch](docs/handbuch/README.md)** – Schritt für Schritt von der Einrichtung bis zur Benotung als PDF, mit Bildern.
+**Neu: [Handbuch](docs/handbuch/README.md)** – Schritt für Schritt von der Einrichtung bis zum Notengespräch, mit vielen Bildern. Du liest es direkt hier auf GitHub.
 
 [![CI](https://github.com/cmb-teich/obsidian-classbinder/actions/workflows/ci.yml/badge.svg)](https://github.com/cmb-teich/obsidian-classbinder/actions/workflows/ci.yml)
 ![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A5%201.8.7-7c3aed)
