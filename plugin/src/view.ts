@@ -464,6 +464,7 @@ export class GradesView extends ItemView {
       panels: new SettingsPanels(this.app, this.plugin, () => this.render()),
       version: this.plugin.manifest.version,
       rerender: () => this.render(),
+      createStore: this.setupState === "none" ? () => void this.createStore() : undefined,
     };
     const store = this.store;
     if (!store) {

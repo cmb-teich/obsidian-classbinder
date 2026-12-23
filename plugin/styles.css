@@ -1570,6 +1570,10 @@ body.theme-dark {
 }
 
 .classbinder-admin-hint-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-3);
   margin: 0;
 }
 

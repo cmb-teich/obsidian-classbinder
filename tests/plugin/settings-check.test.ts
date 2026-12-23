@@ -3,7 +3,7 @@ import { keyFileStatus, storeFolderStatus } from "../../plugin/src/settings-chec
 
 describe("plugin: checking the paths in the settings", () => {
   it("names a missing store folder and one without courses.json", () => {
-    expect(storeFolderStatus({ isFolder: false, hasCourses: false })).toEqual({ isProblem: true, text: "Diesen Ordner gibt es im Vault noch nicht. Die Ansicht „Noten“ bietet an, hier eine neue Datenablage anzulegen." });
+    expect(storeFolderStatus({ isFolder: false, hasCourses: false })).toEqual({ isProblem: true, text: "Diesen Ordner gibt es im Vault noch nicht. Classbinder bietet an, hier eine neue Datenablage anzulegen." });
     expect(storeFolderStatus({ isFolder: true, hasCourses: false }).text).toMatch(/courses\.json/);
     expect(storeFolderStatus({ isFolder: true, hasCourses: true })).toEqual({ isProblem: false, text: "Datenablage gefunden." });
   });

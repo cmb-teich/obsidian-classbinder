@@ -73,6 +73,8 @@ export interface AdminShell {
   panels: SettingsPanels;
   version: string;
   rerender: () => void;
+  /** Offered next to the hint while the folder holds no data store yet. */
+  createStore?: () => void;
 }
 
 const PAGE_LABELS: Record<Exclude<AdminPage, "class">, { label: string; icon: string }> = {
@@ -106,7 +108,15 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
       shell.rerender();
     },
   });
-  if (!ctx) panel.createEl("p", { cls: "classbinder-muted classbinder-admin-hint-line", text: admin.setupHint });
+  if (!ctx) {
+    const hint = panel.createDiv({ cls: "classbinder-admin-hint-line" });
+    hint.createSpan({ cls: "classbinder-muted", text: admin.setupHint });
+    if (shell.createStore) {
+      const create = shell.createStore;
+      const button = hint.createEl("button", { cls: "classbinder-button mod-cta", text: text.setup.create, attr: { type: "button" } });
+      button.addEventListener("click", () => create());
+    }
+  }
 
   const body = panel.createDiv({ cls: "classbinder-admin" });
   const selected = ctx ? (ctx.classes.find((c) => c.name === state.className) ?? ctx.classes.find((c) => !c.info?.isArchived) ?? ctx.classes[0]) : undefined;

@@ -45,7 +45,7 @@ write(
   [
     "# Test-Vault Classbinder",
     "",
-    "Nur erfundene Daten. Öffnen: Symbol mit dem Doktorhut links oder Befehlspalette → „Classbinder: Ansicht öffnen“.",
+    "Nur erfundene Daten. Öffnen: Symbol mit dem Doktorhut links oder Befehlspalette → „Classbinder: Öffnen“.",
     "",
     `- Datenablage: Ordner \`${folders.store}/\``,
     `- PDFs: Ordner \`${folders.export}/\``,
