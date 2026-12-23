@@ -1812,3 +1812,15 @@ tr.classbinder-row-link:hover {
   padding: var(--size-4-2) var(--size-4-3);
   color: var(--text-muted);
 }
+
+/* Medium panes (a note or sidebar beside the view): the path field goes below its text, so long hints do not wrap into a tall, thin column. */
+@container (max-width: 900px) {
+  .classbinder-group-box > .setting-item:has(.classbinder-path-input) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .classbinder-group-box > .setting-item:has(.classbinder-path-input) .setting-item-control {
+    justify-content: flex-start;
+  }
+}
