@@ -1,7 +1,7 @@
 {
   "id": "classbinder",
   "name": "Classbinder",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minAppVersion": "1.8.7",
   "description": "Grade book for teachers: record, calculate and explain grades per class and subject, with exact arithmetic and pseudonymous student codes.",
   "author": "Niklas Teich",
