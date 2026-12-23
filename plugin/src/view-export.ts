@@ -1,5 +1,5 @@
 import { Notice, type App } from "obsidian";
-import { inLanguage, languageInUse, messages, type Course } from "../../src/core/index.js";
+import { inLanguage, languageInUse, messages } from "../../src/core/index.js";
 import { buildDataSheet, dataSheetFileName, type DataSheet } from "./data-sheet.js";
 import { contentsField, parseContents } from "./sheet-contents.js";
 import { ConfirmModal, FormModal, type FormField } from "./form-modal.js";

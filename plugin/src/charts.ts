@@ -20,7 +20,7 @@ function svgOf(figure: HTMLElement, width: number, height: number, label: string
 }
 
 function el(parent: SVGElement, name: string, attrs: Attrs, cls: string, content?: string): SVGElement {
-  const node = document.createElementNS(SVG, name);
+  const node = activeDocument.createElementNS(SVG, name);
   node.setAttribute("class", cls);
   for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
   if (content !== undefined) node.textContent = content;

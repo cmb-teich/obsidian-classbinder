@@ -113,7 +113,7 @@ export interface Assessment {
 export function addAssessment(file: Entries, a: Assessment): Entries {
   const ids = nextIds(file.entries, a.results.size);
   const added = [...a.results].map(([studentId, result], i) => {
-    const { value, status } = valueOrStatus(result) as { value?: number; status?: EntryStatus };
+    const { value, status } = valueOrStatus(result);
     return {
       id: ids[i]!, studentId, courseId: a.courseId, categoryId: a.categoryId,
       ...(a.kind === undefined ? {} : { kind: a.kind }),
@@ -190,9 +190,9 @@ export function setOccasionResults(file: Entries, at: Occasion, results: Readonl
     const result = isAt(e, at) ? results.get(e.studentId) : undefined;
     if (result === undefined) return e;
     missing.delete(e.studentId);
-    const { value: _value, status: _status, ...rest } = e as Entry & { value?: number; status?: EntryStatus };
+    const { value: _value, status: _status, ...rest } = e;
     const { value, status } = valueOrStatus(result) as { value?: number; status?: EntryStatus };
-    return { ...rest, ...(value === undefined ? {} : { value }), ...(status === undefined ? {} : { status }) } as Entry;
+    return { ...rest, ...(value === undefined ? {} : { value }), ...(status === undefined ? {} : { status }) };
   });
   return missing.size === 0 ? { ...file, entries } : addAssessment({ ...file, entries }, { ...template, results: missing });
 }

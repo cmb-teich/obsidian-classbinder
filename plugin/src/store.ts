@@ -90,7 +90,7 @@ export const coursePaths = (root: string, courseId: string) => ({
   remarks: `${root}/courses/${courseId}/remarks.json`,
 });
 
-async function readJson(files: FileAccess, path: string): Promise<unknown | undefined> {
+async function readJson(files: FileAccess, path: string): Promise<unknown> {
   const content = await files.read(path);
   if (content === null) return undefined;
   if (content.trim() === "") throw new StoreError(messages.cli.emptyFile(path));

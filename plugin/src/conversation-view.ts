@@ -56,8 +56,9 @@ export class ConversationView extends ItemView {
 
   async onOpen(): Promise<void> {
     this.registerDomEvent(this.contentEl, "keydown", (event) => {
-      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
-      if (event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement) return;
+      // instanceOf also holds for fields in a popout window, which has its own HTMLInputElement.
+      const target = event.target as Node | null;
+      if (target?.instanceOf(HTMLInputElement) || target?.instanceOf(HTMLTextAreaElement)) return;
       if (event.key === "ArrowRight") this.step(1);
       else if (event.key === "ArrowLeft") this.step(-1);
       else return;

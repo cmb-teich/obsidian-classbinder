@@ -19,7 +19,7 @@ export default class ClassbinderPlugin extends Plugin {
 
   async onload(): Promise<void> {
     // The interface follows Obsidian's language (no language setting of its own).
-    const language = pickLanguage(typeof getLanguage === "function" ? getLanguage() : window.localStorage.getItem("language"));
+    const language = pickLanguage(getLanguage());
     useLanguage(language);
     const stored = (await this.loadData()) as Record<string, unknown> | null;
     // Without settings, a store of 1.0.0 in its old folder keeps its place.
@@ -42,7 +42,7 @@ export default class ClassbinderPlugin extends Plugin {
     // No default hotkey: the user chooses one, if wanted.
     this.addCommand({ id: "write-note", name: text.commands.writeNote, callback: () => void this.withView((v) => v.writeNote()) });
     this.addCommand({ id: "open-admin", name: text.commands.admin, callback: () => void this.openAdmin() });
-    this.addCommand({ id: "reload", name: text.commands.reload, callback: () => void this.withView((v) => v.reload(true)) });
+    this.addCommand({ id: "reload", name: text.commands.reload, callback: () => void this.withView((v) => void v.reload(true)) });
     this.addSettingTab(new ClassbinderSettingTab(this.app, this));
   }
 

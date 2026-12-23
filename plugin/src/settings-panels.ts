@@ -1,7 +1,7 @@
 import { folderProblem } from "./export-folder.js";
 import { addPathField } from "./path-field.js";
 import { styleButton } from "./admin-rows.js";
-import { normalizePath, Notice, Setting, TFile, TFolder, type App, type TextComponent } from "obsidian";
+import { normalizePath, Notice, Setting, TFile, TFolder, type App } from "obsidian";
 import { isOutsidePath } from "./file-access.js";
 import { parseKeyFilePeople } from "./key-file.js";
 import { keyFileStatus, storeFolderStatus, type PathStatus } from "./settings-check.js";
@@ -66,7 +66,7 @@ export class SettingsPanels {
     let changed = false;
     containerEl.addEventListener("input", () => (changed = true));
     containerEl.addEventListener("focusout", (event) => {
-      if (!changed || (event.relatedTarget instanceof Node && containerEl.contains(event.relatedTarget))) return;
+      if (!changed || (event.relatedTarget !== null && (event.relatedTarget as Node).instanceOf(Node) && containerEl.contains(event.relatedTarget as Node))) return;
       changed = false;
       // A moment later, so a click that caused the blur is not lost to the new page.
       window.setTimeout(() => this.redraw(), REDRAW_DELAY_MS);
@@ -305,9 +305,9 @@ export class SettingsPanels {
       const box = row.createEl("input", { type: "checkbox" });
       box.checked = settings.sheetContents[key];
       row.createSpan({ text: messages.plugin.pdf.contentLabels[key] });
-      box.addEventListener("change", async () => {
+      box.addEventListener("change", () => {
         settings.sheetContents = { ...settings.sheetContents, [key]: box.checked };
-        await this.plugin.saveData(settings);
+        void this.plugin.saveData(settings);
       });
     }
   }

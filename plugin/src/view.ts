@@ -66,7 +66,7 @@ import {
 } from "./grade-book.js";
 import { displayName, parseKeyFilePeople, sortName, type Person } from "./key-file.js";
 import type ClassbinderPlugin from "./main.js";
-import { gradeTone, type GradeColors } from "./grade-tone.js";
+import { gradeTone } from "./grade-tone.js";
 import { newStoreFiles, storeState, type StoreState } from "./store-setup.js";
 import { loadClasses, loadCourse, loadStore, StoreError, type AdminClass, type CourseData, type StoreData } from "./store.js";
 import { decimal, renderDistribution, renderLine, renderScale } from "./charts.js";
@@ -84,7 +84,6 @@ const text = messages.plugin;
 /** The grades tab icon: Lucide's file-badge where Obsidian has it, else the plugin's own graduation cap. */
 const gradesIcon = () => (getIconIds().includes("lucide-file-badge") ? "file-badge" : "graduation-cap");
 const GRADES = [1, 2, 3, 4, 5, 6] as const;
-const HUNDRED = Fraction.of(100);
 const MAX_REASON = 200;
 
 type Mode =
@@ -126,7 +125,7 @@ export class GradesView extends ItemView {
   private undoSteps: UndoStep[] = [];
   /** reveal: a file the status can show in Finder or Explorer (an exported PDF). */
   private status: { message: string; canUndo: boolean; reveal?: string } | null = null;
-  private results = new Map<string, Mark | string>();
+  private results = new Map<string, string>();
 
   constructor(leaf: WorkspaceLeaf, private readonly plugin: ClassbinderPlugin) {
     super(leaf);
@@ -172,7 +171,7 @@ export class GradesView extends ItemView {
       this.store = await loadStore(this.plugin.files, storeFolder);
       await this.backUpOncePerDay();
       const keyContent = keyFile === "" ? null : await this.plugin.files.read(keyFile);
-      this.people = keyContent === null ? new Map() : parseKeyFilePeople(keyContent);
+      this.people = keyContent === null ? new Map<string, Person>() : parseKeyFilePeople(keyContent);
       this.names = new Map([...this.people].map(([id, p]) => [id, displayName(p)]));
       this.sortKeys = new Map([...this.people].map(([id, p]) => [id, sortName(p)]));
       await this.loadSelectedCourse();
@@ -193,8 +192,8 @@ export class GradesView extends ItemView {
   }
 
   private isEditingSettings(): boolean {
-    const active = document.activeElement;
-    return this.mode.kind === "admin" && active instanceof HTMLElement && this.contentEl.contains(active) && ["INPUT", "TEXTAREA"].includes(active.tagName) && active.closest(".classbinder-settings-panel") !== null;
+    const active = activeDocument.activeElement;
+    return this.mode.kind === "admin" && active !== null && active.instanceOf(HTMLElement) && this.contentEl.contains(active) && ["INPUT", "TEXTAREA"].includes(active.tagName) && active.closest(".classbinder-settings-panel") !== null;
   }
 
   /** The daily snapshot of the store; a failure is reported but does not stop the view. */
@@ -420,9 +419,9 @@ export class GradesView extends ItemView {
       new Notice(text.noAssessmentCategory);
       return;
     }
-    new AssessmentModal(this.app, categories, inputScalesOf(courseScale(this.store!, this.data!)), today(), (setup) => {
+    new AssessmentModal(this.app, categories, inputScalesOf(courseScale(this.store, this.data)), today(), (setup) => {
       this.mode = { kind: "assessment", setup };
-      this.results = setup.occasion === null ? new Map() : this.resultsAt(setup);
+      this.results = setup.occasion === null ? new Map<string, string>() : this.resultsAt(setup);
       this.status = null;
       this.render();
       const own = studentId === undefined ? null : this.contentEl.querySelector<HTMLInputElement>(`input[data-student="${studentId}"]`);
@@ -1553,16 +1552,12 @@ export class GradesView extends ItemView {
   /** One student, or every student of the course when studentId is null; one A4 page each. */
   /** The open course for the conversation view; names only while they are shown here. */
   private exportHost(): ExportHost {
-    const view = this;
-    return {
+    const host: ExportHost = {
       app: this.app,
       settings: this.plugin.settings,
-      get store() {
-        return view.store;
-      },
-      get data() {
-        return view.data;
-      },
+      // Replaced by getters below: the host always sees the store and course that are open now.
+      store: this.store,
+      data: this.data,
       names: this.names,
       sortKeys: this.sortKeys,
       table: () => this.table(),
@@ -1573,6 +1568,8 @@ export class GradesView extends ItemView {
         this.render();
       },
     };
+    Object.defineProperties(host, { store: { get: () => this.store, enumerable: true }, data: { get: () => this.data, enumerable: true } });
+    return host;
   }
 
   printParticipationList(): void {
@@ -1647,7 +1644,7 @@ export class GradesView extends ItemView {
           if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
           event.preventDefault();
           const sibling = event.key === "ArrowRight" ? button.nextElementSibling : button.previousElementSibling;
-          if (!(sibling instanceof HTMLElement)) return;
+          if (sibling === null || !sibling.instanceOf(HTMLElement)) return;
           button.setAttr("tabindex", "-1");
           sibling.setAttr("tabindex", "0");
           sibling.focus();
