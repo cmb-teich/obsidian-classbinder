@@ -19,4 +19,6 @@ await build({
   legalComments: "eof",
   banner: { js: `/*! Classbinder, MIT licence. This file bundles zod:\n\n${ZOD_LICENCE}*/` },
 });
-for (const file of ["manifest.json", "styles.css"]) copyFileSync(`plugin/${file}`, `${OUT}/${file}`);
+// The manifest lives in the repository root (the community directory looks for it there); the styles stay with the plugin.
+copyFileSync("manifest.json", `${OUT}/manifest.json`);
+copyFileSync("plugin/styles.css", `${OUT}/styles.css`);

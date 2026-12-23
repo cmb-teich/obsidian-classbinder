@@ -29,7 +29,7 @@ jobs:
       - run: npm run plugin
       - name: Check that the tag matches the versions
         run: |
-          test "$(node -p "require('./plugin/manifest.json').version")" = "$GITHUB_REF_NAME"
+          test "$(node -p "require('./manifest.json').version")" = "$GITHUB_REF_NAME"
           test "$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
           node -e "if (!require('./versions.json')[process.argv[1]]) process.exit(1)" "$GITHUB_REF_NAME"
       - uses: actions/attest-build-provenance@v2
