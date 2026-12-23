@@ -125,7 +125,7 @@ Oder baue es aus dem Quellcode:
 git clone https://github.com/cmb-teich/obsidian-classbinder.git
 cd obsidian-classbinder
 npm ci
-npm run plugin
+npm run build
 ```
 
 und kopiere den Inhalt von `dist/plugin/` wie oben in den Plugin-Ordner.
@@ -217,7 +217,8 @@ Voraussetzungen: Node.js 22.12+ oder 24+, Python 3 (für die unabhängige Gegenr
 | `npm run typecheck` | Strenge Typprüfung von Kern, Kommandozeile und Plugin. |
 | `npm run lint` | Obsidians Lint-Regeln ([`eslint-plugin-obsidianmd`](https://github.com/obsidianmd/eslint-plugin), getrennt unter `lint/` installiert) für den Plugin-Code; Fehler brechen ab, Warnungen werden aufgelistet. |
 | `npm run coverage` | Tests mit Abdeckungsbericht. |
-| `npm run plugin` | Baut das Plugin nach `dist/plugin/`. |
+| `npm run build` | Baut das Plugin: `main.js` im Hauptordner (nicht eingecheckt) und die drei Release-Dateien in `dist/plugin/`. Das Ergebnis ist auf jedem Rechner gleich. |
+| `npm run build:cli` | Übersetzt das Kommandozeilenwerkzeug nach `dist/`. |
 | `npm run test-vault` | Baut das Plugin und richtet `out/test-vault` mit erfundenen Daten ein (`-- --reset` stellt sie wieder her). |
 | `npm run demo` | Berechnet einen Beispielkurs auf der Kommandozeile und schreibt `out/AX23-D/result.md` und `result.json`. |
 | `npm run grades -- --help` | Kommandozeile: `calculate`, `check`, `explain --student <Kürzel>` für einen Datenordner. |
