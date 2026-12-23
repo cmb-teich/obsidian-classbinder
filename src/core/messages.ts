@@ -164,7 +164,7 @@ const de = {
   },
   /** Texts of the Obsidian plugin: sentence case, short, verbs on buttons. */
   plugin: {
-    viewTitle: "Noten",
+    viewTitle: "Classbinder",
     tabs: { label: "Classbinder", grades: "Noten", admin: "Verwaltung" },
     ribbon: "Noten öffnen",
     commands: {

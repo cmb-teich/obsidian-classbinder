@@ -148,7 +148,7 @@ export const en: Messages = {
     explainTitle: (studentId: string, courseId: string) => `How is the grade of ${studentId} in ${courseId} worked out?`,
   },
   plugin: {
-    viewTitle: "Grades",
+    viewTitle: "Classbinder",
     tabs: { label: "Classbinder", grades: "Grades", admin: "Administration" },
     ribbon: "Open grades",
     commands: {
