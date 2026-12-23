@@ -537,12 +537,6 @@ const de = {
     },
     notes: {
       title: "Notiz",
-      fieldLabel: "Notiz zu diesem Kurs",
-      privacy: "Nur für dich, nicht im PDF. Bitte keine Namen anderer Personen eintragen.",
-      unsaved: "Wird gespeichert …",
-      saved: (date: string) => `Gespeichert · zuletzt geändert am ${date}`,
-      history: (count: number) => `Frühere Notizen (${count})`,
-      hidden: "Notizen sind verborgen, solange die Namen ausgeblendet sind.",
     },
     notesTab: {
       classGroup: "Klasse",
@@ -562,6 +556,9 @@ const de = {
       footer: "Notizen liegen als Markdown-Dateien im Vault und sind nicht in den Sicherungen von Classbinder.",
       searchPlaceholder: "Klasse, Fach oder Person, z. B. „AX23 D“",
       kinds: { general: "Klasse", own: "Eigene Notiz", subject: "Fach", student: "Schüler" },
+      takenOver: (count: number) => `${count} ${count === 1 ? "alte Gesprächsnotiz" : "alte Gesprächsnotizen"} in die Notizen übernommen. Die alten Dateien bleiben unverändert.`,
+      noteButton: "Notiz",
+      noteButtonFor: (name: string) => `Notiz zu ${name} schreiben`,
       searchEmpty: "Nichts gefunden.",
       noteWritten: (title: string) => `Eintrag für heute angelegt: ${title}`,
       classOf: (className: string) => `Klasse ${className}`,

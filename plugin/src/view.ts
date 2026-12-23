@@ -33,7 +33,8 @@ import { dailySnapshot } from "./backup.js";
 import { entryShort, type DataSheet } from "./data-sheet.js";
 import { conversationData, type ConversationData } from "./conversation.js";
 import { CONVERSATION_VIEW } from "./conversation-view.js";
-import { NoteEditor, type NoteContext } from "./conversation-notes.js";
+import { loadNotes } from "./conversation-notes.js";
+import { legacyImports } from "./notes-legacy.js";
 import { ConfirmModal, FormModal, type FormField } from "./form-modal.js";
 import { improvingStudents, setPreviousIncluded } from "./previous-term.js";
 import { environment } from "./pdf-export.js";
@@ -173,6 +174,7 @@ export class GradesView extends ItemView {
       await this.loadSelectedCourse();
       if (this.mode.kind === "admin") this.adminClasses = await loadClasses(this.plugin.files, storeFolder, this.store.courses);
       this.error = null;
+      void this.takeOverOldNotes();
       const problems = this.store.idProblems;
       if (problems.length > 0) {
         this.status = { message: text.idProblems(problems.map((p) => text.idProblem[p.kind](p.studentId, p.where))), canUndo: false };
@@ -344,6 +346,35 @@ export class GradesView extends ItemView {
     this.render();
   }
 
+  private takingOver = false;
+
+  /** The conversation notes of earlier versions go into the person notes once; the old files stay as they are. */
+  private async takeOverOldNotes(): Promise<void> {
+    const store = this.store;
+    if (!store || this.takingOver) return;
+    this.takingOver = true;
+    try {
+      const files = this.plugin.files;
+      const names = (await files.list(`${store.root}/notes`)).filter((f) => f.endsWith(".json")).map((f) => f.slice(f.lastIndexOf("/") + 1, -".json".length));
+      const people = await Promise.all(names.map(async (studentId) => ({ studentId, notes: await loadNotes(files, store.root, studentId) })));
+      const settings = this.plugin.settings;
+      const plan = legacyImports(people, store.courses.courses, settings.importedNotes, (c) => `${c.subject} · ${text.term(c.term)}`);
+      for (const item of plan) {
+        const base = this.sectionsOf(item.className, item.term, [item.studentId]);
+        const listing = base.students.find((l) => l.target.key === item.studentId);
+        if (!listing) continue;
+        await this.plugin.notes.takeOver(listing, { date: item.date, intro: messages.plugin.noteFiles.importedFrom(item.origin), note: item.text });
+        settings.importedNotes = [...settings.importedNotes, item.key];
+        await this.plugin.saveData(settings);
+      }
+      if (plan.length > 0) new Notice(messages.plugin.notesTab.takenOver(plan.length));
+    } catch (error) {
+      console.error("Classbinder: taking over old notes failed", error);
+    } finally {
+      this.takingOver = false;
+    }
+  }
+
   /** Every note target of the classes in the open term, for the quick search; null without data. */
   async noteTargets(): Promise<NoteListing[] | null> {
     if (!this.store || !this.data) return null;
@@ -444,12 +475,7 @@ export class GradesView extends ItemView {
     return buildTable(this.store, this.data, this.names, this.plugin.settings.showNames, this.sortKeys);
   }
 
-  async onClose(): Promise<void> {
-    await NoteEditor.flushAll();
-  }
-
   private render(): void {
-    void NoteEditor.flushAll();
     this.renderPage();
     // An open conversation page follows every change here: grades, course, names shown or hidden.
     for (const leaf of this.app.workspace.getLeavesOfType(CONVERSATION_VIEW)) (leaf.view as { render?: () => void }).render?.();
@@ -530,7 +556,7 @@ export class GradesView extends ItemView {
   }
 
   /** What can have a note in a class and term: the class, its own notes, subjects and students (those still in the class). */
-  private sectionsOf(className: string, term: string): NoteSections {
+  private sectionsOf(className: string, term: string, onlyStudents?: string[]): NoteSections {
     const courses = this.store!.courses;
     const settings = this.plugin.settings;
     const names = messages.plugin.noteFiles;
@@ -542,7 +568,7 @@ export class GradesView extends ItemView {
       term,
       className,
       subjects: subjectsOf(courses, className, term).map((c) => c.subject),
-      studentIds: members.filter((m) => m.to === undefined || m.to >= now).map((m) => m.studentId),
+      studentIds: onlyStudents ?? members.filter((m) => m.to === undefined || m.to >= now).map((m) => m.studentId),
       displayNames: this.names,
       sortKeys: this.sortKeys,
       showNames: settings.showNames,
@@ -1376,17 +1402,17 @@ export class GradesView extends ItemView {
     return remarks.filter((r) => r.studentId === studentId && r.courseId === course.id).sort((a, b) => b.date.localeCompare(a.date));
   }
 
-  /** Context for the conversation note of one student in the open course; null while names are hidden. */
-  noteContext(studentId: string): NoteContext | null {
-    if (!this.store || !this.data || !this.plugin.settings.showNames) return null;
-    return { files: this.plugin.files, root: this.store.root, studentId, courseId: this.data.course.id, courses: this.store.courses.courses, today, shownDate };
+  /** Today's entry in the note of one student of the open class (the note opens beside this view). */
+  writeStudentNote(studentId: string): void {
+    if (!this.store || !this.data) return;
+    const { className, term } = this.data.course;
+    const listing = this.sectionsOf(className, term, [studentId]).students[0];
+    if (listing) void this.writeTo(listing);
   }
 
   private renderNote(panel: HTMLElement, row: Row): void {
     panel.createEl("h4", { text: text.notes.title });
-    const context = this.noteContext(row.studentId);
-    if (context) new NoteEditor(panel.createDiv({ cls: "classbinder-note-box" }), context);
-    else panel.createEl("p", { cls: "classbinder-muted", text: text.notes.hidden });
+    this.button(panel, { label: text.notesTab.noteButton, icon: "notebook-pen", tooltip: text.notesTab.noteButtonFor(row.label), onClick: () => this.writeStudentNote(row.studentId) });
   }
 
   private renderRemarks(panel: HTMLElement, row: Row): void {
@@ -1623,6 +1649,10 @@ export class GradesView extends ItemView {
       }
       const state = item.createDiv({ cls: "classbinder-mark-state" });
       if (current === "excused") state.createSpan({ cls: "classbinder-badge", text: text.excusedMark });
+      const note = state.createEl("button", { cls: "clickable-icon classbinder-row-note", attr: { type: "button", "aria-label": text.notesTab.noteButtonFor(row.label), tabindex: "-1" } });
+      setIcon(note, "notebook-pen");
+      setTooltip(note, text.notesTab.noteButtonFor(row.label));
+      note.addEventListener("click", () => this.writeStudentNote(row.studentId));
       const more = state.createEl("button", { cls: "clickable-icon classbinder-row-menu", attr: { type: "button", "aria-label": text.rowMenu(row.label), tabindex: "-1" } });
       setIcon(more, "more-horizontal");
       more.addEventListener("click", (event) => {

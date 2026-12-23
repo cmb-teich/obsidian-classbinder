@@ -1469,33 +1469,10 @@ body.theme-dark {
 }
 
 /* Conversation note: one large field, saved by itself, with older notes below. */
-.classbinder-note-box {
-  display: flex;
-  flex-direction: column;
-  gap: var(--size-4-2);
-  margin-top: var(--size-4-2);
-}
 
-.classbinder-note {
-  width: 100%;
-  min-height: 10em;
-  resize: vertical;
-  font-family: var(--font-text);
-}
 
-.classbinder-note-status {
-  min-height: 1.4em;
-}
 
-.classbinder-note-history {
-  margin-top: var(--size-4-2);
-  padding-top: var(--size-4-2);
-  border-top: var(--border-width) solid var(--background-modifier-border);
-}
 
-.classbinder-note-text {
-  white-space: pre-wrap;
-}
 
 /* Preview of the standard PDF in the settings: an A4 page (794 × 1123 px) shown at 50 %. */
 .classbinder-preview-modal { width: auto; max-width: calc(100vw - 2 * var(--size-4-8)); }

@@ -4,7 +4,6 @@ import { messages, shownDecimal } from "../../src/core/index.js";
 import { renderLine } from "./charts.js";
 import { neighbour, type ConversationData } from "./conversation.js";
 import type { DataSheet } from "./data-sheet.js";
-import { NoteEditor, type NoteContext } from "./conversation-notes.js";
 import { PARTICIPATION } from "./grade-book.js";
 import type { TrendPoint } from "./table-model.js";
 
@@ -16,7 +15,7 @@ export const CONVERSATION_VIEW = "classbinder-conversation";
 export interface ConversationSource {
   conversation(): ConversationData | null;
   exportSheet(studentId: string): void;
-  noteContext(studentId: string): NoteContext | null;
+  writeStudentNote(studentId: string): void;
 }
 
 interface State {
@@ -81,12 +80,7 @@ export class ConversationView extends ItemView {
     this.contentEl.focus();
   }
 
-  async onClose(): Promise<void> {
-    await NoteEditor.flushAll();
-  }
-
   render(): void {
-    void NoteEditor.flushAll();
     const root = this.contentEl;
     root.empty();
     root.addClass("classbinder-conversation");
@@ -105,7 +99,6 @@ export class ConversationView extends ItemView {
     this.renderParticipation(page, data.trends.get(sheet.studentId) ?? [], sheet);
     this.renderDerivation(page, sheet);
     this.renderRemarks(page, sheet);
-    this.renderNote(page, sheet);
   }
 
   private button(parent: HTMLElement, label: string, icon: string, onClick: () => void, options: { iconOnly?: boolean; pressed?: boolean } = {}): void {
@@ -127,6 +120,8 @@ export class ConversationView extends ItemView {
     nav.createSpan({ cls: "classbinder-muted", text: c.position(index + 1, count) });
     this.button(nav, c.next, "chevron-right", () => this.step(1), { iconOnly: true });
     const actions = bar.createDiv({ cls: "classbinder-actions" });
+    // Only the button: earlier entries are not shown here, the student may look at this page.
+    this.button(actions, messages.plugin.notesTab.noteButton, "notebook-pen", () => this.source()?.writeStudentNote(sheet.studentId));
     if (Platform.isDesktopApp) {
       this.button(actions, c.pdf, "file-down", () => this.source()?.exportSheet(sheet.studentId));
       // Only in the main window; a page already in its own window needs no second one.
@@ -213,15 +208,6 @@ export class ConversationView extends ItemView {
     details.createEl("summary", { text: c.stepsTitle });
     const list = details.createEl("ol");
     for (const step of sheet.steps) list.createEl("li", { text: step });
-  }
-
-  /** Closed on every render: the student looks at this page, and the note may hold preparation. */
-  private renderNote(page: HTMLElement, sheet: DataSheet): void {
-    const details = page.createEl("details", { cls: "classbinder-conversation-details" });
-    details.createEl("summary", { text: messages.plugin.notes.title });
-    const context = this.source()?.noteContext(sheet.studentId) ?? null;
-    if (context) new NoteEditor(details.createDiv({ cls: "classbinder-note-box" }), context);
-    else details.createEl("p", { cls: "classbinder-muted", text: messages.plugin.notes.hidden });
   }
 
   private renderRemarks(page: HTMLElement, sheet: DataSheet): void {

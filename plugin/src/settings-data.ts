@@ -20,6 +20,8 @@ export interface PluginSettings {
   exportFolder: string;
   /** Where the Markdown notes live (always in the vault); set once, so a later change of language moves nothing. */
   notesFolder: string;
+  /** Conversation notes of earlier versions that were taken over into the Markdown notes ("code/course"). */
+  importedNotes: string[];
   /** Empty: the built-in standard PDF; a folder: Typst with the template there. */
   templateFolder: string;
   typstPath: string;
@@ -56,6 +58,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   teacherName: "",
   exportFolder: defaultFolders("de").export,
   notesFolder: defaultFolders("de").notes,
+  importedNotes: [],
   templateFolder: "",
   typstPath: "",
   schoolName: "",

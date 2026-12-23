@@ -521,12 +521,6 @@ export const en: Messages = {
     },
     notes: {
       title: "Note",
-      fieldLabel: "Note on this course",
-      privacy: "Only for you, not in the PDF. Please do not enter names of other people.",
-      unsaved: "Saving …",
-      saved: (date: string) => `Saved · last changed on ${date}`,
-      history: (count: number) => `Earlier notes (${count})`,
-      hidden: "Notes are hidden while names are hidden.",
     },
     notesTab: {
       classGroup: "Class",
@@ -546,6 +540,9 @@ export const en: Messages = {
       footer: "Notes are Markdown files in your vault and are not part of Classbinder's backups.",
       searchPlaceholder: "Class, subject or person, e.g. \"AX23 D\"",
       kinds: { general: "Class", own: "Own note", subject: "Subject", student: "Student" },
+      takenOver: (count: number) => `${count} old conversation ${count === 1 ? "note" : "notes"} taken over into the notes. The old files stay unchanged.`,
+      noteButton: "Note",
+      noteButtonFor: (name: string) => `Write note about ${name}`,
       searchEmpty: "Nothing found.",
       noteWritten: (title: string) => `Entry for today created: ${title}`,
       classOf: (className: string) => `Class ${className}`,

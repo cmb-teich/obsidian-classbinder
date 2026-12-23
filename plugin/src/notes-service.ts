@@ -1,7 +1,7 @@
 /** Notes in the vault: open (and create) a note for today, read the last dates, and clear an entry that stayed empty. */
 import { MarkdownView, TFile, TFolder, type App, type WorkspaceLeaf } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { addDay, headFor, lastEntryDate, removeEmptyDay, weekdayOf } from "./notes.js";
+import { addDay, headFor, importedText, lastEntryDate, removeEmptyDay, weekdayOf } from "./notes.js";
 import type { NoteListing } from "./notes-targets.js";
 import { today } from "./view-helpers.js";
 
@@ -52,6 +52,14 @@ export class NotesService {
     await this.open(file, line);
     // Registered after opening: a layout change while the leaf is made must not clear it.
     if (changed) this.pending.push({ path, date, created: existing === null, head });
+  }
+
+  /** Adds an old note to the file of a person, in a day of its own date; the file is made if needed. Nothing is opened. */
+  async takeOver(listing: NoteListing, item: { date: string; intro: string; note: string }): Promise<void> {
+    const path = this.pathOf(listing);
+    const file = this.app.vault.getFileByPath(path) ?? (await this.createFile(path, headFor(listing.target)));
+    const weekday = weekdayOf(item.date, messages.format.locale);
+    await this.app.vault.process(file, (text) => importedText(text, { date: item.date, weekday, intro: item.intro, note: item.note }));
   }
 
   /** Opens a note as it is, without adding anything. */
