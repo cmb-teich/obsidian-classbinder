@@ -227,6 +227,7 @@ Principles:
 - **Few dependencies.** Runtime: `zod` only.
 - **English code, translated texts.** All user-facing strings are in [`src/core/messages.ts`](src/core/messages.ts) (German) and [`src/core/messages-en.ts`](src/core/messages-en.ts) (English); terms are mapped in [`docs/glossary.md`](docs/glossary.md) and [`docs/glossary-en.md`](docs/glossary-en.md).
 - **Native Obsidian UI.** Standard components and Obsidian CSS variables only, light and dark theme, full keyboard use.
+- **Obsidian guidelines.** The plugin follows the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines), the [developer policies](https://docs.obsidian.md/Developer+policies) and the [submission requirements](https://docs.obsidian.md/Plugins/Releasing/Submission+requirements+for+plugins) of Obsidian.
 
 ## Quality and tests
 

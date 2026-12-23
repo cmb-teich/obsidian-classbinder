@@ -227,6 +227,7 @@ Grundsätze:
 - **Wenige Abhängigkeiten.** Zur Laufzeit nur `zod`.
 - **Englischer Code, übersetzte Texte.** Alle Texte der Oberfläche stehen in [`src/core/messages.ts`](src/core/messages.ts) (deutsch) und [`src/core/messages-en.ts`](src/core/messages-en.ts) (englisch); die Begriffe ordnen [`docs/glossary.md`](docs/glossary.md) und [`docs/glossary-en.md`](docs/glossary-en.md) zu.
 - **Obsidian-eigene Oberfläche.** Nur Standardbausteine und CSS-Variablen von Obsidian, helles und dunkles Design, voll per Tastatur bedienbar.
+- **Obsidian-Richtlinien.** Das Plugin folgt den [Plugin-Richtlinien](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines), den [Entwicklerrichtlinien](https://docs.obsidian.md/Developer+policies) und den [Anforderungen für die Einreichung](https://docs.obsidian.md/Plugins/Releasing/Submission+requirements+for+plugins) von Obsidian (englisch).
 
 ## Qualität und Tests
 

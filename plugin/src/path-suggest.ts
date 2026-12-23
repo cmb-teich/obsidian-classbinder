@@ -25,18 +25,20 @@ export function attachPathSuggest(input: HTMLInputElement, options: PathSuggestO
   let gone: number | null = null;
   let scope: Scope | null = null;
 
+  // The field may sit in a pop-out window, which has its own window object.
+  const win = () => input.ownerDocument.defaultView ?? window;
   const close = () => {
     list?.remove();
     list = null;
     rows = [];
     shown = [];
     selected = -1;
-    if (gone !== null) window.clearInterval(gone);
+    if (gone !== null) win().clearInterval(gone);
     gone = null;
     input.ownerDocument.removeEventListener("scroll", closeOnScroll, true);
     if (scope) options.app.keymap.popScope(scope);
     scope = null;
-    window.removeEventListener("resize", close);
+    win().removeEventListener("resize", close);
   };
 
   // The list itself scrolls too; only the page behind it moves the field away.
@@ -87,9 +89,9 @@ export function attachPathSuggest(input: HTMLInputElement, options: PathSuggestO
       input.ownerDocument.addEventListener("scroll", closeOnScroll, true);
       scope = keys();
       options.app.keymap.pushScope(scope);
-      window.addEventListener("resize", close);
+      win().addEventListener("resize", close);
       // The administration is drawn again after some changes and takes the field away without a blur.
-      gone = window.setInterval(() => !input.isConnected && close(), GONE_CHECK_MS);
+      gone = win().setInterval(() => !input.isConnected && close(), GONE_CHECK_MS);
     }
     list.empty();
     rows = [];
