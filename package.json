@@ -1,0 +1,35 @@
+{
+  "name": "classbinder",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.core.json && tsc -p tsconfig.plugin.json",
+    "build": "tsc -p tsconfig.build.json",
+    "dummy": "tsx scripts/dummy.ts && tsx scripts/dummy-store.ts",
+    "grades": "tsx src/cli/main.ts",
+    "demo": "npm run -s dummy && tsx src/cli/main.ts calculate --data fixtures/dummy --course AX23-D",
+    "plugin": "node scripts/build-plugin.mjs",
+    "test-vault": "node scripts/build-plugin.mjs && tsx scripts/test-vault.ts",
+    "coverage": "vitest run --coverage --coverage.include=src/** --coverage.include=plugin/src/** --coverage.reporter=text"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "0.28.2",
+    "fast-check": "5.0.1",
+    "obsidian": "1.16.0",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
+  },
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  }
+}

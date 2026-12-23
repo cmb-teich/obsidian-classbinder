@@ -1,0 +1,32 @@
+# Beispiel-Notenschlüssel Berufsschule (Anlage A APO-BK).
+# Die sechs Notenbereiche sind identisch mit dem IHK-Schlüssel (ihk.yaml); die Tendenzgrenzen weichen ab.
+# In Abschlussprüfungen können andere Schlüssel gelten → ihk.yaml.
+# Aufbau: siehe ihk.yaml. Stufen hier = Tendenznoten (1, 1−, 2+ …).
+
+name: Notenschlüssel Berufsschule (Anlage A)
+notenpunkte: Tendenznote
+noten:
+  - note: sehr gut
+    farbe: "#3E9A4A"
+    schrift: hell
+    stufen: [["1", 95], ["1−", 92]]
+  - note: gut
+    farbe: "#A8D065"
+    schrift: dunkel
+    stufen: [["2+", 89], ["2", 84], ["2−", 81]]
+  - note: befriedigend
+    farbe: "#F4E04D"
+    schrift: dunkel
+    stufen: [["3+", 77], ["3", 70], ["3−", 67]]
+  - note: ausreichend
+    farbe: "#F1B64A"
+    schrift: dunkel
+    stufen: [["4+", 63], ["4", 53], ["4−", 50]]
+  - note: mangelhaft
+    farbe: "#E0422F"
+    schrift: hell
+    stufen: [["5+", 46], ["5", 33], ["5−", 30]]
+  - note: ungenügend
+    farbe: "#A3241C"
+    schrift: hell
+    stufen: [["6", 0]]

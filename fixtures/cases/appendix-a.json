@@ -1,0 +1,20 @@
+{
+  "source": "Handrechenfälle (Gewichte 50/20/20/10, Schlüssel anlage-b-c, Standardregel)",
+  "cases": [
+    { "id": "A1", "written": [{ "percent": 70 }], "participation": [2, 3, 2, 3], "assessment1": [2], "assessment2": [3], "total": "27/10", "decimalGrade": "2.7", "grade": 3, "halfToBetter": 3, "commercial": 3 },
+    { "id": "A2", "written": [{ "percent": 95 }], "total": "1", "decimalGrade": "1.0", "grade": 1, "halfToBetter": 1, "commercial": 1 },
+    { "id": "A3", "participation": [2, 2], "assessment1": [3], "total": "5/2", "decimalGrade": "2.5", "grade": 2, "halfToBetter": 2, "commercial": 3 },
+    { "id": "A4", "written": [{ "grade": 1 }], "participation": [3], "assessment1": [5], "assessment2": [4], "total": "5/2", "decimalGrade": "2.5", "grade": 2, "halfToBetter": 2, "commercial": 3 },
+    { "id": "A5", "written": [{ "grade": 1 }], "participation": [1, 1, 1, 2], "assessment1": [2], "assessment2": [4], "total": "31/20", "decimalGrade": "1.5", "grade": 1, "halfToBetter": 2, "commercial": 2 },
+    { "id": "A6", "written": [{ "grade": 1 }], "participation": [1, 1, 1, 2], "assessment1": [2], "assessment2": [5], "total": "33/20", "decimalGrade": "1.6", "grade": 2, "halfToBetter": 2, "commercial": 2 },
+    { "id": "A7", "written": [{ "grade": 1 }], "participation": [1, 1, 2, 5], "assessment1": [5], "assessment2": [5], "total": "49/20", "decimalGrade": "2.4", "grade": 2, "halfToBetter": 2, "commercial": 2 },
+    { "id": "A8", "written": [{ "grade": 1 }], "participation": [1, 1, 4, 5], "assessment1": [5], "assessment2": [5], "total": "51/20", "decimalGrade": "2.5", "grade": 2, "halfToBetter": 3, "commercial": 3 },
+    { "id": "A9", "written": [{ "percent": 75 }], "participation": [2], "assessment1": [2], "assessment2": [2], "previousGrade": 5, "total": "13/5", "decimalGrade": "2.6", "grade": 3, "halfToBetter": 3, "commercial": 3 },
+    { "id": "A9-weight", "written": [{ "percent": 75 }], "participation": [2], "assessment1": [2], "assessment2": [2], "previousGrade": 5, "mode": "weight", "total": "5/2", "decimalGrade": "2.5", "grade": 2, "halfToBetter": 2, "commercial": 3 },
+    { "id": "A10", "total": null, "decimalGrade": null, "grade": null },
+    { "id": "A11", "previousGrade": 3, "total": null, "decimalGrade": null, "grade": null },
+    { "id": "A12", "written": [{ "percent": 74 }], "participation": [3], "total": "3", "decimalGrade": "3.0", "grade": 3, "halfToBetter": 3, "commercial": 3 },
+    { "id": "A13", "written": [{ "percent": 75 }], "participation": [2], "assessment1": [2], "assessment2": [2], "previousGrade": 5, "lenient": true, "path": "excluded", "total": "2", "decimalGrade": "2.0", "grade": 2 },
+    { "id": "A14", "written": [{ "percent": 50 }], "participation": [4], "assessment1": [4], "assessment2": [4], "previousGrade": 1, "lenient": true, "path": "included", "total": "17/5", "decimalGrade": "3.4", "grade": 3 }
+  ]
+}

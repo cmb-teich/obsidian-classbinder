@@ -1,0 +1,273 @@
+# Classbinder
+
+**English** · [Deutsch](README.de.md)
+
+A local-first grade book for teachers at German vocational schools (Berufskolleg, NRW), built as an [Obsidian](https://obsidian.md) plugin with an exact grading core covered by automated tests. Other school types in North Rhine-Westphalia are planned after the first version ([roadmap](#roadmap)).
+
+[![CI](https://github.com/cmb-teich/obsidian-classbinder/actions/workflows/ci.yml/badge.svg)](https://github.com/cmb-teich/obsidian-classbinder/actions/workflows/ci.yml)
+![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A5%201.8.7-7c3aed)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
+![Version](https://img.shields.io/github/v/release/cmb-teich/obsidian-classbinder)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
+> **Languages:** German and English. The plugin follows the language set in Obsidian (*Settings → General → Language*); there is nothing to configure.
+
+Classbinder keeps grades per class and subject, calculates term grades with exact fractions instead of floating point, and explains every grade step by step. All data stays on your machine as plain JSON files in your vault; student names live in a separate key file and never in the grade data.
+
+> **Before you enter real grades:** check with your school whether and where you may keep grade data with your own software. Notes on this are in [`docs/datenschutz.md`](docs/datenschutz.md) (German).
+
+![Grade table of a course with single assessments per category, weights, decimal and final grade](docs/assets/en/table.png)
+
+The user interface is German or English, following Obsidian's language. Code, identifiers and comments are English; data formats and glossary are in [`docs/`](docs/).
+
+---
+
+## Contents
+
+- [Features](#features)
+- [How grading works](#how-grading-works)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Desktop and mobile](#desktop-and-mobile)
+- [Settings](#settings)
+- [Data storage and privacy](#data-storage-and-privacy)
+- [Development](#development)
+- [Quality and tests](#quality-and-tests)
+- [Project structure](#project-structure)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [Responsibility and liability](#responsibility-and-liability)
+- [License](#license)
+
+---
+
+## Features
+
+**Grade table**
+- Interface in German and English, following Obsidian's language. The shipped category names are shown translated; grade words (e.g. *befriedigend*) and names you give yourself stay German.
+- One table per class and subject: category columns (exams, participation, partial assessments) with weights; participation last, then the grade (with decimals) and the final grade.
+- Every single assessment as its own column ("E 1 · 18/11", "PA1.2 · open"), collapsible per category.
+- Click any cell to enter, change, add a missing result or mark it as excused; click a column header to change the date or delete the assessment.
+- Manual category grade and manual final grade, always visible as such.
+- Optional coloured dot before the final grade, like a traffic light: only the notable ones (4 orange, 5–6 red) or the full scale (green, yellow, orange, red; checked for red-green colour blindness); none while names are hidden.
+- Sorting by name (last name first) or by any column; names can be hidden with one click.
+- Undo for every change instead of confirmation dialogs.
+
+**Lesson grading**
+
+![Grading a lesson: one participation grade per student, running average and remark](docs/assets/en/lesson.png)
+
+- Participation grade per lesson in at most two steps, with a short remark per student.
+- Participation trend per student as a small chart.
+- Conversation view for talks with a student: the grade sheet as a calm screen page with the final grade, every assessment, the participation trend and the derivation, for this one person only. Category grades stand out on cards with their set weight; the course average is always shown next to the decimal grade; lesson remarks fold out on demand; arrow keys move to the next student; the page can be moved to its own window (e.g. a second screen). A **note** (*Notiz*) per student and course (saved automatically, also in the side panel) keeps preparation and agreements; older notes from other subjects and terms are listed below it. Notes are never printed and stay hidden while names are hidden. Works on mobile, where no PDF can be made.
+
+![Conversation view: one student's grades, participation trend and derivation](docs/assets/en/conversation.png)
+
+**Planning**
+- Planned number of assessments per category, suggested from the lessons per week according to a bundled default, overridable per subject (single number or range such as 2–3).
+- Planned but not yet written assessments appear as open columns that can be filled directly.
+
+**Overview and analysis**
+- Hints per student (missing assessments, unusual results) and per course.
+- Statistics view: grade distribution, averages, participation over time.
+
+![Statistics view: final grades, course average per category, participation over time, distribution per assessment](docs/assets/en/stats.png)
+
+**Administration**
+- Classes, students, subjects and weights inside Obsidian; default settings and per-subject deviations. Categories can be renamed, for all subjects or for a single one (*Administration → Weighting*).
+- Editable grading keys: create, copy, edit (grade from … percent, label) and delete keys, and choose which key each grading framework uses; export a key as a file and import it elsewhere to share it. Example keys for every framework are included, so nothing needs to be set up. When a key already in use changes, existing subjects either keep the previous version or are recalculated, as you choose.
+- Student import from CSV (e.g. the Untis report "Schüler*innen im Unterricht"), with a preview before anything is written.
+- Next term: create subjects and carry over final grades as previous-term grades.
+- Pseudonymous student IDs with a check digit, issued once and never reused.
+- First start: if the data folder is empty, the view offers to create a new data store with sensible defaults.
+
+![Administration: grading keys with their frameworks and the assignment per framework](docs/assets/en/grading-keys.png)
+
+**Export**
+- Grade sheet per student or for the whole course as PDF (A4), plain black and grey, without any extra program. What it shows besides name, final grade and category grades is chosen per export (single assessments, participation trend, calculation, remarks from lessons, course average); the default is set in the settings. Notes never go into the PDF. The sheet is printed in German or English (setting); grades in words stay German.
+- Title, school name, footer and signature lines can be set, with a preview. For more control, use your own Typst template ([`docs/typst-vorlage.md`](docs/typst-vorlage.md)).
+
+![Grade sheet as PDF with final grade, category grades, participation trend and all assessments](docs/assets/en/sheet.png)
+
+**Backups**
+- Daily snapshot of the grade data, restorable from the administration; removed subjects are kept as copies.
+
+**Command line**
+- `calculate`, `check` and `explain` on a data folder, producing a Markdown report and an exact JSON result.
+
+## How grading works
+
+1. **Entry → grade.** Points are converted to percent exactly, percent to a grade through the grading key of the course. Grades are used as entered.
+2. **Category value.** Weighted mean of the graded entries of a category. A manual category grade replaces it.
+3. **Current mean.** Weighted mean of all active, graded categories; weights of empty categories are redistributed.
+4. **Previous term (optional).** Either as a share (e.g. 20 %) or as an extra weight; a lenient mode takes the better of both results.
+5. **Rounding.** No intermediate rounding. The final step follows the rule set for the course (default: truncate to one decimal, then the school's grade bands; for the upper secondary Q phase: points 15–0, half points rounded in the student's favour).
+
+Supported grading frameworks (APO-BK appendices): **A**, **A-AV**, **B**, **C**, **D (EF)** and **D (Q1/Q2, points 0–15)**, each with its own template for categories, weights, grading key and rounding. The grading key of each framework can be changed in *Administration → Grading keys* (*Verwaltung → Notenschlüssel*).
+
+All arithmetic uses fractions with `BigInt` numerators and denominators, so results such as 2.45 never turn into 2.4499999. Rules, edge cases and hand-calculated reference cases are checked by the tests in [`tests/core/`](tests/core/) and the independent cross-check [`scripts/crosscheck.py`](scripts/crosscheck.py).
+
+## Installation
+
+The plugin is not (yet) in the Obsidian community catalogue. To install it by hand:
+
+1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/cmb-teich/obsidian-classbinder/releases/latest).
+2. Put them into `<your vault>/.obsidian/plugins/classbinder/`.
+3. Enable **Classbinder** under *Settings → Community plugins*.
+
+Or build it from source:
+
+```bash
+git clone https://github.com/cmb-teich/obsidian-classbinder.git
+cd obsidian-classbinder
+npm ci
+npm run plugin
+```
+
+and copy the contents of `dist/plugin/` into the plugin folder as above.
+
+On first start in a vault without data the view offers **Create data store** (*Datenablage anlegen*): it creates `courses.json` (no subjects yet) and `settings.json` with the default weights, then opens the administration to add the first class.
+
+PDF export runs on desktop only and needs no other program. Your own template additionally needs [Typst](https://typst.app), see [`docs/typst-vorlage.md`](docs/typst-vorlage.md) (German).
+
+## Quick start
+
+To try everything with invented data:
+
+```bash
+npm ci
+npm run test-vault
+```
+
+1. In Obsidian choose *Open folder as vault* and select `out/test-vault`.
+2. Enable the plugin when asked; the view **Grades** (*Noten*) opens from the ribbon or the command *Classbinder: Open view*.
+3. Pick term, class and subject in the toolbar.
+4. *Grade lesson* (*Stunde benoten*) grades a lesson; *Add assessment* (*Leistung hinzufügen*) enters a class test or partial assessment, optionally with an addition such as "Presentation", shown as "Partial assessment 1 (Presentation)" in the table, talk view, statistics and PDF.
+5. *Administration* (*Verwaltung*, in the ··· menu) manages classes, students, subjects, weights and grading keys.
+
+`npm run test-vault -- --reset` restores the invented data.
+
+## Desktop and mobile
+
+The plugin runs on desktop and on phones and tablets (`isDesktopOnly: false`); it loads no Node or Electron module at start, so nothing breaks on mobile. Grading works everywhere, and the lesson view has touch-sized grade buttons (44 px) on mobile.
+
+| Function | Desktop | Mobile |
+|---|---|---|
+| Table, lesson grading, assessments, statistics, administration, editable grading keys, conversation view | ✓ | ✓ |
+| Conversation view in its own window | ✓ | – |
+| Student import from CSV (file picker of the system) | ✓ | ✓ |
+| Key file **inside** the vault (names on screen) | ✓ | ✓ |
+| Key file **outside** the vault (`/…`, `~/…`) and the *Choose …* button | ✓ | – (only IDs are shown) |
+| Grade sheets as PDF | ✓ | – |
+| PDF folder outside the vault | ✓ | – |
+| Import and export of grading keys as files | ✓ | – |
+
+Notes for using several devices:
+- Put the key file inside the vault if names should appear on a tablet or phone; otherwise the mobile device shows student IDs only.
+- The data is plain JSON synchronised by whatever syncs the vault. Avoid entering grades for the same subject on two devices at the same time: a sync conflict copy of a JSON file is not merged automatically.
+
+## Settings
+
+Plugin settings (*Settings → Classbinder*):
+
+| Setting | Default | Description |
+|---|---|---|
+| Data store folder | `Classbinder` | Vault folder with the grade data (`courses.json`, `settings.json`, `classes/`, `courses/`, own grading keys in `grade-keys/`, notes in `notes/`). Suggests folders while typing and checks that the folder is a data store. |
+| Key file | empty | CSV file with ID, last name, first name and e-mail, in the vault or anywhere on the disk (`/…`, `~/…`, desktop only); *Choose …* opens the system file dialog. Reports how many IDs of the data store have a name. Not part of the backups. Empty: only IDs are shown. |
+| Teacher's name | empty | Printed under the signature on every grade sheet. |
+| Folder for grade sheets (PDF) | `Benotungen` | Target folder in or outside the vault; one subfolder per school year and class. |
+| Content of the grade sheet (PDF) | single assessments, participation trend, calculation | Default for every export; remarks and course average can be added, each export can change it once. |
+| Language of the grade sheet | interface language | German or English, independent of the interface; grades in words stay German. |
+| Title, school name, footer | empty | Heading (empty: "Benotung"), school name at the top (empty: left out), small text at the end. *Open preview* shows the result. |
+| Signature lines | on | Date and teacher's signature at the end of every grade sheet. |
+| Folder of your own Typst template | empty | *Choose …* opens the folder dialog, ✕ clears the field. Empty: the built-in standard PDF. With a folder: Typst typesets the grade sheet with `benotung.typ` from that folder. |
+| Typst program | empty | Only for your own template; empty: the plugin looks in the usual places. |
+| Colour dot for final grades | *Notable only* | Puts a coloured dot before the final grade, like a traffic light: off, only 4–6 (orange, red) or the full scale; also in the table's ··· menu. |
+
+Grading settings live in the data store and are edited in the administration:
+
+| Level | What can be set |
+|---|---|
+| Default | Category weights (default 50 / 20 / 20 / 10), previous-term share and mode, planned assessments. |
+| Subject in a class | Deviating weights, lessons per week, subject with exams yes/no, planned number of assessments (number or range). |
+| Student | Previous-term grade included or not; decimal grades allowed. |
+
+## Data storage and privacy
+
+- **Local only.** No network access, no telemetry. Everything is plain, versionable JSON in a vault folder; a file format description is in [`docs/schema.md`](docs/schema.md) and [`docs/data-storage.md`](docs/data-storage.md).
+- **Pseudonymous IDs.** Grade data contains only random student IDs with a check digit (e.g. `KX482`), never names. Free texts (remarks, notes) contain names only if you write them in yourself. A register keeps every ID ever issued so none is reused.
+- **Separate key file.** Names and e-mail addresses are only in the key file, which lies outside the data folder. Hiding names shows IDs throughout the view.
+- **Minimal import.** The CSV import reads the file in memory, keeps name, class, joining and leaving date and e-mail, and never stores gender or phone numbers.
+- **No real data in this repository.** All test data is generated from fixed seeds on every test run and ignored by git. A privacy guard test fails if PDF, Excel or Word files enter the tree.
+- **Before real data:** school approval, storage location and retention are up to you; see [`docs/datenschutz.md`](docs/datenschutz.md) (German).
+
+## Development
+
+Requirements: Node.js 22.12+ or 24+, Python 3 (for the independent cross-check, run automatically by the tests).
+
+| Command | Purpose |
+|---|---|
+| `npm test` | Generates the invented data, runs the Python cross-check and all tests. |
+| `npm run typecheck` | Strict type check of core, command line and plugin. |
+| `npm run coverage` | Tests with a coverage report. |
+| `npm run plugin` | Builds the plugin into `dist/plugin/`. |
+| `npm run test-vault` | Builds the plugin and sets up `out/test-vault` with invented data (`-- --reset` to restore). |
+| `npm run demo` | Calculates an example course on the command line and writes `out/AX23-D/result.md` and `result.json`. |
+| `npm run grades -- --help` | Command line: `calculate`, `check`, `explain --student <ID>` on a data folder. |
+
+Principles:
+- **Pure core.** `src/core` has no file access, clock, randomness or Obsidian dependency; the same code runs in Node and in Obsidian.
+- **Deterministic.** Same input, byte-identical output.
+- **Few dependencies.** Runtime: `zod` only.
+- **English code, translated texts.** All user-facing strings are in [`src/core/messages.ts`](src/core/messages.ts) (German) and [`src/core/messages-en.ts`](src/core/messages-en.ts) (English); terms are mapped in [`docs/glossary.md`](docs/glossary.md) and [`docs/glossary-en.md`](docs/glossary-en.md).
+- **Native Obsidian UI.** Standard components and Obsidian CSS variables only, light and dark theme, full keyboard use.
+
+## Quality and tests
+
+- **Continuous integration.** Every push runs the type check, all tests, the Python cross-check and the privacy guard on GitHub Actions, and builds the plugin.
+- **671 tests** (Vitest) covering the grading core, command line, data store, plugin logic and import.
+- **Property-based tests** (fast-check): the result lies between the input grades, order and scaling of weights do not matter, student IDs stay unique, and more.
+- **Independent reference.** [`scripts/crosscheck.py`](scripts/crosscheck.py) re-implements the grading rules independently in Python, without looking at the TypeScript code. Every test run compares both on the reference cases and on 60 random courses (more than 600 students).
+- **Coverage.** Grading core 100 % of lines, course logic 100 %, command line 97 %, plugin logic (data store, table model, import, planning) 93–100 %. The Obsidian views and dialogs are checked in the test vault before every release.
+- **Privacy guard.** [`tests/guard.test.ts`](tests/guard.test.ts) blocks office documents and real data from the tree.
+
+## Project structure
+
+```
+src/core/      grading core: exact fractions, schemas, grading, course, reports, messages
+src/cli/       command line on top of the core
+plugin/        Obsidian plugin: views, dialogs, data store, import, PDF export
+scripts/       invented data, test vault, plugin build, Python cross-check
+tests/         Vitest tests for core, command line and plugin
+fixtures/      grading keys and reference cases (generated data is not committed)
+docs/          data formats, privacy, glossary, guide for your own Typst templates
+```
+
+## Roadmap
+
+- Later idea: grade sheet as a mail draft with the PDF; the plugin never sends anything itself.
+- Other school types in North Rhine-Westphalia, after the first version for vocational schools (Berufskolleg), including customisable school terms. Feedback is welcome as a GitHub issue.
+- Weekly planner linked to the timetable.
+- Listing in the Obsidian community plugin catalogue.
+
+## Contributing
+
+Classbinder grew out of everyday teaching and is developed with the help of AI. Every version is reviewed and approved by a human only.
+
+It is published to be useful to other teachers and to gather feedback. Suggestions and ideas are welcome, and if you find a bug, please report it, ideally as an [issue](https://github.com/cmb-teich/obsidian-classbinder/issues/new/choose). Issues and pull requests are not assessed or merged automatically. Every contribution is reviewed in person, so a reply may take a while.
+
+**Please never post real student data in issues, screenshots or files.**
+
+## Responsibility and liability
+
+> This translation is provided for convenience. The [German version](README.de.md#verantwortung-und-haftung) prevails.
+
+**Responsibility of the teacher.** Classbinder is a tool to support teachers. Marking, determining and awarding grades remain the sole responsibility of the teacher. All calculated values, displays, evaluations and printouts are suggestions. Check them carefully for correctness and plausibility before every use. The applicable regulations and your school's assessment policy are authoritative.
+
+**Liability.** Classbinder is provided free of charge and without warranty as to correctness, completeness or freedom from errors. The author is not liable for damage caused by calculation errors, incorrect displays or evaluations, or data loss. This does not apply in cases of intent or gross negligence, injury to life, body or health, or wherever liability is mandatory by law.
+
+## License
+
+[MIT](LICENSE). Bundled third-party software: [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). The section [Responsibility and liability](#responsibility-and-liability) applies in addition.
+
+Author: Niklas Teich ([@cmb-teich](https://github.com/cmb-teich)).

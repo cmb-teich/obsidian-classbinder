@@ -1,0 +1,139 @@
+# Datenformate (Schema-Version 2)
+
+Alle Dateien sind JSON. Maßgeblich sind die zod-Schemas in `src/core/schemas/` (Eingaben) und `src/core/report/json-report.ts` (Ausgabe); diese Seite beschreibt sie für Menschen. Unbekannte Felder sind überall ein Fehler (Schutz vor Tippfehlern). Zuordnung deutscher Begriffe: `docs/glossary.md`.
+
+Gemeinsame Regeln:
+- **Kürzel** (`studentId`) passen zum Muster `^[A-Z]{1,2}[0-9]{2,4}$` (z. B. `S01`, `AB123`), sonst Fehler `E01`. Keine Namen, keine Initialen.
+- **Ganze Note** = ganze Zahl 1 bis 6. **Datum** = `JJJJ-MM-TT`.
+- **IDs** (`id`, `courseId`, `categoryId`, `term` …) sind nicht leere Texte. `overall` ist als Kategorie-ID reserviert.
+- Dateien mit Hülle tragen `"schema": 2`; die drei Listen (gesetzte Noten, Vorhalbjahr, Zugehörigkeit) sind reine Listen ohne Hülle.
+
+## Eingaben im Datenordner (`--data`)
+
+| Datei | Pflicht | Inhalt |
+|---|---|---|
+| `settings.json` | ja | Grundeinstellung und Patches je Kurs und Schüler |
+| `courses.json` | ja | Kurse mit Bildungsgang und Anlage |
+| `classes/<Klasse>/class.json` | nein | `{"program", "track", "isArchived"?}`: Bildungsgang und Anlage der Klasse, damit neue Fächer das passende Profil bekommen |
+| `subjects.json` | nein | `{"schema": 2, "subjects": [{"code", "name"?}]}`: Fächerliste; Klassen wählen Fächer daraus. `code` steht als `subject` im Kurs; ändert sich das Kürzel, ändert die Verwaltung `subject` in allen Kursen, die Kurs-ID bleibt. Fehlt die Datei, entsteht die Liste aus den Kursen. |
+| `student-ids.json` | nein | Register aller je vergebenen Kürzel: `[{"studentId", "issuedOn"}]`, jedes Kürzel einmal, keine Namen |
+| `entries.json` | ja | Einträge (Leistungen) |
+| `manual-grades.json` | nein | gesetzte Noten |
+| `previous-grades.json` | nein | Noten des Vorhalbjahres |
+| `remarks.json` | nein | Bemerkung je Schüler und Stunde (`studentId`, `courseId`, `date`, `note` bis 500 Zeichen); nur lokal, nie in Ausgaben an Schülerinnen und Schüler |
+| `notes/<studentId>.json` (Datenablage oben) | nein | Notiz je Schüler und Kurs (`courseId`, `updatedOn`, `text` bis 20 000 Zeichen); unter dem Kürzel abgelegt, damit sie über Klassen- und Schuljahreswechsel erhalten bleibt; **personenbezogener Freitext**, nur lokal, nie im PDF, verborgen bei ausgeblendeten Namen |
+| `lesson-notes.json` | nein | Notiz je Kurs und Tag (`courseId`, `date`, `note` bis 2000 Zeichen); nur lokal, nie in Ausgaben an Schülerinnen und Schüler |
+| `memberships.json` | nein | Zugehörigkeit zum Kurs; in der Datenablage sonst die Klassenliste |
+
+### `settings.json`
+```json
+{"schema": 2, "defaults": { …Profil… }, "courses": {"<Kurs-ID>": { …Patch… }}, "students": {"<Kurs-ID>": {"<Kürzel>": { …Patch… }}}}
+```
+`courses` und `students` dürfen fehlen.
+
+**Profil** (`defaults`, vollständig):
+
+| Feld | Typ | Regel |
+|---|---|---|
+| `schema` | `2` | |
+| `name` | Text | nicht leer |
+| `gradeKeyId` | ID | wird von der Anlage des Kurses gesetzt |
+| `allowsDecimalGrades` | ja/nein | erlaubt Noten wie 2,3 in Einträgen mit `scale: grade` und 10,5 bei `mark`; Grundeinstellung ja |
+| `categories` | Liste von Kategorien | mindestens eine, IDs eindeutig |
+| `previousTerm` | Objekt | siehe unten |
+| `rounding.gradeFromAverage` | `truncateDecimal` · `halfToBetter` · `commercial` · `alwaysBetter` · `alwaysWorse` | Standard `truncateDecimal` |
+
+**Kategorie:** `id`, `name`, `weight` (≥ 0), `scale` (`grade` · `percent` · `points`, Standardskala), `aggregation` (nur `mean`), `isActive` (ja/nein), `isRequired` (optional, ja/nein; ohne Note → `W07`), `plannedCount` (optional, ganze Zahl ab 1: geplante Anzahl im Halbjahr, nur Anzeige „1 von 2“ im Plugin; die Rechnung beachtet es nicht), `plannedMax` (optional, obere Grenze einer Spanne wie „2–3“, nur Anzeige).
+
+**Profil, zusätzlich:** `hoursPerWeek` (optional, Zahl > 0 bis 40: Unterrichtsstunden pro Woche des Fachs in der Klasse; das Plugin schlägt daraus die geplante Anzahl je Kategorie nach dem Leistungskonzept vor, `plugin/src/assessment-plan.ts`; die Rechnung beachtet es nicht). „Schriftliches Fach: Nein“ ist `categories.written.isActive: false` im Kurs.
+
+**Vorhalbjahr** (`previousTerm`): `isActive` (ja/nein), `mode` (`share` = Anteil in % der Gesamtnote, 0 bis 100 · `weight` = weitere Kategorie mit diesem Gewicht, ≥ 0), `value`, `basis` (`final` = gesetzte, sonst berechnete Note · `calculated` = nur berechnete), `isLenient` (optional, Standard nein; zählt nur, wenn es die Note verbessert).
+
+**Patch** (Kurs und Schüler): dieselben Felder, alle optional; Objekte werden feldweise zusammengeführt. `categories` als Objekt nach ID (`{"assessment2": {"weight": 0}}`) oder als Liste mit `id`; eine neue Kategorie braucht alle Pflichtfelder. Das Ergebnis nennt je Feld die Herkunft (`default` · `course` · `student`).
+
+### `courses.json`
+```json
+{"schema": 2, "courses": [{"id": "AX23-D", "className": "AX23", "subject": "D", "program": "AV", "track": "A-AV", "term": "2026/27-1", "profileId": "av"}]}
+```
+`track` ist `A`, `A-AV`, `B`, `C`, `D-EF` oder `D-Q`. Zuordnung Anlage → Profil/Schlüssel: A → `track-a`/`anlage-a` · A-AV → `av`/`anlage-b-c` · B → `track-b`/`anlage-b-c` · C → `track-c`/`anlage-b-c` · D-EF → `track-d-ef`/`anlage-b-c`. Passt `profileId` nicht zur Anlage: Fehler `E06`. Kurs-IDs eindeutig.
+
+### `entries.json`
+```json
+{"schema": 2, "term": "2026/27-1", "entries": [
+  {"id": "e001", "studentId": "S01", "courseId": "AX23-D", "categoryId": "written", "scale": "percent", "value": 74}]}
+```
+
+| Feld | Pflicht | Regel |
+|---|---|---|
+| `id` | ja | eindeutig in der Datei, sonst `E03` |
+| `studentId`, `courseId`, `categoryId` | ja | Kurs muss in `courses.json` stehen, Kategorie im Profil |
+| `scale` | ja | `grade` (1 bis 6, ganz; Dezimal nur mit `allowsDecimalGrades`) · `percent` (0 bis 100) · `points` (0 bis `max`) · `mark` (Notenpunkte 0 bis 15, nur in Kursen mit Punkten; Dezimal nur mit `allowsDecimalGrades`) |
+| `value` | ja, außer bei `notGraded`, `excused`, `pending` | Zahl im Bereich der Skala |
+| `max` | bei `points` | > 0 |
+| `weight` | nein | > 0, Standard 1 |
+| `status` | nein | `graded` (Standard) · `notGraded` · `excused` · `pending` (`W04`); nur `graded` zählt |
+| `term` | nein | Zeitraum dieses Eintrags, sonst der der Datei; anderer Zeitraum als der Lauf → zählt nicht, `W05` |
+| `gradeKeyId` | nein | Schlüssel nur für diesen Eintrag |
+| `origin` | nein | `{"courseId", "note"?}` für mitgebrachte Leistungen |
+| `kind`, `date`, `lessonId` | nein | Zusatz der Leistung (frei, höchstens 40 Zeichen im Plugin, z. B. „Präsentation“; „Klassenarbeit“ bzw. „Klausur“ setzt das Plugin selbst), Datum, Stunden-ID. Alle Einträge einer Leistung tragen denselben Zusatz; hat ein Bereich nur eine Leistung, zeigt das Plugin ihn am Bereichsnamen: „Teilleistung 1 (Präsentation)“ |
+
+Kein Freitextfeld für Bemerkungen.
+
+### `manual-grades.json`
+`[{"studentId", "courseId", "term", "level", "grade", "reason"?, "setOn"}]` – `level` ist `overall` (Endnote) oder eine Kategorie-ID (ersetzt den Kategoriewert); `grade` bei `overall` ganze Note, bei einer Kategorie 1 bis 6 mit höchstens einer Nachkommastelle (z. B. 2,3); `reason` höchstens 200 Zeichen, nur Stichworte, steht nur in `result.json`; je Schüler, Kurs, Zeitraum und Ebene höchstens eine.
+
+### `previous-grades.json`
+`[{"studentId", "suggested"?, "manual"?}]` – mindestens eine der beiden Noten, je Kürzel höchstens ein Eintrag. Gehört immer zum berechneten Kurs.
+
+### `memberships.json`
+`[{"studentId", "courseId", "from", "to"?}]` – `from ≤ to`, keine überlappenden Zeitscheiben je Schüler und Kurs; Einträge mit Datum außerhalb → `W06`. Jedes Kürzel bekommt eine Zeile im Ergebnis, auch ohne Note; für die Note selbst ohne Bedeutung.
+
+### `classes/<Klasse>/members.json` (nur Datenablage, `--store`)
+`[{"studentId", "from", "to"?}]` – Schülerliste der Klasse, gleiche Regeln wie oben, ohne `courseId`. Gilt für jeden Kurs der Klasse ohne eigene `memberships.json` (`docs/data-storage.md`).
+
+### Notenschlüssel (`fixtures/grade-keys/*.json`, sonst `--grade-keys`)
+`{"schema": 2, "id", "name", "type": "percentSteps", "steps": [{"grade": 1, "minPercent": 90}, …], "labels": {"1": "sehr gut", …}}` – genau die Noten 1 bis 6 in Reihenfolge, Grenzen streng fallend, letzte 0; Grenze „ab, einschließlich“, nicht gerundet. Ungültig → `E05`.
+
+## Ausgabe `result.json`
+
+```json
+{"schema": 2, "courseId": "AX23-D", "term": "2026/27-1", "hints": [ … ], "students": [ … ]}
+```
+Exakte Werte stehen als `{"exact": "13/5", "decimal": "2.60"}` (Bruch und zwei Stellen nur zur Anzeige). Schüler sind nach Kürzel sortiert; gleiche Eingabe gibt byteweise gleiche Ausgabe.
+
+| Feld je Schüler | Bedeutung |
+|---|---|
+| `studentId` | Kürzel |
+| `categories[]` | `categoryId`, `name`, `nominalWeight`, `effectiveWeight` (Anteil am Mittel in % nach Renormierung, sonst `null`), `entryCount`, `entries[]` (`entryId`, `grade`), `value`, `calculatedValue`, `isManual` |
+| `currentAverage` | Mittel der Kategorien oder `null` |
+| `previousTerm` | `null` oder `grade`, `mode`, `share` (Anteil am Gesamtwert in %), `path` (`included` · `excluded`), `variants` (nur wohlwollend: beide Wege mit `total` und `grade`). Bei `W03` steht die Note mit `path: excluded` und Anteil 0 da. |
+| `total` | Gesamtwert oder `null` |
+| `decimalGrade` | Dezimalnote mit einer Stelle, abgeschnitten |
+| `suggestedGrade`, `suggestedGradeLabel` | Vorschlag nach der Rundungsregel |
+| `manualGrade` | gesetzte Endnote oder `null` |
+| `finalGrade`, `finalGradeLabel` | Endnote = gesetzt, sonst Vorschlag |
+| `manualReasons` | Begründung je Ebene (nur hier, nie in `result.md`) |
+| `excludedCounts` | Anzahl `notGraded`, `excused`, `pending` |
+| `origins` | Herkunft jeder Einstellung (`default` · `course` · `student`) |
+| `steps` | „Wie kommt die Note zustande?“ in Sätzen |
+| `hints[]` | `code` und `message` |
+
+## Hinweise und Fehler
+
+| Kennung | Bedeutung |
+|---|---|
+| `W01` | Summe der aktiven Gewichte ≠ 100, wird umgerechnet |
+| `W02` | keine Kategorie mit Gewicht belegt, keine Note |
+| `W03` | nur das Vorhalbjahr ist belegt, keine Note |
+| `W04` | Leistung steht aus (`pending`) |
+| `W05` | Einträge aus anderen Zeiträumen nicht berücksichtigt (im Lauf, mit Anzahl) |
+| `W06` | Eintrag außerhalb der Zugehörigkeit |
+| `W07` | Pflichtkategorie ohne Note |
+| `W08` | Eintrag oder gesetzte Note in abgeschalteter Kategorie zählt nicht |
+| `E00` | sonstiger Eingabefehler |
+| `E01` | Kürzel passt nicht zum Muster |
+| `E03` | doppelte Eintrags-ID |
+| `E05` | Notenschlüssel fehlt oder ist ungültig |
+| `E06` | Kurs fehlt oder Anlage passt nicht zum Profil |
+
+Fehler stoppen den Lauf vor jeder Berechnung (Exit-Code 1, Meldung mit Datei, Eintrag und Feld, keine Ausgabedatei). Hinweise stehen im Ergebnis (Exit-Code 0).

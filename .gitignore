@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+data/
+out/
+*.xlsx
+*.xls
+*.docx
+*.pdf
+
+# Invented test data: generated from fixed seeds by every test run (tests/support/global-setup.ts), never committed
+fixtures/dummy/
+fixtures/store/
+fixtures/crosscheck/random.json
+# Backups of the plugin's data store
+.backups/

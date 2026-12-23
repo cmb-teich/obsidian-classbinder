@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "id": "anlage-b-c",
+  "name": "Anlage B/C (auch AV und D-EF)",
+  "type": "percentSteps",
+  "steps": [
+    {
+      "grade": 1,
+      "minPercent": 90
+    },
+    {
+      "grade": 2,
+      "minPercent": 75
+    },
+    {
+      "grade": 3,
+      "minPercent": 60
+    },
+    {
+      "grade": 4,
+      "minPercent": 45
+    },
+    {
+      "grade": 5,
+      "minPercent": 20
+    },
+    {
+      "grade": 6,
+      "minPercent": 0
+    }
+  ],
+  "labels": {
+    "1": "sehr gut",
+    "2": "gut",
+    "3": "befriedigend",
+    "4": "ausreichend",
+    "5": "mangelhaft",
+    "6": "ungenügend"
+  }
+}

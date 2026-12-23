@@ -1,0 +1,1023 @@
+/** The section "Verwaltung": classes, their students and subjects. Changes go through the view's write (undo). */
+import { Menu, Notice, setIcon, type App } from "obsidian";
+import { categoryLabel, createStudentIds, keyLabel, messages, resolveProfile, TRACKS, type GradeKey, takenStudentIds, type ClassInfo, type ClassMember, type Course, type CourseResult, type ProfilePatch, type SubjectCatalog, shownDecimal } from "../../src/core/index.js";
+import { PARTICIPATION } from "./grade-book.js";
+import { carriesPreviousGrades, nextTermChoices, nextTermCourses, previousGradesOf } from "./next-term.js";
+import { addStudents, AdminError, leaveClass, moveStudent, nameProblem, newCourse, normalizeClassName, removeCourse } from "./admin.js";
+import { BACKUP_FOLDER, REMOVED_FOLDER, restoreChanges, snapshotsOf, takeSnapshot } from "./backup.js";
+import { formatRange, parseRange, plannedOf, type Range } from "./assessment-plan.js";
+import { assignKeys, copyKey, coursesUsing, deleteProblem, exportKey, importKey, keyFromForm, newKey, keyPath, keyUsedBy, saveKey, type ChangeScope, type Track } from "./grade-keys.js";
+import { addCatalogSubject, changeCatalogSubject, removeCatalogSubject, setWeights } from "./catalog.js";
+import type { FileAccess } from "./file-access.js";
+import { ConfirmModal, FormModal, type FormField } from "./form-modal.js";
+import { ImportModal } from "./import-modal.js";
+import { formatKeyFile, sortName, type Person } from "./key-file.js";
+import { applyImport, isEmail } from "./untis-import.js";
+import { nextTerm, termsOf } from "./grade-book.js";
+import { classPaths, coursePaths, REGISTER_PATH, SUBJECTS_PATH, type AdminClass, type StoreData } from "./store.js";
+
+const text = messages.plugin;
+const admin = messages.plugin.admin;
+const TRACK_CHOICES = ["A", "A-AV", "B", "C", "D-EF", "D-Q"] as const;
+const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
+
+/** content null removes the file (undo writes it back). */
+export interface FileChange {
+  path: string;
+  content: string | null;
+}
+
+export interface AdminState {
+  /** A class, or one of the pages for all classes. */
+  page: "class" | "subjects" | "weights" | "keys" | "backups";
+  className: string | null;
+  tab: "students" | "subjects";
+}
+
+export interface AdminContext {
+  app: App;
+  store: StoreData;
+  classes: AdminClass[];
+  names: ReadonlyMap<string, string>;
+  /** Last and first name and e-mail from the key file (personal data, never in the store). */
+  people: ReadonlyMap<string, Person>;
+  showNames: boolean;
+  keyFile: string;
+  term: string;
+  today: string;
+  state: AdminState;
+  shownDate: (iso: string) => string;
+  write: (changes: FileChange[], status: string) => Promise<void>;
+  /** Calculated result of a course, for taking its final grades into the next term. */
+  courseResult: (courseId: string) => Promise<CourseResult>;
+  /** For moving the files of a removed subject and for the backups. */
+  files: FileAccess;
+  rerender: () => void;
+  leave: () => void;
+  button: (
+    parent: HTMLElement,
+    options: { label: string; icon?: string; cta?: boolean; iconOnly?: boolean; pressed?: boolean; tooltip?: string; onClick: (event: MouseEvent) => void },
+  ) => HTMLButtonElement;
+}
+
+const trackOptions = TRACK_CHOICES.map((t) => [t, admin.tracks[t]] as const);
+
+export function renderAdmin(root: HTMLElement, ctx: AdminContext): void {
+  const bar = root.createDiv({ cls: "classbinder-toolbar" });
+  bar.createEl("h3", { cls: "classbinder-mode-title", text: admin.title });
+  const actions = bar.createDiv({ cls: "classbinder-actions" });
+  ctx.button(actions, { label: `${text.back} (Esc)`, icon: "table", cta: true, onClick: () => ctx.leave() });
+
+  const body = root.createDiv({ cls: "classbinder-admin" });
+  const selected = ctx.classes.find((c) => c.name === ctx.state.className) ?? ctx.classes.find((c) => !c.info?.isArchived) ?? ctx.classes[0];
+  renderClassList(body, ctx, ctx.state.page === "class" ? (selected?.name ?? null) : null);
+  const main = body.createDiv({ cls: "classbinder-admin-main" });
+  if (ctx.state.page === "subjects") return renderCatalog(main, ctx);
+  if (ctx.state.page === "weights") return renderWeights(main, ctx);
+  if (ctx.state.page === "keys") return renderKeys(main, ctx);
+  if (ctx.state.page === "backups") return void renderBackups(main, ctx);
+  if (!selected) {
+    main.createEl("p", { cls: "classbinder-muted", text: admin.noClasses });
+    return;
+  }
+  renderClass(main, ctx, selected);
+}
+
+// ── Classes ────────────────────────────────────────────────────────────────
+
+function renderClassList(parent: HTMLElement, ctx: AdminContext, selected: string | null): void {
+  const nav = parent.createEl("nav", { cls: "classbinder-admin-nav", attr: { "aria-label": admin.classesHeading } });
+  nav.createEl("h4", { text: admin.classesHeading });
+  const list = (classes: AdminClass[]) => {
+    const ul = nav.createEl("ul");
+    for (const c of classes) {
+      const item = ul.createEl("li");
+      const b = item.createEl("button", { cls: "classbinder-admin-class", attr: { type: "button", "aria-current": String(c.name === selected) } });
+      b.createSpan({ text: c.name });
+      const active = c.members.filter((m) => m.to === undefined).length;
+      b.createSpan({ cls: "classbinder-muted", text: String(active), attr: { "aria-hidden": "true" } });
+      b.createSpan({ cls: "classbinder-sr-only", text: text.studentCount(active) });
+      b.addEventListener("click", () => {
+        ctx.state.className = c.name;
+        showPage(ctx, "class");
+      });
+    }
+  };
+  list(ctx.classes.filter((c) => !c.info?.isArchived));
+  const archived = ctx.classes.filter((c) => c.info?.isArchived);
+  if (archived.length > 0) {
+    nav.createEl("h5", { cls: "classbinder-muted", text: admin.archivedHeading });
+    list(archived);
+  }
+  ctx.button(nav, { label: admin.addClass, icon: "plus", onClick: () => addClass(ctx) });
+
+  nav.createEl("h4", { text: admin.generalHeading });
+  const general = nav.createEl("ul");
+  const page = (key: AdminState["page"], label: string, icon: string) => {
+    const b = general.createEl("li").createEl("button", { cls: "classbinder-admin-class classbinder-admin-page", attr: { type: "button", "aria-current": String(ctx.state.page === key) } });
+    setIcon(b.createSpan({ cls: "classbinder-admin-page-icon" }), icon);
+    b.createSpan({ text: label });
+    b.addEventListener("click", () => showPage(ctx, key));
+  };
+  page("subjects", admin.subjectsPage, "book-open");
+  page("weights", admin.weightsPage, "scale");
+  page("keys", admin.keysPage, "percent");
+  page("backups", admin.backupsPage, "history");
+}
+
+function classFields(info: ClassInfo | null): FormField[] {
+  return [
+    { key: "program", label: admin.program, description: admin.programDescription, kind: "text", value: info?.program ?? "" },
+    { key: "track", label: admin.track, kind: "select", value: info?.track ?? "A-AV", options: trackOptions },
+  ];
+}
+
+function addClass(ctx: AdminContext): void {
+  const fields: FormField[] = [
+    { key: "name", label: admin.className, description: admin.classNameDescription, kind: "text", value: "", placeholder: "AX24" },
+    ...classFields(null),
+  ];
+  new FormModal(ctx.app, admin.addClass, fields, admin.create, async (v) => {
+    const name = normalizeClassName(v.name ?? "");
+    if (!name) return admin.classNameInvalid;
+    if (ctx.classes.some((c) => c.name === name)) return admin.classExists(name);
+    if ((v.program ?? "").trim() === "") return admin.programEmpty;
+    const paths = classPaths(ctx.store.root, name);
+    const info: ClassInfo = { program: v.program!.trim(), track: v.track as ClassInfo["track"] };
+    ctx.state.className = name;
+    ctx.state.page = "class";
+    ctx.state.tab = "students";
+    await ctx.write([{ path: paths.info, content: json(info) }, { path: paths.members, content: json([]) }], admin.classCreated(name));
+    return null;
+  }).open();
+}
+
+function editClass(ctx: AdminContext, c: AdminClass): void {
+  new FormModal(ctx.app, admin.editClass(c.name), classFields(c.info), text.saveChanges, async (v) => {
+    if ((v.program ?? "").trim() === "") return admin.programEmpty;
+    const info: ClassInfo = { ...c.info, program: v.program!.trim(), track: v.track as ClassInfo["track"] };
+    await ctx.write([{ path: classPaths(ctx.store.root, c.name).info, content: json(info) }], admin.classSaved(c.name));
+    return null;
+  }).open();
+}
+
+async function setArchived(ctx: AdminContext, c: AdminClass, isArchived: boolean): Promise<void> {
+  if (!c.info) return void new Notice(admin.needsClassInfo);
+  const { isArchived: _old, ...rest } = c.info;
+  const info: ClassInfo = isArchived ? { ...rest, isArchived: true } : rest;
+  await ctx.write([{ path: classPaths(ctx.store.root, c.name).info, content: json(info) }], isArchived ? admin.classArchived(c.name) : admin.classUnarchived(c.name));
+}
+
+function renderClass(main: HTMLElement, ctx: AdminContext, c: AdminClass): void {
+  const head = main.createDiv({ cls: "classbinder-admin-head" });
+  const title = head.createDiv();
+  title.createEl("h4", { text: c.name });
+  title.createDiv({ cls: "classbinder-muted", text: c.info ? `${c.info.program} · ${admin.tracks[c.info.track as (typeof TRACK_CHOICES)[number]] ?? c.info.track}${c.info.isArchived ? ` · ${admin.archivedMark}` : ""}` : admin.needsClassInfo });
+  ctx.button(head, {
+    label: admin.classMenu(c.name),
+    icon: "more-horizontal",
+    iconOnly: true,
+    onClick: (event) => {
+      const menu = new Menu();
+      menu.addItem((i) => i.setTitle(admin.editClassShort).setIcon("pencil").onClick(() => editClass(ctx, c)));
+      menu.addItem((i) =>
+        c.info?.isArchived
+          ? i.setTitle(admin.unarchiveClass).setIcon("archive-restore").onClick(() => void setArchived(ctx, c, false))
+          : i.setTitle(admin.archiveClass).setIcon("archive").onClick(() => void setArchived(ctx, c, true)),
+      );
+      menu.showAtMouseEvent(event);
+    },
+  });
+
+  const courses = ctx.store.courses.courses.filter((x) => x.className === c.name);
+  const tabs = main.createDiv({ cls: "classbinder-admin-tabs", attr: { role: "group", "aria-label": admin.tabsLabel } });
+  const tab = (key: AdminState["tab"], label: string) =>
+    ctx.button(tabs, {
+      label,
+      pressed: ctx.state.tab === key,
+      onClick: () => {
+        ctx.state.tab = key;
+        ctx.rerender();
+      },
+    });
+  tab("students", admin.studentsTab(c.members.filter((m) => m.to === undefined).length));
+  tab("subjects", admin.subjectsTab(courses.length));
+  if (ctx.state.tab === "students") renderStudents(main, ctx, c);
+  else renderSubjects(main, ctx, c, courses);
+}
+
+// ── Students ───────────────────────────────────────────────────────────────
+
+const labelOf = (ctx: AdminContext, id: string) => (ctx.showNames ? (ctx.names.get(id) ?? id) : id);
+/** Like the class book: by last name. */
+const sortOf = (ctx: AdminContext, id: string) => {
+  const person = ctx.people.get(id);
+  return ctx.showNames && person ? sortName(person) : id;
+};
+
+function renderStudents(main: HTMLElement, ctx: AdminContext, c: AdminClass): void {
+  const actions = main.createDiv({ cls: "classbinder-admin-actions" });
+  ctx.button(actions, { label: admin.addStudents, icon: "user-plus", cta: true, onClick: () => addStudentsForm(ctx, c) });
+  ctx.button(actions, { label: admin.importStudents, icon: "file-input", onClick: () => importForm(ctx, c) });
+  if (c.members.length === 0) {
+    main.createEl("p", { cls: "classbinder-muted", text: admin.noStudentsYet });
+    return;
+  }
+  const table = main.createEl("table", { cls: "classbinder-admin-table" });
+  table.createEl("caption", { cls: "classbinder-sr-only", text: admin.studentsCaption(c.name) });
+  const head = table.createEl("thead").createEl("tr");
+  // E-mail addresses are personal data like names: shown only when names are.
+  const emailOf = (id: string) => ctx.people.get(id)?.email;
+  const withEmail = ctx.showNames && c.members.some((m) => emailOf(m.studentId) !== undefined);
+  const headers = [admin.columns.name, ...(withEmail ? [admin.emailLabel] : []), admin.columns.id, admin.columns.from, admin.columns.to, ""];
+  for (const h of headers) head.createEl("th", { text: h, attr: { scope: "col" } });
+  const body = table.createEl("tbody");
+  const sorted = [...c.members].sort((a, b) => Number(a.to !== undefined) - Number(b.to !== undefined) || sortOf(ctx, a.studentId).localeCompare(sortOf(ctx, b.studentId), "de", { numeric: true }));
+  for (const m of sorted) {
+    const tr = body.createEl("tr");
+    if (m.to !== undefined) tr.addClass("classbinder-muted");
+    tr.createEl("th", { text: labelOf(ctx, m.studentId), attr: { scope: "row" } });
+    if (withEmail) tr.createEl("td", { cls: "classbinder-muted", text: emailOf(m.studentId) ?? text.empty });
+    tr.createEl("td", { cls: "classbinder-mono", text: m.studentId });
+    tr.createEl("td", { text: ctx.shownDate(m.from) });
+    tr.createEl("td", { text: m.to ? ctx.shownDate(m.to) : text.empty });
+    const cell = tr.createEl("td", { cls: "classbinder-admin-menu" });
+    ctx.button(cell, {
+      label: admin.studentMenu(labelOf(ctx, m.studentId)),
+      icon: "more-horizontal",
+      iconOnly: true,
+      onClick: (event) => studentMenu(ctx, c, m, event),
+    });
+  }
+}
+
+function needsKeyFile(ctx: AdminContext): boolean {
+  if (ctx.keyFile !== "") return false;
+  new Notice(admin.noKeyFile);
+  return true;
+}
+
+/** All IDs in use in any class list; with the register and the key file, a new ID must avoid them. */
+const takenIds = (ctx: AdminContext) =>
+  takenStudentIds(ctx.store.register, ctx.classes.flatMap((x) => x.members.map((m) => m.studentId)), [...ctx.names.keys()]);
+
+const createIds = (ctx: AdminContext, count: number) => createStudentIds(count, takenIds(ctx), Math.random);
+
+function addStudentsForm(ctx: AdminContext, c: AdminClass): void {
+  if (needsKeyFile(ctx)) return;
+  const fields: FormField[] = [
+    { key: "names", label: admin.namesLabel, description: admin.namesDescription, kind: "textarea", value: "", placeholder: admin.namesPlaceholder },
+    { key: "from", label: admin.fromLabel, kind: "date", value: ctx.today },
+  ];
+  new FormModal(ctx.app, admin.addStudentsTitle(c.name), fields, admin.addStudents, async (v) => {
+    const people = (v.names ?? "").split(/\r?\n/).map((n) => n.trim()).filter((n) => n !== "");
+    if (people.length === 0) return admin.nameEmpty;
+    const bad = people.map(nameProblem).find((p) => p !== null);
+    if (bad) return bad;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v.from ?? "")) return admin.dateMissing;
+    const result = addStudents({ members: c.members, register: ctx.store.register, people: ctx.people }, people, v.from!, takenIds(ctx), Math.random);
+    await ctx.write(
+      [
+        { path: classPaths(ctx.store.root, c.name).members, content: json(result.members) },
+        { path: REGISTER_PATH(ctx.store.root), content: json(result.register) },
+        { path: ctx.keyFile, content: formatKeyFile(result.people) },
+      ],
+      admin.studentsAdded(result.ids.length, c.name),
+    );
+    return null;
+  }).open();
+}
+
+function studentMenu(ctx: AdminContext, c: AdminClass, m: ClassMember, event: MouseEvent): void {
+  const menu = new Menu();
+  menu.addItem((i) => i.setTitle(admin.editPerson).setIcon("pencil").onClick(() => renameForm(ctx, m.studentId)));
+  if (m.to === undefined) {
+    menu.addItem((i) => i.setTitle(admin.leave).setIcon("log-out").onClick(() => leaveForm(ctx, c, m)));
+    menu.addItem((i) => i.setTitle(admin.move).setIcon("arrow-right-left").onClick(() => moveForm(ctx, c, m)));
+  }
+  menu.showAtMouseEvent(event);
+}
+
+function importForm(ctx: AdminContext, c: AdminClass): void {
+  if (needsKeyFile(ctx)) return;
+  new ImportModal(ctx.app, c.name, { members: c.members, people: ctx.people }, ctx.shownDate, async (plan) => {
+    const ids = createIds(ctx, plan.added.length);
+    const result = applyImport(plan, { members: c.members, people: ctx.people }, { members: c.members, register: ctx.store.register }, ids, ctx.today);
+    const emails = plan.known.filter((k) => k.isEmailChange).length + plan.added.filter((a) => a.email).length;
+    await ctx.write(
+      [
+        { path: classPaths(ctx.store.root, c.name).members, content: json(result.members) },
+        { path: REGISTER_PATH(ctx.store.root), content: json(result.register) },
+        { path: ctx.keyFile, content: formatKeyFile(result.people) },
+      ],
+      admin.importDone(plan.added.length, emails, plan.leaving.length, c.name),
+    );
+  }).open();
+}
+
+function renameForm(ctx: AdminContext, id: string): void {
+  if (needsKeyFile(ctx)) return;
+  const fields: FormField[] = [
+    { key: "firstName", label: admin.firstNameLabel, kind: "text", value: ctx.people.get(id)?.firstName ?? "" },
+    { key: "lastName", label: admin.lastNameLabel, kind: "text", value: ctx.people.get(id)?.lastName ?? "" },
+    { key: "email", label: admin.emailLabel, description: admin.emailDescription, kind: "text", value: ctx.people.get(id)?.email ?? "" },
+  ];
+  new FormModal(ctx.app, admin.renameTitle(id), fields, text.saveChanges, async (v) => {
+    const firstName = (v.firstName ?? "").trim();
+    const lastName = (v.lastName ?? "").trim();
+    if (lastName === "") return admin.lastNameMissing;
+    const problem = nameProblem(`${firstName} ${lastName}`);
+    if (problem) return problem;
+    const email = (v.email ?? "").trim();
+    if (email !== "" && !isEmail(email)) return admin.emailInvalid;
+    const people = new Map(ctx.people);
+    people.set(id, { lastName, firstName, ...(email === "" ? {} : { email }) });
+    await ctx.write([{ path: ctx.keyFile, content: formatKeyFile(people) }], admin.renamed(id));
+    return null;
+  }).open();
+}
+
+function leaveForm(ctx: AdminContext, c: AdminClass, m: ClassMember): void {
+  const fields: FormField[] = [{ key: "date", label: admin.leaveDate, description: admin.leaveDescription, kind: "date", value: ctx.today }];
+  new FormModal(ctx.app, admin.leaveTitle(labelOf(ctx, m.studentId)), fields, admin.leave, async (v) => {
+    try {
+      const members = leaveClass(c.members, m.studentId, v.date ?? "");
+      await ctx.write([{ path: classPaths(ctx.store.root, c.name).members, content: json(members) }], admin.left(labelOf(ctx, m.studentId), ctx.shownDate(v.date!)));
+      return null;
+    } catch (error) {
+      if (error instanceof AdminError) return error.message;
+      throw error;
+    }
+  }).open();
+}
+
+function moveForm(ctx: AdminContext, c: AdminClass, m: ClassMember): void {
+  const targets = ctx.classes.filter((x) => x.name !== c.name && !x.info?.isArchived);
+  if (targets.length === 0) return void new Notice(admin.noOtherClass);
+  const fields: FormField[] = [
+    { key: "target", label: admin.moveTarget, kind: "select", value: targets[0]!.name, options: targets.map((x) => [x.name, x.name] as const) },
+    { key: "date", label: admin.moveDate, description: admin.moveDescription, kind: "date", value: ctx.today },
+  ];
+  new FormModal(ctx.app, admin.moveTitle(labelOf(ctx, m.studentId)), fields, admin.move, async (v) => {
+    const target = targets.find((x) => x.name === v.target)!;
+    try {
+      const moved = moveStudent(c.members, target.members, m.studentId, v.date ?? "");
+      await ctx.write(
+        [
+          { path: classPaths(ctx.store.root, c.name).members, content: json(moved.from) },
+          { path: classPaths(ctx.store.root, target.name).members, content: json(moved.to) },
+        ],
+        admin.moved(labelOf(ctx, m.studentId), target.name),
+      );
+      return null;
+    } catch (error) {
+      if (error instanceof AdminError) return error.message;
+      throw error;
+    }
+  }).open();
+}
+
+// ── Subjects of a class ────────────────────────────────────────────────────
+
+const weightsAreCustom = (ctx: AdminContext, courseId: string) => ctx.store.settings.courses[courseId] !== undefined && hasWeightPatch(ctx.store.settings.courses[courseId]!);
+
+function hasWeightPatch(patch: ProfilePatch): boolean {
+  const categories = patch.categories === undefined ? [] : Array.isArray(patch.categories) ? patch.categories : Object.values(patch.categories);
+  return categories.some((c) => c.weight !== undefined) || patch.previousTerm?.value !== undefined;
+}
+
+function renderSubjects(main: HTMLElement, ctx: AdminContext, c: AdminClass, courses: Course[]): void {
+  if (!c.info) {
+    const hint = main.createDiv({ cls: "classbinder-admin-hint" });
+    hint.createEl("p", { text: admin.noTrackHint });
+    ctx.button(hint, { label: admin.setTrack, icon: "pencil", onClick: () => editClass(ctx, c) });
+    return;
+  }
+  if (ctx.store.subjects.subjects.length === 0) {
+    const hint = main.createDiv({ cls: "classbinder-admin-hint" });
+    hint.createEl("p", { text: admin.catalogEmpty });
+    ctx.button(hint, { label: admin.toCatalog, icon: "book-open", onClick: () => showPage(ctx, "subjects") });
+    return;
+  }
+  const actions = main.createDiv({ cls: "classbinder-admin-actions" });
+  ctx.button(actions, { label: admin.assignSubject, icon: "plus", cta: true, onClick: () => assignSubjectForm(ctx, c) });
+  if (courses.length > 0) ctx.button(actions, { label: admin.nextTerm, icon: "calendar-plus", onClick: () => nextTermForm(ctx, c, courses) });
+  if (courses.length === 0) {
+    main.createEl("p", { cls: "classbinder-muted", text: admin.noSubjectsYet });
+    return;
+  }
+  const table = main.createEl("table", { cls: "classbinder-admin-table" });
+  table.createEl("caption", { cls: "classbinder-sr-only", text: admin.subjectsCaption(c.name) });
+  const head = table.createEl("thead").createEl("tr");
+  for (const h of [admin.columns.subject, admin.columns.term, admin.columns.weights, ""]) head.createEl("th", { text: h, attr: { scope: "col" } });
+  const body = table.createEl("tbody");
+  const sorted = [...courses].sort((a, b) => b.term.localeCompare(a.term) || a.subject.localeCompare(b.subject, "de"));
+  for (const course of sorted) {
+    const tr = body.createEl("tr");
+    tr.createEl("th", { text: course.subject, attr: { scope: "row" } });
+    tr.createEl("td", { text: text.term(course.term) });
+    // One click to the weights of this course; the label says whether it has its own.
+    const label = weightsAreCustom(ctx, course.id) ? admin.weightsCustom : admin.weightsStandard;
+    const full = admin.adjustWeightsOf(course.subject, text.term(course.term));
+    const b = ctx.button(tr.createEl("td"), { label, icon: "scale", tooltip: full, onClick: () => weightsForm(ctx, course) });
+    // The visible text alone ("Grundeinstellung") lacks the subject for a screen reader.
+    b.setAttr("aria-label", `${label}: ${full}`);
+    const cell = tr.createEl("td", { cls: "classbinder-admin-menu" });
+    ctx.button(cell, { label: admin.removeCourse(course.subject, text.term(course.term)), icon: "trash-2", iconOnly: true, onClick: () => void removeCourseForm(ctx, c, course) });
+  }
+}
+
+/** Removing a subject from a class: after a question, as the data go with it; the files are copied into the backup first. */
+async function removeCourseForm(ctx: AdminContext, c: AdminClass, course: Course): Promise<void> {
+  const folder = `${ctx.store.root}/courses/${course.id}`;
+  const files = await ctx.files.list(folder);
+  const entries = await ctx.files.read(coursePaths(ctx.store.root, course.id).entries);
+  const count = entries === null ? 0 : ((JSON.parse(entries) as { entries?: unknown[] }).entries?.length ?? 0);
+  const backup = `${ctx.store.root}/${BACKUP_FOLDER}/${REMOVED_FOLDER}/${ctx.today}-${course.id}`;
+  new ConfirmModal(ctx.app, admin.removeCourseTitle(course.subject, c.name), admin.removeCourseLines(text.term(course.term), count, backup), admin.removeCourseConfirm, async () => {
+    const result = removeCourse(ctx.store.courses, ctx.store.settings, course.id);
+    const changes: FileChange[] = [{ path: `${ctx.store.root}/courses.json`, content: json(result.courses) }];
+    if (JSON.stringify(result.settings) !== JSON.stringify(ctx.store.settings)) changes.push({ path: `${ctx.store.root}/settings.json`, content: json(result.settings) });
+    for (const path of files) {
+      changes.push({ path: `${backup}/${path.slice(folder.length + 1)}`, content: await ctx.files.read(path) });
+      changes.push({ path, content: null });
+    }
+    await ctx.write(changes, admin.courseRemoved(course.subject, c.name));
+  }).open();
+}
+
+function assignSubjectForm(ctx: AdminContext, c: AdminClass): void {
+  const info = c.info!;
+  const terms = [...new Set([nextTerm(ctx.term), ctx.term, ...termsOf(ctx.store.courses)].filter((t): t is string => t !== null && t !== ""))].sort().reverse();
+  const subjects = ctx.store.subjects.subjects;
+  const fields: FormField[] = [
+    { key: "subject", label: admin.columns.subject, description: admin.assignSubjectDescription, kind: "select", value: subjects[0]!.code, options: subjects.map((x) => [x.code, x.name ? `${x.code} · ${x.name}` : x.code] as const) },
+    { key: "term", label: text.termLabel, kind: "select", value: ctx.term, options: terms.map((t) => [t, text.term(t)] as const) },
+  ];
+  new FormModal(ctx.app, admin.assignSubjectTitle(c.name), fields, admin.assignSubject, async (v) => {
+    try {
+      const { courses, course } = newCourse(ctx.store.courses, { className: c.name, subject: v.subject ?? "", program: info.program, track: info.track, term: v.term! });
+      const paths = coursePaths(ctx.store.root, course.id);
+      await ctx.write(
+        [
+          { path: `${ctx.store.root}/courses.json`, content: json(courses) },
+          { path: paths.entries, content: json({ schema: 2, term: course.term, entries: [] }) },
+        ],
+        admin.subjectAssigned(course.subject, text.term(course.term)),
+      );
+      return null;
+    } catch (error) {
+      if (error instanceof AdminError) return error.message;
+      throw error;
+    }
+  }).open();
+}
+
+/** Takes the subjects of one term into the next; from the first half the final grades become the previous term. */
+function nextTermForm(ctx: AdminContext, c: AdminClass, courses: Course[]): void {
+  const terms = [...new Set(courses.map((x) => x.term))].sort().reverse();
+  const start = terms.includes(ctx.term) ? ctx.term : terms[0]!;
+  // With subjects in several terms, first ask from which one; the subjects to check depend on it.
+  if (terms.length === 1) return subjectsForNextTerm(ctx, c, start);
+  const fields: FormField[] = [
+    { key: "term", label: admin.nextTermFrom, description: admin.nextTermFromDescription, kind: "select", value: start, options: terms.map((t) => [t, `${text.term(t)} → ${nextTerm(t) ? text.term(nextTerm(t)!) : "–"}`] as const) },
+  ];
+  new FormModal(ctx.app, admin.nextTermTitle(c.name), fields, admin.next, async (v) => {
+    window.setTimeout(() => subjectsForNextTerm(ctx, c, v.term ?? start), 0);
+    return null;
+  }).open();
+}
+
+function subjectsForNextTerm(ctx: AdminContext, c: AdminClass, term: string): void {
+  const target = nextTerm(term);
+  const choices = nextTermChoices(ctx.store.courses, c.name, term, ctx.store.subjects.subjects);
+  const name = (code: string) => ctx.store.subjects.subjects.find((s) => s.code === code)?.name;
+  const fields: FormField[] = [
+    {
+      key: "subjects",
+      label: admin.nextTermSubjects,
+      description: admin.nextTermSubjectsDescription(text.term(term), choices.existing.join(", ")),
+      kind: "checklist",
+      value: choices.checked.join("\n"),
+      options: choices.options.map((code) => [code, name(code) ? `${code} · ${name(code)}` : code] as const),
+    },
+  ];
+  if (carriesPreviousGrades(term)) {
+    fields.push({ key: "previous", label: admin.nextTermPrevious, description: admin.nextTermPreviousDescription, kind: "select", value: "yes", options: [["yes", admin.yes], ["no", admin.no]] });
+  }
+  const title = `${admin.nextTermTitle(c.name)} · ${target ? text.term(target) : "–"}`;
+  new FormModal(ctx.app, title, fields, admin.nextTermCreate, async (v) => {
+    try {
+      const subjects = (v.subjects ?? "").split("\n").filter(Boolean);
+      const transfer = nextTermCourses(ctx.store.courses, ctx.store.settings, c.name, term, subjects, c.info ?? undefined);
+      const withGrades = v.previous === "yes";
+      const changes: FileChange[] = [{ path: `${ctx.store.root}/courses.json`, content: json(transfer.courses) }];
+      if (JSON.stringify(transfer.settings) !== JSON.stringify(ctx.store.settings)) {
+        changes.push({ path: `${ctx.store.root}/settings.json`, content: json(transfer.settings) });
+      }
+      for (const { from, to } of transfer.created) {
+        const paths = coursePaths(ctx.store.root, to.id);
+        changes.push({ path: paths.entries, content: json({ schema: 2, term: to.term, entries: [] }) });
+        if (withGrades && from) changes.push({ path: paths.previousGrades, content: json(previousGradesOf(await ctx.courseResult(from.id))) });
+      }
+      const created = transfer.created.map((x) => x.to.subject).join(", ");
+      const shown = text.term(transfer.created[0]!.to.term);
+      await ctx.write(changes, withGrades ? admin.nextTermCreatedWithGrades(created, shown) : admin.nextTermCreated(created, shown));
+      return null;
+    } catch (error) {
+      if (error instanceof AdminError) return error.message;
+      throw error;
+    }
+  }).open();
+}
+
+// ── Subject list (for all classes) ─────────────────────────────────────────
+
+function showPage(ctx: AdminContext, page: AdminState["page"]): void {
+  ctx.state.page = page;
+  ctx.rerender();
+}
+
+function renderCatalog(main: HTMLElement, ctx: AdminContext): void {
+  const head = main.createDiv({ cls: "classbinder-admin-head" });
+  const title = head.createDiv();
+  title.createEl("h4", { text: admin.subjectsPage });
+  title.createDiv({ cls: "classbinder-muted", text: admin.subjectsPageDescription });
+  const actions = main.createDiv({ cls: "classbinder-admin-actions" });
+  ctx.button(actions, { label: admin.addCatalogSubject, icon: "plus", cta: true, onClick: () => catalogForm(ctx, null) });
+  const subjects = ctx.store.subjects.subjects;
+  if (subjects.length === 0) {
+    main.createEl("p", { cls: "classbinder-muted", text: admin.noCatalogSubjects });
+    return;
+  }
+  const table = main.createEl("table", { cls: "classbinder-admin-table" });
+  table.createEl("caption", { cls: "classbinder-sr-only", text: admin.catalogCaption });
+  const headRow = table.createEl("thead").createEl("tr");
+  for (const h of [admin.columns.code, admin.columns.subjectName, admin.columns.usedIn, ""]) headRow.createEl("th", { text: h, attr: { scope: "col" } });
+  const body = table.createEl("tbody");
+  for (const subject of subjects) {
+    const classes = [...new Set(ctx.store.courses.courses.filter((x) => x.subject === subject.code).map((x) => x.className))].sort();
+    const tr = body.createEl("tr");
+    tr.createEl("th", { text: subject.code, attr: { scope: "row" } });
+    tr.createEl("td", { text: subject.name ?? text.empty });
+    tr.createEl("td", { cls: classes.length === 0 ? "classbinder-muted" : "", text: classes.length === 0 ? admin.notUsed : classes.join(", ") });
+    const cell = tr.createEl("td", { cls: "classbinder-admin-menu" });
+    ctx.button(cell, { label: admin.editSubject(subject.code), icon: "pencil", iconOnly: true, onClick: () => catalogForm(ctx, subject) });
+    ctx.button(cell, { label: admin.removeCatalogSubject(subject.code), icon: "trash-2", iconOnly: true, onClick: () => void removeFromCatalog(ctx, subject.code) });
+  }
+}
+
+async function removeFromCatalog(ctx: AdminContext, code: string): Promise<void> {
+  try {
+    const catalog = removeCatalogSubject(ctx.store.subjects, ctx.store.courses, code);
+    await ctx.write([{ path: SUBJECTS_PATH(ctx.store.root), content: json(catalog) }], admin.catalogSubjectRemoved(code));
+  } catch (error) {
+    if (!(error instanceof AdminError)) throw error;
+    new Notice(error.message);
+  }
+}
+
+// ── Backups ────────────────────────────────────────────────────────────────
+
+async function renderBackups(main: HTMLElement, ctx: AdminContext): Promise<void> {
+  const head = main.createDiv({ cls: "classbinder-admin-head" });
+  const title = head.createDiv();
+  title.createEl("h4", { text: admin.backupsPage });
+  title.createDiv({ cls: "classbinder-muted", text: admin.backupsDescription });
+  const actions = main.createDiv({ cls: "classbinder-admin-actions" });
+  ctx.button(actions, {
+    label: admin.backupNow,
+    icon: "save",
+    cta: true,
+    onClick: async () => {
+      const name = await freeSnapshotName(ctx);
+      await takeSnapshot(ctx.files, ctx.store.root, name);
+      new Notice(admin.backupTaken(name));
+      ctx.rerender();
+    },
+  });
+  const snapshots = (await snapshotsOf(ctx.files, ctx.store.root)).filter((s) => s.name !== REMOVED_FOLDER);
+  if (snapshots.length === 0) {
+    main.createEl("p", { cls: "classbinder-muted", text: admin.noBackups });
+    return;
+  }
+  const table = main.createEl("table", { cls: "classbinder-admin-table" });
+  table.createEl("caption", { cls: "classbinder-sr-only", text: admin.backupsCaption });
+  const headRow = table.createEl("thead").createEl("tr");
+  for (const h of [admin.backupColumns.name, admin.backupColumns.files, ""]) headRow.createEl("th", { text: h, attr: { scope: "col" } });
+  const body = table.createEl("tbody");
+  for (const snapshot of snapshots) {
+    const tr = body.createEl("tr");
+    tr.createEl("th", { text: shownSnapshot(ctx, snapshot.name), attr: { scope: "row" } });
+    tr.createEl("td", { text: admin.backupFiles(snapshot.fileCount) });
+    const b = ctx.button(tr.createEl("td"), { label: admin.restore, icon: "history", onClick: () => void restoreForm(ctx, snapshot.name) });
+    b.setAttr("aria-label", admin.restoreOf(shownSnapshot(ctx, snapshot.name)));
+  }
+}
+
+/** "2026-12-20" → "20.12.2026"; a suffix (before a restore) stays. */
+const shownSnapshot = (ctx: AdminContext, name: string) => {
+  const date = name.slice(0, ISO_DATE_LENGTH);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return name;
+  const rest = name.slice(ISO_DATE_LENGTH);
+  const number = /-(\d+)$/.exec(rest)?.[1];
+  const before = rest.startsWith(BEFORE_RESTORE) ? admin.beforeRestore : "";
+  return [ctx.shownDate(date), before, number ? `(${number})` : ""].filter(Boolean).join(" ");
+};
+const ISO_DATE_LENGTH = 10;
+
+/** The date, or the date with a number when there is a snapshot of the day already. */
+async function freeSnapshotName(ctx: AdminContext, suffix = ""): Promise<string> {
+  const taken = new Set((await snapshotsOf(ctx.files, ctx.store.root)).map((s) => s.name));
+  const base = `${ctx.today}${suffix}`;
+  let name = base;
+  for (let i = 2; taken.has(name); i++) name = `${base}-${i}`;
+  return name;
+}
+
+async function restoreForm(ctx: AdminContext, name: string): Promise<void> {
+  const changes = await restoreChanges(ctx.files, ctx.store.root, name);
+  const shown = shownSnapshot(ctx, name);
+  if (changes.length === 0) return void new Notice(admin.restoreNothing(shown));
+  new ConfirmModal(ctx.app, admin.restoreTitle(shown), admin.restoreLines(changes.length), admin.restore, async () => {
+    await takeSnapshot(ctx.files, ctx.store.root, await freeSnapshotName(ctx, BEFORE_RESTORE));
+    await ctx.write(changes, admin.restored(shown));
+  }).open();
+}
+const BEFORE_RESTORE = "-vor-wiederherstellen";
+
+function catalogForm(ctx: AdminContext, subject: SubjectCatalog["subjects"][number] | null): void {
+  const fields: FormField[] = [
+    { key: "code", label: admin.columns.code, description: admin.codeDescription, kind: "text", value: subject?.code ?? "", placeholder: "IF" },
+    { key: "name", label: admin.subjectNameLabel, description: admin.subjectNameDescription, kind: "text", value: subject?.name ?? "" },
+  ];
+  const title = subject ? admin.editSubject(subject.code) : admin.addCatalogSubject;
+  new FormModal(ctx.app, title, fields, subject ? text.saveChanges : admin.create, async (v) => {
+    try {
+      const catalogPath = SUBJECTS_PATH(ctx.store.root);
+      if (!subject) {
+        const catalog = addCatalogSubject(ctx.store.subjects, v.code ?? "", v.name ?? "");
+        await ctx.write([{ path: catalogPath, content: json(catalog) }], admin.catalogSubjectAdded((v.code ?? "").trim()));
+        return null;
+      }
+      const result = changeCatalogSubject(ctx.store.subjects, ctx.store.courses, subject.code, v.code ?? "", v.name ?? "");
+      const changes = [{ path: catalogPath, content: json(result.catalog) }];
+      if (result.courses.courses.some((c, i) => c.subject !== ctx.store.courses.courses[i]!.subject)) {
+        changes.push({ path: `${ctx.store.root}/courses.json`, content: json(result.courses) });
+      }
+      await ctx.write(changes, admin.catalogSubjectChanged((v.code ?? "").trim()));
+      return null;
+    } catch (error) {
+      if (error instanceof AdminError) return error.message;
+      throw error;
+    }
+  }).open();
+}
+
+// ── Weights ────────────────────────────────────────────────────────────────
+
+const shownNumber = (value: number) => value.toLocaleString(messages.format.locale);
+/** Weights need not add up to 100; the core scales them (hint W01). */
+const FULL_WEIGHT = 100;
+
+/** "" → null (as the defaults); otherwise a number ≥ 0, with a comma or a point. */
+function parsedWeight(value: string): number | null | "invalid" {
+  const trimmed = value.trim().replace(",", ".");
+  if (trimmed === "") return null;
+  return /^\d+(\.\d+)?$/.test(trimmed) ? Number(trimmed) : "invalid";
+}
+
+function renderWeights(main: HTMLElement, ctx: AdminContext): void {
+  const defaults = ctx.store.settings.defaults;
+  const head = main.createDiv({ cls: "classbinder-admin-head" });
+  const title = head.createDiv();
+  title.createEl("h4", { text: admin.weightsPage });
+  title.createDiv({ cls: "classbinder-muted", text: admin.weightsDescription });
+  const actions = main.createDiv({ cls: "classbinder-admin-actions" });
+  ctx.button(actions, { label: admin.editWeights, icon: "pencil", cta: true, onClick: () => weightsForm(ctx, null) });
+
+  const table = main.createEl("table", { cls: "classbinder-admin-table classbinder-admin-table-narrow" });
+  table.createEl("caption", { cls: "classbinder-sr-only", text: admin.weightsCaption });
+  const headRow = table.createEl("thead").createEl("tr");
+  for (const h of [admin.columns.category, admin.columns.weight]) headRow.createEl("th", { text: h, attr: { scope: "col" } });
+  const body = table.createEl("tbody");
+  for (const category of defaults.categories) {
+    const tr = body.createEl("tr");
+    tr.createEl("th", { text: categoryLabel(category.name), attr: { scope: "row" } });
+    tr.createEl("td", { cls: "classbinder-number", text: shownNumber(category.weight) });
+  }
+  const sum = defaults.categories.filter((c) => c.isActive).reduce((total, c) => total + c.weight, 0);
+  const sumRow = table.createEl("tfoot").createEl("tr");
+  sumRow.createEl("th", { text: admin.weightSum, attr: { scope: "row" } });
+  sumRow.createEl("td", { cls: "classbinder-number", text: shownNumber(sum) });
+  if (sum !== FULL_WEIGHT) main.createEl("p", { cls: "classbinder-muted", text: admin.weightSumNote(shownNumber(sum)) });
+  const previous = defaults.previousTerm;
+  main.createEl("p", { text: previous.isActive ? admin.previousShareLine(shownNumber(previous.value)) : admin.previousShareTicked(shownNumber(previous.value)) });
+
+  main.createEl("h5", { text: admin.overridesHeading });
+  const custom = ctx.store.courses.courses.filter((c) => weightsAreCustom(ctx, c.id));
+  if (custom.length === 0) {
+    main.createEl("p", { cls: "classbinder-muted", text: admin.noOverrides });
+    return;
+  }
+  const list = main.createEl("ul", { cls: "classbinder-admin-overrides" });
+  for (const course of custom) {
+    const item = list.createEl("li");
+    ctx.button(item, { label: `${course.subject} ${course.className} · ${text.term(course.term)}`, icon: "scale", onClick: () => weightsForm(ctx, course) });
+  }
+}
+
+const writtenIsActive = (patch: ProfilePatch) => {
+  const categories = patch.categories;
+  const own = Array.isArray(categories) ? categories?.find((c) => c.id === "written") : categories?.written;
+  return own?.isActive !== false;
+};
+
+/** The suggestion alone, as if no own numbers were set: shown next to each field. */
+function suggestionsFor(settings: AdminContext["store"]["settings"], course: Course): Record<string, Range | null> {
+  const { profile } = resolveProfile(settings, course, "");
+  const withoutOwn = { ...profile, categories: profile.categories.map(({ plannedCount: _c, plannedMax: _m, ...c }) => c) };
+  return plannedOf(withoutOwn, course, PARTICIPATION);
+}
+
+/** Defaults (course null) or one course; a course field left empty follows the defaults. */
+function weightsForm(ctx: AdminContext, course: Course | null): void {
+  const settings = ctx.store.settings;
+  const defaults = settings.defaults;
+  const patch = course ? settings.courses[course.id] : undefined;
+  const patched = (id: string) => {
+    const categories = patch?.categories;
+    if (categories === undefined) return undefined;
+    return Array.isArray(categories) ? categories.find((c) => c.id === id)?.weight : categories[id]?.weight;
+  };
+  const fieldFor = (key: string, label: string, standard: number, own: number | undefined): FormField => ({
+    key,
+    label,
+    kind: "text",
+    value: course ? (own === undefined ? "" : shownDecimal(String(own))) : shownDecimal(String(standard)),
+    ...(course ? { description: admin.asDefault(shownNumber(standard)), placeholder: shownNumber(standard) } : {}),
+  });
+  const ownPlanned = (id: string) => {
+    const categories = patch?.categories;
+    if (categories === undefined) return "";
+    const own = Array.isArray(categories) ? categories.find((c) => c.id === id) : categories[id];
+    return own?.plannedCount === undefined ? "" : formatRange({ min: own.plannedCount, max: Math.max(own.plannedCount, own.plannedMax ?? own.plannedCount) });
+  };
+  // Planned numbers only per course (they follow its hours); not for lesson grades, which are many.
+  const countable = course ? defaults.categories.filter((c) => c.id !== PARTICIPATION) : [];
+  const suggestion = course ? suggestionsFor(settings, course) : {};
+  const courseFields: FormField[] = course
+    ? [
+        { key: "hours", label: admin.hoursLabel, description: admin.hoursDescription, kind: "text", inputMode: "decimal", check: (value: string) => (parsedWeight(value) === "invalid" ? admin.hoursInvalid : null), value: patch?.hoursPerWeek === undefined ? "" : shownNumber(patch.hoursPerWeek) },
+        {
+          key: "written",
+          label: admin.writtenSubject,
+          description: admin.writtenSubjectDescription,
+          kind: "select",
+          value: patch === undefined || writtenIsActive(patch) ? "yes" : "no",
+          options: [["yes", admin.writtenSubjectYes], ["no", admin.writtenSubjectNo]],
+        },
+      ]
+    : [];
+  const ownName = (id: string) => {
+    const categories = patch?.categories;
+    if (categories === undefined) return undefined;
+    return Array.isArray(categories) ? categories.find((c) => c.id === id)?.name : categories[id]?.name;
+  };
+  // Areas are renamed here, next to their weights: "Teilleistung 1" may become "Projektarbeit".
+  // The note once, above the first name: four equal paragraphs would only be noise.
+  const nameFields = defaults.categories.map((c, i): FormField => ({
+    key: `name:${c.id}`,
+    label: admin.areaName(categoryLabel(c.name)),
+    ...(i === 0 ? { description: course ? admin.areaNameCourse : admin.areaNameDefault } : {}),
+    kind: "text",
+    value: course ? (ownName(c.id) ?? "") : categoryLabel(c.name),
+    ...(course ? { placeholder: categoryLabel(c.name) } : {}),
+  }));
+  const fields: FormField[] = [
+    ...nameFields,
+    ...defaults.categories.map((c) => fieldFor(`category:${c.id}`, categoryLabel(c.name), c.weight, patched(c.id))),
+    fieldFor("previousShare", admin.previousShare, defaults.previousTerm.value, patch?.previousTerm?.value),
+    ...(course
+      ? []
+      : [{ key: "previousIncluded", label: admin.previousIncluded, description: admin.previousIncludedDescription, kind: "select" as const, value: defaults.previousTerm.isActive ? "yes" : "no", options: [["no", admin.previousIncludedNo], ["yes", admin.previousIncludedYes]] as const }]),
+    ...courseFields,
+    ...countable.map((c): FormField => {
+      const suggested = suggestion[c.id];
+      const shown = suggested ? formatRange(suggested) : null;
+      return {
+        key: `planned:${c.id}`,
+        label: admin.plannedLabel(categoryLabel(c.name)),
+        description: admin.plannedDescription(shown, course?.track === "C" && c.id !== "written" ? "parts" : "concept"),
+        kind: "text",
+        check: (value) => (parseRange(value) === "invalid" ? admin.plannedCheck : null),
+        value: ownPlanned(c.id),
+        ...(suggested ? { placeholder: formatRange(suggested) } : {}),
+      };
+    }),
+  ];
+  const title = course ? admin.courseWeightsTitle(course.subject, course.className) : admin.editWeights;
+  new FormModal(ctx.app, title, fields, text.saveChanges, async (v) => {
+    const categories: Record<string, number | null> = {};
+    for (const c of defaults.categories) {
+      const parsed = parsedWeight(v[`category:${c.id}`] ?? "");
+      if (parsed === "invalid" || (parsed === null && !course)) return admin.weightInvalid(categoryLabel(c.name));
+      categories[c.id] = parsed;
+    }
+    const share = parsedWeight(v.previousShare ?? "");
+    if (share === "invalid" || (share === null && !course)) return admin.weightInvalid(admin.previousShare);
+    const planned: Record<string, Range | null> = {};
+    for (const c of countable) {
+      const parsed = parseRange(v[`planned:${c.id}`] ?? "");
+      if (parsed === "invalid") return admin.plannedInvalid(categoryLabel(c.name));
+      planned[c.id] = parsed;
+    }
+    const hours = parsedWeight(v.hours ?? "");
+    if (hours === "invalid") return admin.hoursInvalid;
+    const names: Record<string, string | null> = {};
+    for (const c of defaults.categories) {
+      const typed = (v[`name:${c.id}`] ?? "").trim();
+      // Unchanged defaults keep their stored name, so a shipped name still follows the language.
+      if (!course && (typed === "" || typed === categoryLabel(c.name))) continue;
+      names[c.id] = typed === "" ? null : typed;
+    }
+    try {
+      const previousIncluded = course ? undefined : v.previousIncluded === "yes";
+      const courseOnly = course ? { hoursPerWeek: hours, isWritten: v.written === "no" ? false : null } : {};
+      const next = setWeights(settings, course?.id ?? null, {
+        categories,
+        previousShare: share,
+        planned,
+        names,
+        ...courseOnly,
+        ...(previousIncluded === undefined ? {} : { previousIncluded }),
+      });
+      const status = course ? admin.courseWeightsSaved(course.subject, course.className) : admin.weightsSaved;
+      await ctx.write([{ path: `${ctx.store.root}/settings.json`, content: json(next) }], status);
+      return null;
+    } catch (error) {
+      if (error instanceof AdminError) return error.message;
+      throw error;
+    }
+  }).open();
+}
+
+function renderKeys(main: HTMLElement, ctx: AdminContext): void {
+  const { settings, gradeKeys } = ctx.store;
+  const courses = ctx.store.courses.courses;
+  const head = main.createDiv({ cls: "classbinder-admin-head" });
+  const title = head.createDiv();
+  title.createEl("h4", { text: admin.keysPage });
+  title.createDiv({ cls: "classbinder-muted", text: admin.keysDescription });
+  const keyActions = main.createDiv({ cls: "classbinder-admin-actions" });
+  ctx.button(keyActions, { label: admin.addKey, icon: "plus", cta: true, onClick: () => newKeyForm(ctx) });
+  ctx.button(keyActions, { label: admin.importKeys, icon: "upload", onClick: () => void importGradeKey(ctx) });
+
+  const table = main.createEl("table", { cls: "classbinder-admin-table" });
+  table.createEl("caption", { cls: "classbinder-sr-only", text: admin.keysCaption });
+  const headRow = table.createEl("thead").createEl("tr");
+  for (const h of [admin.keyColumns.name, admin.keyColumns.kind, admin.keyColumns.usedBy, ""]) headRow.createEl("th", { text: h, attr: { scope: "col" } });
+  const body = table.createEl("tbody");
+  for (const key of gradeKeys) {
+    const tracks = keyUsedBy(settings, key.id);
+    const tr = body.createEl("tr");
+    tr.createEl("th", { cls: "classbinder-nowrap", text: keyLabel(key.name), attr: { scope: "row" } });
+    tr.createEl("td", { cls: "classbinder-nowrap", text: admin.keyKinds[key.type] });
+    const used = tr.createEl("td");
+    if (tracks.length === 0) used.createSpan({ cls: "classbinder-muted", text: admin.keyUnused });
+    const pills = used.createEl("ul", { cls: "classbinder-badges" });
+    for (const t of tracks) pills.createEl("li", { cls: "classbinder-badge", text: admin.tracks[t] });
+    const actions = tr.createEl("td", { cls: "classbinder-admin-menu" });
+    ctx.button(actions, { label: admin.editKey(keyLabel(key.name)), icon: "pencil", iconOnly: true, onClick: () => keyForm(ctx, key) });
+    ctx.button(actions, { label: admin.copyKey(keyLabel(key.name)), icon: "copy", iconOnly: true, onClick: () => void copyGradeKey(ctx, key) });
+    ctx.button(actions, { label: admin.exportKey(keyLabel(key.name)), icon: "download", iconOnly: true, onClick: () => void exportGradeKey(ctx, key) });
+    ctx.button(actions, { label: admin.deleteKey(keyLabel(key.name)), icon: "trash-2", iconOnly: true, onClick: () => void deleteGradeKey(ctx, key) });
+  }
+
+  main.createEl("h5", { text: admin.assignmentHeading });
+  ctx.button(main.createDiv({ cls: "classbinder-admin-actions" }), { label: admin.editAssignment, icon: "pencil", cta: true, onClick: () => assignmentForm(ctx) });
+  const assigned = main.createEl("table", { cls: "classbinder-admin-table classbinder-admin-table-narrow" });
+  assigned.createEl("caption", { cls: "classbinder-sr-only", text: admin.assignmentHeading });
+  const rows = assigned.createEl("tbody");
+  for (const track of TRACK_CHOICES) {
+    const tr = rows.createEl("tr");
+    tr.createEl("th", { text: admin.tracks[track], attr: { scope: "row" } });
+    tr.createEl("td", { text: keyName(ctx, keyOf(ctx, track)) });
+  }
+}
+
+const keyOf = (ctx: AdminContext, track: Track) => ctx.store.settings.trackGradeKeys?.[track] ?? TRACKS[track]!.gradeKeyId;
+const keyName = (ctx: AdminContext, id: string) => keyLabel(ctx.store.gradeKeys.find((k) => k.id === id)?.name ?? id);
+const keyJson = (key: GradeKey) => JSON.stringify(key, null, 2) + "\n";
+const settingsChange = (ctx: AdminContext, next: AdminContext["store"]["settings"]): FileChange => ({ path: `${ctx.store.root}/settings.json`, content: JSON.stringify(next, null, 2) + "\n" });
+
+const scopeField = (description: string): FormField => ({
+  key: "scope",
+  label: admin.keyScope,
+  description,
+  kind: "select",
+  value: "newOnly",
+  options: [["newOnly", admin.keyScopes.newOnly], ["all", admin.keyScopes.all]],
+});
+
+async function copyGradeKey(ctx: AdminContext, key: GradeKey): Promise<void> {
+  const copy = copyKey(key, ctx.store.gradeKeys, admin.copyName(keyLabel(key.name)));
+  await ctx.write([{ path: keyPath(ctx.store.root, copy.id), content: keyJson(copy) }], admin.keyCopied(copy.name));
+}
+
+function keyForm(ctx: AdminContext, key: GradeKey): void {
+  const { settings, gradeKeys } = ctx.store;
+  const courses = ctx.store.courses.courses;
+  const using = coursesUsing(settings, courses, key.id).length;
+  const fields: FormField[] = [
+    { key: "name", label: admin.keyName, kind: "text", value: key.name },
+    ...key.steps.map((step): FormField => ({ key: `step:${step.grade}`, label: admin.keyStep(String(step.grade)), kind: "text", inputMode: "decimal", value: shownNumber(step.minPercent) })),
+    ...Object.entries(key.labels).map(([grade, label]): FormField => ({ key: `label:${grade}`, label: admin.keyLabel(grade), kind: "text", value: label })),
+    ...(using > 0 ? [scopeField(admin.keyScopeDescription(using))] : []),
+  ];
+  new FormModal(ctx.app, admin.editKeyTitle(keyLabel(key.name)), fields, text.saveChanges, async (v) => {
+    const edited = keyFromForm(key, v);
+    if (typeof edited === "string") return edited;
+    const result = saveKey(settings, courses, gradeKeys, edited, (v.scope ?? "all") as ChangeScope);
+    const changes: FileChange[] = [{ path: keyPath(ctx.store.root, result.key.id), content: keyJson(result.key) }];
+    if (result.previous) changes.push({ path: keyPath(ctx.store.root, result.previous.id), content: keyJson(result.previous) });
+    if (result.settings !== settings) changes.push(settingsChange(ctx, result.settings));
+    await ctx.write(changes, admin.keySaved(result.key.name));
+    return null;
+  }).open();
+}
+
+function assignmentForm(ctx: AdminContext): void {
+  const { settings, gradeKeys } = ctx.store;
+  const courses = ctx.store.courses.courses;
+  const fields: FormField[] = TRACK_CHOICES.map((track) => {
+    const type = track === "D-Q" ? "pointSteps" : "percentSteps";
+    return { key: track, label: admin.tracks[track], ...(type === "pointSteps" ? { description: admin.pointKeysOnly } : {}), kind: "select", value: keyOf(ctx, track), options: gradeKeys.filter((k) => k.type === type).map((k) => [k.id, keyLabel(k.name)] as const) };
+  });
+  if (courses.length > 0) fields.push(scopeField(admin.assignmentScopeDescription));
+  new FormModal(ctx.app, admin.assignmentTitle, fields, text.saveChanges, async (v) => {
+    const assignment = Object.fromEntries(TRACK_CHOICES.map((t) => [t, v[t] ?? keyOf(ctx, t)])) as Partial<Record<Track, string>>;
+    const next = assignKeys(settings, courses, assignment, (v.scope ?? "all") as ChangeScope);
+    await ctx.write([settingsChange(ctx, next)], admin.assignmentSaved);
+    return null;
+  }).open();
+}
+
+async function deleteGradeKey(ctx: AdminContext, key: GradeKey): Promise<void> {
+  const problem = deleteProblem(ctx.store.settings, ctx.store.courses.courses, key);
+  if (problem) return void new Notice(problem);
+  await ctx.write([{ path: keyPath(ctx.store.root, key.id), content: null }], admin.keyDeleted(keyLabel(key.name)));
+}
+
+function newKeyForm(ctx: AdminContext): void {
+  const fields: FormField[] = [
+    { key: "name", label: admin.keyName, kind: "text", value: "" },
+    { key: "type", label: admin.keyKind, description: admin.keyKindDescription, kind: "select", value: "percentSteps", options: [["percentSteps", admin.keyKinds.percentSteps], ["pointSteps", admin.keyKinds.pointSteps]] },
+  ];
+  new FormModal(ctx.app, admin.addKey, fields, admin.next, async (v) => {
+    const name = (v.name ?? "").trim();
+    if (name === "") return admin.keyNameMissing;
+    // The next form saves the key; closing it without saving creates nothing.
+    window.setTimeout(() => keyForm(ctx, newKey(ctx.store.gradeKeys, name, v.type === "pointSteps" ? "pointSteps" : "percentSteps")));
+    return null;
+  }).open();
+}
+
+interface SystemDialog {
+  showOpenDialogSync(options: object): string[] | undefined;
+  showSaveDialogSync(options: object): string | undefined;
+}
+
+/** The system's file dialogs; undefined on phones and tablets. */
+function systemDialog(): SystemDialog | undefined {
+  const req = (window as unknown as { require?: (id: string) => unknown }).require;
+  try {
+    return (req?.("@electron/remote") as { dialog: SystemDialog } | undefined)?.dialog;
+  } catch {
+    return undefined;
+  }
+}
+
+const JSON_FILTER = [{ name: "JSON", extensions: ["json"] }];
+
+async function exportGradeKey(ctx: AdminContext, key: GradeKey): Promise<void> {
+  const dialog = systemDialog();
+  if (!dialog) return void new Notice(admin.desktopOnlyFiles);
+  const path = dialog.showSaveDialogSync({ title: admin.exportKey(key.name), defaultPath: `${key.name.replace(/[\\/:*?"<>|]/g, "-")}.json`, filters: JSON_FILTER });
+  if (!path) return;
+  await ctx.files.write(path, exportKey(key));
+  new Notice(admin.exported(key.name, path));
+}
+
+async function importGradeKey(ctx: AdminContext): Promise<void> {
+  const dialog = systemDialog();
+  if (!dialog) return void new Notice(admin.desktopOnlyFiles);
+  const path = dialog.showOpenDialogSync({ title: admin.importKeyTitle, properties: ["openFile"], filters: JSON_FILTER })?.[0];
+  if (!path) return;
+  const key = importKey((await ctx.files.read(path)) ?? "", ctx.store.gradeKeys);
+  if (typeof key === "string") return void new Notice(key);
+  const steps = key.steps.map((s) => `${s.grade} ab ${shownNumber(s.minPercent)} %`).join(", ");
+  new ConfirmModal(ctx.app, admin.importKeyTitle, admin.importKeyPreview(key.name, admin.keyKinds[key.type], steps), admin.importKeyConfirm, async () => {
+    await ctx.write([{ path: keyPath(ctx.store.root, key.id), content: keyJson(key) }], admin.keyImported(key.name));
+  }).open();
+}

@@ -1,0 +1,117 @@
+{
+  "schema": 2,
+  "cases": [
+    {
+      "id": "A1",
+      "entries": [
+        {
+          "id": "e001",
+          "studentId": "S01",
+          "courseId": "AX23-D",
+          "categoryId": "written",
+          "scale": "percent",
+          "value": 70
+        },
+        {
+          "id": "e002",
+          "studentId": "S01",
+          "courseId": "AX23-D",
+          "categoryId": "participation",
+          "scale": "grade",
+          "value": 2
+        },
+        {
+          "id": "e003",
+          "studentId": "S01",
+          "courseId": "AX23-D",
+          "categoryId": "participation",
+          "scale": "grade",
+          "value": 3
+        },
+        {
+          "id": "e004",
+          "studentId": "S01",
+          "courseId": "AX23-D",
+          "categoryId": "participation",
+          "scale": "grade",
+          "value": 2
+        },
+        {
+          "id": "e005",
+          "studentId": "S01",
+          "courseId": "AX23-D",
+          "categoryId": "participation",
+          "scale": "grade",
+          "value": 3
+        },
+        {
+          "id": "e006",
+          "studentId": "S01",
+          "courseId": "AX23-D",
+          "categoryId": "assessment1",
+          "scale": "grade",
+          "value": 2
+        },
+        {
+          "id": "e007",
+          "studentId": "S01",
+          "courseId": "AX23-D",
+          "categoryId": "assessment2",
+          "scale": "grade",
+          "value": 3
+        }
+      ],
+      "previousGrade": null,
+      "expected": {
+        "average": "27/10",
+        "total": "27/10",
+        "decimalGrade": "2.7",
+        "grade": 3
+      }
+    },
+    {
+      "id": "A9",
+      "entries": [
+        {
+          "id": "e001",
+          "studentId": "S01",
+          "courseId": "AX23-D",
+          "categoryId": "written",
+          "scale": "percent",
+          "value": 75
+        },
+        {
+          "id": "e002",
+          "studentId": "S01",
+          "courseId": "AX23-D",
+          "categoryId": "participation",
+          "scale": "grade",
+          "value": 2
+        },
+        {
+          "id": "e003",
+          "studentId": "S01",
+          "courseId": "AX23-D",
+          "categoryId": "assessment1",
+          "scale": "grade",
+          "value": 2
+        },
+        {
+          "id": "e004",
+          "studentId": "S01",
+          "courseId": "AX23-D",
+          "categoryId": "assessment2",
+          "scale": "grade",
+          "value": 2
+        }
+      ],
+      "previousGrade": 5,
+      "expected": {
+        "average": "2",
+        "total": "13/5",
+        "decimalGrade": "2.6",
+        "grade": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+name: Idee oder Anregung / Idea or suggestion
+description: Ein Vorschlag, was Classbinder besser machen würde. / A suggestion that would make Classbinder better.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Bitte keine echten Schülerdaten** in Text, Screenshots oder Dateien.
+        **Please no real student data** in text, screenshots or files.
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idee / Idea
+      description: Welches Problem im Unterrichtsalltag löst sie, und wie stellst du dir die Lösung vor? / Which everyday teaching problem does it solve, and how do you picture it?
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Datenschutz / Privacy
+      options:
+        - label: Mein Vorschlag enthält keine echten Schülerdaten. / My suggestion contains no real student data.
+          required: true

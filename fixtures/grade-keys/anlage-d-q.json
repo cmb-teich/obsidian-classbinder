@@ -1,0 +1,90 @@
+{
+  "schema": 2,
+  "id": "anlage-d-q",
+  "name": "Anlage D (Q1/Q2)",
+  "type": "pointSteps",
+  "steps": [
+    {
+      "grade": 15,
+      "minPercent": 95
+    },
+    {
+      "grade": 14,
+      "minPercent": 90
+    },
+    {
+      "grade": 13,
+      "minPercent": 85
+    },
+    {
+      "grade": 12,
+      "minPercent": 80
+    },
+    {
+      "grade": 11,
+      "minPercent": 75
+    },
+    {
+      "grade": 10,
+      "minPercent": 70
+    },
+    {
+      "grade": 9,
+      "minPercent": 65
+    },
+    {
+      "grade": 8,
+      "minPercent": 60
+    },
+    {
+      "grade": 7,
+      "minPercent": 55
+    },
+    {
+      "grade": 6,
+      "minPercent": 50
+    },
+    {
+      "grade": 5,
+      "minPercent": 45
+    },
+    {
+      "grade": 4,
+      "minPercent": 40
+    },
+    {
+      "grade": 3,
+      "minPercent": 33
+    },
+    {
+      "grade": 2,
+      "minPercent": 27
+    },
+    {
+      "grade": 1,
+      "minPercent": 20
+    },
+    {
+      "grade": 0,
+      "minPercent": 0
+    }
+  ],
+  "labels": {
+    "0": "ungenügend",
+    "1": "mangelhaft minus",
+    "2": "mangelhaft",
+    "3": "mangelhaft plus",
+    "4": "ausreichend minus",
+    "5": "ausreichend",
+    "6": "ausreichend plus",
+    "7": "befriedigend minus",
+    "8": "befriedigend",
+    "9": "befriedigend plus",
+    "10": "gut minus",
+    "11": "gut",
+    "12": "gut plus",
+    "13": "sehr gut minus",
+    "14": "sehr gut",
+    "15": "sehr gut plus"
+  }
+}

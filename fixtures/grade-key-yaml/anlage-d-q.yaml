@@ -1,0 +1,33 @@
+# Beispiel-Notenschlüssel berufliches Gymnasium, Qualifikationsphase Q1 und Q2 (Anlage D): Punkte 15 bis 0.
+# Tendenzzeile: jede Punktzahl mit Tendenz (15 = sehr gut plus … 1 = mangelhaft minus).
+# Einführungsphase (EF) nutzt anlage-b-c.yaml. Aufbau: siehe ihk.yaml.
+
+name: Notenschlüssel Anlage D – Q1, Q2
+notenpunkte: Punkte
+noten:
+  - note: sehr gut
+    farbe: "#3E9A4A"
+    schrift: hell
+    stufen: [["15", 95], ["14", 90], ["13", 85]]
+  - note: gut
+    farbe: "#A8D065"
+    schrift: dunkel
+    stufen: [["12", 80], ["11", 75], ["10", 70]]
+  - note: befriedigend
+    farbe: "#F4E04D"
+    schrift: dunkel
+    stufen: [["9", 65], ["8", 60], ["7", 55]]
+  - note: ausreichend
+    farbe: "#F1B64A"
+    schrift: dunkel
+    stufen: [["6", 50], ["5", 45], ["4", 40]]
+  - note: mangelhaft
+    farbe: "#E0422F"
+    schrift: hell
+    stufen: [["3", 33], ["2", 27], ["1", 20]]
+  - note: ungenügend
+    farbe: "#A3241C"
+    schrift: hell
+    stufen: [["0", 0]]
+tendenzen: [["1+", "15"], ["1", "14"], ["1−", "13"], ["2+", "12"], ["2", "11"], ["2−", "10"], ["3+", "9"], ["3", "8"], ["3−", "7"],
+            ["4+", "6"], ["4", "5"], ["4−", "4"], ["5+", "3"], ["5", "2"], ["5−", "1"], ["6", "0"]]

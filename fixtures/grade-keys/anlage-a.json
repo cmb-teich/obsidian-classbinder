@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "id": "anlage-a",
+  "name": "Anlage A",
+  "type": "percentSteps",
+  "steps": [
+    {
+      "grade": 1,
+      "minPercent": 92
+    },
+    {
+      "grade": 2,
+      "minPercent": 81
+    },
+    {
+      "grade": 3,
+      "minPercent": 67
+    },
+    {
+      "grade": 4,
+      "minPercent": 50
+    },
+    {
+      "grade": 5,
+      "minPercent": 30
+    },
+    {
+      "grade": 6,
+      "minPercent": 0
+    }
+  ],
+  "labels": {
+    "1": "sehr gut",
+    "2": "gut",
+    "3": "befriedigend",
+    "4": "ausreichend",
+    "5": "mangelhaft",
+    "6": "ungenügend"
+  }
+}

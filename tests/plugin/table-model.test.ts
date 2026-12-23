@@ -1,0 +1,187 @@
+import { describe, expect, it } from "vitest";
+import { buildTable, participationTrend, shortName, sortRows } from "../../plugin/src/table-model.js";
+import { formatSetGrade, Fraction } from "../../src/core/index.js";
+import { loadCourse, loadStore } from "../../plugin/src/store.js";
+import { MemoryFiles } from "./memory-files.js";
+
+const ROOT = "Classbinder";
+
+async function table(courseId: string, names = new Map<string, string>(), showNames = true) {
+  const files = MemoryFiles.fromFolder("fixtures/store", ROOT);
+  const store = await loadStore(files, ROOT);
+  return buildTable(store, await loadCourse(files, store, courseId), names, showNames);
+}
+
+describe("plugin: table of a course", () => {
+  it("has one column per category with its weight and a previous-term column", async () => {
+    const t = await table("AX23-D");
+    expect(t.columns.map((c) => [c.name, c.weight])).toEqual([
+      ["Schriftliche Leistung", "50 %"], ["Teilleistung 1", "20 %"], ["Teilleistung 2", "10 %"], ["Mitarbeit", "20 %"],
+    ]);
+    expect(t.previousTerm).toEqual({ weight: "20 %" });
+    expect(t.rows).toHaveLength(24);
+  });
+
+  it("counts the assessments held per category and shows them against the planned number", async () => {
+    const files = MemoryFiles.fromFolder("fixtures/store", ROOT);
+    const store = await loadStore(files, ROOT);
+    const planned = { ...store, settings: { ...store.settings, courses: { ...store.settings.courses, "AX23-D": { categories: { written: { plannedCount: 3 } } } } } };
+    const t = buildTable(planned, await loadCourse(files, planned, "AX23-D"), new Map(), true);
+    const written = t.columns.find((c) => c.id === "written")!;
+    expect(written).toMatchObject({ held: 2, planned: { min: 3, max: 3 }, progress: "2 von 3" });
+    expect(t.columns.find((c) => c.id === "assessment1")).toMatchObject({ planned: null, progress: null });
+  });
+
+  it("says plainly when more were written than planned, as a note and not as an error", async () => {
+    const files = MemoryFiles.fromFolder("fixtures/store", ROOT);
+    const store = await loadStore(files, ROOT);
+    const planned = { ...store, settings: { ...store.settings, courses: { ...store.settings.courses, "AX23-D": { categories: { written: { plannedCount: 1 } } } } } };
+    const written = buildTable(planned, await loadCourse(files, planned, "AX23-D"), new Map(), true).columns.find((c) => c.id === "written")!;
+    expect(written).toMatchObject({ progress: "2 · geplant 1", progressNote: "1 Leistung mehr als geplant. Planung in den Fach-Einstellungen anpassen oder die Leistung über ihren Spaltenkopf löschen." });
+  });
+
+  it("sorts by last name when the key file has one, but shows 'Vorname Nachname'", async () => {
+    const first = (await table("AX23-D")).rows.slice(0, 2).map((r) => r.studentId);
+    const names = new Map([[first[0]!, "Anna Zander"], [first[1]!, "Ben Adler"]]);
+    const sortKeys = new Map([[first[0]!, "Zander Anna"], [first[1]!, "Adler Ben"]]);
+    const files = MemoryFiles.fromFolder("fixtures/store", ROOT);
+    const store = await loadStore(files, ROOT);
+    const t = buildTable(store, await loadCourse(files, store, "AX23-D"), names, true, sortKeys);
+    const shown = sortRows(t.rows.filter((r) => first.includes(r.studentId)), { column: "name", ascending: true }).map((r) => r.label);
+    expect(shown).toEqual(["Ben Adler", "Anna Zander"]);
+  });
+
+  it("has one detail column per assessment held, by date, and an open one for each still planned", async () => {
+    const files = MemoryFiles.fromFolder("fixtures/store", ROOT);
+    const store = await loadStore(files, ROOT);
+    const planned = { ...store, settings: { ...store.settings, courses: { ...store.settings.courses, "AX23-D": { categories: { written: { plannedCount: 3, plannedMax: 4 } } } } } };
+    const t = buildTable(planned, await loadCourse(files, planned, "AX23-D"), new Map(), true);
+    const written = t.columns.find((c) => c.id === "written")!;
+    expect(written.progress).toBe("2 von 3–4");
+    expect(written.details.map((d) => [d.label, d.date === null])).toEqual([["SL 1", false], ["SL 2", false], ["SL 3", true]]);
+    expect(written.details[0]!.date! < written.details[1]!.date!).toBe(true);
+    // Lesson participation has many dates and no detail columns.
+    expect(t.columns.find((c) => c.id === "participation")!.details).toEqual([]);
+    // Participation stands last, right before the grade.
+    expect(t.columns.at(-1)!.id).toBe("participation");
+    const first = written.details[0]!.key;
+    expect(t.rows.some((r) => /^\d,\d\d$/.test(r.details.get(first) ?? ""))).toBe(true);
+    expect(t.rows.every((r) => r.details.get(written.details[2]!.key) === "")).toBe(true);
+  });
+
+  it("names detail columns by the initials of the category", () => {
+    expect(shortName("Schriftliche Leistung")).toBe("SL");
+    expect(shortName("Teilleistung 1")).toBe("T1");
+    expect(shortName("Klausuren")).toBe("K");
+  });
+
+  it("suggests the planned numbers from the lessons per week of the course", async () => {
+    const files = MemoryFiles.fromFolder("fixtures/store", ROOT);
+    const store = await loadStore(files, ROOT);
+    const withHours = { ...store, settings: { ...store.settings, courses: { ...store.settings.courses, "AX23-D": { hoursPerWeek: 4 } } } };
+    const t = buildTable(withHours, await loadCourse(files, withHours, "AX23-D"), new Map(), true);
+    expect(t.columns.find((c) => c.id === "written")).toMatchObject({ planned: { min: 2, max: 3 }, progress: "2 von 2–3" });
+    expect(t.columns.find((c) => c.id === "assessment1")!.planned).toEqual({ min: 1, max: 2 });
+  });
+
+  it("shows the name from the key file, or the ID when names are hidden or unknown", async () => {
+    const t = await table("AX23-D", new Map([["WD832", "Testperson 05"]]));
+    expect(t.rows.find((r) => r.studentId === "WD832")?.label).toBe("Testperson 05");
+    expect(t.rows.find((r) => r.studentId !== "WD832")?.label).toMatch(/^[A-Z]{2}\d{3}$/);
+    const hidden = await table("AX23-D", new Map([["WD832", "Testperson 05"]]), false);
+    expect(hidden.rows.find((r) => r.studentId === "WD832")?.label).toBe("WD832");
+  });
+
+  it("shows the previous term of every student, counted only where it is ticked, with the grade it would give", async () => {
+    const t = await table("AX23-D");
+    expect(t.previousTerm).toEqual({ weight: "20 %" });
+    const withPrevious = t.rows.filter((r) => r.previousTerm !== null);
+    expect(withPrevious.length).toBeGreaterThan(5);
+    // Two students are ticked in the dummy store; for all others it is shown but does not count.
+    expect(withPrevious.filter((r) => r.previousTerm!.counts)).toHaveLength(2);
+    for (const r of withPrevious) {
+      const p = r.previousTerm!;
+      expect(p.isBetter).toBe(p.withGrade !== null && p.withoutGrade !== null && p.withGrade < p.withoutGrade);
+      expect(p.counts ? p.withGrade : p.withoutGrade).toBe(r.final.suggested);
+    }
+  });
+
+  it("has no previous-term column for a course without previous grades", async () => {
+    expect((await table("BY25-M")).previousTerm).toBeNull();
+  });
+
+  it("shows a set category grade as written, 2,3 or 2, never as a fraction", () => {
+    expect(formatSetGrade(Fraction.fromNumber(2.3))).toBe("2,3");
+    expect(formatSetGrade(Fraction.of(2))).toBe("2");
+  });
+
+  it("marks the own final grade and keeps the suggestion", async () => {
+    const row = (await table("AX23-D")).rows.find((r) => r.studentId === "WD832")!;
+    expect(row.final).toMatchObject({ grade: 2, isManual: true });
+    expect(row.final.suggested).not.toBeNull();
+  });
+
+  it("formats averages with a comma and empty cells with a dash", async () => {
+    const t = await table("BY25-M");
+    const late = t.rows.find((r) => r.final.grade === null)!;
+    expect([...late.cells.values()].every((c) => c.text === "–")).toBe(true);
+    expect(late.decimal).toBe("–");
+    expect(late.hasNoEntries).toBe(true);
+    expect(t.rows.filter((r) => r.hasNoEntries)).toHaveLength(1);
+    const graded = t.rows.find((r) => r.final.grade !== null)!;
+    expect(graded.decimal).toMatch(/^\d,\d$/);
+  });
+
+  it("sorts by name or by a grade column with empty values last", async () => {
+    const t = await table("BY25-M");
+    const byName = sortRows(t.rows, { column: "name", ascending: true }).map((r) => r.label);
+    expect(byName).toEqual([...byName].sort((a, b) => a.localeCompare(b, "de")));
+    const byFinal = sortRows(t.rows, { column: "final", ascending: true });
+    expect(byFinal.at(-1)!.final.grade).toBeNull();
+    expect(byFinal[0]!.final.grade).toBe(Math.min(...t.rows.flatMap((r) => (r.final.grade === null ? [] : [r.final.grade]))));
+  });
+});
+
+describe("plugin: course statistics", () => {
+  it("averages every column over the students with a value", async () => {
+    const t = await table("BY25-M");
+    const graded = t.rows.filter((r) => r.final.grade !== null);
+    const mean = graded.reduce((sum, r) => sum + r.final.grade!, 0) / graded.length;
+    expect(t.averages.final).toBe(mean.toFixed(2).replace(".", ","));
+    expect(t.averages.cells.get("written")).toMatch(/^\d,\d\d$/);
+  });
+  it("counts the final grades 1 to 6", async () => {
+    const t = await table("BY25-M");
+    expect(t.distribution.reduce((a, b) => a + b, 0)).toBe(19);
+    expect(t.distribution).toHaveLength(6);
+  });
+});
+
+describe("plugin: participation over time", () => {
+  it("lists graded lessons by date with the running mean, without status entries", async () => {
+    const entries = [
+      { id: "e1", studentId: "KX482", courseId: "C", categoryId: "participation", scale: "grade" as const, value: 3, date: "2026-12-02" },
+      { id: "e2", studentId: "KX482", courseId: "C", categoryId: "participation", scale: "grade" as const, value: 1, date: "2026-12-01" },
+      { id: "e3", studentId: "KX482", courseId: "C", categoryId: "participation", scale: "grade" as const, status: "excused" as const, date: "2026-12-03" },
+      { id: "e4", studentId: "AB123", courseId: "C", categoryId: "participation", scale: "grade" as const, value: 6, date: "2026-12-01" },
+    ];
+    expect(participationTrend(entries, "KX482", "C", "participation")).toEqual([
+      { date: "2026-12-01", grade: 1, mean: 1 },
+      { date: "2026-12-02", grade: 3, mean: 2 },
+    ]);
+  });
+});
+
+describe("plugin: table of a Q1 course in points (Anlage D)", () => {
+  it("knows the points scale, names Klausuren and counts the final points 15 to 0", async () => {
+    const t = await table("CZ24-IF");
+    expect(t.scale.unit).toBe("points");
+    expect(t.columns[0]!.name).toBe("Klausuren");
+    expect(t.distribution).toHaveLength(16);
+    expect(t.distribution.reduce((a, b) => a + b, 0)).toBe(t.rows.filter((r) => r.final.grade !== null).length);
+    // Index 0 counts 15 points, the last index 0 points.
+    const fifteen = t.rows.filter((r) => r.final.grade === 15).length;
+    expect(t.distribution[0]).toBe(fifteen);
+    expect(t.rows.every((r) => r.final.grade === null || (r.final.grade >= 0 && r.final.grade <= 15))).toBe(true);
+  });
+});

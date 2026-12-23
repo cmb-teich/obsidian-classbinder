@@ -1,0 +1,31 @@
+# Beispiel-Notenschlüssel Ausbildungsvorbereitung (Anlage A – AV), Berufsfachschule (Anlage B),
+# Berufsfachschule/Fachoberschule (Anlage C, z. B. BFS, ITA) und berufliches Gymnasium Einführungsphase (Anlage D – EF).
+# Kurzform ohne Tendenzen (Zeugnis): anlage-b-c-kurz.yaml. Aufbau: siehe ihk.yaml.
+
+name: Notenschlüssel Anlage A-AV, B, C, D-EF
+notenpunkte: Tendenznote
+noten:
+  - note: sehr gut
+    farbe: "#3E9A4A"
+    schrift: hell
+    stufen: [["1", 93], ["1−", 90]]
+  - note: gut
+    farbe: "#A8D065"
+    schrift: dunkel
+    stufen: [["2+", 87], ["2", 78], ["2−", 75]]
+  - note: befriedigend
+    farbe: "#F4E04D"
+    schrift: dunkel
+    stufen: [["3+", 72], ["3", 63], ["3−", 60]]
+  - note: ausreichend
+    farbe: "#F1B64A"
+    schrift: dunkel
+    stufen: [["4+", 57], ["4", 48], ["4−", 45]]
+  - note: mangelhaft
+    farbe: "#E0422F"
+    schrift: hell
+    stufen: [["5+", 42], ["5", 23], ["5−", 20]]
+  - note: ungenügend
+    farbe: "#A3241C"
+    schrift: hell
+    stufen: [["6", 0]]

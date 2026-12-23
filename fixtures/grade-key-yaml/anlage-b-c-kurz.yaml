@@ -1,0 +1,30 @@
+# Beispiel-Notenschlüssel, verkürzte Darstellung für das Zeugnis, zu Anlage A-AV, B, C, D-EF. Aufbau: siehe ihk.yaml.
+# Gleiche Grenzen wie anlage-b-c.yaml, nur ganze Noten (ohne Tendenzen).
+
+name: Notenschlüssel Anlage A-AV, B, C, D-EF (Zeugnis)
+notenpunkte: Note
+noten:
+  - note: sehr gut
+    farbe: "#3E9A4A"
+    schrift: hell
+    stufen: [["1", 90]]
+  - note: gut
+    farbe: "#A8D065"
+    schrift: dunkel
+    stufen: [["2", 75]]
+  - note: befriedigend
+    farbe: "#F4E04D"
+    schrift: dunkel
+    stufen: [["3", 60]]
+  - note: ausreichend
+    farbe: "#F1B64A"
+    schrift: dunkel
+    stufen: [["4", 45]]
+  - note: mangelhaft
+    farbe: "#E0422F"
+    schrift: hell
+    stufen: [["5", 20]]
+  - note: ungenügend
+    farbe: "#A3241C"
+    schrift: hell
+    stufen: [["6", 0]]

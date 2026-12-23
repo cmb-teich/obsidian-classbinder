@@ -1,0 +1,169 @@
+import { Modal, Setting, type App } from "obsidian";
+import { messages } from "../../src/core/index.js";
+
+const text = messages.plugin;
+
+export interface FormField {
+  key: string;
+  label: string;
+  description?: string;
+  /** "checklist": several of `options`; the value holds the chosen ones, one per line. */
+  kind: "text" | "textarea" | "date" | "select" | "checklist";
+  value: string;
+  placeholder?: string;
+  /** For "select": value and label. */
+  options?: readonly (readonly [string, string])[];
+  /** For "text": the keyboard on touch devices, e.g. "decimal" for numbers. */
+  inputMode?: "decimal" | "numeric";
+  /** For "text": checked while typing; a message marks the field at once instead of only on saving. */
+  check?: (value: string) => string | null;
+  /** For "text": e.g. folder suggestions while typing. */
+  attach?: (input: HTMLInputElement) => void;
+}
+
+/**
+ * A small form in a modal: one row per field, the error under the fields and two buttons.
+ * `onSubmit` returns an error to show, or null to close.
+ */
+export class FormModal extends Modal {
+  private readonly values: Record<string, string> = {};
+
+  constructor(
+    app: App,
+    private readonly title: string,
+    private readonly fields: readonly FormField[],
+    private readonly submitLabel: string,
+    private readonly onSubmit: (values: Record<string, string>) => Promise<string | null>,
+    /** A further action at the left of the buttons, e.g. "Leistung löschen"; it closes the form first. */
+    private readonly extra?: { label: string; onClick: () => void },
+  ) {
+    super(app);
+    for (const f of fields) this.values[f.key] = f.value;
+  }
+
+  onOpen(): void {
+    const { contentEl } = this;
+    this.setTitle(this.title);
+    contentEl.addClass("classbinder-modal");
+    const error = createDiv({ cls: "classbinder-error-text", attr: { role: "alert" } });
+    let first: HTMLElement | null = null;
+    for (const field of this.fields) {
+      const setting = new Setting(contentEl).setName(field.label);
+      if (field.description) setting.setDesc(field.description);
+      if (field.kind === "checklist") {
+        setting.settingEl.addClass("classbinder-setting-stacked");
+        const group = setting.controlEl.createDiv({ cls: "classbinder-checklist", attr: { role: "group", "aria-label": field.label } });
+        const chosen = new Set(field.value.split("\n").filter(Boolean));
+        for (const [value, label] of field.options ?? []) {
+          const row = group.createEl("label", { cls: "classbinder-check" });
+          const box = row.createEl("input", { type: "checkbox" });
+          box.checked = chosen.has(value);
+          row.createSpan({ text: label });
+          box.addEventListener("change", () => {
+            if (box.checked) chosen.add(value);
+            else chosen.delete(value);
+            this.values[field.key] = (field.options ?? []).map(([v]) => v).filter((v) => chosen.has(v)).join("\n");
+          });
+          first ??= box;
+        }
+      } else if (field.kind === "select") {
+        setting.addDropdown((d) => {
+          for (const [value, label] of field.options ?? []) d.addOption(value, label);
+          d.setValue(field.value).onChange((v) => (this.values[field.key] = v));
+          first ??= d.selectEl;
+        });
+      } else if (field.kind === "textarea") {
+        setting.settingEl.addClass("classbinder-setting-stacked");
+        setting.addTextArea((t) => {
+          t.setValue(field.value).setPlaceholder(field.placeholder ?? "").onChange((v) => (this.values[field.key] = v));
+          t.inputEl.rows = 6;
+          t.inputEl.setAttr("aria-label", field.label);
+          // Cmd/Ctrl+Enter submits; Enter alone starts a new line.
+          t.inputEl.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) void this.submit(error);
+          });
+          first ??= t.inputEl;
+        });
+      } else {
+        setting.addText((t) => {
+          t.inputEl.type = field.kind === "date" ? "date" : "text";
+          t.setValue(field.value).setPlaceholder(field.placeholder ?? "").onChange((v) => {
+            this.values[field.key] = v;
+            const problem = field.check?.(v) ?? null;
+            t.inputEl.toggleClass("is-invalid", problem !== null);
+            t.inputEl.setAttr("aria-invalid", String(problem !== null));
+            error.setText(problem ?? "");
+          });
+          t.inputEl.setAttr("aria-label", field.label);
+          if (field.inputMode) t.inputEl.setAttr("inputmode", field.inputMode);
+          // Enter submits, unless it picks an open suggestion.
+          t.inputEl.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && !activeDocument.querySelector(".suggestion-container")) void this.submit(error);
+          });
+          field.attach?.(t.inputEl);
+          first ??= t.inputEl;
+        });
+      }
+    }
+    contentEl.appendChild(error);
+    const buttons = new Setting(contentEl);
+    if (this.extra) {
+      const { label, onClick } = this.extra;
+      buttons.addButton((b) =>
+        b.setButtonText(label).setWarning().onClick(() => {
+          this.close();
+          onClick();
+        }),
+      );
+      buttons.settingEl.addClass("classbinder-buttons-split");
+    }
+    buttons
+      .addButton((b) => b.setButtonText(text.cancel).onClick(() => this.close()))
+      .addButton((b) => b.setButtonText(this.submitLabel).setCta().onClick(() => void this.submit(error)));
+    window.setTimeout(() => (first as HTMLElement | null)?.focus(), 0);
+  }
+
+  private async submit(error: HTMLElement): Promise<void> {
+    const problem = await this.onSubmit({ ...this.values });
+    if (problem === null) this.close();
+    else error.setText(problem);
+  }
+
+  onClose(): void {
+    this.contentEl.empty();
+  }
+}
+
+/** A question before a step that removes data; the button names the step ("Fach entfernen"), Cancel keeps everything. */
+export class ConfirmModal extends Modal {
+  constructor(
+    app: App,
+    private readonly title: string,
+    private readonly lines: readonly string[],
+    private readonly confirmLabel: string,
+    private readonly onConfirm: () => Promise<void>,
+  ) {
+    super(app);
+  }
+
+  onOpen(): void {
+    this.setTitle(this.title);
+    this.contentEl.addClass("classbinder-modal");
+    for (const line of this.lines) this.contentEl.createEl("p", { text: line });
+    new Setting(this.contentEl)
+      .addButton((b) => b.setButtonText(text.cancel).onClick(() => this.close()))
+      .addButton((b) =>
+        b
+          .setButtonText(this.confirmLabel)
+          .setWarning()
+          .onClick(() => {
+            this.close();
+            void this.onConfirm();
+          }),
+      );
+  }
+
+  onClose(): void {
+    this.contentEl.empty();
+  }
+}

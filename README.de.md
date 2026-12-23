@@ -1,0 +1,273 @@
+# Classbinder
+
+[English](README.md) · **Deutsch**
+
+Eine lokale Notenverwaltung für Lehrkräfte an Berufskollegs in NRW, gebaut als [Obsidian](https://obsidian.md)-Plugin mit einem exakt rechnenden Notenkern, den automatische Tests abdecken. Andere Schulformen in NRW sind nach der ersten Version geplant ([Ausblick](#ausblick)).
+
+[![CI](https://github.com/cmb-teich/obsidian-classbinder/actions/workflows/ci.yml/badge.svg)](https://github.com/cmb-teich/obsidian-classbinder/actions/workflows/ci.yml)
+![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A5%201.8.7-7c3aed)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
+![Version](https://img.shields.io/github/v/release/cmb-teich/obsidian-classbinder)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
+> **Sprachen:** Deutsch und Englisch. Das Plugin folgt der Sprache, die in Obsidian eingestellt ist (*Einstellungen → Allgemein → Sprache*); einzustellen ist nichts.
+
+Classbinder führt Noten je Klasse und Fach, berechnet Halbjahresnoten mit exakten Brüchen statt Gleitkommazahlen und erklärt jede Note Schritt für Schritt. Alle Daten bleiben als einfache JSON-Dateien in deinem Vault auf deinem Rechner; die Namen der Schülerinnen und Schüler stehen in einer eigenen Schlüsseldatei und nie in den Notendaten.
+
+> **Bevor du echte Noten einträgst:** Kläre mit deiner Schule, ob und wo du Notendaten mit eigener Software führen darfst. Hinweise dazu stehen in [`docs/datenschutz.md`](docs/datenschutz.md).
+
+![Notentabelle eines Kurses mit Einzelleistungen je Bereich, Gewichten, Dezimal- und Endnote](docs/assets/table.png)
+
+Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, Bezeichner und Kommentare sind englisch; Datenformate und Glossar liegen in [`docs/`](docs/).
+
+---
+
+## Inhalt
+
+- [Funktionen](#funktionen)
+- [So wird gerechnet](#so-wird-gerechnet)
+- [Installation](#installation)
+- [Schnellstart](#schnellstart)
+- [Computer und Mobilgeräte](#computer-und-mobilgeräte)
+- [Einstellungen](#einstellungen)
+- [Datenablage und Datenschutz](#datenablage-und-datenschutz)
+- [Entwicklung](#entwicklung)
+- [Qualität und Tests](#qualität-und-tests)
+- [Aufbau des Repositorys](#aufbau-des-repositorys)
+- [Ausblick](#ausblick)
+- [Mitmachen](#mitmachen)
+- [Verantwortung und Haftung](#verantwortung-und-haftung)
+- [Lizenz](#lizenz)
+
+---
+
+## Funktionen
+
+**Notentabelle**
+- Oberfläche auf Deutsch und Englisch, je nach Sprache von Obsidian. Die mitgelieferten Bereichsnamen erscheinen übersetzt; Notenwörter (z. B. *befriedigend*) und selbst vergebene Namen bleiben deutsch.
+- Eine Tabelle je Klasse und Fach: Spalten für die Bereiche (schriftliche Leistung, Mitarbeit, Teilleistungen) mit Gewichten; Mitarbeit zuletzt, dann die Note (mit Nachkommastellen) und die Endnote.
+- Jede Einzelleistung als eigene Spalte („SL 1 · 18.11.“, „T1.2 · offen“), je Bereich einklappbar.
+- Klick in eine Zelle: Ergebnis eintragen, ändern, nachtragen oder als entschuldigt markieren; Klick auf einen Spaltenkopf: Datum ändern oder Leistung löschen.
+- Selbst gesetzte Bereichsnote und selbst gesetzte Endnote, immer als solche erkennbar.
+- Wahlweise ein Farbpunkt vor der Endnote, wie eine Ampel: nur Auffälliges (4 orange, 5–6 rot) oder die ganze Skala (grün, gelb, orange, rot; für Rot-Grün-Schwäche geprüft); keiner, solange Namen ausgeblendet sind.
+- Sortieren nach Name (Nachname zuerst) oder nach jeder Spalte; Namen mit einem Klick ausblenden.
+- Rückgängig für jede Änderung statt Rückfragen.
+
+**Stunde benoten**
+
+![Stunde benoten: eine Mitarbeitsnote je Person, laufender Schnitt und Bemerkung](docs/assets/lesson.png)
+
+- Mitarbeitsnote je Stunde in höchstens zwei Schritten, mit kurzer Bemerkung je Person.
+- Mitarbeitsverlauf je Person als kleines Diagramm.
+- Gesprächsansicht für Gespräche mit einer Schülerin oder einem Schüler: das Datenblatt als ruhige Bildschirmseite mit Endnote, allen Leistungen, Mitarbeitsverlauf und Herleitung, nur für diese eine Person. Bereichsnoten stehen gut sichtbar auf Karten mit ihrem eingestellten Gewicht; der Kursschnitt steht immer neben der Dezimalnote; Bemerkungen aus den Stunden klappen bei Bedarf auf; Pfeiltasten wechseln zur nächsten Person; die Seite lässt sich in ein eigenes Fenster verschieben (z. B. auf einen zweiten Bildschirm). Eine **Notiz** je Person und Kurs (speichert automatisch, auch in der Seitenleiste) hält Vorbereitung und Absprachen fest; ältere Notizen aus anderen Fächern und Halbjahren stehen darunter. Notizen werden nie gedruckt und sind verborgen, solange Namen ausgeblendet sind. Funktioniert auch mobil, dort ohne PDF.
+
+![Gesprächsansicht: Noten einer Person, Mitarbeitsverlauf und Herleitung](docs/assets/conversation.png)
+
+**Planung**
+- Geplante Zahl der Leistungen je Bereich, vorgeschlagen aus den Wochenstunden nach einer mitgelieferten Vorgabe, je Fach änderbar (eine Zahl oder ein Bereich wie 2–3).
+- Geplante, noch nicht geschriebene Leistungen erscheinen als offene Spalten und lassen sich direkt füllen.
+
+**Überblick und Auswertung**
+- Hinweise je Person (fehlende Leistungen, auffällige Ergebnisse) und je Kurs.
+- Auswertung: Notenverteilung, Schnitte, Mitarbeit im Zeitverlauf.
+
+![Auswertung: Endnoten, Kursschnitt je Bereich, Mitarbeit im Verlauf, Verteilung je Leistung](docs/assets/stats.png)
+
+**Verwaltung**
+- Klassen, Schülerinnen und Schüler, Fächer und Gewichte direkt in Obsidian; Grundeinstellung und Abweichungen je Fach. Bereiche lassen sich umbenennen, für alle Fächer oder nur für eines (*Verwaltung → Gewichtung*).
+- Änderbare Notenschlüssel: anlegen, kopieren, bearbeiten (Note ab … Prozent, Bezeichnung) und löschen, und festlegen, welchen Schlüssel jede Anlage nutzt; einen Schlüssel als Datei exportieren und anderswo importieren, um ihn weiterzugeben. Beispielschlüssel für jede Anlage sind dabei, es muss also nichts eingerichtet werden. Ändert sich ein Schlüssel, der schon genutzt wird, behalten bestehende Fächer wahlweise die alte Fassung oder werden neu berechnet.
+- Import der Schülerinnen und Schüler aus einer CSV-Datei (z. B. der Untis-Bericht „Schüler*innen im Unterricht“), mit Vorschau, bevor etwas geschrieben wird.
+- Nächstes Halbjahr: Fächer anlegen und Endnoten als Vornoten übernehmen.
+- Pseudonyme Kürzel mit Prüfziffer, nur einmal vergeben und nie wiederverwendet.
+- Erster Start: Ist der Datenordner leer, bietet die Ansicht an, eine neue Datenablage mit sinnvollen Grundeinstellungen anzulegen.
+
+![Verwaltung: Notenschlüssel mit ihren Anlagen und die Zuordnung je Anlage](docs/assets/grading-keys.png)
+
+**Export**
+- Benotung je Person oder für den ganzen Kurs als PDF (A4), schlicht in Schwarz und Grau, ohne Zusatzprogramm. Was außer Name, Endnote und Bereichsnoten draufsteht, wählst du je Export (Einzelleistungen, Verlauf der Mitarbeit, Rechenweg, Bemerkungen aus den Stunden, Kursschnitt); die Grundeinstellung steht in den Einstellungen. Notizen kommen nie ins PDF. Das PDF gibt es auf Deutsch oder Englisch (Einstellung); die Noten in Worten bleiben deutsch.
+- Titel, Schulname, Fußzeile und Unterschriftszeilen sind einstellbar, mit Vorschau. Wer mehr will, nutzt eine eigene Typst-Vorlage ([`docs/typst-vorlage.md`](docs/typst-vorlage.md)).
+
+![Benotung als PDF mit Endnote, Bereichsnoten, Verlauf der Mitarbeit und allen Leistungen](docs/assets/sheet.png)
+
+**Sicherungen**
+- Tägliche Sicherung der Notendaten, wiederherstellbar aus der Verwaltung; entfernte Fächer bleiben als Kopie erhalten.
+
+**Kommandozeile**
+- `calculate`, `check` und `explain` für einen Datenordner; Ergebnis als Markdown-Bericht und exaktes JSON.
+
+## So wird gerechnet
+
+1. **Eintrag → Note.** Punkte werden exakt in Prozent umgerechnet, Prozent über den Notenschlüssel des Kurses in eine Note. Noten werden so übernommen, wie sie sind.
+2. **Wert eines Bereichs.** Gewichteter Schnitt der benoteten Einträge eines Bereichs. Eine selbst gesetzte Bereichsnote ersetzt ihn.
+3. **Aktueller Schnitt.** Gewichteter Schnitt aller aktiven, benoteten Bereiche; die Gewichte leerer Bereiche werden umverteilt.
+4. **Vorhalbjahr (wahlweise).** Entweder als Anteil (z. B. 20 %) oder als zusätzliches Gewicht; eine wohlwollende Variante nimmt das bessere der beiden Ergebnisse.
+5. **Rundung.** Keine Zwischenrundung. Der letzte Schritt folgt der Regel des Kurses (Standard: auf eine Nachkommastelle abschneiden, dann die Notenstufen der Schule; in der Qualifikationsphase der gymnasialen Oberstufe: Punkte 15–0, halbe Punkte zugunsten der Schülerin oder des Schülers).
+
+Unterstützte Anlagen der APO-BK: **A**, **A-AV**, **B**, **C**, **D (EF)** und **D (Q1/Q2, Punkte 0–15)**, jede mit eigener Vorlage für Bereiche, Gewichte, Notenschlüssel und Rundung. Den Notenschlüssel jeder Anlage änderst du unter *Verwaltung → Notenschlüssel*.
+
+Alle Rechnungen nutzen Brüche mit `BigInt`-Zähler und -Nenner, so wird aus 2,45 nie 2,4499999. Regeln, Grenzfälle und von Hand gerechnete Referenzfälle prüfen die Tests in [`tests/core/`](tests/core/) und die unabhängige Gegenrechnung [`scripts/crosscheck.py`](scripts/crosscheck.py).
+
+## Installation
+
+Das Plugin steht (noch) nicht im Katalog der Obsidian-Community-Plugins. So installierst du es von Hand:
+
+1. Lade `main.js`, `manifest.json` und `styles.css` aus dem [neuesten Release](https://github.com/cmb-teich/obsidian-classbinder/releases/latest).
+2. Lege sie in `<dein Vault>/.obsidian/plugins/classbinder/`.
+3. Aktiviere **Classbinder** unter *Einstellungen → Externe Erweiterungen* (in älteren Obsidian-Versionen *Community-Plugins*).
+
+Oder baue es aus dem Quellcode:
+
+```bash
+git clone https://github.com/cmb-teich/obsidian-classbinder.git
+cd obsidian-classbinder
+npm ci
+npm run plugin
+```
+
+und kopiere den Inhalt von `dist/plugin/` wie oben in den Plugin-Ordner.
+
+Beim ersten Start in einem Vault ohne Daten bietet die Ansicht **Datenablage anlegen** an: Das legt `courses.json` (noch ohne Fächer) und `settings.json` mit den Standardgewichten an und öffnet dann die Verwaltung für die erste Klasse.
+
+Der PDF-Export läuft nur am Computer und braucht kein weiteres Programm. Wer eine eigene Vorlage nutzen will, braucht zusätzlich [Typst](https://typst.app), siehe [`docs/typst-vorlage.md`](docs/typst-vorlage.md).
+
+## Schnellstart
+
+Alles mit erfundenen Daten ausprobieren:
+
+```bash
+npm ci
+npm run test-vault
+```
+
+1. In Obsidian *Ordner als Vault öffnen* wählen und `out/test-vault` auswählen.
+2. Das Plugin aktivieren, wenn gefragt; die Ansicht **Noten** öffnet sich über die Seitenleiste oder den Befehl *Classbinder: Ansicht öffnen*.
+3. Halbjahr, Klasse und Fach in der Kopfleiste wählen.
+4. *Stunde benoten* benotet eine Stunde; *Leistung hinzufügen* trägt eine Klassenarbeit oder Teilleistung ein, auf Wunsch mit Zusatz wie „Präsentation“: Er steht dann als „Teilleistung 1 (Präsentation)“ in Tabelle, Gespräch, Auswertung und PDF.
+5. *Verwaltung* (im Menü ···) verwaltet Klassen, Schülerinnen und Schüler, Fächer, Gewichte und Notenschlüssel.
+
+`npm run test-vault -- --reset` stellt die erfundenen Daten wieder her.
+
+## Computer und Mobilgeräte
+
+Das Plugin läuft am Computer und auf Smartphone und Tablet (`isDesktopOnly: false`); beim Start lädt es kein Node- oder Electron-Modul, mobil bricht also nichts. Benoten geht überall, und die Ansicht *Stunde benoten* hat mobil fingergroße Notenknöpfe (44 px).
+
+| Funktion | Computer | Mobil |
+|---|---|---|
+| Tabelle, Stunde benoten, Leistungen, Auswertung, Verwaltung, änderbare Notenschlüssel, Gesprächsansicht | ✓ | ✓ |
+| Gesprächsansicht im eigenen Fenster | ✓ | – |
+| Import aus CSV (Dateiauswahl des Systems) | ✓ | ✓ |
+| Schlüsseldatei **im** Vault (Namen am Bildschirm) | ✓ | ✓ |
+| Schlüsseldatei **außerhalb** des Vaults (`/…`, `~/…`) und der Knopf *Auswählen …* | ✓ | – (nur Kürzel) |
+| Benotungen als PDF | ✓ | – |
+| PDF-Ordner außerhalb des Vaults | ✓ | – |
+| Import und Export von Notenschlüsseln als Datei | ✓ | – |
+
+Hinweise für mehrere Geräte:
+- Lege die Schlüsseldatei in den Vault, wenn auf Tablet oder Smartphone Namen erscheinen sollen; sonst zeigt das Mobilgerät nur Kürzel.
+- Die Daten sind einfaches JSON und werden mit dem synchronisiert, was den Vault synchronisiert. Trage nicht gleichzeitig auf zwei Geräten Noten für dasselbe Fach ein: Eine Konfliktkopie einer JSON-Datei wird nicht automatisch zusammengeführt.
+
+## Einstellungen
+
+Einstellungen des Plugins (*Einstellungen → Classbinder*):
+
+| Einstellung | Standard | Beschreibung |
+|---|---|---|
+| Ordner der Datenablage | `Classbinder` | Ordner im Vault mit den Notendaten (`courses.json`, `settings.json`, `classes/`, `courses/`, eigene Notenschlüssel in `grade-keys/`, Notizen in `notes/`). Schlägt beim Tippen Ordner vor und prüft, ob der Ordner eine Datenablage ist. |
+| Schlüsseldatei | leer | CSV-Datei mit Kürzel, Nachname, Vorname und E-Mail, im Vault oder irgendwo auf der Festplatte (`/…`, `~/…`, nur am Computer); *Auswählen …* öffnet die Dateiauswahl des Systems. Meldet, wie viele Kürzel der Datenablage einen Namen haben. Nicht Teil der Sicherungen. Leer: nur Kürzel. |
+| Name der Lehrkraft | leer | Steht auf jeder Benotung unter der Unterschrift. |
+| Ordner für Benotungen (PDF) | `Benotungen` | Zielordner im Vault oder außerhalb; je Schuljahr und Klasse ein Unterordner. |
+| Inhalt der Benotung (PDF) | Einzelleistungen, Verlauf der Mitarbeit, Rechenweg | Grundeinstellung für jeden Export; Bemerkungen und Kursschnitt lassen sich dazunehmen, jeder Export kann es einmalig ändern. |
+| Sprache der Benotung | Sprache der Oberfläche | Deutsch oder Englisch, unabhängig von der Oberfläche; Noten in Worten bleiben deutsch. |
+| Titel, Schulname, Fußzeile | leer | Überschrift (leer: „Benotung“), Schulname oben (leer: weggelassen), kleiner Text am Ende. *Vorschau öffnen* zeigt das Ergebnis. |
+| Unterschriftszeilen | an | Datum und Unterschrift der Lehrkraft am Ende jeder Benotung. |
+| Ordner einer eigenen Typst-Vorlage | leer | *Auswählen …* öffnet die Ordnerauswahl, ✕ leert das Feld. Leer: das eingebaute Standard-PDF. Mit Ordner: Typst setzt die Benotung mit `benotung.typ` aus diesem Ordner. |
+| Typst-Programm | leer | Nur für eine eigene Vorlage; leer: übliche Orte. |
+| Endnoten mit Farbpunkt | *Nur Auffälliges* | Setzt einen farbigen Punkt vor die Endnote, wie eine Ampel: aus, nur 4–6 (orange, rot) oder die ganze Skala; auch im Menü ··· der Tabelle. |
+
+Die Einstellungen zur Notenberechnung liegen in der Datenablage und werden in der Verwaltung bearbeitet:
+
+| Ebene | Was sich einstellen lässt |
+|---|---|
+| Grundeinstellung | Gewichte der Bereiche (Standard 50 / 20 / 20 / 10), Anteil und Art des Vorhalbjahrs, geplante Leistungen. |
+| Fach in einer Klasse | Abweichende Gewichte, Wochenstunden, schriftliches Fach ja/nein, geplante Zahl der Leistungen (Zahl oder Bereich). |
+| Schülerin oder Schüler | Vornote einbeziehen oder nicht; Dezimalnoten erlaubt. |
+
+## Datenablage und Datenschutz
+
+- **Nur lokal.** Kein Netzzugriff, keine Telemetrie. Alles ist einfaches, versionierbares JSON in einem Ordner des Vaults; das Dateiformat beschreiben [`docs/schema.md`](docs/schema.md) und [`docs/data-storage.md`](docs/data-storage.md).
+- **Pseudonyme Kürzel.** Die Notendaten enthalten nur zufällige Kürzel mit Prüfziffer (z. B. `KX482`), nie Namen. Freitexte (Bemerkungen, Notizen) enthalten Namen nur, wenn du sie selbst hineinschreibst. Ein Verzeichnis hält jedes je vergebene Kürzel fest, damit keines wiederverwendet wird.
+- **Eigene Schlüsseldatei.** Namen und E-Mail-Adressen stehen nur in der Schlüsseldatei, die außerhalb des Datenordners liegt. Namen ausblenden zeigt die ganze Ansicht mit Kürzeln.
+- **Import ohne Rückstände.** Der CSV-Import liest die Datei im Speicher, übernimmt Name, Klasse, Ein- und Austrittsdatum und E-Mail und speichert nie Geschlecht oder Telefonnummern.
+- **Keine Echtdaten in diesem Repository.** Alle Testdaten entstehen bei jedem Testlauf aus festen Startwerten und werden von git ignoriert. Ein Datenschutz-Wächter schlägt fehl, wenn PDF-, Excel- oder Word-Dateien ins Repository geraten.
+- **Vor Echtdaten:** Freigabe der Schule, Speicherort und Aufbewahrung klärst du selbst; Hinweise in [`docs/datenschutz.md`](docs/datenschutz.md).
+
+## Entwicklung
+
+Voraussetzungen: Node.js 22.12+ oder 24+, Python 3 (für die unabhängige Gegenrechnung, die die Tests automatisch starten).
+
+| Befehl | Zweck |
+|---|---|
+| `npm test` | Erzeugt die erfundenen Daten, startet die Python-Gegenrechnung und alle Tests. |
+| `npm run typecheck` | Strenge Typprüfung von Kern, Kommandozeile und Plugin. |
+| `npm run coverage` | Tests mit Abdeckungsbericht. |
+| `npm run plugin` | Baut das Plugin nach `dist/plugin/`. |
+| `npm run test-vault` | Baut das Plugin und richtet `out/test-vault` mit erfundenen Daten ein (`-- --reset` stellt sie wieder her). |
+| `npm run demo` | Berechnet einen Beispielkurs auf der Kommandozeile und schreibt `out/AX23-D/result.md` und `result.json`. |
+| `npm run grades -- --help` | Kommandozeile: `calculate`, `check`, `explain --student <Kürzel>` für einen Datenordner. |
+
+Grundsätze:
+- **Reiner Kern.** `src/core` hat keinen Dateizugriff, keine Uhrzeit, keinen Zufall und keine Abhängigkeit von Obsidian; derselbe Code läuft in Node und in Obsidian.
+- **Deterministisch.** Gleiche Eingabe, byteweise gleiche Ausgabe.
+- **Wenige Abhängigkeiten.** Zur Laufzeit nur `zod`.
+- **Englischer Code, übersetzte Texte.** Alle Texte der Oberfläche stehen in [`src/core/messages.ts`](src/core/messages.ts) (deutsch) und [`src/core/messages-en.ts`](src/core/messages-en.ts) (englisch); die Begriffe ordnen [`docs/glossary.md`](docs/glossary.md) und [`docs/glossary-en.md`](docs/glossary-en.md) zu.
+- **Obsidian-eigene Oberfläche.** Nur Standardbausteine und CSS-Variablen von Obsidian, helles und dunkles Design, voll per Tastatur bedienbar.
+
+## Qualität und Tests
+
+- **Laufende Integration.** Jeder Push startet auf GitHub Actions Typprüfung, alle Tests, die Python-Gegenrechnung und den Datenschutz-Wächter und baut das Plugin.
+- **671 Tests** (Vitest) für Notenkern, Kommandozeile, Datenablage, Plugin-Logik und Import.
+- **Eigenschaftsbasierte Tests** (fast-check): Das Ergebnis liegt zwischen den Eingangsnoten, Reihenfolge und Skalierung der Gewichte spielen keine Rolle, Kürzel bleiben eindeutig, und mehr.
+- **Unabhängige Referenz.** [`scripts/crosscheck.py`](scripts/crosscheck.py) setzt die Rechenregeln unabhängig in Python um, ohne den TypeScript-Code anzusehen. Jeder Testlauf vergleicht beide an den Referenzfällen und an 60 zufälligen Kursen (mehr als 600 Personen).
+- **Abdeckung.** Notenkern 100 % der Zeilen, Kurslogik 100 %, Kommandozeile 97 %, Plugin-Logik (Datenablage, Tabellenmodell, Import, Planung) 93–100 %. Die Ansichten und Dialoge in Obsidian werden vor jeder Veröffentlichung im Test-Vault geprüft.
+- **Datenschutz-Wächter.** [`tests/guard.test.ts`](tests/guard.test.ts) hält Office-Dokumente und Echtdaten aus dem Repository.
+
+## Aufbau des Repositorys
+
+```
+src/core/      Notenkern: exakte Brüche, Schemas, Benotung, Kurs, Berichte, Texte
+src/cli/       Kommandozeile auf Basis des Kerns
+plugin/        Obsidian-Plugin: Ansichten, Dialoge, Datenablage, Import, PDF-Export
+scripts/       erfundene Daten, Test-Vault, Plugin-Build, Python-Gegenrechnung
+tests/         Vitest-Tests für Kern, Kommandozeile und Plugin
+fixtures/      Notenschlüssel und Referenzfälle (erzeugte Daten werden nicht eingecheckt)
+docs/          Datenformate, Datenschutz, Glossar, Anleitung für eigene Typst-Vorlagen
+```
+
+## Ausblick
+
+- Spätere Idee: Benotung als Mail-Entwurf mit PDF; das Plugin sendet nie selbst.
+- Weitere Schulformen in NRW, nach der ersten Version für das Berufskolleg, samt anpassbarer Schulbegriffe. Rückmeldungen dazu gern über GitHub Issues.
+- Wochenplaner mit Anbindung an den Stundenplan.
+- Aufnahme in den Katalog der Obsidian-Community-Plugins.
+
+## Mitmachen
+
+Classbinder ist aus dem eigenen Schulalltag entstanden und wird mit Unterstützung von KI entwickelt. Abgenommen wird jede Version ausschließlich von einem Menschen.
+
+Die Veröffentlichung soll anderen Lehrkräften nützen und zugleich Rückmeldungen einholen. Anregungen und Ideen sind willkommen, und wer einen Fehler findet, meldet ihn bitte. Am besten geht beides als [Issue](https://github.com/cmb-teich/obsidian-classbinder/issues/new/choose). Issues und Pull Requests werden nicht automatisiert bewertet oder übernommen. Jeder Beitrag wird persönlich geprüft, daher kann eine Antwort etwas dauern.
+
+**Bitte niemals echte Schülerdaten in Issues, Screenshots oder Dateien einstellen.**
+
+## Verantwortung und Haftung
+
+**Verantwortung der Lehrkraft.** Classbinder ist ein Hilfsmittel. Bepunktung, Notenfindung und Notengebung liegen allein in der Verantwortung der Lehrkraft. Alle berechneten Werte, Darstellungen, Auswertungen und Ausdrucke sind Vorschläge. Prüfen Sie sie vor jeder Verwendung sorgfältig auf Richtigkeit und Plausibilität. Maßgeblich sind die geltenden Vorschriften und das Leistungskonzept Ihrer Schule.
+
+**Haftung.** Classbinder wird kostenlos und ohne Gewähr für Richtigkeit, Vollständigkeit und Fehlerfreiheit bereitgestellt. Der Autor haftet nicht für Schäden, die durch Rechenfehler, fehlerhafte Darstellungen oder Auswertungen oder durch Datenverlust entstehen. Dies gilt nicht bei Vorsatz und grober Fahrlässigkeit, bei der Verletzung von Leben, Körper oder Gesundheit sowie in allen Fällen, in denen das Gesetz eine Haftung zwingend vorschreibt.
+
+Diese Fassung ist maßgeblich; die englische Fassung in [README.md](README.md#responsibility-and-liability) ist eine Übersetzung.
+
+## Lizenz
+
+[MIT](LICENSE). Mitgelieferte Fremdsoftware: [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). Zusätzlich gilt der Abschnitt [Verantwortung und Haftung](#verantwortung-und-haftung).
+
+Autor: Niklas Teich ([@cmb-teich](https://github.com/cmb-teich)).

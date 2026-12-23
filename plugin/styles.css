@@ -1,0 +1,1505 @@
+/* Classbinder: only Obsidian variables, so light, dark and themes work without own colours. */
+
+.classbinder-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+  padding: var(--size-4-3) var(--size-4-4);
+  font-size: var(--font-ui-medium);
+}
+
+.classbinder-view .classbinder-hidden,
+.classbinder-modal .classbinder-hidden {
+  display: none;
+}
+
+.classbinder-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.classbinder-muted {
+  color: var(--text-muted);
+}
+
+/* Toolbar */
+.classbinder-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2) var(--size-4-4);
+}
+
+.classbinder-choice {
+  display: flex;
+  gap: var(--size-4-2);
+}
+
+.classbinder-select {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.classbinder-select-label,
+.classbinder-field-label {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.classbinder-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-2-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  white-space: nowrap;
+}
+
+/* The hints in the info line: a quiet link-like button with the warning icon. */
+.classbinder-meta .classbinder-hints-button {
+  height: auto;
+  padding: var(--size-2-1) var(--size-2-2);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: inherit;
+}
+
+.classbinder-meta .classbinder-hints-button:hover {
+  background-color: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+/* Table | Auswertung */
+.classbinder-segmented {
+  display: inline-flex;
+  padding: var(--size-2-1);
+  gap: var(--size-2-1);
+  border-radius: var(--button-radius);
+  background-color: var(--background-modifier-hover);
+}
+
+.classbinder-segmented .classbinder-button {
+  box-shadow: none;
+  background: transparent;
+}
+
+.classbinder-segmented .classbinder-button[aria-pressed="true"] {
+  background-color: var(--interactive-normal);
+  box-shadow: var(--input-shadow);
+}
+
+.classbinder-mode-title {
+  margin: 0;
+  font-size: var(--font-ui-large);
+  font-weight: var(--font-semibold);
+  align-self: center;
+}
+
+.classbinder-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--size-4-2);
+  margin-left: auto;
+  align-items: center;
+}
+
+.classbinder-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+
+.classbinder-button-icon {
+  display: inline-flex;
+}
+
+.classbinder-button-icon svg {
+  width: var(--icon-s);
+  height: var(--icon-s);
+}
+
+.classbinder-button[aria-pressed="true"] {
+  background-color: var(--background-modifier-active-hover);
+  color: var(--text-normal);
+}
+
+.classbinder-hints-button .classbinder-button-icon {
+  color: var(--text-warning);
+}
+
+.classbinder-view button:focus-visible,
+.classbinder-view select:focus-visible,
+.classbinder-view input:focus-visible,
+.classbinder-table button.classbinder-name-button:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 1px;
+}
+
+/* Table and side panel */
+.classbinder-body {
+  display: flex;
+  gap: var(--size-4-4);
+  min-height: 0;
+  flex: 1;
+  align-items: flex-start;
+}
+
+.classbinder-table-wrap {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  max-height: 100%;
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.classbinder-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.classbinder-table th,
+.classbinder-table td {
+  padding: var(--size-4-2) var(--size-4-2);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.classbinder-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--background-secondary);
+  font-weight: var(--font-semibold);
+  vertical-align: bottom;
+}
+
+.classbinder-table .classbinder-number {
+  text-align: right;
+}
+
+.classbinder-table button.classbinder-sort,
+.classbinder-table button.classbinder-name-button {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  background: none;
+  box-shadow: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  white-space: normal;
+  cursor: var(--cursor);
+  border-radius: var(--radius-s);
+}
+
+.classbinder-table button.classbinder-sort:hover,
+.classbinder-table button.classbinder-name-button:hover {
+  background: none;
+  color: var(--text-accent);
+}
+
+.classbinder-table thead th {
+  white-space: normal;
+}
+
+.classbinder-column-name {
+  max-width: 9em;
+  margin-left: auto;
+}
+
+.classbinder-table tbody th.classbinder-name,
+.classbinder-table thead th:first-child {
+  position: sticky;
+  left: 0;
+  background-color: var(--background-primary);
+}
+
+.classbinder-table thead th:first-child {
+  z-index: 2;
+  background-color: var(--background-secondary);
+}
+
+.classbinder-row:hover th.classbinder-name {
+  background-color: var(--background-modifier-hover);
+}
+
+.classbinder-column-weight {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-normal);
+}
+
+th[aria-sort="ascending"] .classbinder-column-name::after {
+  content: " ↑";
+  color: var(--text-muted);
+}
+
+th[aria-sort="descending"] .classbinder-column-name::after {
+  content: " ↓";
+  color: var(--text-muted);
+}
+
+.classbinder-row {
+  cursor: var(--cursor);
+}
+
+.classbinder-row:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.classbinder-row.is-selected {
+  background-color: var(--background-modifier-active-hover);
+}
+
+.classbinder-table tbody th.classbinder-name {
+  font-weight: var(--font-normal);
+  /* The hint icon stays on the line of the name. */
+  white-space: nowrap;
+}
+
+.classbinder-final strong {
+  font-weight: var(--font-bold);
+}
+
+.classbinder-hint-icon,
+.classbinder-manual-icon {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-left: var(--size-4-1);
+}
+
+.classbinder-hint-icon {
+  color: var(--text-warning);
+}
+
+.classbinder-manual-icon {
+  color: var(--text-muted);
+}
+
+.classbinder-hint-icon svg,
+.classbinder-manual-icon svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+.classbinder-panel {
+  width: 20rem;
+  flex-shrink: 0;
+  max-height: 100%;
+  overflow: auto;
+  padding: var(--size-4-3) var(--size-4-4);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background-color: var(--background-secondary);
+}
+
+.classbinder-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.classbinder-panel h3 {
+  margin: 0;
+  font-size: var(--font-ui-large);
+}
+
+.classbinder-panel h4 {
+  margin: var(--size-4-4) 0 var(--size-4-1);
+  font-size: var(--font-ui-medium);
+}
+
+.classbinder-final-line {
+  margin: var(--size-4-2) 0;
+}
+
+.classbinder-own-grade {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-2);
+}
+
+.classbinder-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-1);
+  margin-top: var(--size-4-2);
+}
+
+.classbinder-field-description {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.classbinder-panel-hints {
+  margin-top: var(--size-4-3);
+}
+
+.classbinder-hint {
+  display: flex;
+  gap: var(--size-4-1);
+  align-items: flex-start;
+  font-size: var(--font-ui-small);
+}
+
+.classbinder-hint .classbinder-hint-icon {
+  margin: 2px 0 0;
+}
+
+.classbinder-steps,
+.classbinder-entries {
+  margin: 0;
+  padding-left: var(--size-4-5);
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+
+.classbinder-steps li,
+.classbinder-entries li {
+  margin-bottom: var(--size-2-2);
+}
+
+/* Entry lists: grading a lesson, adding an assessment */
+/* One grid for the whole list, the rows take its columns (subgrid): every column starts at the same place in every row. */
+.classbinder-entry-list {
+  display: grid;
+  grid-template-columns: minmax(10em, 14em) auto minmax(7.5em, auto) auto minmax(10em, 1fr);
+  column-gap: var(--size-4-3);
+  align-content: start;
+  overflow: auto;
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.classbinder-entry-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: var(--size-2-2) var(--size-4-3);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+}
+
+.classbinder-entry-row:last-child {
+  border-bottom: none;
+}
+
+.classbinder-entry-row.is-focused {
+  background-color: var(--background-modifier-hover);
+}
+
+.classbinder-mark-group {
+  display: flex;
+  gap: var(--size-2-2);
+}
+
+.classbinder-mark {
+  min-width: 2.25rem;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.classbinder-entry-list {
+  flex: 1;
+}
+
+.classbinder-mark-state {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-2);
+}
+
+.classbinder-badge {
+  padding: 0 var(--size-4-1);
+  border-radius: var(--radius-s);
+  background-color: var(--background-modifier-hover);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+/* Table cells open the editor; they look like plain text until hovered. */
+.classbinder-view button.classbinder-cell-button {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-block;
+  min-width: 2.5em;
+  padding: 0 var(--size-2-2);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+  text-align: right;
+}
+
+.classbinder-view button.classbinder-cell-button:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.classbinder-view button.classbinder-cell-button:focus-visible {
+  box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+}
+
+.classbinder-average th,
+.classbinder-average td {
+  border-top: 2px solid var(--background-modifier-border);
+  font-weight: var(--font-semibold);
+  color: var(--text-muted);
+}
+
+.classbinder-distribution {
+  padding: var(--size-2-3) var(--size-4-1) 0;
+  font-size: var(--font-ui-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.classbinder-deleted {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.classbinder-toggle-label {
+  font-size: var(--font-ui-smaller);
+}
+
+/* Participation chart: dots per lesson, line for the running mean. */
+.classbinder-chart {
+  margin: 0;
+}
+
+.classbinder-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  overflow: visible;
+}
+
+.classbinder-chart-axis,
+.classbinder-chart-track {
+  stroke: var(--background-modifier-border);
+  stroke-width: 1;
+}
+
+.classbinder-chart-track {
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.classbinder-chart-stem {
+  stroke: var(--interactive-accent);
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+
+.classbinder-chart-fill {
+  fill: var(--interactive-accent);
+}
+
+.classbinder-chart-bar:hover .classbinder-chart-fill {
+  fill: var(--interactive-accent-hover);
+}
+
+.classbinder-chart-value,
+.classbinder-chart-name {
+  fill: var(--text-normal);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.classbinder-chart-dot.is-accent {
+  fill: var(--interactive-accent);
+}
+
+.classbinder-chart-table {
+  margin-top: var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.classbinder-chart-table table {
+  margin-top: var(--size-2-2);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.classbinder-chart-table th,
+.classbinder-chart-table td {
+  padding: var(--size-2-1) var(--size-4-2);
+  text-align: left;
+  font-weight: normal;
+}
+
+.classbinder-chart-title {
+  font-weight: var(--font-semibold);
+}
+
+.classbinder-chart-grid {
+  stroke: var(--background-modifier-border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.classbinder-chart-label {
+  fill: var(--text-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.classbinder-chart-mean {
+  fill: none;
+  stroke: var(--interactive-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.classbinder-chart-dot {
+  fill: var(--text-muted);
+  stroke: var(--background-secondary);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.classbinder-chart-hit {
+  fill: transparent;
+}
+
+.classbinder-chart-point:hover .classbinder-chart-dot {
+  fill: var(--text-normal);
+}
+
+.classbinder-chart-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-2);
+  margin-top: var(--size-2-2);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.classbinder-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--text-muted);
+}
+
+.classbinder-legend-line {
+  width: 14px;
+  height: 2px;
+  margin-left: var(--size-4-2);
+  background-color: var(--interactive-accent);
+}
+
+.classbinder-view .classbinder-mark.is-active,
+.classbinder-view .classbinder-button.is-active {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.classbinder-result {
+  width: 6em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.classbinder-result[aria-invalid="true"] {
+  border-color: var(--text-error);
+}
+
+.classbinder-entry-list.is-result {
+  grid-template-columns: minmax(10em, 14em) auto auto 1fr;
+}
+
+/* Remarks: per student and lesson */
+.classbinder-remark-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-2);
+  min-width: 0;
+}
+
+.classbinder-remark-cell .classbinder-remark-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  cursor: text;
+  flex: 1;
+  min-width: 0;
+}
+
+.classbinder-remark-input {
+  width: 100%;
+}
+
+.classbinder-remarks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-ui-small);
+}
+
+.classbinder-remarks li {
+  display: grid;
+  grid-template-columns: 3.5em 1fr auto;
+  gap: var(--size-2-3);
+  align-items: start;
+  padding: var(--size-2-2) 0;
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+}
+
+.classbinder-remark-date {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Evaluation */
+.classbinder-stats {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  padding-bottom: var(--size-4-4);
+}
+
+.classbinder-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+  gap: var(--size-4-4);
+}
+
+.classbinder-stats-grid.is-small {
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+}
+
+.classbinder-stats-card {
+  padding: var(--size-4-3) var(--size-4-4);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.classbinder-stats-card h4,
+.classbinder-stats-card h5,
+.classbinder-stats-heading {
+  margin: 0 0 var(--size-4-2);
+  font-size: var(--font-ui-medium);
+}
+
+.classbinder-stats-heading {
+  margin-top: var(--size-4-6);
+}
+
+.classbinder-stats-sub {
+  margin: calc(-1 * var(--size-4-1)) 0 var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+}
+
+.classbinder-previously {
+  font-size: var(--font-ui-small);
+  font-variant-numeric: tabular-nums;
+  justify-self: end;
+}
+
+.classbinder-help {
+  font-size: var(--font-ui-smaller);
+}
+
+.classbinder-status {
+  display: flex;
+  gap: var(--size-4-2);
+  align-items: center;
+  min-height: var(--input-height);
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+
+.classbinder-message {
+  max-width: 40em;
+  padding: var(--size-4-4);
+  color: var(--text-muted);
+}
+
+.classbinder-message h3 {
+  color: var(--text-normal);
+  margin-top: 0;
+}
+
+.classbinder-error-text {
+  color: var(--text-error);
+  font-size: var(--font-ui-small);
+  min-height: 1em;
+}
+
+.classbinder-modal .classbinder-number {
+  width: 6em;
+  text-align: right;
+}
+
+/* Narrow panes and phones: the side panel lies over the table instead of squeezing it. */
+@container (max-width: 700px) {
+  .classbinder-body {
+    position: relative;
+  }
+
+  .classbinder-panel {
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: min(22rem, 100%);
+    box-shadow: var(--shadow-s);
+  }
+}
+
+.classbinder-view {
+  container-type: inline-size;
+}
+
+body.is-mobile .classbinder-view button,
+body.is-mobile .classbinder-view select,
+body.is-mobile .classbinder-view input,
+body.is-mobile .classbinder-row th {
+  min-height: 44px;
+}
+
+body.is-mobile .classbinder-mark {
+  min-width: 44px;
+}
+
+.classbinder-row.is-selected th.classbinder-name {
+  background-color: var(--background-modifier-active-hover);
+}
+
+/* The list scrolls inside the view, so help line and status stay visible. */
+.classbinder-body.is-lesson .classbinder-entry-list {
+  align-self: stretch;
+}
+
+/* Editing an entry: status, input, value and maximum in one row, wrapping when narrow */
+.classbinder-entry-setting .setting-item-control {
+  flex-wrap: wrap;
+  gap: var(--size-2-3);
+}
+
+.classbinder-max {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-2-2);
+}
+
+/* Derivation in the side panel */
+.classbinder-derivation {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-ui-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.classbinder-derivation th,
+.classbinder-derivation td {
+  padding: var(--size-2-2) var(--size-2-3);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.classbinder-derivation thead th {
+  color: var(--text-muted);
+  font-weight: normal;
+}
+
+.classbinder-derivation tbody th {
+  font-weight: normal;
+}
+
+.classbinder-derivation .classbinder-number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.classbinder-derivation tbody tr:first-child th,
+.classbinder-derivation tbody tr:first-child td {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.classbinder-derivation tbody tr:only-child th,
+.classbinder-derivation tbody tr:only-child td {
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  padding-bottom: var(--size-2-2);
+}
+
+.classbinder-derivation-values td {
+  padding-top: 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.classbinder-result-lines {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--size-2-2) var(--size-4-2);
+  margin: var(--size-4-2) 0 0;
+  font-size: var(--font-ui-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.classbinder-result-lines dt {
+  color: var(--text-muted);
+}
+
+.classbinder-result-lines dd {
+  margin: 0;
+  text-align: right;
+}
+
+.classbinder-result-lines dt:last-of-type,
+.classbinder-result-lines dd:last-of-type {
+  font-weight: var(--font-semibold);
+  color: var(--text-normal);
+}
+
+/* Administration: class list on the left, the chosen class on the right */
+.classbinder-admin {
+  display: grid;
+  grid-template-columns: minmax(11em, 15em) minmax(0, 1fr);
+  gap: var(--size-4-6);
+  align-items: start;
+  overflow: auto;
+}
+
+.classbinder-admin-nav h4,
+.classbinder-admin-nav h5 {
+  margin: 0 0 var(--size-4-2);
+}
+
+.classbinder-admin-nav h5 {
+  margin-top: var(--size-4-4);
+  font-size: var(--font-ui-small);
+  font-weight: normal;
+}
+
+.classbinder-admin-nav ul {
+  list-style: none;
+  margin: 0 0 var(--size-4-3);
+  padding: 0;
+}
+
+.classbinder-view .classbinder-admin-class {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--size-4-2);
+  background: transparent;
+  box-shadow: none;
+  border-radius: var(--radius-s);
+  padding: var(--size-2-3) var(--size-4-2);
+  color: var(--text-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+.classbinder-view .classbinder-admin-class:hover {
+  background: var(--background-modifier-hover);
+}
+
+.classbinder-view .classbinder-admin-class[aria-current="true"] {
+  background: var(--background-modifier-active-hover);
+  font-weight: var(--font-semibold);
+}
+
+.classbinder-admin-head {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: var(--size-4-2);
+}
+
+.classbinder-admin-head h4 {
+  margin: 0;
+}
+
+.classbinder-admin-tabs,
+.classbinder-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-2-3);
+  margin: var(--size-4-3) 0;
+}
+
+.classbinder-admin-tabs .classbinder-button[aria-pressed="true"] {
+  background: var(--background-modifier-active-hover);
+  font-weight: var(--font-semibold);
+}
+
+.classbinder-admin-table {
+  width: 100%;
+  max-width: 48em;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.classbinder-admin-table th,
+.classbinder-admin-table td {
+  padding: var(--size-2-3) var(--size-4-2);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  text-align: left;
+}
+
+.classbinder-admin-table thead th {
+  color: var(--text-muted);
+  font-weight: normal;
+  font-size: var(--font-ui-small);
+}
+
+.classbinder-admin-table tbody th {
+  font-weight: normal;
+}
+
+.classbinder-admin-menu {
+  width: 1px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.classbinder-mono {
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+}
+
+.classbinder-setting-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--size-4-2);
+}
+
+.classbinder-setting-stacked .setting-item-control textarea {
+  width: 100%;
+}
+
+.classbinder-admin-table tbody tr:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.classbinder-view .classbinder-admin-page {
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.classbinder-admin-page-icon {
+  display: inline-flex;
+  color: var(--icon-color);
+}
+
+.classbinder-admin-page-icon svg {
+  width: var(--icon-s);
+  height: var(--icon-s);
+}
+
+.classbinder-admin-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-3);
+  color: var(--text-muted);
+}
+
+.classbinder-admin-hint p {
+  margin: 0;
+}
+
+.classbinder-admin-table-narrow {
+  width: auto;
+  min-width: 22em;
+}
+
+.classbinder-admin-table td.classbinder-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.classbinder-admin-overrides {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+}
+
+.classbinder-admin-nav > button + h4 {
+  margin-top: var(--size-4-6);
+}
+
+.classbinder-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+}
+
+.classbinder-previous input[type="checkbox"] {
+  margin: 0 var(--size-4-1) 0 0;
+  vertical-align: middle;
+}
+
+/* Not green: --text-success falls below 4.5:1 on light themes; weight and the arrow carry it. */
+.classbinder-previous-better {
+  color: var(--text-normal);
+  font-weight: var(--font-semibold);
+}
+
+.classbinder-previous span + span {
+  margin-left: var(--size-4-1);
+}
+
+.classbinder-previous-choice {
+  display: flex;
+  gap: var(--size-4-2);
+  align-items: flex-start;
+  margin: var(--size-4-2) 0;
+}
+
+.classbinder-previous-choice input[type="checkbox"] {
+  margin-top: 3px;
+}
+
+/* Checklist in a form (e.g. subjects of the next term) */
+.classbinder-checklist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2) var(--size-4-4);
+}
+
+.classbinder-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  min-height: 32px;
+  cursor: pointer;
+}
+
+/* Step by step to one line: first the view switch, then "Leistung hinzufügen" show only their icon (label as tooltip). */
+@container (max-width: 1150px) {
+  .classbinder-collapse-early .classbinder-button-label {
+    display: none;
+  }
+}
+
+@container (max-width: 920px) {
+  .classbinder-collapse-late .classbinder-button-label {
+    display: none;
+  }
+}
+
+/* Very narrow: the secondary actions are in the ··· menu; "Stunde benoten" stays. */
+@container (max-width: 740px) {
+  .classbinder-toolbar .classbinder-overflow {
+    display: none;
+  }
+}
+
+/* Single assessments next to their category: quieter than the category value. */
+.classbinder-table th.classbinder-detail,
+.classbinder-table td.classbinder-detail {
+  color: var(--text-muted);
+  font-weight: var(--font-normal);
+  min-width: 3.5em;
+}
+
+.classbinder-table th.classbinder-detail {
+  font-size: var(--font-ui-smaller);
+  vertical-align: bottom;
+}
+
+.classbinder-table .classbinder-detail.is-first {
+  border-left: var(--border-width) solid var(--background-modifier-border);
+}
+
+.classbinder-table .is-set-apart {
+  border-left: var(--border-width) solid var(--background-modifier-border);
+  border-right: var(--border-width) solid var(--background-modifier-border);
+}
+
+.classbinder-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: inherit;
+  gap: var(--size-2-1);
+}
+
+.classbinder-table th.classbinder-number .classbinder-header {
+  justify-content: flex-end;
+}
+
+.classbinder-detail-toggle {
+  padding: var(--size-2-1);
+  color: var(--text-muted);
+}
+
+.classbinder-table .classbinder-cell-button.is-open {
+  min-width: 2em;
+  min-height: 1.5em;
+}
+
+.classbinder-table .classbinder-cell-button.is-open::after {
+  content: "+";
+  opacity: 0;
+}
+
+.classbinder-table tr:hover .classbinder-cell-button.is-open::after,
+.classbinder-table .classbinder-cell-button.is-open:focus-visible::after {
+  opacity: 1;
+}
+
+/* "Teilleistung 1" and "Ø · 20 % · 1 von 2" stay on one line each. */
+.classbinder-table .classbinder-header .classbinder-column-weight {
+  white-space: nowrap;
+}
+
+.classbinder-import-preview h3 {
+  font-size: var(--font-ui-medium);
+  margin: var(--size-4-3) 0 var(--size-4-1);
+}
+
+.classbinder-import-preview ul {
+  margin: 0;
+  padding-inline-start: var(--size-4-5);
+  max-height: 12em;
+  overflow-y: auto;
+}
+
+/* Header of a single assessment: a quiet button over the whole cell. */
+.classbinder-table .classbinder-detail-head {
+  all: unset;
+  display: block;
+  cursor: var(--cursor);
+  border-radius: var(--radius-s);
+  padding: 0 var(--size-2-1);
+  text-align: inherit;
+}
+
+.classbinder-table .classbinder-detail-head:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.classbinder-table .classbinder-detail-head:focus-visible {
+  box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+}
+
+.classbinder-table .classbinder-detail-head.is-open .classbinder-column-weight {
+  color: var(--text-accent);
+}
+
+.classbinder-buttons-split .setting-item-info {
+  display: none;
+}
+
+.classbinder-buttons-split .setting-item-control {
+  flex: 1;
+}
+
+.classbinder-buttons-split .setting-item-control > button:first-child {
+  margin-inline-end: auto;
+}
+
+.classbinder-modal input.is-invalid {
+  border-color: var(--text-error);
+}
+
+.classbinder-path-status {
+  margin-top: var(--size-2-2);
+  color: var(--text-muted);
+}
+
+.classbinder-path-status.mod-warning {
+  color: var(--text-warning);
+}
+
+.classbinder-setup .classbinder-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+  justify-content: flex-start;
+}
+
+/* Final grade colours: a full-colour dot before the number, like a traffic light. */
+.classbinder-tone-dot {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  flex: none;
+  margin-right: var(--size-4-2);
+  border-radius: 50%;
+}
+.classbinder-tone-dot.is-none { visibility: hidden; }
+
+.classbinder-final-slots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.classbinder-final-slots strong {
+  min-width: 2ch;
+  text-align: right;
+}
+
+.classbinder-final-mark {
+  display: inline-flex;
+  width: 1.2em;
+  justify-content: flex-end;
+}
+
+/*
+ * Obsidian's own green, yellow, orange and red sit too close in lightness for a small dot, also with
+ * red-green weakness (checked with a colour-vision simulation). These four keep the traffic-light hues
+ * but step the lightness apart, one set for light and one for dark themes.
+ */
+body {
+  --classbinder-tone-good: #2a9d4b;
+  --classbinder-tone-fair: #f2c94c;
+  --classbinder-tone-weak: #e8730c;
+  --classbinder-tone-poor: #b3202f;
+}
+body.theme-dark {
+  --classbinder-tone-good: #3fbf62;
+  --classbinder-tone-fair: #f5e050;
+  --classbinder-tone-weak: #f08a24;
+  --classbinder-tone-poor: #e8323a;
+}
+.classbinder-tone-dot.is-good { background-color: var(--classbinder-tone-good); }
+.classbinder-tone-dot.is-fair { background-color: var(--classbinder-tone-fair); }
+.classbinder-tone-dot.is-weak { background-color: var(--classbinder-tone-weak); }
+.classbinder-tone-dot.is-poor { background-color: var(--classbinder-tone-poor); }
+/* A thin edge keeps the light yellow visible on a white background. */
+.classbinder-tone-dot:not(.is-none) { box-shadow: inset 0 0 0 1px var(--background-modifier-border); }
+
+/* Grading keys: names and kinds stay on one line; tracks as badges. */
+.classbinder-admin-table .classbinder-nowrap {
+  white-space: nowrap;
+}
+
+.classbinder-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-2-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.classbinder-badges .classbinder-badge {
+  font-size: var(--font-ui-small);
+  color: var(--text-normal);
+}
+
+/* Name and hint icon on one line; the row itself stays clickable around them. */
+.classbinder-table button.classbinder-name-button {
+  display: inline;
+  width: auto;
+  white-space: nowrap;
+}
+
+/* Conversation view: one student, calm and readable, laid out like the grade sheet. */
+.classbinder-conversation {
+  container-type: inline-size;
+}
+
+.classbinder-conversation:focus {
+  outline: none;
+}
+
+.classbinder-conversation-bar {
+  justify-content: space-between;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 0 var(--size-4-2);
+}
+
+.classbinder-conversation-bar .classbinder-actions {
+  align-items: center;
+}
+
+.classbinder-conversation-page {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: var(--size-4-4) var(--size-4-2);
+}
+
+.classbinder-conversation-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--size-4-4);
+  padding-bottom: var(--size-4-3);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+}
+
+.classbinder-conversation-name {
+  margin: 0 0 var(--size-2-2);
+  font-size: var(--h1-size);
+}
+
+.classbinder-conversation-decimal {
+  margin-top: var(--size-4-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.classbinder-conversation-page h3 {
+  margin: var(--size-4-8) 0 var(--size-4-3);
+  font-size: var(--font-ui-large);
+}
+
+.classbinder-conversation-final {
+  text-align: right;
+}
+
+.classbinder-conversation-grade {
+  font-size: 3em;
+  font-weight: var(--font-bold);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.classbinder-conversation-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--size-4-4);
+}
+
+.classbinder-conversation-category {
+  padding: var(--size-4-4);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.classbinder-conversation-participation {
+  margin-top: var(--size-4-4);
+}
+
+.classbinder-conversation-category-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--size-4-2);
+  margin-bottom: var(--size-4-3);
+}
+
+.classbinder-conversation-category h4 {
+  margin: 0 0 var(--size-2-1);
+  font-size: var(--font-ui-medium);
+}
+
+.classbinder-conversation-category-grade {
+  font-size: 1.6em;
+  font-weight: var(--font-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.classbinder-conversation-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.classbinder-conversation-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+  padding: var(--size-4-1) 0;
+  border-top: var(--border-width) solid var(--background-modifier-border);
+}
+
+.classbinder-conversation-items .classbinder-number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.classbinder-conversation-details {
+  margin-top: var(--size-4-4);
+}
+
+.classbinder-conversation-details summary {
+  cursor: var(--cursor);
+  font-weight: var(--font-semibold);
+}
+
+.classbinder-conversation-chart {
+  max-width: 100%;
+}
+
+.classbinder-conversation-remarks {
+  padding-left: var(--size-4-4);
+}
+
+@container (max-width: 520px) {
+  .classbinder-conversation-head {
+    flex-direction: column;
+  }
+
+  .classbinder-conversation-final {
+    text-align: left;
+  }
+}
+
+.classbinder-conversation-chart svg {
+  max-height: 14rem;
+}
+
+/* Conversation note: one large field, saved by itself, with older notes below. */
+.classbinder-note-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-2);
+}
+
+.classbinder-note {
+  width: 100%;
+  min-height: 10em;
+  resize: vertical;
+  font-family: var(--font-text);
+}
+
+.classbinder-note-status {
+  min-height: 1.4em;
+}
+
+.classbinder-note-history {
+  margin-top: var(--size-4-2);
+  padding-top: var(--size-4-2);
+  border-top: var(--border-width) solid var(--background-modifier-border);
+}
+
+.classbinder-note-text {
+  white-space: pre-wrap;
+}
+
+/* Preview of the standard PDF in the settings: an A4 page (794 × 1123 px) shown at 50 %. */
+.classbinder-preview-modal { width: auto; max-width: calc(100vw - 2 * var(--size-4-8)); }
+.classbinder-preview-page { width: 397px; height: 562px; overflow: hidden; border: 1px solid var(--background-modifier-border); margin: 0 auto; }
+.classbinder-preview-frame { width: 794px; height: 1123px; border: 0; transform: scale(0.5); transform-origin: top left; background: white; }
+
+/* The addition of an assessment under the short name: never widens the column, cut with "…", full text in the tooltip. */
+.classbinder-column-topic {
+  width: 0;
+  min-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-normal);
+  color: var(--text-muted);
+}

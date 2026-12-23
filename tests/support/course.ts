@@ -1,0 +1,42 @@
+import {
+  calculateCourse,
+  coursesSchema,
+  entriesSchema,
+  manualGradesSchema,
+  membershipsSchema,
+  previousGradesSchema,
+  settingsSchema,
+  type CourseRun,
+} from "../../src/core/index.js";
+import { avCourse, gradeKey, profile, TERM } from "./fixtures.js";
+
+export const COURSE = avCourse.id;
+export const other = { id: "BY25-M", className: "BY25", subject: "M", program: "BFS", track: "C", term: TERM, profileId: "track-c" };
+
+export interface Scenario {
+  entries?: object[];
+  manualGrades?: object[];
+  previousGrades?: object[];
+  memberships?: object[];
+  patch?: object;
+  courseId?: string;
+}
+
+export function courseRun(s: Scenario): CourseRun {
+  return {
+    courseId: s.courseId ?? COURSE,
+    term: TERM,
+    settings: settingsSchema.parse({ schema: 2, defaults: profile(), courses: s.patch ? { [COURSE]: s.patch } : {} }),
+    courses: coursesSchema.parse({ schema: 2, courses: [avCourse, other] }),
+    entries: entriesSchema.parse({ schema: 2, term: TERM, entries: s.entries ?? [] }),
+    manualGrades: manualGradesSchema.parse(s.manualGrades ?? []),
+    previousGrades: previousGradesSchema.parse(s.previousGrades ?? []),
+    memberships: membershipsSchema.parse(s.memberships ?? []),
+    gradeKeys: [gradeKey("anlage-a"), gradeKey("anlage-b-c")],
+  };
+}
+export const first = (s: Scenario) => calculateCourse(courseRun(s)).students[0]!;
+export const manual = (level: string, grade: number, fields: object = {}) => ({
+  studentId: "S01", courseId: COURSE, term: TERM, level, grade, setOn: "2026-12-18", ...fields,
+});
+

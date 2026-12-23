@@ -1,0 +1,1063 @@
+/**
+ * All texts shown to the teacher. German is the source; other languages repeat its keys (see Messages).
+ * The logic refers to texts by name only, so a language can be swapped without touching it.
+ */
+import { en } from "./messages-en.js";
+
+const list = (ids: string[]) => ids.join(", ");
+
+const de = {
+  /** How numbers and dates are shown; input accepts both comma and point. */
+  format: {
+    locale: "de-DE",
+    decimalSeparator: ",",
+    /** ISO date shown as 17.11.2026. */
+    date: (iso: string) => iso.replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3.$2.$1"),
+    /** ISO date shown as 17.11. */
+    shortDate: (iso: string) => iso.replace(/^\d{4}-(\d{2})-(\d{2})$/, "$2.$1."),
+  },
+  hints: {
+    weightSum: (sum: string) => `Die aktiven Gewichte ergeben ${sum} statt 100 und werden umgerechnet.`,
+    noCategory: () => "Keine Kategorie mit Gewicht ist belegt, deshalb wird keine Note gebildet.",
+    onlyPreviousTerm: () => "Außer dem Vorhalbjahr gibt es keine Leistung, deshalb wird keine Note gebildet.",
+    pendingWork: (entryIds: string[]) => `Leistung steht aus: Eintrag ${list(entryIds)}.`,
+    otherTerm: (count: number) =>
+      count === 1
+        ? "1 Eintrag aus einem anderen Zeitraum wurde nicht berücksichtigt."
+        : `${count} Einträge aus anderen Zeiträumen wurden nicht berücksichtigt.`,
+    outsideMembership: (entryIds: string[]) => `Außerhalb der Zugehörigkeit zum Kurs: Eintrag ${list(entryIds)}.`,
+    missingRequired: (category: string) => `Die Pflichtkategorie "${category}" hat noch keine Note.`,
+    inactiveCategory: (category: string) => `Die Kategorie "${category}" ist abgeschaltet, ihre Einträge zählen nicht.`,
+  },
+  /** Allowed values of the two grade systems, for error messages. */
+  scales: { grade: "Noten von 1 bis 6", points: "Punkte von 0 bis 15" },
+  errors: {
+    invalidGradeKey: () => "Der Notenschlüssel ist ungültig.",
+    invalidRandomSource: () => "Die Zufallsquelle muss Zahlen von 0 bis unter 1 liefern.",
+    noFreeStudentId: () => "Es wurde kein freies Kürzel gefunden; die Zufallsquelle liefert zu wenig verschiedene Werte.",
+    wrongGradeKey: (expected: string, actual: string) =>
+      `Das Profil verlangt den Schlüssel "${expected}", übergeben wurde "${actual}".`,
+    missingGradeKey: (id: string) => `Der Notenschlüssel "${id}" fehlt.`,
+    entryGradeKey: (entryId: string, id: string) => `Eintrag ${entryId}: Der Notenschlüssel "${id}" fehlt oder ist ungültig.`,
+    invalidPreviousGrade: (range: string) => `Das Vorhalbjahr muss ${range} sein.`,
+    gradeOutOfRange: (entryId: string, range: string) => `Eintrag ${entryId}, Feld value: Erlaubt sind ${range}.`,
+    manualOutOfRange: (studentId: string, level: string, range: string) =>
+      `Gesetzte Note für ${studentId} (${level}), Feld grade: Erlaubt sind ${range}.`,
+    otherGradeSystem: (entryId: string, id: string) =>
+      `Eintrag ${entryId}: Der Notenschlüssel "${id}" gehört zum anderen Notensystem (Noten 1 bis 6 oder Punkte 15 bis 0) als der Kurs.`,
+    mixedEntries: () => "Die Einträge gehören zu mehr als einem Schüler oder Kurs.",
+    unknownEntryCategory: (entryId: string, category: string) =>
+      `Eintrag ${entryId}, Feld categoryId: Die Kategorie "${category}" gibt es nicht.`,
+    unknownManualCategory: (studentId: string, category: string) =>
+      `Gesetzte Note für ${studentId}: Die Kategorie "${category}" gibt es nicht.`,
+    markInGradeCourse: (entryId: string) =>
+      `Eintrag ${entryId}: Notenpunkte (0 bis 15) gibt es nur in Kursen mit Punkten (Q1/Q2); der Kurs rechnet in Noten 1 bis 6.`,
+    decimalGradeNotAllowed: (entryId: string) => `Eintrag ${entryId}, Feld value: Das Profil erlaubt nur ganze Noten.`,
+    unsupportedTrack: (courseId: string, track: string) => `Kurs ${courseId}: Die Anlage ${track} wird noch nicht unterstützt.`,
+    wrongProfile: (courseId: string, track: string, expected: string, actual: string) =>
+      `Kurs ${courseId}: Zur Anlage ${track} gehört das Profil "${expected}", nicht "${actual}".`,
+    invalidSettings: (courseId: string, studentId: string, field: string) =>
+      `Kurs ${courseId}, ${studentId}, Feld ${field}: Die zusammengeführten Einstellungen sind ungültig.`,
+    unknownCourse: (courseId: string) => `Den Kurs "${courseId}" gibt es in der Kursdatei nicht.`,
+  },
+  steps: {
+    nothing: "keine",
+    percentEntry: (percent: string, grade: string) => `${percent} % → ${grade}`,
+    pointsEntry: (points: string, max: string, grade: string) => `${points} von ${max} Punkten → ${grade}`,
+    weightedEntry: (entry: string, weight: string) => `${entry} (zählt ${weight}-fach)`,
+    countedCategory: (name: string, entries: string, mean: string, weight: string, share: string) =>
+      `${name}: ${entries}; Mittel ${mean}, Gewicht ${weight}, zählt mit ${share} %.`,
+    manualCategory: (name: string, grade: string, calculated: string, weight: string, share: string) =>
+      `${name}: gesetzte Note ${grade} (berechnet ${calculated}), Gewicht ${weight}, zählt mit ${share} %.`,
+    inactiveCategory: (name: string) => `${name}: abgeschaltet, zählt nicht.`,
+    zeroWeightCategory: (name: string) => `${name}: Gewicht 0, zählt nicht.`,
+    emptyCategory: (name: string) => `${name}: keine Note, zählt nicht; die übrigen Gewichte werden umgerechnet.`,
+    currentAverage: (mean: string, exact: string) => `Mittel der Kategorien: ${mean} (exakt ${exact}).`,
+    noAverage: () => "Mittel der Kategorien: keines, weil keine Kategorie mit Gewicht eine Note hat.",
+    previousTermInactive: () => "Vorhalbjahr: abgeschaltet; der Gesamtwert ist das Mittel der Kategorien.",
+    previousTermMissing: () => "Vorhalbjahr: keine Note vorhanden; der Gesamtwert ist das Mittel der Kategorien.",
+    previousTermWithoutCurrentWork: (grade: number) =>
+      `Vorhalbjahr: Note ${grade}, sie zählt nicht, weil es keine aktuelle Leistung gibt.`,
+    previousTermIncluded: (grade: number, share: string, total: string) =>
+      `Vorhalbjahr: Note ${grade} zählt mit ${share} %, Gesamtwert ${total}.`,
+    previousTermLenient: (withTotal: string, withGrade: number, withoutTotal: string, withoutGrade: number, isIncluded: boolean) =>
+      `Vorhalbjahr wohlwollend: mit Vorhalbjahr ${withTotal} → ${withGrade}, ohne ${withoutTotal} → ${withoutGrade}; ` +
+      `es gilt der Weg ${isIncluded ? "mit" : "ohne"} Vorhalbjahr.`,
+    truncatedDecimal: (decimal: string, grade: number, label: string) =>
+      `Dezimalnote ${decimal} (weitere Stellen abgeschnitten) → Vorschlag ${grade} (${label}), Bänder bis x,5.`,
+    otherRounding: (rule: string, grade: number, label: string) => `Rundung „${rule}“ → Vorschlag ${grade} (${label}).`,
+    manualFinal: (grade: number, label: string, suggested: number | null) =>
+      `Gesetzte Note ${grade} (${label}) ist die Endnote; ` +
+      (suggested === null ? "kein Vorschlag." : `der Vorschlag ${suggested} bleibt sichtbar.`),
+    suggestedFinal: (grade: number, label: string) => `Endnote ${grade} (${label}) = Vorschlag.`,
+    noFinal: () => "Keine Endnote, weil weder ein Vorschlag noch eine gesetzte Note vorliegt.",
+    changedSettings: (changes: string[]) => `Abweichend von der Grundeinstellung: ${list(changes)}.`,
+    origin: (path: string, level: string) => `${path} (${level})`,
+  },
+  report: {
+    title: (courseId: string, term: string) => `Notenliste ${courseId}, Halbjahr ${term}`,
+    studentId: "Kürzel",
+    resultColumns: ["Vorhalbjahr", "Gesamt", "Dezimalnote", "Vorschlag", "gesetzt", "Endnote", "Hinweise"],
+    empty: "–",
+    manualMark: (grade: string) => `${grade}*`,
+    notCounted: (grade: number) => `(${grade})`,
+    manualLegend: "Werte mit * sind gesetzte Noten der Kategorie.",
+    notCountedLegend:
+      "Ein Vorhalbjahr in Klammern zählt nicht: Es war wohlwollend und hat die Note nicht verbessert, oder es gibt keine aktuelle Leistung (W03).",
+    runHints: "Hinweise zum Lauf",
+    derivation: "Wie kommt die Note zustande?",
+  },
+  cli: {
+    usage: [
+      "Classbinder: Noten eines Kurses berechnen und herleiten",
+      "",
+      "Aufruf: npm run grades -- <Befehl> --course <Kurs> [Optionen]",
+      "",
+      "Befehle:",
+      "  calculate   berechnet den Kurs und schreibt result.md und result.json",
+      "  check       prüft nur alle Dateien, schreibt nichts",
+      "  explain     zeigt die Herleitung für ein Kürzel (--student S01)",
+      "",
+      "Optionen:",
+      "  --course <Kurs>            Kurs-ID aus courses.json, z. B. AX23-D (Pflicht)",
+      "  --data <Ordner>            Ordner mit settings.json, courses.json, entries.json und",
+      "                             optional manual-grades.json, previous-grades.json, memberships.json",
+      "  --store <Ordner>           Datenablage: settings.json, courses.json und je Kurs courses/<Kurs>/",
+      "                             (statt --data; Notenschlüssel aus grade-keys/, falls vorhanden)",
+      "  --term <Halbjahr>          Halbjahr, sonst das des Kurses, z. B. 2026/27-1",
+      "  --student <Kürzel>         nur für explain",
+      "  --out <Ordner>             Ausgabeordner, sonst out/<Kurs>",
+      "  --grade-keys <Ordner>      Notenschlüssel, sonst fixtures/grade-keys",
+      "  --settings, --courses, --entries, --manual-grades, --previous-grades, --memberships <Datei>",
+      "                             einzelne Dateien statt der Namen im Datenordner",
+      "",
+      "Beispiel: npm run grades -- calculate --data fixtures/dummy --course AX23-D",
+      "",
+    ].join("\n"),
+    invalidArguments: (detail: string) => `Die Angaben auf der Kommandozeile sind ungültig (${detail}). Hilfe: --help`,
+    unknownCommand: (command: string) => `Den Befehl "${command}" gibt es nicht. Möglich sind calculate, check und explain.`,
+    missingOption: (option: string) => `Die Angabe ${option} fehlt.`,
+    storeAndData: () => "Bitte nur eines angeben: --store (Datenablage mit Kursordnern) oder --data (ein Datenordner).",
+    classNotFolderName: (className: string, path: string) =>
+      `Die Klasse "${className}" in ${path} taugt nicht als Ordnername in der Datenablage; erlaubt sind Buchstaben, Ziffern und Bindestrich.`,
+    courseNotFolderName: (courseId: string) =>
+      `Die Angabe --course "${courseId}" taugt nicht als Ordnername in der Datenablage; erlaubt sind Buchstaben, Ziffern und Bindestrich.`,
+    fileMissing: (path: string) => `Die Datei oder der Ordner ${path} fehlt.`,
+    emptyFile: (path: string) => `Die Datei ${path} ist leer.`,
+    invalidJson: (path: string, detail: string) => `Die Datei ${path} ist kein gültiges JSON (${detail}).`,
+    fileIssue: (path: string, location: string, message: string) => `Datei ${path}, ${location}: ${message}`,
+    entry: (entryId: string, field: string) => `Eintrag ${entryId}` + (field ? `, ${field}` : ""),
+    listItem: (position: number, studentId: string, field: string) =>
+      `Eintrag ${position}` + (studentId ? ` (${studentId})` : "") + (field ? `, ${field}` : ""),
+    field: (path: string) => `Feld ${path}`,
+    wholeFile: "ganze Datei",
+    unknownCourse: (courseId: string, path: string) => `Den Kurs "${courseId}" gibt es in der Datei ${path} nicht.`,
+    unknownStudent: (studentId: string, courseId: string, term: string) =>
+      `Für ${studentId} gibt es im Kurs ${courseId}, Halbjahr ${term}, keine Daten.`,
+    gradingError: (message: string, path: string | undefined) => (path ? `Datei ${path}: ${message}` : message),
+    internalError: (detail: string) => `Interner Fehler, bitte melden: ${detail}`,
+    written: (count: number, markdown: string, json: string) =>
+      `Notenliste für ${count} Schüler geschrieben:\n  ${markdown}\n  ${json}\n`,
+    checked: (courseId: string, term: string, count: number) =>
+      `Alle Dateien sind gültig: Kurs ${courseId}, Halbjahr ${term}, ${count} Schüler.\n`,
+    explainTitle: (studentId: string, courseId: string) => `Wie kommt die Note von ${studentId} in ${courseId} zustande?`,
+  },
+  /** Texts of the Obsidian plugin: sentence case, short, verbs on buttons. */
+  plugin: {
+    viewTitle: "Noten",
+    ribbon: "Noten öffnen",
+    commands: {
+      exportDataSheets: "Benotungen der Klasse als PDF",
+      open: "Ansicht öffnen",
+      gradeLesson: "Stunde benoten",
+      addAssessment: "Leistung hinzufügen",
+      toggleNames: "Namen zeigen oder ausblenden",
+      reload: "Daten neu laden",
+      admin: "Verwaltung öffnen",
+    },
+    idProblems: (lines: readonly string[]) =>
+      `Kürzel prüfen (${lines.length}): ${lines.slice(0, 3).join(" · ")}${lines.length > 3 ? " · …" : ""}`,
+    idProblem: {
+      notRegistered: (id: string, where: string) => `${id} steht in ${where}, aber nicht im Register student-ids.json`,
+      checkDigit: (id: string, where: string) => `${id} in ${where} hat eine falsche Prüfziffer`,
+    },
+    backup: {
+      failed: (reason: string) => `Die tägliche Sicherung der Datenablage hat nicht geklappt: ${reason}`,
+      unknownSnapshot: (name: string) => `Die Sicherung „${name}“ gibt es nicht oder sie ist leer.`,
+    },
+    admin: {
+      nameEmpty: "Bitte einen Namen eintragen.",
+      nameSeparator: "Der Name darf kein Semikolon und keinen Zeilenumbruch enthalten.",
+      nameTooLong: (max: number) => `Der Name darf höchstens ${max} Zeichen lang sein.`,
+      notInClass: (id: string) => `${id} ist in dieser Klasse nicht (mehr) eingetragen.`,
+      leaveBeforeStart: "Das Abgangsdatum liegt vor dem Zugang.",
+      subjectEmpty: "Bitte ein Fach eintragen.",
+      subjectCodeEmpty: "Bitte ein Kürzel für das Fach eintragen, z. B. IF.",
+      subjectCodeTooLong: (max: number) => `Das Kürzel darf höchstens ${max} Zeichen haben.`,
+      subjectExists: (code: string) => `Das Fach „${code}“ steht schon in der Liste.`,
+      subjectUnknown: (code: string) => `Das Fach „${code}“ steht nicht in der Liste.`,
+      weightNegative: (name: string) => `Das Gewicht von „${name}“ darf nicht negativ sein.`,
+      yes: "Ja",
+      no: "Nein",
+      nextTerm: "Nächstes Halbjahr anlegen",
+      nextTermTitle: (name: string) => `Nächstes Halbjahr · ${name}`,
+      nextTermFrom: "Fächer aus",
+      nextTermFromDescription: "Die Fächer dieses Halbjahres sind im nächsten Schritt vorausgewählt.",
+      next: "Weiter",
+      nextTermSubjects: "Fächer im neuen Halbjahr",
+      nextTermSubjectsDescription: (from: string, existing: string) =>
+        `Vorausgewählt sind die Fächer aus ${from}; sie behalten ihre eigene Gewichtung. Abwählen, was wegfällt, neue Fächer ankreuzen. Fehlt ein Fach, lege es zuerst unter „Fächer“ an.` +
+        (existing === "" ? "" : ` Schon angelegt: ${existing}.`),
+      nextTermNoneChosen: "Bitte mindestens ein Fach ankreuzen.",
+      nextTermPrevious: "Endnoten als Vorhalbjahr übernehmen",
+      nextTermPreviousDescription: "Für die übernommenen Fächer: der Vorschlag und deine eigene Endnote. Neue Fächer haben kein Vorhalbjahr.",
+      nextTermCreate: "Halbjahr anlegen",
+      nextTermCreated: (subjects: string, term: string) => `${term} angelegt: ${subjects}.`,
+      nextTermCreatedWithGrades: (subjects: string, term: string) => `${term} angelegt: ${subjects}. Endnoten als Vorhalbjahr übernommen.`,
+      nextTermUnknown: (term: string) => `Zum Halbjahr „${term}“ lässt sich kein nächstes bestimmen.`,
+      nextTermNoSubjects: (name: string) => `Die Klasse ${name} hat in diesem Halbjahr keine Fächer.`,
+      nextTermDone: (name: string) => `Alle Fächer der Klasse ${name} gibt es im nächsten Halbjahr schon.`,
+      plannedLabel: (name: string) => `Geplant: ${name}`,
+      plannedDescription: (suggestion: string | null, basis: "concept" | "parts") =>
+        `Anzahl als Zahl (z. B. 2) oder Spanne (z. B. 2–3); so viele Spalten legt die Tabelle an. ` +
+        (suggestion === null
+          ? "Leer = keine geplanten Spalten. Mit den Unterrichtsstunden pro Woche schlägt die Mappe eine Anzahl vor."
+          : basis === "parts"
+            ? `Leer = Vorschlag ${suggestion} (zwei Teilleistungen je schriftlicher Leistung, verteilt).`
+            : `Leer = Vorschlag nach Leistungskonzept: ${suggestion}.`),
+      plannedCheck: "Bitte eine ganze Zahl ab 1 (z. B. 2) oder eine Spanne (z. B. 2–3) eintragen.",
+      plannedInvalid: (name: string) => `Geplante Anzahl für „${name}“: bitte eine ganze Zahl ab 1 oder eine Spanne wie 2–3 eintragen, oder das Feld leer lassen.`,
+      hoursLabel: "Unterrichtsstunden pro Woche",
+      hoursDescription: "In diesem Fach in dieser Klasse, z. B. 2 für eine Doppelstunde. Daraus schlägt die Mappe die Anzahl der Leistungen nach dem Leistungskonzept vor.",
+      hoursInvalid: "Unterrichtsstunden pro Woche: bitte eine Zahl größer 0 und höchstens 40 eintragen, z. B. 2 oder 1,5, oder das Feld leer lassen.",
+      writtenSubject: "Schriftliches Fach",
+      writtenSubjectDescription: "Mit Klassenarbeiten. Bei „Nein“ zählt die schriftliche Leistung nicht, die übrigen Anteile werden hochgerechnet, und der Vorschlag nutzt die Zeile für nicht schriftliche Fächer.",
+      writtenSubjectYes: "Ja",
+      writtenSubjectNo: "Nein",
+      shareRange: "Der Anteil des Vorhalbjahrs muss zwischen 0 und 100 Prozent liegen.",
+      courseUnknown: (id: string) => `Den Kurs ${id} gibt es nicht.`,
+      subjectInUse: (code: string, classes: string) =>
+        `„${code}“ lässt sich nicht löschen: Die Klassen ${classes} haben das Fach noch. Nimm es dort zuerst unter „Fächer“ der Klasse heraus.`,
+      subjectTwice: (subject: string) => `Das Fach „${subject}“ gibt es in dieser Klasse und diesem Halbjahr schon.`,
+      trackUnsupported: (track: string) => `Für Anlage ${track} gibt es noch kein Profil.`,
+      title: "Verwaltung",
+      open: "Verwaltung",
+      classesHeading: "Klassen",
+      archivedHeading: "Archiviert",
+      archivedMark: "archiviert",
+      noClasses: "Noch keine Klassen. Lege die erste mit „Klasse anlegen“ an.",
+      addClass: "Klasse anlegen",
+      create: "Anlegen",
+      className: "Klasse",
+      classNameDescription: "Buchstaben und Ziffern, wie im Stundenplan, z. B. AX24.",
+      classNameInvalid: "Bitte einen Klassennamen aus Buchstaben und Ziffern eintragen, z. B. AX24.",
+      classExists: (name: string) => `Die Klasse ${name} gibt es schon.`,
+      program: "Bildungsgang",
+      programDescription: "Kurzform, z. B. AV, BFS oder FISI.",
+      programEmpty: "Bitte den Bildungsgang eintragen.",
+      track: "Anlage",
+      tracks: {
+        A: "Anlage A (Berufsschule)",
+        "A-AV": "Anlage A (Ausbildungsvorbereitung)",
+        B: "Anlage B",
+        C: "Anlage C",
+        "D-EF": "Anlage D (Einführungsphase)",
+        "D-Q": "Anlage D (Qualifikationsphase, Punkte)",
+      },
+      classCreated: (name: string) => `Klasse ${name} angelegt.`,
+      editClass: (name: string) => `Klasse ${name} bearbeiten`,
+      editClassShort: "Bearbeiten",
+      classSaved: (name: string) => `Klasse ${name} gespeichert.`,
+      archiveClass: "Archivieren",
+      unarchiveClass: "Wieder aktivieren",
+      classArchived: (name: string) => `Klasse ${name} archiviert. Noten und Kürzel bleiben erhalten.`,
+      classUnarchived: (name: string) => `Klasse ${name} ist wieder aktiv.`,
+      classMenu: (name: string) => `Aktionen für Klasse ${name}`,
+      needsClassInfo: "Bildungsgang und Anlage fehlen noch. Lege sie über ⋯ → Bearbeiten fest.",
+      tabsLabel: "Bereich der Klasse",
+      studentsTab: (count: number) => `Schüler (${count})`,
+      subjectsTab: (count: number) => `Fächer (${count})`,
+      studentsCaption: (name: string) => `Schüler der Klasse ${name}`,
+      subjectsCaption: (name: string) => `Fächer der Klasse ${name}`,
+      columns: {
+        name: "Name",
+        id: "Kürzel",
+        from: "Seit",
+        to: "Bis",
+        subject: "Fach",
+        term: "Halbjahr",
+        track: "Anlage",
+        code: "Kürzel",
+        subjectName: "Name",
+        usedIn: "In Klassen",
+        weights: "Gewichtung",
+        category: "Bereich",
+        weight: "Gewicht",
+      },
+      addStudents: "Schüler hinzufügen",
+      addStudentsTitle: (name: string) => `Schüler hinzufügen · ${name}`,
+      namesLabel: "Namen",
+      namesDescription: "Ein Name je Zeile, „Vorname Nachname“ oder „Nachname, Vorname“. Das Kürzel entsteht automatisch; der Name steht nur in der Schlüsseldatei. Strg/Cmd+Enter fügt hinzu.",
+      namesPlaceholder: "Anna Beispiel\nMuster, Ben",
+      fromLabel: "Zugang ab",
+      dateMissing: "Bitte ein Datum wählen.",
+      studentsAdded: (count: number, name: string) => (count === 1 ? `1 Schüler in ${name} hinzugefügt.` : `${count} Schüler in ${name} hinzugefügt.`),
+      noStudentsYet: "Noch keine Schüler. Füge sie mit „Schüler hinzufügen“ hinzu.",
+      noKeyFile: "Für Namen brauchst du eine Schlüsseldatei. Lege sie in den Einstellungen fest.",
+      studentMenu: (label: string) => `Aktionen für ${label}`,
+      renameTitle: (id: string) => `Name und E-Mail · ${id}`,
+      importStudents: "Aus CSV importieren",
+      importTitle: (name: string) => `Schüler aus CSV importieren · ${name}`,
+      importFileLabel: "Datei",
+      importFileDescription: "Klassenliste als CSV, z. B. aus Untis: Unterricht › Klasse › Berichte › „Schüler*innen im Unterricht“. Nötig sind die Spalten Langname (oder Nachname), Vorname und Klasse. Übernommen werden Name, Vorname, Klasse, Eintritt, Austritt und E-Mail. Geschlecht und Telefonnummern werden nicht übernommen.",
+      importChooseFile: "Datei wählen",
+      importNoFile: "Keine Datei gewählt.",
+      importChosen: (name: string) => `Gewählt: ${name}. Noch ist nichts gespeichert.`,
+      importApply: (count: number) => (count === 0 ? "Übernehmen" : `${count} Änderungen übernehmen`),
+      importNothing: "Die Liste stimmt schon mit der Klasse überein. Es gibt nichts zu übernehmen.",
+      importAdded: (count: number) => `Neu in der Klasse (${count})`,
+      importKnown: (count: number) => `Schon in der Klasse (${count})`,
+      importLeaving: (count: number) => `Ausgetreten laut Untis (${count})`,
+      importOtherClass: (count: number, name: string) => `Andere Klasse, nicht übernommen (${count}). Die Datei gehört vielleicht nicht zu ${name}.`,
+      importProblems: (count: number) => `Hinweise zur Datei (${count})`,
+      importFrom: (date: string) => `ab ${date}`,
+      importTo: (date: string) => `bis ${date}`,
+      importEmailNew: "E-Mail wird ergänzt",
+      importNoEmail: "ohne E-Mail",
+      importDone: (added: number, emails: number, left: number, name: string) =>
+        `${name}: ${added} neu, ${emails} E-Mail-Adressen ergänzt, ${left} ausgetragen.`,
+      importColumnsMissing: (columns: string) => `In der Datei fehlen die Spalten ${columns}. Aus Untis passt der Bericht „Schüler*innen im Unterricht“.`,
+      importLine: (line: number) => `Zeile ${line}:`,
+      importNameMissing: (line: number) => `Zeile ${line}: Name oder Vorname fehlt, die Zeile wird übersprungen.`,
+      importClassMissing: (line: number) => `Zeile ${line}: Die Klasse fehlt, die Zeile wird übersprungen.`,
+      importDateInvalid: (line: number) => `Zeile ${line}: Ein Datum ist nicht im Format TT.MM.JJJJ, die Zeile wird übersprungen.`,
+      importEmailInvalid: (line: number) => `Zeile ${line}: Die E-Mail-Adresse ist ungültig und wird nicht übernommen.`,
+      emailLabel: "E-Mail",
+      firstNameLabel: "Vorname",
+      lastNameLabel: "Nachname",
+      lastNameMissing: "Bitte den Nachnamen eintragen.",
+      emailDescription: "Nur in der Schlüsseldatei, nie in den Notendaten.",
+      emailInvalid: "Bitte eine gültige E-Mail-Adresse eintragen oder das Feld leer lassen.",
+      editPerson: "Name und E-Mail ändern",
+      renamed: (id: string) => `Angaben für ${id} geändert.`,
+      leave: "Abgang eintragen",
+      leaveTitle: (label: string) => `Abgang · ${label}`,
+      leaveDate: "Letzter Tag in der Klasse",
+      leaveDescription: "Noten und Kürzel bleiben erhalten.",
+      left: (label: string, date: string) => `Abgang von ${label} zum ${date} eingetragen.`,
+      move: "In andere Klasse wechseln",
+      moveTitle: (label: string) => `Klasse wechseln · ${label}`,
+      moveTarget: "Neue Klasse",
+      moveDate: "In der neuen Klasse ab",
+      moveDescription: "Das Kürzel bleibt gleich; in der alten Klasse endet die Zugehörigkeit am Tag davor.",
+      moved: (label: string, name: string) => `${label} ist jetzt in ${name}.`,
+      noOtherClass: "Es gibt keine andere aktive Klasse.",
+      generalHeading: "Für alle Klassen",
+      subjectsPage: "Fächer",
+      backupsPage: "Sicherungen",
+      backupsDescription:
+        "Einmal am Tag sichert das Plugin die Datenablage beim Öffnen in den Ordner „.backups“; die letzten 30 bleiben. Die Schlüsseldatei mit den Namen wird nicht mitgesichert.",
+      backupNow: "Jetzt sichern",
+      backupTaken: (name: string) => `Sicherung ${name} angelegt.`,
+      noBackups: "Noch keine Sicherung. Die erste entsteht beim nächsten Öffnen oder mit „Jetzt sichern“.",
+      backupsCaption: "Sicherungen der Datenablage, neueste zuerst",
+      backupColumns: { name: "Sicherung", files: "Dateien" },
+      backupFiles: (count: number) => `${count} Dateien`,
+      restore: "Wiederherstellen",
+      beforeRestore: "vor dem Wiederherstellen",
+      restoreOf: (name: string) => `Sicherung ${name} wiederherstellen`,
+      restoreTitle: (name: string) => `Sicherung ${name} wiederherstellen?`,
+      restoreLines: (count: number) => [
+        `${count === 1 ? "1 Datei wird" : `${count} Dateien werden`} auf den Stand der Sicherung gesetzt; Dateien, die seitdem neu sind, werden entfernt.`,
+        "Vorher sichert das Plugin den jetzigen Stand als eigene Sicherung. Mit „Rückgängig“ geht es auch sofort zurück.",
+      ],
+      restoreNothing: (name: string) => `Die Datenablage entspricht schon der Sicherung ${name}.`,
+      restored: (name: string) => `Sicherung ${name} wiederhergestellt.`,
+      removeCatalogSubject: (code: string) => `Fach ${code} löschen`,
+      catalogSubjectRemoved: (code: string) => `Fach ${code} gelöscht.`,
+      removeCourse: (subject: string, term: string) => `${subject} (${term}) aus der Klasse nehmen`,
+      removeCourseTitle: (subject: string, className: string) => `${subject} aus ${className} nehmen?`,
+      removeCourseLines: (term: string, entries: number, backup: string) => [
+        `Das Fach verschwindet in ${term} aus der Klasse, mit ${entries === 1 ? "1 Eintrag" : `${entries} Einträgen`}, gesetzten Noten und Bemerkungen.`,
+        `Die Dateien bleiben als Kopie in „${backup}“. Mit „Rückgängig“ ist alles sofort wieder da.`,
+      ],
+      removeCourseConfirm: "Aus der Klasse nehmen",
+      courseRemoved: (subject: string, className: string) => `${subject} aus ${className} genommen; die Dateien liegen in der Sicherung.`,
+      subjectsPageDescription: "Jedes Fach einmal anlegen. In der Klasse wählst du es dann nur noch aus.",
+      catalogCaption: "Fächerliste",
+      addCatalogSubject: "Fach anlegen",
+      codeDescription: "Wie im Stundenplan, z. B. IF. So erscheint das Fach überall.",
+      subjectNameLabel: "Name (freiwillig)",
+      subjectNameDescription: "Ausgeschrieben, z. B. Informatik.",
+      catalogSubjectAdded: (code: string) => `Fach ${code} angelegt.`,
+      editSubject: (code: string) => `Fach ${code} bearbeiten`,
+      catalogSubjectChanged: (code: string) => `Fach ${code} gespeichert; die Änderung gilt in allen Klassen.`,
+      subjectMenu: (code: string) => `Aktionen für Fach ${code}`,
+      noCatalogSubjects: "Noch keine Fächer. Lege sie mit „Fach anlegen“ an.",
+      notUsed: "noch keine Klasse",
+      assignSubject: "Fach zuweisen",
+      assignSubjectTitle: (name: string) => `Fach zuweisen · ${name}`,
+      assignSubjectDescription: "Profil und Notenschlüssel folgen aus der Anlage der Klasse.",
+      subjectAssigned: (subject: string, term: string) => `Fach ${subject} für ${term} zugewiesen.`,
+      noSubjectsYet: "Dieser Klasse ist noch kein Fach zugewiesen.",
+      catalogEmpty: "Die Fächerliste ist noch leer. Lege die Fächer zuerst einmal an.",
+      toCatalog: "Zur Fächerliste",
+      noTrackHint: "Bildungsgang und Anlage fehlen noch; ohne sie lässt sich kein Fach zuweisen.",
+      setTrack: "Bildungsgang festlegen",
+      keysPage: "Notenschlüssel",
+      keysDescription:
+        "Welche Note ab wie viel Prozent gilt. Mitgeliefert sind Beispielschlüssel je Anlage; du kannst sie ändern, kopieren und den Anlagen zuordnen.",
+      keysCaption: "Notenschlüssel",
+      keyColumns: { name: "Name", kind: "Art", usedBy: "Verwendet für" },
+      keyKinds: { percentSteps: "Noten 1–6", pointSteps: "Punkte 15–0" },
+      keyUnused: "keine Anlage",
+      editKey: (name: string) => `${name} bearbeiten`,
+      copyKey: (name: string) => `${name} kopieren`,
+      deleteKey: (name: string) => `${name} löschen`,
+      editKeyTitle: (name: string) => `Notenschlüssel bearbeiten · ${name}`,
+      copyName: (name: string) => `${name} (Kopie)`,
+      keyName: "Name",
+      keyStep: (grade: string) => `${grade} ab … %`,
+      keyLabel: (grade: string) => `Bezeichnung für ${grade}`,
+      keyNameMissing: "Gib dem Notenschlüssel einen Namen.",
+      keyStepInvalid: (grade: number) => `Die Grenze für ${grade} ist keine Prozentzahl zwischen 0 und 100.`,
+      keyStepsOrder: "Die Grenzen müssen von der besten zur schlechtesten Stufe kleiner werden, die letzte ist 0 %.",
+      keyScope: "Gilt für",
+      keyScopeDescription: (count: number) =>
+        `${count === 1 ? "Ein Fach nutzt" : `${count} Fächer nutzen`} diesen Schlüssel schon. „Nur neue Fächer“: bestehende behalten die bisherige Fassung. „Alle“: ihre Noten werden neu berechnet.`,
+      keyScopes: { newOnly: "Nur neue Fächer", all: "Alle Fächer, auch bestehende" },
+      previousVersion: (name: string) => `${name} (bisherige Fassung)`,
+      keySaved: (name: string) => `Notenschlüssel „${name}“ gespeichert.`,
+      keyCopied: (name: string) => `Notenschlüssel „${name}“ angelegt.`,
+      keyDeleted: (name: string) => `Notenschlüssel „${name}“ gelöscht.`,
+      assignmentHeading: "Zuordnung zu den Anlagen",
+      editAssignment: "Zuordnung ändern",
+      assignmentTitle: "Notenschlüssel je Anlage",
+      assignmentScopeDescription: "Betrifft nur Anlagen, deren Schlüssel du änderst. „Nur neue Fächer“: bestehende behalten ihren Schlüssel. „Alle“: ihre Noten werden neu berechnet.",
+      assignmentSaved: "Zuordnung gespeichert.",
+      addKey: "Neuer Notenschlüssel",
+      importKeys: "Importieren",
+      importKeyTitle: "Notenschlüssel importieren",
+      importKeyConfirm: "Übernehmen",
+      importKeyPreview: (name: string, kind: string, steps: string) => [`Name: ${name}`, `Art: ${kind}`, `Stufen: ${steps}`],
+      importedName: (name: string) => `${name} (importiert)`,
+      importNoJson: "Die Datei ist kein gültiges JSON. Wähle eine Datei, die mit „Exportieren“ erstellt wurde.",
+      importNoKey: "Die Datei enthält keinen Notenschlüssel von Classbinder.",
+      importNewer: "Die Datei stammt aus einer neueren Version von Classbinder. Aktualisiere das Plugin und versuche es erneut.",
+      importInvalid: (detail: string) => `Der Notenschlüssel in der Datei ist unvollständig oder fehlerhaft: ${detail}`,
+      keyImported: (name: string) => `Notenschlüssel „${name}“ importiert.`,
+      exportKey: (name: string) => `${name} exportieren`,
+      exported: (name: string, path: string) => `„${name}“ exportiert nach ${path}.`,
+      desktopOnlyFiles: "Import und Export gehen nur am Computer.",
+      keyKind: "Art",
+      keyKindDescription: "Die Stufen werden vom ersten Schlüssel dieser Art übernommen; du passt sie im nächsten Schritt an.",
+      keyShipped: (name: string) => `„${name}“ ist mitgeliefert und lässt sich nicht löschen, nur ändern.`,
+      keyInUse: (name: string) => `„${name}“ wird noch von einer Anlage oder einem Fach verwendet und lässt sich nicht löschen.`,
+      pointKeysOnly: "Hier passen nur Schlüssel mit Punkten 15–0. Für einen eigenen kopiere „Anlage D (Q1/Q2)“.",
+      weightsPage: "Gewichtung",
+      weightsDescription:
+        "Grundeinstellung für alle Fächer. Eine eigene Gewichtung für ein Fach stellst du in der Klasse ein. Änderungen gelten für das ganze offene Halbjahr; abgeschlossene bleiben, wie sie sind.",
+      weightsCaption: "Gewichtung der Grundeinstellung",
+      weightSum: "Summe der Bereiche",
+      weightSumNote: (sum: string) => `Die Bereiche ergeben zusammen ${sum} statt 100; sie werden anteilig auf 100 umgerechnet.`,
+      previousShare: "Vornote (Anteil an der Note in %)",
+      previousShareLine: (value: string) => `Die Vornote zählt bei allen mit ${value} % zur Note; einzelne lassen sich in der Tabelle abwählen.`,
+      previousShareTicked: (value: string) => `Die Vornote wird angezeigt und zählt nur, wo du sie in der Tabelle anhakst, dann mit ${value} %.`,
+      previousIncluded: "Vornote standardmäßig einbeziehen",
+      previousIncludedDescription: "Gilt für alle ohne eigenes Häkchen. Die Vornote kommt nur aus dem 1. Halbjahr desselben Schuljahres.",
+      previousIncludedNo: "Nein, nur wo angehakt",
+      previousIncludedYes: "Ja, bei allen",
+      editWeights: "Gewichtung bearbeiten",
+      weightsSaved: "Gewichtung der Grundeinstellung gespeichert.",
+      overridesHeading: "Fächer mit eigener Gewichtung",
+      noOverrides: "Alle Fächer rechnen mit der Grundeinstellung.",
+      courseWeightsTitle: (subject: string, name: string) => `Gewichtung und Anzahl · ${subject} ${name}`,
+      asDefault: (value: string) => `Leer lassen = wie Grundeinstellung (${value}).`,
+      courseWeightsSaved: (subject: string, name: string) => `Gewichtung und Anzahl für ${subject} ${name} gespeichert.`,
+      weightInvalid: (name: string) => `Bitte für „${name}“ eine Zahl ab 0 eintragen.`,
+      areaName: (name: string) => `Name von „${name}“`,
+      areaNameDefault: "So heißt der Bereich in Tabelle, Gespräch und PDF. Gilt für alle Kurse ohne eigenen Namen; die Noten bleiben erhalten.",
+      areaNameCourse: "Nur in diesem Kurs. Leer lassen: Name wie in der Grundeinstellung.",
+      weightsStandard: "Grundeinstellung",
+      weightsCustom: "Eigene Gewichtung",
+      adjustWeightsOf: (subject: string, term: string) => `Gewichtung für ${subject} im ${term} anpassen`,
+    },
+    notes: {
+      title: "Notiz",
+      fieldLabel: "Notiz zu diesem Kurs",
+      privacy: "Nur für dich, nicht im PDF. Bitte keine Namen anderer Personen eintragen.",
+      unsaved: "Wird gespeichert …",
+      saved: (date: string) => `Gespeichert · zuletzt geändert am ${date}`,
+      history: (count: number) => `Frühere Notizen (${count})`,
+      hidden: "Notizen sind verborgen, solange die Namen ausgeblendet sind.",
+    },
+    conversation: {
+      tabTitle: "Gespräch",
+      open: "Gesprächsansicht",
+      previous: "Vorige Person (←)",
+      next: "Nächste Person (→)",
+      remarks: "Bemerkungen",
+      average: "Kursschnitt",
+      popout: "In eigenem Fenster",
+      pdf: "PDF",
+      finalTitle: "Endnote",
+      setByTeacher: "selbst gesetzt",
+      decimal: (label: string, value: string) => `${label} ${value}`,
+      categoriesTitle: "Leistungen",
+      share: (share: string) => `Anteil ${share}`,
+      mean: (mean: string) => `Schnitt ${mean}`,
+      noItems: "Noch keine Leistung.",
+      weight: (weight: string) => `zählt ${weight}`,
+      notYet: "noch offen",
+      redistributed: (names: string) => `${names} ${names.includes(",") ? "haben" : "hat"} noch keine Note. Bis dahin zählen die übrigen Bereiche anteilig mehr.`,
+      averageInline: (value: string) => `Kursschnitt ${value}`,
+      participationGrade: "Mitarbeitsnote",
+      remarksCount: (count: number) => `Bemerkungen aus den Stunden (${count})`,
+      seeParticipation: "Je Stunde, siehe Verlauf unten.",
+      derivationTitle: "So entsteht die Note",
+      stepsTitle: "Rechenweg im Detail",
+      participationTitle: "Mitarbeit",
+      remarksTitle: "Bemerkungen",
+      noRemarks: "Keine Bemerkungen.",
+      averageLine: (label: string, decimal: string, final: string) => `Kurs: ${label} im Schnitt ${decimal}, Endnoten im Schnitt ${final}`,
+      position: (n: number, count: number) => `${n} von ${count}`,
+      noCourse: "Öffne zuerst die Ansicht „Noten“ mit einem Fach; die Gesprächsansicht zeigt dessen Personen.",
+      empty: "In diesem Fach sind noch keine Personen.",
+    },
+    pdf: {
+      menuCourse: "Benotungen der Klasse (PDF) …",
+      panelButton: "Benotung (PDF)",
+      titleStudent: (label: string) => `Benotung · ${label}`,
+      titleCourse: (course: string, count: number) => `Benotungen · ${course} (${count} Seiten)`,
+      contents: "Inhalt der Benotung",
+      contentsDescription: "Gilt nur für diesen Export. Die Grundeinstellung steht in den Einstellungen; Notizen kommen nie ins PDF.",
+      contentLabels: {
+        assessments: "Einzelleistungen",
+        participationTrend: "Verlauf der Mitarbeit",
+        calculation: "Rechenweg",
+        remarks: "Bemerkungen aus den Stunden",
+        courseAverage: "Kursschnitt",
+      },
+      create: "PDF erstellen",
+      teacher: "Lehrkraft",
+      teacherDescription: "Steht in Klarschrift unter der Unterschrift. Wird in den Einstellungen des Plugins gespeichert und hier nicht mehr gefragt.",
+      teacherMissing: "Bitte den Namen der Lehrkraft eintragen; er steht unter der Unterschrift.",
+      folder: "Zielordner",
+      folderDescription: "Ordner im Vault oder vollständiger Pfad außerhalb (/… oder ~/…). Darunter je Schuljahr und Klasse ein Unterordner. Die PDFs enthalten Namen.",
+      defaultFolder: "Benotungen",
+      folderClimbs: "Der Ordner darf kein „..“ enthalten. Trage einen Ordner im Vault ein (z. B. Benotungen) oder einen vollständigen Pfad (z. B. ~/Documents/Benotungen).",
+      typstMissing: "Das Programm Typst wurde nicht gefunden. Installiere es (z. B. mit Homebrew: brew install typst) oder trage seinen Pfad in den Einstellungen ein.",
+      templateMissing: "Im Ordner der eigenen Typst-Vorlage fehlt die Datei benotung.typ.",
+      templateTitle: "Eigene Typst-Vorlage nicht nutzbar",
+      templateProblem: (reason: string) => `Mit der eigenen Typst-Vorlage ließ sich das PDF nicht erstellen: ${reason}`,
+      templateOffer: "Du kannst stattdessen das eingebaute Standard-PDF erstellen. Die Vorlage prüfst du in den Einstellungen unter „PDF-Bericht“.",
+      useStandard: "Standard-PDF erstellen",
+      failed: (reason: string) => `Das PDF ließ sich nicht erstellen: ${reason}`,
+      written: (count: number, path: string) => (count === 1 ? `Benotung gespeichert: ${path}` : `${count} Benotungen gespeichert: ${path}`),
+      reveal: "Im Ordner zeigen",
+      desktopOnly: "Benotungen als PDF gehen nur in Obsidian auf dem Computer.",
+    },
+    dataSheet: {
+      fileSingular: "Benotung",
+      filePlural: "Benotungen",
+      title: "Benotung",
+      name: "Name",
+      className: "Klasse",
+      subject: "Fach",
+      teacher: "Lehrkraft",
+      term: "Zeitraum",
+      final: "Endnote",
+      manual: (suggested: string) => `selbst gesetzt, Vorschlag ${suggested}`,
+      reasons: "Begründung",
+      area: "Bereich",
+      mean: "Schnitt",
+      share: "Anteil",
+      trend: "Verlauf der Mitarbeit",
+      trendChart: (count: number) => `Diagramm: Mitarbeitsnoten von ${count} Stunden, Note 1 oben, 6 unten, mit Mittel bis dahin`,
+      legendGrade: "Note der Stunde",
+      legendMean: "Mittel bis dahin",
+      allEntries: "Alle Leistungen",
+      date: "Datum",
+      result: "Ergebnis",
+      remarks: "Bemerkungen",
+      signature: "Unterschrift der Lehrkraft",
+      participationSummary: (count: number, mean: string | null, excused: number, notGraded: number) =>
+        [
+          `${count} Stunden bewertet${mean === null ? "" : `, Mittel ${mean}`}`,
+          excused > 0 ? `${excused} entschuldigt` : "",
+          notGraded > 0 ? `${notGraded} nicht bewertet` : "",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+    },
+    termLabel: "Halbjahr",
+    closedTerm: (term: string) => `${term} (abgeschlossen)`,
+    readOnly: "Abgeschlossen, nur lesen",
+    closeTerm: (term: string) => `${term} abschließen (nur noch lesen)`,
+    openTerm: (term: string) => `${term} wieder öffnen`,
+    termClosed: (term: string) => `${term} ist abgeschlossen und nur noch lesbar. Wieder öffnen über ⋯.`,
+    termOpened: (term: string) => `${term} ist wieder offen; du kannst Noten ändern.`,
+    termClosedNotice: "Dieses Halbjahr ist abgeschlossen. Zum Ändern über ⋯ wieder öffnen.",
+    classLabel: "Klasse",
+    subjectLabel: "Fach",
+    term: (term: string) => {
+      const match = /^(\d{4}\/\d{2})-([12])$/.exec(term);
+      return match ? `${match[2]}. Halbjahr ${match[1]}` : `Halbjahr ${term}`;
+    },
+    /** Short form for the compact choice: "1. Hj. 26/27"; the long form is the tooltip. */
+    termShort: (term: string) => {
+      const match = /^\d{2}(\d{2})\/(\d{2})-([12])$/.exec(term);
+      return match ? `${match[3]}. Hj. ${match[1]}/${match[2]}` : term;
+    },
+    viewSwitch: "Ansicht",
+    tableView: "Tabelle",
+    studentCount: (count: number) => `${count} Schüler`,
+    hintsWord: (count: number) => (count === 1 ? "Hinweis" : "Hinweise"),
+    hintsButton: (count: number) => (count === 1 ? "1 Hinweis" : `${count} Hinweise`),
+    hintsFilterOn: "Nur Zeilen mit Hinweis werden gezeigt. Klicken zeigt wieder alle.",
+    hintsFilterOff: "Nur Zeilen mit Hinweis zeigen",
+    gradeLesson: "Stunde benoten",
+    addAssessment: "Leistung hinzufügen",
+    hideNames: "Namen ausblenden",
+    showNames: "Namen zeigen",
+    noKeyFile: "Ohne Schlüsseldatei stehen hier die Kürzel. Die Datei legst du in den Einstellungen fest.",
+    more: "Weitere Aktionen",
+    reload: "Daten neu laden",
+    openSettings: "Einstellungen",
+    reloaded: "Daten neu geladen.",
+    columns: { name: "Name", previousTerm: "Vornote", decimal: { grade: "Note", points: "Schnitt" }, final: "Endnote" },
+    weight: (percent: string) => `${percent} %`,
+    progress: (held: number, planned: string) => `${held} von ${planned}`,
+    progressOver: (held: number, planned: string) => `${held} · geplant ${planned}`,
+    progressOverNote: (more: number) =>
+      `${more === 1 ? "1 Leistung" : `${more} Leistungen`} mehr als geplant. Planung in den Fach-Einstellungen anpassen oder die Leistung über ihren Spaltenkopf löschen.`,
+    progressLabel: (name: string, held: number, planned: string) => `${name}: ${held} von ${planned} geplanten Leistungen`,
+    detailExcused: "e",
+    detailOpen: "offen",
+    detailAverage: "Ø",
+    occasionTaken: (iso: string) =>
+      `Am ${iso.split("-").reverse().join(".")} gibt es in dieser Kategorie schon eine Leistung. Bitte ein anderes Datum wählen oder die andere Leistung bearbeiten.`,
+    occasionMaxBelow: (value: string) => `Die Höchstpunkte liegen unter einem vergebenen Ergebnis (${value} Punkte). Bitte mindestens so viele eintragen.`,
+    occasionMissing: "Diese Leistung gibt es nicht mehr. Bitte die Ansicht neu laden.",
+    occasionEdit: (label: string) => `${label} bearbeiten`,
+    occasionEditTitle: (label: string, category: string) => `${label} · ${category}`,
+    occasionDate: "Datum",
+    topic: "Zusatz",
+    topicDescription: "Optional, z. B. das Thema oder die Form der Leistung. Steht in Klammern hinter dem Bereich, z. B. „Teilleistung 1 (Präsentation)“, auch im PDF.",
+    topicPlaceholder: "z. B. Präsentation",
+    topicTooLong: (max: number) => `Der Zusatz darf höchstens ${max} Zeichen haben.`,
+    occasionMaxDescription: "Gilt für alle Ergebnisse dieser Leistung; Prozente und Noten werden neu berechnet.",
+    occasionSaved: (label: string) => `${label} geändert.`,
+    occasionRemove: "Leistung löschen",
+    occasionRemoveTitle: (label: string) => `${label} löschen?`,
+    occasionRemoveLines: (count: number, label: string, when: string) => [
+      `${label} vom ${when} mit ${count === 1 ? "1 Ergebnis" : `${count} Ergebnissen`} wird entfernt.`,
+      "Mit „Rückgängig“ unten in der Ansicht holst du sie zurück.",
+    ],
+    occasionRemoved: (label: string, count: number) => `${label} gelöscht (${count === 1 ? "1 Ergebnis" : `${count} Ergebnisse`}).`,
+    detailOpenHeader: (label: string, category: string) => `${label} anlegen: Datum und Eingabeart wählen, dann die Noten für ${category} eintragen`,
+    detailOpenAction: (category: string) => `Noch nicht geschrieben: ${category} hinzufügen`,
+    detailEdit: (label: string, when: string, name: string) => `${label}${when === "" ? "" : ` vom ${when}`} für ${name} eintragen oder ändern`,
+    addMore: (category: string) => `Weitere Leistung in „${category}“ hinzufügen`,
+    lateResultTitle: (label: string, when: string, name: string) => `${label} vom ${when} · ${name}`,
+    lateResultHint: "„e“ trägt „entschuldigt“ ein.",
+    lateResultSaved: (label: string, name: string) => `${label} für ${name} nachgetragen.`,
+    ofPointsUnit: (max: string) => `Punkte (von ${max})`,
+    detailTitle: (category: string, number: string, when: string) => `${category}, Leistung ${number}${when === "" ? "" : ` (${when})`}`,
+    detailsShow: (category: string) => `Einzelne Leistungen von ${category} zeigen`,
+    detailsHide: (category: string) => `Einzelne Leistungen von ${category} ausblenden`,
+    detailExcusedTitle: "entschuldigt",
+    weightFactor: (value: string) => `Gewicht ${value}`,
+    notCounted: (grade: number) => `(${grade})`,
+    notCountedTitle: "Zählt nicht (wohlwollend oder ohne aktuelle Leistung).",
+    previous: {
+      boxLabel: (name: string, grade: number, withGrade: number | null, withoutGrade: number | null) =>
+        `Vornote ${grade} für ${name} einbeziehen; Vorschlag mit Vornote ${withGrade ?? "–"}, ohne ${withoutGrade ?? "–"}`,
+      would: (grade: number) => `→ ${grade}`,
+      tooltip: (grade: number, withGrade: number | null, withoutGrade: number | null, isTicked: boolean) =>
+        `Vornote ${grade} ${isTicked ? "ist einbezogen" : "ist nicht einbezogen"}. Vorschlag mit Vornote: ${withGrade ?? "–"}, ohne: ${withoutGrade ?? "–"}.`,
+      panelLabel: (grade: number, share: string) => `Vornote ${grade} einbeziehen (${share} %)`,
+      compare: (withGrade: number | null, withoutGrade: number | null) =>
+        withGrade === null || withoutGrade === null || withGrade === withoutGrade
+          ? `Ändert den Vorschlag nicht (${withoutGrade ?? "–"}).`
+          : `Vorschlag mit Vornote: ${withGrade} (${withGrade < withoutGrade ? "besser" : "schlechter"}), ohne: ${withoutGrade}.`,
+      included: (name: string, withGrade: number | null, withoutGrade: number | null) =>
+        `Vornote für ${name} einbezogen: Vorschlag ${withGrade ?? "–"} statt ${withoutGrade ?? "–"}.`,
+      excluded: (name: string) => `Vornote für ${name} nicht mehr einbezogen.`,
+      includeBetter: (count: number) => (count === 0 ? "Vornote einbeziehen, wo sie verbessert (keine)" : `Vornote einbeziehen, wo sie verbessert (${count})`),
+      includedMany: (count: number) => (count === 1 ? "Vornote bei 1 Person einbezogen." : `Vornote bei ${count} Personen einbezogen.`),
+      noneBetter: "Bei niemandem würde die Vornote den Vorschlag verbessern.",
+    },
+    manualTitle: (suggested: number | null) =>
+      suggested === null ? "Selbst gesetzt." : `Selbst gesetzt; Vorschlag ${suggested}.`,
+    manualCategoryTitle: "Kategorie-Note selbst gesetzt.",
+    hintTitle: "Hinweis",
+    empty: "–",
+    noStudents: "In diesem Kurs steht noch niemand. Füge in der Verwaltung Schüler hinzu oder importiere sie aus einer CSV-Datei.",
+    noMatches: "Keine Zeile mit Hinweis.",
+    tableLabel: (course: string) => `Noten ${course}`,
+    sortBy: (column: string) => `Nach ${column} sortieren`,
+    // Side panel
+    closePanel: "Seitenleiste schließen",
+    finalLine: (final: number | null, isManual: boolean, suggested: number | null) =>
+      final === null
+        ? "Noch keine Endnote."
+        : isManual
+          ? `Endnote ${final} (selbst gesetzt) · Vorschlag\u00a0${suggested ?? "–"}`
+          : `Endnote ${final} (Vorschlag)`,
+    ownGrade: "Eigene Endnote",
+    ownGradeDescription: "Hat Vorrang vor dem Vorschlag. Der Vorschlag bleibt sichtbar.",
+    useSuggestion: (suggested: number | null) => (suggested === null ? "Keine eigene Note" : `Keine eigene Note (Vorschlag ${suggested})`),
+    reason: "Begründung (optional)",
+    reasonPlaceholder: "z. B. deutliche Steigerung im Halbjahr",
+    reasonDescription: "Warum weichst du vom Vorschlag ab? Hilft bei Nachfragen. Höchstens 200 Zeichen, ohne Gesundheitsangaben.",
+    derivation: "Wie kommt die Note zustande?",
+    entries: (count: number) => `Einträge (${count})`,
+    noEntries: "Noch keine Einträge.",
+    status: { notGraded: "nicht bewertet", excused: "entschuldigt", pending: "steht aus" },
+    ownGradeSaved: (grade: number) => `Eigene Endnote ${grade} gespeichert.`,
+    ownGradeRemoved: "Eigene Endnote entfernt; es gilt wieder der Vorschlag.",
+    // Grading a lesson
+    lessonTitle: (category: string) => `Stunde benoten · ${category}`,
+    date: "Datum",
+    done: "Fertig",
+    previously: (value: string) => `Schnitt ${value}`,
+    notGraded: "Nicht bewertet",
+    excused: "Entschuldigt",
+    gradeButton: (grade: number) => `Note ${grade}`,
+    marksFor: (name: string) => `Mitarbeit von ${name}`,
+    /** The Mac shows its own key names: ⌫ instead of Entf, Cmd instead of Strg. */
+    lessonHelp: (isMac: boolean) =>
+      `Ohne Note gilt „nicht bewertet“ · Ziffern 1–6 setzen die Note und springen weiter · ↑ ↓ wechseln · ${isMac ? "⌫" : "Entf"} löscht · E entschuldigt · B Bemerkung · ${isMac ? "Cmd" : "Strg"}+Z macht rückgängig`,
+    rowMenu: (name: string) => `Weitere Optionen für ${name}`,
+    markExcused: "Als entschuldigt markieren",
+    unmarkExcused: "Entschuldigung entfernen",
+    removeMark: "Note löschen",
+    excusedMark: "entschuldigt",
+    lessonSaved: (what: string, name: string) => `${what} für ${name} gespeichert.`,
+    lessonRemoved: (name: string) => `Eintrag für ${name} gelöscht.`,
+    undo: "Rückgängig",
+    undone: "Rückgängig gemacht.",
+    nothingToUndo: "Nichts zum Rückgängigmachen.",
+    noGradeCategory: "Das Profil dieses Kurses hat keine Kategorie mit Noten für Stunden.",
+    otherLessonLoaded: (date: string) => `Noten vom ${date} geladen.`,
+    // Adding an assessment
+    assessmentTitle: "Leistung hinzufügen",
+    what: "Leistung",
+    whatDescription: "Mitarbeit trägst du über „Stunde benoten“ ein.",
+    classTest: "Klassenarbeit",
+    classTestOption: (category: string) => `Klassenarbeit (${category})`,
+    /** Q1/Q2: the written work is a Klausur, the category is already called "Klausuren". */
+    exam: "Klausur",
+    noAssessmentCategory: "Das Profil dieses Kurses hat außer der Mitarbeit keine Kategorie.",
+    category: "Kategorie",
+    kind: "Art",
+    kindPlaceholder: "z. B. Klassenarbeit",
+    kindDescription: "Optional, erscheint in den Einträgen.",
+    input: "Eingabe",
+    inputs: { points: "Punkte", percent: "Prozent", grade: "Note", mark: "Notenpunkte (0–15)" },
+    maxPoints: "Höchstpunkte",
+    whichAssessment: "Welche",
+    whichHeldDescription: "Schon geschrieben: Datum und Eingabeart stehen fest, du ergänzt oder änderst Noten. Datum ändern über den Spaltenkopf.",
+    slotHeld: (label: string, date: string) => `${label} · ${date}`,
+    slotOpen: (label: string) => `${label} · offen`,
+    slotExtra: (label: string) => `${label} · zusätzlich`,
+    maxPointsInvalid: "Bitte die Höchstpunkte als Zahl größer 0 eintragen.",
+    cancel: "Abbrechen",
+    enterResults: "Noten eintragen",
+    assessmentHeader: (label: string, category: string, kind: string, date: string) =>
+      label === "" ? `${kind || category} · ${date}` : `${label} (${kind || category}) · ${date}`,
+    resultLabel: (name: string, unit: string) => `${unit} von ${name}`,
+    save: "Ergebnisse speichern",
+    saved: (count: number) => `${count} Ergebnisse gespeichert.`,
+    nothingEntered: "Es ist noch kein Ergebnis eingetragen.",
+    invalidResult: (name: string) => `Das Ergebnis von ${name} liegt außerhalb des erlaubten Bereichs.`,
+    preview: (percent: string, grade: number) => `${percent} % → ${grade}`,
+    allowedRange: (range: string) => `Erlaubt: ${range}`,
+    ranges: {
+      points: (max: string) => `0 bis ${max} Punkte`,
+      percent: "0 bis 100 %",
+      grade: (decimals: boolean) => (decimals ? "Noten 1 bis 6 mit höchstens einer Nachkommastelle, z. B. 2,3" : "ganze Noten 1 bis 6"),
+      mark: (decimals: boolean) => (decimals ? "Notenpunkte 0 bis 15 mit höchstens einer Nachkommastelle" : "ganze Notenpunkte 0 bis 15"),
+    },
+    previewGrade: (grade: string) => `Note ${grade}`,
+    previewMark: (points: string) => `${points} Punkte`,
+    assessmentHelp: "Leer lassen, wer nicht mitgeschrieben hat · Enter springt weiter · E markiert als entschuldigt",
+    // Changing a cell
+    cellLessonHint: "Einzelne Stunden änderst du unter „Stunde benoten“: dort das Datum der Stunde wählen.",
+    cellNoEntries: "Noch keine Leistung in dieser Kategorie. Eine Klassenarbeit oder Teilleistung legst du mit „Leistung hinzufügen“ an; nur sie zählt als gehaltene Leistung („1 von 2“). Die Note unten ersetzt dagegen nur den berechneten Wert.",
+    cellNoEntriesButton: "Leistung hinzufügen",
+    cellManual: { grade: "Note für die Kategorie", points: "Punkte für die Kategorie" },
+    cellManualDescription: (calculated: string, unit: "grade" | "points") =>
+      `Ersetzt den berechneten Wert (${calculated}). Erlaubt sind ${unit === "grade" ? "1 bis 6 mit einer Nachkommastelle, z. B. 2,3" : "0 bis 15 Punkte mit einer Nachkommastelle, z. B. 12,5"}. Leer lassen, um den berechneten Wert zu nutzen.`,
+    cellManualInvalid: {
+      grade: "Die Note für die Kategorie muss zwischen 1 und 6 liegen und darf höchstens eine Nachkommastelle haben, z. B. 2,3.",
+      points: "Die Punkte für die Kategorie müssen zwischen 0 und 15 liegen und dürfen höchstens eine Nachkommastelle haben, z. B. 12,5.",
+    },
+    cellValueLabel: (category: string) => `Wert für ${category}`,
+    ofPoints: (max: string) => `von ${max} Punkten`,
+    inPercent: "in Prozent",
+    graded: "bewertet",
+    entryStatus: "Status",
+    ofLabel: "von",
+    deleteEntry: "Eintrag löschen",
+    cellInvalid: "Mindestens ein Wert liegt außerhalb des erlaubten Bereichs.",
+    cellSaved: (category: string, name: string) => `${category} für ${name} geändert.`,
+    editCell: (category: string, name: string) => `${category} von ${name} ändern`,
+    saveChanges: "Änderungen speichern",
+    // Focus for talks about grades
+    // Remarks per student and lesson
+    remark: "Bemerkung",
+    remarkButton: (name: string) => `Bemerkung zu ${name}`,
+    remarkPlaceholder: "z. B. sehr gute Erklärung an der Tafel",
+    remarkSaved: (name: string) => `Bemerkung zu ${name} gespeichert.`,
+    remarkRemoved: (name: string) => `Bemerkung zu ${name} gelöscht.`,
+    remarks: (count: number) => `Bemerkungen (${count})`,
+    noRemarks: "Noch keine Bemerkungen. Du trägst sie in „Stunde benoten“ ein (Taste B).",
+    editRemark: "Bemerkung bearbeiten",
+    noEntriesYet: "Noch keine Leistungen eingetragen.",
+    hintsExplained: "Gezeigt werden nur Schüler mit Hinweis, z. B. fehlende Pflichtleistung oder noch keine Leistungen. Der Name öffnet die Einzelheiten.",
+    // Evaluation
+    statsButton: "Auswertung",
+    statsTitle: "Auswertung",
+    back: "Zurück zur Tabelle",
+    finalsTitle: "Endnoten",
+    categoriesTitle: "Kursschnitt je Kategorie",
+    participationTitle: "Mitarbeit im Kurs",
+    participationSummary: (count: number, first: string, last: string, from: string, to: string) =>
+      `Kursschnitt der Mitarbeit in ${count} Stunden vom ${from} bis ${to}: zuerst ${first}, zuletzt ${last}.`,
+    participationLine: "Kursschnitt der Stunde",
+    participationPoint: (date: string, mean: string, count: number) => `${date}: Schnitt ${mean} aus ${count} Noten`,
+    assessmentsTitle: "Verteilung je Leistung",
+    assessmentLabel: (category: string, date: string, kind: string | undefined) => [kind ?? category, date].filter(Boolean).join(" · "),
+    assessmentMean: (mean: string, count: number) => `Schnitt ${mean} · ${count} ${count === 1 ? "Note" : "Noten"}`,
+    noStats: "Noch keine Noten in diesem Kurs.",
+    chartAsTable: "Werte als Tabelle",
+    distributionSummary: (marks: readonly number[], counts: readonly number[], total: number, mean: string | null, unit: "grade" | "points") =>
+      `${total} ${unit === "grade" ? "Noten" : "Ergebnisse"}: ${marks.flatMap((m, i) => (counts[i] ? [`${counts[i]}× ${unit === "grade" ? `Note ${m}` : `${m} Punkte`}`] : [])).join(", ")}${mean ? `; Schnitt ${mean}` : ""}.`,
+    gradeCount: (grade: number, count: number, unit: "grade" | "points") => (unit === "grade" ? `Note ${grade}: ${count}` : `${grade} Punkte: ${count}`),
+    gradeColumn: { grade: "Note", points: "Punkte" },
+    countColumn: "Anzahl",
+    categoryColumn: "Kategorie",
+    meanColumn: "Schnitt",
+    dateColumn: "Datum",
+    valuesColumn: "Werte",
+    shareColumn: "Anteil",
+    categoryNotCounted: "zählt nicht",
+    lineMean: "Gewichteter Schnitt aller Bereiche",
+    linePrevious: (grade: number, share: string) => `mit Vorhalbjahr (Note ${grade}, ${share})`,
+    linePreviousNotIncluded: (grade: number) => `Vorhalbjahr (Note ${grade}) nicht einbezogen`,
+    lineDecimal: { grade: "Dezimalnote → Vorschlag", points: "Punktschnitt → Vorschlag" },
+    decimalLabel: { grade: "Dezimalnote", points: "Punktschnitt" },
+    /** A grade 1 to 6 in a course with points: "3 → 8 P." */
+    gradeAsPoints: (grade: string, points: string) => `${grade} → ${points} P.`,
+    pointsNote: "Noten 1 bis 6 (Mitarbeit, Teilleistungen) zählen als Punkte: 17 − 3 · Note, also 1 = 14, 2 = 11, 3 = 8, 4 = 5, 5 = 2, 6 = 0.",
+    lineFinal: "Endnote",
+    finalSet: (grade: number) => `${grade} (selbst gesetzt)`,
+    derivationAsText: "Rechenweg als Text",
+    noValue: "keine Note",
+    // Statistics
+    average: "Kursschnitt",
+    trendTitle: "Verlauf der Mitarbeit",
+    trendTooFew: "Ab zwei benoteten Stunden erscheint hier der Verlauf.",
+    trendSummary: (count: number, mean: string, from: string, to: string) =>
+      `Mitarbeit in ${count} Stunden vom ${from} bis ${to}, Schnitt zuletzt ${mean}. Die einzelnen Noten stehen unten bei den Einträgen.`,
+    trendPoint: (date: string, grade: number, mean: string) => `${date}: Note ${grade}, Schnitt ${mean}`,
+    trendLessons: "Stundennote",
+    trendMean: "Schnitt bis dahin",
+    // Settings
+    settings: {
+      storeFolder: "Ordner der Datenablage",
+      storeFolderDescription: "Ordner im Vault, in dem Classbinder deine Noten speichert. Beim Tippen erscheinen passende Ordner.",
+      exportFolder: "Ordner für Benotungen (PDF)",
+      exportFolderDescription: "Ordner im Vault (leer = Benotungen) oder vollständiger Pfad außerhalb (/… oder ~/…). Darunter je Schuljahr und Klasse ein Unterordner, z. B. Benotungen/2026-27/AX23. Die PDFs enthalten Namen.",
+      keyFile: "Schlüsseldatei",
+      keyFileDescription:
+        "Datei mit den Namen deiner Schülerinnen und Schüler, z. B. Schluessel/klassen.csv. Sie entsteht beim ersten Namen, den du einträgst. Nicht in den Sicherungen: bitte selbst sichern. Leer: Es stehen nur Kürzel da.",
+      keyFileChoose: "Auswählen …",
+      keyFileChooseTitle: "Schlüsseldatei auswählen",
+      keyFileChooseDesktopOnly: "Die Dateiauswahl gibt es nur am Desktop. Bitte den Pfad eintippen.",
+      folderMissing: "Diesen Ordner gibt es im Vault noch nicht. Die Ansicht „Noten“ bietet an, hier eine neue Datenablage anzulegen.",
+      storeWithoutCourses: "In diesem Ordner liegt noch keine Datenablage (courses.json fehlt). Die Ansicht „Noten“ bietet an, sie anzulegen.",
+      storeFound: "Datenablage gefunden.",
+      keyFileMissing: "Diese Datei gibt es nicht. Es stehen dann nur Kürzel da.",
+      keyFileNames: (count: number) => `${count} Namen gefunden.`,
+      keyFileAll: (count: number) => `Alle ${count} Kürzel der Datenablage haben hier einen Namen.`,
+      keyFileSome: (named: number, all: number) =>
+        `Nur ${named} von ${all} Kürzeln der Datenablage ${named === 1 ? "hat" : "haben"} hier einen Namen. Passt die Datei zu dieser Datenablage?`,
+      keyFileNone: (all: number) => `Kein Kürzel der Datenablage (${all}) steht in dieser Datei. Bitte die Schlüsseldatei zu dieser Datenablage wählen.`,
+      disclaimerTitle: "Verantwortung für die Noten",
+      gradeColors: "Endnoten mit Farbpunkt",
+      gradeColorsDescription:
+        "Setzt in der Spalte Endnote einen farbigen Punkt vor die Note, wie bei einer Ampel. „Nur Auffälliges“: 4 orange, 5 und 6 rot. „Ganze Skala“: dazu 1 und 2 grün, 3 gelb. Punkte zählen wie die Note, für die sie stehen. Sind die Namen ausgeblendet (Beamer), bleibt die Tabelle ohne Farbpunkte.",
+      gradeColorModes: { off: "Aus", notable: "Nur Auffälliges", all: "Ganze Skala" },
+      teacherName: "Name der Lehrkraft",
+      teacherNameDescription: "Steht auf jedem Benotungsblatt in Klarschrift unter der Unterschrift, z. B. „A. Beispiel“.",
+      pdfHeading: "PDF-Bericht",
+      sheetLanguage: "Sprache der Benotung",
+      sheetLanguageDescription: "Sprache des PDFs, unabhängig von der Oberfläche. Die Noten in Worten (z. B. „befriedigend“) bleiben deutsch.",
+      sheetTitle: "Titel",
+      sheetTitleDescription: "Überschrift jeder Benotung. Leer: „Benotung“.",
+      schoolName: "Schulname",
+      schoolNameDescription: "Steht oben auf jeder Benotung. Leer: wird weggelassen.",
+      sheetFooter: "Fußzeile",
+      sheetFooterDescription: "Kleiner Text am Ende jeder Benotung, z. B. ein Hinweis zur Einsicht. Leer: keine.",
+      sheetSignature: "Unterschriftszeilen",
+      sheetSignatureDescription: "Datum und Unterschrift der Lehrkraft am Ende jeder Benotung.",
+      preview: "Vorschau",
+      previewDescription: "Das Standard-PDF mit diesen Einstellungen am ersten Eintrag des geöffneten Kurses; der Name ist durch „Testperson Beispiel“ ersetzt.",
+      previewButton: "Vorschau öffnen",
+      previewNoCourse: "Für die Vorschau zuerst einen Kurs in der Notenansicht öffnen.",
+      previewName: "Testperson Beispiel",
+      templateFolder: "Ordner einer eigenen Typst-Vorlage (optional)",
+      templateFolderDescription: "Leer: das eingebaute Standard-PDF, ohne weiteres Programm. Mit Ordner: das Plugin setzt die Benotung mit Typst und der Datei benotung.typ aus diesem Ordner (Anleitung: docs/typst-vorlage.md).",
+      templateFolderChooseTitle: "Ordner der Typst-Vorlage auswählen",
+      templateFolderClear: "Leeren (Standard-PDF)",
+      typstChooseTitle: "Typst-Programm auswählen",
+      templateFound: "Vorlage gefunden.",
+      templateNotFound: "In diesem Ordner fehlt die Datei benotung.typ.",
+      typstPath: "Typst-Programm",
+      typstPathDescription: "Nur für eine eigene Vorlage. Leer: das Plugin sucht Typst an den üblichen Orten.",
+      typstFound: (path: string) => `Typst gefunden: ${path}`,
+      typstNotFound: "Typst nicht gefunden. Ohne Typst gibt es nur das Standard-PDF.",
+      sheetContents: "Inhalt der Benotung (PDF)",
+      sheetContentsDescription: "Grundeinstellung; beim einzelnen Export änderbar. Name, Endnote und Bereichsnoten stehen immer drin, Notizen nie.",
+    },
+    loadError: "Die Daten lassen sich nicht laden",
+    loadErrorHelp: "Bitte die genannte Datei prüfen und dann neu laden.",
+    gradeColorsMenu: (mode: string) => `Farbpunkt: ${mode}`,
+    noCourses: "Noch keine Fächer. Lege in der Verwaltung eine Klasse an und ordne ihr Fächer zu.",
+    outsideDesktopOnly: "Dateien außerhalb des Vaults gibt es nur am Desktop.",
+    disclaimer: "Classbinder ist ein Hilfsmittel. Bepunktung und Notengebung verantwortet allein die Lehrkraft. Prüfe alle Werte vor der Verwendung auf Richtigkeit und Plausibilität.",
+    setup: {
+      title: "Noch keine Datenablage",
+      lines: (folder: string) => [
+        `Im Ordner „${folder}“ liegt noch keine Datenablage.`,
+        "Beim Anlegen entsteht ein Ordner mit der Grundeinstellung (Gewichte 50/20/20/10, Vorhalbjahr 20 %). Danach legst du in der Verwaltung Klassen und Fächer an.",
+      ],
+      create: "Datenablage anlegen",
+      otherFolder: "Anderen Ordner wählen",
+      created: (folder: string) => `Datenablage in „${folder}“ angelegt. Lege jetzt die erste Klasse an.`,
+      partial: (folder: string) =>
+        `Im Ordner „${folder}“ fehlt courses.json oder settings.json. Damit nichts überschrieben wird, lege ich dort nichts an. Bitte die fehlende Datei prüfen oder einen anderen Ordner wählen.`,
+    },
+  },
+  /** Names of the shipped categories; stored data keeps the German name, other languages only show it differently. */
+  categoryNames: {
+    written: "Schriftliche Leistung",
+    exams: "Klausuren",
+    participation: "Mitarbeit",
+    assessment1: "Teilleistung 1",
+    assessment2: "Teilleistung 2",
+  },
+  /** Names of the shipped grading keys that need translating; like categoryNames, only the display changes. */
+  keyNames: {
+    anlageBC: "Anlage B/C (auch AV und D-EF)",
+  },
+  levels: { default: "Grundeinstellung", course: "Kurs", student: "Schüler" },
+  roundingRules: {
+    truncateDecimal: "Dezimalnote abschneiden",
+    halfToBetter: "x,5 zur besseren Note",
+    commercial: "kaufmännisch",
+    alwaysBetter: "immer zur besseren Note",
+    alwaysWorse: "immer zur schlechteren Note",
+  },
+  validation: {
+    studentId: "Kürzel passt nicht zum Muster (E01).",
+    duplicateCategory: "Doppelte Kategorie-ID.",
+    noCategories: "Die Grundeinstellung braucht mindestens eine Kategorie.",
+    duplicateCourse: "Doppelte Kurs-ID.",
+    duplicateEntry: "Doppelte Eintrags-ID (E03).",
+    reservedCategory: 'Die Kategorie-ID "overall" ist reserviert.',
+    shareRange: "Anteil muss zwischen 0 und 100 liegen.",
+    gradeKeySteps: "Stufen müssen die Noten 1 bis 6 in Reihenfolge enthalten, streng fallen und bei 0 enden (E05).",
+    pointKeySteps: "Stufen müssen die Punkte 15 bis 0 in Reihenfolge enthalten, streng fallen und bei 0 enden (E05).",
+    pointsAboveMaximum: "Punkte liegen über dem Maximum.",
+    missingValue: "Der Wert fehlt; ohne Wert geht nur „nicht bewertet“, „entschuldigt“ oder „steht aus“.",
+    oneDecimal: "Eine gesetzte Note hat höchstens eine Nachkommastelle, z. B. 2,3.",
+    wholeOverallGrade: "Eine gesetzte Endnote ist eine ganze Note von 1 bis 6 oder eine ganze Punktzahl von 0 bis 15.",
+    duplicateManualGrade: "Je Schüler, Kurs, Zeitraum und Ebene ist nur eine gesetzte Note erlaubt.",
+    emptyPreviousGrade: "Vorschlag oder gesetzte Note fehlt.",
+    duplicatePreviousGrade: "Ein Kürzel steht doppelt im Vorhalbjahr.",
+    endBeforeStart: "Das Ende liegt vor dem Beginn.",
+    duplicateLessonNote: "Für diese Stunde (Kurs und Tag) gibt es schon eine Notiz.",
+    duplicateRegisteredId: "Ein Kürzel steht doppelt im Register; jedes Kürzel darf nur einmal vergeben sein.",
+    duplicateSubject: "Ein Fach steht doppelt in der Fächerliste (Groß- und Kleinschreibung zählen nicht).",
+    duplicateRemark: "Für diesen Schüler gibt es in dieser Stunde schon eine Bemerkung.",
+    duplicateConversationNote: "Für diesen Schüler gibt es in diesem Kurs schon eine Notiz.",
+    overlappingMembership: "Zeitscheiben desselben Schülers im selben Kurs überschneiden sich.",
+  },
+} as const;
+
+/** The shape every language follows: the German keys and placeholders, with any text in place of the German one. */
+type Widen<T> = T extends string
+  ? string
+  : T extends (...args: infer A) => infer R
+    ? (...args: A) => Widen<R>
+    : T extends readonly (infer U)[]
+      ? readonly Widen<U>[]
+      : T extends object
+        ? { readonly [K in keyof T]: Widen<T[K]> }
+        : T;
+export type Messages = Widen<typeof de>;
+
+export const LANGUAGES = ["de", "en"] as const;
+export type Language = (typeof LANGUAGES)[number];
+
+/** Languages with a full set of texts; a missing one falls back to German. */
+export const translations: Partial<Record<Language, Messages>> = { de, en };
+
+/** Obsidian's language code decides: German for "de…", English for every other language. */
+export function pickLanguage(obsidianLanguage: string | null): Language {
+  return obsidianLanguage?.toLowerCase().startsWith("de") ? "de" : "en";
+}
+
+type Mutable = Record<string, unknown>;
+const isGroup = (value: unknown): value is Mutable => typeof value === "object" && value !== null && !Array.isArray(value);
+
+function copyInto(target: Mutable, source: Mutable): Mutable {
+  for (const [key, value] of Object.entries(source)) {
+    target[key] = isGroup(value) ? copyInto(isGroup(target[key]) ? (target[key] as Mutable) : {}, value) : value;
+  }
+  return target;
+}
+
+/** The texts in use. Groups are kept as objects, so `const text = messages.plugin` stays valid after a switch. */
+export const messages: Messages = copyInto({}, de as unknown as Mutable) as unknown as Messages;
+
+/** Switches every text to a language, or to German while that language has no translation yet. */
+let current: Language = "de";
+
+export function useLanguage(language: Language): void {
+  current = language;
+  copyInto(messages as unknown as Mutable, (translations[language] ?? de) as unknown as Mutable);
+}
+
+/** Runs one task in another language, e.g. the grade sheet that stays German, and switches back. */
+export function inLanguage<T>(language: Language, task: () => T): T {
+  const before = current;
+  useLanguage(language);
+  try {
+    return task();
+  } finally {
+    useLanguage(before);
+  }
+}
+
+/** A shipped category name, in any language, in the language in use; a name the teacher typed stays as it is. */
+export function categoryLabel(name: string): string {
+  const keys = Object.keys(de.categoryNames) as (keyof typeof de.categoryNames)[];
+  const key = keys.find((k) => Object.values(translations).some((t) => t?.categoryNames[k] === name));
+  return key ? messages.categoryNames[key] : name;
+}
+
+/** A shipped grading key name, in any language, in the language in use; a name the teacher typed stays as it is. */
+export function keyLabel(name: string): string {
+  const keys = Object.keys(de.keyNames) as (keyof typeof de.keyNames)[];
+  const key = keys.find((k) => Object.values(translations).some((t) => t?.keyNames[k] === name));
+  return key ? messages.keyNames[key] : name;
+}
+
+/** A number written with a point, shown with the decimal separator of the language in use. */
+
+export const shownDecimal = (value: string) => value.replace(".", messages.format.decimalSeparator);
