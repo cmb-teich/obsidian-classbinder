@@ -14,7 +14,6 @@ import { generateStore } from "./dummy-store.js";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const nameAt = process.argv.indexOf("--name");
 const VAULT = join(ROOT, "out", nameAt > 0 ? process.argv[nameAt + 1]! : "test-vault");
-const KEY_FILE = "Schlüssel/dummy-key.csv";
 const PLUGIN = join(VAULT, ".obsidian", "plugins", "classbinder");
 
 const write = (path: string, content: string) => {
@@ -26,6 +25,7 @@ const reset = process.argv.includes("--reset");
 // --en: free texts of the invented data (additions, remarks, subjects) in English, for the English screenshots.
 const language = process.argv.includes("--en") ? "en" : "de";
 const folders = defaultFolders(language);
+const KEY_FILE = language === "en" ? "Keys/dummy-key.csv" : "Schlüssel/dummy-key.csv";
 const STORE = join(VAULT, folders.store);
 // Exported PDFs carry (dummy) names; the privacy guard forbids PDFs anywhere in the repository folder.
 if (reset) for (const folder of [STORE, join(VAULT, folders.export)]) rmSync(folder, { recursive: true, force: true });
