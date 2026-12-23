@@ -131,7 +131,8 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
 function renderAreaList(parent: HTMLElement, shell: AdminShell, current: AdminArea, hasStore: boolean): void {
   const areas = areasFor(hasStore);
   const open = (area: AdminArea) => {
-    if (area === current) return;
+    // The current area again leads back to its top page.
+    if (area === current && shell.state.page === firstPageOf(area)) return;
     shell.state.page = firstPageOf(area);
     shell.rerender();
   };

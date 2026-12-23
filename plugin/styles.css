@@ -1737,3 +1737,15 @@ tr.classbinder-row-link:hover {
 .classbinder-checklist .classbinder-check {
   font-size: var(--font-ui-small);
 }
+
+.classbinder-group-box > .setting-item {
+  align-items: center;
+}
+
+.classbinder-group-box .setting-item-description:empty {
+  display: none;
+}
+
+.classbinder-group-box .setting-item-control > span {
+  font-size: var(--font-ui-medium);
+}
