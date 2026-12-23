@@ -1,7 +1,7 @@
 /** Notes in the vault: open (and create) a note for today, read the last dates, and clear an entry that stayed empty. */
 import { MarkdownView, TFile, TFolder, type App, type WorkspaceLeaf } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { addDay, carriedPath, carryOver, headFor, importedText, lastEntryDate, latestDayEnd, removeEmptyDay, weekdayOf } from "./notes.js";
+import { addDay, carriedPath, carryOver, headFor, importedText, lastEntryDate, latestDayEnd, removeEmptyDay, trashKindOf, weekdayOf, type TrashKind } from "./notes.js";
 import type { NoteListing } from "./notes-targets.js";
 import { today } from "./view-helpers.js";
 
@@ -82,6 +82,23 @@ export class NotesService {
     };
     await walk(folder);
     return copied;
+  }
+
+  /** What Obsidian does with a deleted file, for the question before deleting. */
+  trashKind(): TrashKind {
+    const vault = this.app.vault as unknown as { getConfig?: (key: string) => unknown };
+    return trashKindOf(vault.getConfig?.("trashOption"));
+  }
+
+  /** Deletes a note as Obsidian is set to (trash, never a hard delete of our own); open tabs of it close, a waiting empty entry is forgotten. */
+  async remove(listing: NoteListing): Promise<void> {
+    const path = this.pathOf(listing);
+    const file = this.app.vault.getFileByPath(path);
+    if (!file) return;
+    this.pending = this.pending.filter((p) => p.path !== path);
+    for (const leaf of this.app.workspace.getLeavesOfType("markdown")) if (leaf.view instanceof MarkdownView && leaf.view.file?.path === path) leaf.detach();
+    await this.app.fileManager.trashFile(file);
+    this.onCleared?.();
   }
 
   /** Opens a note as it is, without adding anything. */

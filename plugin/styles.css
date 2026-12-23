@@ -1,6 +1,8 @@
 /* Classbinder: only Obsidian variables, so light, dark and themes work without own colours. */
 
 .classbinder-view {
+  /* A scroll bar on a long tab (notes) must not push the tab bar sideways. */
+  scrollbar-gutter: stable;
   display: flex;
   flex-direction: column;
   gap: var(--size-4-3);
@@ -32,6 +34,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--size-4-2) var(--size-4-4);
+  /* The height of the tallest part of the grades bar (the segmented switch), so the choices sit at the same height on every tab. */
+  min-height: calc(var(--input-height) + var(--size-2-1) * 2);
 }
 
 .classbinder-choice {
@@ -1810,4 +1814,9 @@ tr.classbinder-row-link:hover {
 .classbinder-notes-footer {
   margin: var(--size-4-5) 0 0;
   font-size: var(--font-ui-smaller);
+}
+
+/* The trash symbol of a note row keeps its place so "+" lines up in every row; it only disappears while there is no note. */
+.classbinder-note-delete.is-absent {
+  visibility: hidden;
 }

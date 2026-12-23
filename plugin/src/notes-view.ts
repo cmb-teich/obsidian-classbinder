@@ -2,7 +2,7 @@
 import { Setting, type App } from "obsidian";
 import { messages } from "../../src/core/index.js";
 import { group } from "./admin-rows.js";
-import { FormModal } from "./form-modal.js";
+import { ConfirmModal, FormModal } from "./form-modal.js";
 import { ownListing, type NoteListing, type NoteSections } from "./notes-targets.js";
 import type { NotesService } from "./notes-service.js";
 import { selectField } from "./select-field.js";
@@ -23,8 +23,8 @@ export interface NotesPageContext {
   shownDate: (iso: string) => string;
   chooseTerm: (term: string) => void;
   chooseClass: (className: string) => void;
-  /** After "+": the status line of the view. */
-  written: (title: string) => void;
+  /** A message for the status line of the view. */
+  say: (message: string) => void;
   rerender: () => void;
 }
 
@@ -40,7 +40,7 @@ export function renderNotesPage(root: HTMLElement, ctx: NotesPageContext): void 
     return;
   }
   const sections = ctx.sections();
-  const classBox = group(main, notes.classGroup, { label: notes.addOwn, icon: "plus", isPrimary: false, onClick: () => askOwnTitle(ctx, sections) });
+  const classBox = group(main, notes.classGroup, { label: notes.addOwn, icon: "plus", isPrimary: true, onClick: () => askOwnTitle(ctx, sections) });
   const rows: Row[] = [];
   for (const listing of [sections.general, ...sections.own]) rows.push(row(classBox, listing, ctx, true));
   const subjects = sections.subjects;
@@ -61,17 +61,32 @@ interface Row {
   listing: NoteListing;
   setting: Setting;
   alwaysShown: boolean;
+  /** The trash symbol keeps its place in every row; it is only invisible while there is no note. */
+  trash: HTMLElement;
 }
 
 /** One row: a click opens the note, or starts today's entry when there is no note yet; "+" always starts today's entry. */
 function row(box: HTMLElement, listing: NoteListing, ctx: NotesPageContext, alwaysShown: boolean): Row {
   const setting = new Setting(box).setName(listing.title);
-  const result: Row = { listing, setting, alwaysShown };
+  let trash!: HTMLElement;
+  const result = { listing, setting, alwaysShown } as Row;
   const write = async () => {
     await ctx.service.write(listing);
-    ctx.written(listing.title);
+    ctx.say(notes.noteWritten(listing.title));
     await refreshRow(result, ctx);
   };
+  const confirmDelete = () =>
+    new ConfirmModal(ctx.app, notes.deleteTitle(listing.title), [notes.deleteBody[ctx.service.trashKind()]], notes.deleteConfirm, async () => {
+      ctx.say(notes.deleted(listing.title));
+      await ctx.service.remove(listing);
+    }).open();
+  setting.addExtraButton((button) => {
+    button.setIcon("trash-2").setTooltip(notes.delete).onClick(confirmDelete);
+    trash = button.extraSettingsEl;
+    trash.addClass("classbinder-note-delete", "is-absent");
+    trash.setAttr("aria-label", `${notes.delete}: ${listing.title}`);
+  });
+  result.trash = trash;
   setting.addExtraButton((button) => {
     button.setIcon("plus").setTooltip(notes.newEntryFor(listing.title)).onClick(() => void write());
     button.extraSettingsEl.setAttr("aria-label", notes.newEntryFor(listing.title));
@@ -107,6 +122,7 @@ async function refreshRow(r: Row, ctx: NotesPageContext): Promise<void> {
   const state = await ctx.service.state(r.listing);
   const desc = !state.exists ? (r.alwaysShown ? notes.noEntryYet : "") : state.last === null ? notes.noEntryYet : notes.lastEntry(ctx.shownDate(state.last));
   r.setting.setDesc(desc);
+  r.trash.toggleClass("is-absent", !state.exists);
 }
 
 function askOwnTitle(ctx: NotesPageContext, sections: NoteSections): void {
@@ -118,7 +134,7 @@ function askOwnTitle(ctx: NotesPageContext, sections: NoteSections): void {
     if (taken) return notes.ownTitleTaken(title);
     const listing = ownListing(sections.general, title);
     await ctx.service.write(listing);
-    ctx.written(title);
+    ctx.say(notes.noteWritten(title));
     ctx.rerender();
     return null;
   }, undefined, "plus").open();

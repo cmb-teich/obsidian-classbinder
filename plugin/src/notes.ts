@@ -223,6 +223,10 @@ export function latestDayEnd(text: string): number {
   return newest === null ? 0 : Math.min(newest.line + 1, lines.length - 1);
 }
 
+/** What Obsidian does with a deleted file, from its setting "trashOption": system trash, its own .trash folder, or gone for good. */
+export type TrashKind = "system" | "local" | "none" | "unknown";
+export const trashKindOf = (option: unknown): TrashKind => (option === "system" || option === "local" || option === "none" ? option : "unknown");
+
 /** The short weekday for the heading, without the dot some languages add: "Mi", "Wed". */
 export function weekdayOf(date: string, locale: string): string {
   const day = new Date(`${date}T12:00:00Z`);

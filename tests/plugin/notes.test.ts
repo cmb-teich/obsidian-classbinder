@@ -13,6 +13,7 @@ import {
   removeEmptyDay,
   schoolYearOf,
   type NoteTarget,
+  trashKindOf,
   weekdayOf,
 } from "../../plugin/src/notes.js";
 import { translations } from "../../src/core/index.js";
@@ -240,3 +241,13 @@ describe("where the cursor goes when a note is opened", () => {
 });
 
 const linesAt = (text: string, line: number) => text.split(/\r?\n/)[line];
+
+describe("what deleting does", () => {
+  it("is read from Obsidian's trash setting and neutral when it cannot be read", () => {
+    expect(trashKindOf("system")).toBe("system");
+    expect(trashKindOf("local")).toBe("local");
+    expect(trashKindOf("none")).toBe("none");
+    expect(trashKindOf(undefined)).toBe("unknown");
+    expect(trashKindOf("other")).toBe("unknown");
+  });
+});

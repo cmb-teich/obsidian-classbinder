@@ -550,8 +550,8 @@ export class GradesView extends ItemView {
       shownDate,
       chooseTerm: (term) => void this.chooseNotesClass(term, course.className),
       chooseClass: (className) => void this.chooseNotesClass(course.term, className),
-      written: (title) => {
-        this.status = { message: messages.plugin.notesTab.noteWritten(title), canUndo: false };
+      say: (message) => {
+        this.status = { message, canUndo: false };
         this.renderStatus(root);
       },
       rerender: () => this.render(),
@@ -1655,10 +1655,6 @@ export class GradesView extends ItemView {
       }
       const state = item.createDiv({ cls: "classbinder-mark-state" });
       if (current === "excused") state.createSpan({ cls: "classbinder-badge", text: text.excusedMark });
-      const note = state.createEl("button", { cls: "clickable-icon classbinder-row-note", attr: { type: "button", "aria-label": text.notesTab.noteButtonFor(row.label), tabindex: "-1" } });
-      setIcon(note, "notebook-pen");
-      setTooltip(note, text.notesTab.noteButtonFor(row.label));
-      note.addEventListener("click", () => this.writeStudentNote(row.studentId));
       const more = state.createEl("button", { cls: "clickable-icon classbinder-row-menu", attr: { type: "button", "aria-label": text.rowMenu(row.label), tabindex: "-1" } });
       setIcon(more, "more-horizontal");
       more.addEventListener("click", (event) => {
@@ -1688,6 +1684,13 @@ export class GradesView extends ItemView {
 
   private lessonRemark(item: HTMLElement, row: Row, date: string, current: string, index: number): void {
     const cell = item.createDiv({ cls: "classbinder-remark-cell" });
+    // The note of the person stands left of the remark on this lesson; both are icons of the same size.
+    const writeNote = cell.createEl("button", {
+      cls: "clickable-icon classbinder-remark-button",
+      attr: { type: "button", "aria-label": text.notesTab.noteButtonFor(row.label), tabindex: "-1" },
+    });
+    setIcon(writeNote, "notebook-pen");
+    writeNote.addEventListener("click", () => this.writeStudentNote(row.studentId));
     const open = cell.createEl("button", {
       cls: "clickable-icon classbinder-remark-button",
       attr: { type: "button", "aria-label": text.remarkButton(row.label), tabindex: "-1" },

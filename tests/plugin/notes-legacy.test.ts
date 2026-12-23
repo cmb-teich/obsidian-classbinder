@@ -25,4 +25,9 @@ describe("old conversation notes", () => {
     expect(plan.map((p) => p.studentId)).toEqual(["AB123"]);
     expect(legacyImports(people, courses as never, [...done, legacyKey("AB123", "AX23-E")], (c) => c.subject)).toEqual([]);
   });
+  it("does not bring a note back after the person note was deleted: taken-over keys are kept, whatever files exist", () => {
+    // The plan only looks at the keys, never at the note files, so deleting a note cannot start a second import.
+    const done = people.flatMap((p) => p.notes.map((n) => legacyKey(p.studentId, n.courseId)));
+    expect(legacyImports(people, courses as never, done, (c) => c.subject)).toEqual([]);
+  });
 });
