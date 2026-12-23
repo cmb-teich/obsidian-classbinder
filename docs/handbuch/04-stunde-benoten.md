@@ -6,7 +6,7 @@ Mit **Stunde benoten** gibst du am Ende einer Stunde jeder Schülerin und jedem 
 
 ## Stunde benoten
 
-1. Öffne die Ansicht **Noten** (Doktorhut links) und wähle oben Halbjahr, Klasse und Fach.
+1. Öffne Classbinder (Doktorhut links), bleibe im Reiter **Noten** und wähle oben Halbjahr, Klasse und Fach.
 2. Klicke auf **Stunde benoten**.
 
    ![Kopfleiste der Notentabelle mit Halbjahr, Klasse, Fach und dem Knopf „Stunde benoten“](bilder/start.png)
@@ -21,7 +21,7 @@ Mit **Stunde benoten** gibst du am Ende einer Stunde jeder Schülerin und jedem 
 
 Jede Eingabe ist sofort gespeichert. Einen Knopf zum Speichern gibt es nicht. Unten bestätigt eine Zeile, was zuletzt gespeichert wurde; **Rückgängig** nimmt es zurück.
 
-![Unterer Rand der Ansicht: Tastenhilfe, Meldung „Note 2 für Testperson 24 gespeichert.“ und der Knopf „Rückgängig“](bilder/lesson-end.png)
+![Unterer Rand der Ansicht: Meldung „Bemerkung zu Testperson 08 gespeichert.“ und der Knopf „Rückgängig“](bilder/lesson-end.png)
 
 In Fächern mit Notenpunkten (Q1/Q2) gibst du die Mitarbeit genauso mit 1 bis 6 ein; Classbinder rechnet sie in Punkte um (siehe [Seite 6](06-so-entsteht-die-note.md#fächer-mit-notenpunkten)).
 
@@ -40,7 +40,7 @@ Wenn du viele Noten nacheinander vergibst, geht es mit der Tastatur am schnellst
 
 ## Auf Papier notieren und später nachtragen
 
-Wer im Unterricht lieber auf Papier notiert, druckt sich eine **Mitarbeitsliste**. Es gibt drei Vorlagen:
+Wer im Unterricht lieber auf Papier notiert, erstellt sich eine **Mitarbeitsliste** als PDF. Es gibt drei Vorlagen:
 
 - **Stundenblatt** für eine Stunde: neben jedem Namen die Ziffern 1 bis 6 zum Einkreisen, ein Kästchen „E“ für entschuldigt und eine Spalte für Bemerkungen.
 - **Sammelblatt** für 1 bis 16 Stunden: je Stunde eine schmale leere Spalte, das Datum schreibst du senkrecht oben in den Kopf. Jede fünfte Spalte hat eine kräftigere Linie, damit du die richtige Spalte schnell findest. Hier trägst du ein, was du willst, auch eigene Zeichen wie + o – statt Noten.
@@ -49,9 +49,12 @@ Wer im Unterricht lieber auf Papier notiert, druckt sich eine **Mitarbeitsliste*
 So druckst du sie:
 
 1. Wähle oben Klasse und Fach.
-2. Klicke in **Stunde benoten** auf **Liste drucken** oder wähle im Menü ··· der Notentabelle **Mitarbeitsliste drucken …**.
+2. Klicke in **Stunde benoten** oben rechts auf **Mitarbeitsliste als PDF** oder wähle im Menü ··· der Notentabelle **Mitarbeitsliste als PDF …**.
+
+![Menü ··· der Notentabelle: Benotungen als PDF, Mitarbeitsliste als PDF, Vornote einbeziehen und Halbjahr abschließen](bilder/menu.png)
+
 3. Wähle die **Vorlage**; bei Stunden- und Sammelblatt außerdem, ob **Namen** oder **Kürzel** auf dem Blatt stehen (vorbelegt wie die Ansicht: ausgeblendete Namen heißen Kürzel), und beim Sammelblatt die Zahl der **Stunden** (vorbelegt 12). Bei der Kürzelliste entfällt diese Wahl.
-4. Klicke auf **PDF erstellen**. Das PDF entsteht im Zielordner, z. B. `Classbinder/Ausdrucke/2026-27/AX23`. Klicke in der Rückmeldung auf **Im Ordner zeigen**, öffne das PDF und drucke es.
+4. Klicke auf **PDF erstellen** (der Knopf ist schon vorausgewählt, die Eingabetaste genügt). Das PDF entsteht im Zielordner, z. B. `Classbinder/Ausdrucke/2026-27/AX23`. Klicke in der Rückmeldung auf **Im Ordner zeigen**, öffne das PDF und drucke es.
 
 ![Stundenblatt: Klasse, Fach, Halbjahr, leeres Datum, Namen mit Ziffern 1 bis 6, Kästchen E und Spalte Bemerkung](bilder/participation-list.png)
 

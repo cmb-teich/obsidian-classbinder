@@ -7,14 +7,14 @@ Am Ende eines Halbjahres schließt du es ab, legst das nächste an und nimmst di
 Wenn alle Endnoten feststehen:
 
 1. Wähle oben das Halbjahr.
-2. Öffne das Menü ··· oben rechts und wähle **… abschließen (nur noch lesen)**.
+2. Öffne das Menü ··· oben rechts und wähle **… abschließen (nur noch lesen)**. Dasselbe erreichst du in der **Verwaltung** unter **Klassen** bei **Halbjahr** mit dem Schalter neben dem Halbjahr.
 
 Das gilt für alle Klassen und Fächer dieses Halbjahres. Es steht dann in der Auswahl mit dem Zusatz „(abgeschlossen)“. Du kannst alles ansehen und PDFs erstellen, aber nichts mehr ändern. Musst du doch noch etwas korrigieren, öffnest du es über ··· **wieder**. Der Abschluss wird in den Einstellungen des Plugins gespeichert, nicht bei den Noten. Gleicht dein zweites Gerät die Plugin-Einstellungen nicht mit ab, ist das Halbjahr dort weiter offen; schließe es dann auch dort ab.
 
 ## Das nächste Halbjahr anlegen
 
-1. Öffne die **Verwaltung**, wähle die Klasse und den Reiter **Fächer**.
-2. Klicke auf **Nächstes Halbjahr anlegen**.
+1. Öffne die **Verwaltung** und unter **Klassen** die Klasse.
+2. Klicke bei **Fächer** auf **Nächstes Halbjahr anlegen**.
 3. Wähle unter **Fächer aus**, von welchem Halbjahr du ausgehst, und klicke auf **Weiter**.
 4. Die Fächer dieses Halbjahres sind vorausgewählt und behalten ihre eigene Gewichtung. Wähle ab, was wegfällt, und kreuze neue Fächer an.
 5. Lass **Endnoten als Vorhalbjahr übernehmen** angehakt, wenn die Noten des 1. Halbjahres im 2. Halbjahr mitzählen sollen.
@@ -28,13 +28,13 @@ Im 2. Halbjahr steht in der Notentabelle die Spalte **Vornote**. Je Person entsc
 
 - Neben dem Häkchen siehst du, wohin sich der Vorschlag ändern würde, z. B. „1 → 3“.
 - Im Menü ··· hakt **Vornote einbeziehen, wo sie verbessert** die Vornote bei allen an, bei denen sie den Vorschlag verbessert.
-- Ob die Vornote standardmäßig bei allen oder nur bei angehakten Personen zählt, stellst du unter **Verwaltung › Gewichtung** ein (Seite 3).
+- Ob die Vornote standardmäßig bei allen oder nur bei angehakten Personen zählt, stellst du unter **Verwaltung › Fächer und Noten › Gewichtung** ein (Seite 3).
 
 ## Sicherungen
 
-![Sicherungen in der Verwaltung mit „Jetzt sichern“ und „Wiederherstellen“](bilder/backups.png)
+![Verwaltung › Daten und Sicherung › Sicherungen mit „Jetzt sichern“ und „Wiederherstellen“](bilder/backups.png)
 
-Einmal am Tag sichert Classbinder beim Öffnen alle Noten in einen versteckten Ordner `.backups` in der Datenablage. Die letzten 30 Sicherungen bleiben erhalten. Unter **Verwaltung › Sicherungen** siehst du sie und kannst mit **Jetzt sichern** zusätzlich eine anlegen, etwa vor größeren Änderungen.
+Einmal am Tag sichert Classbinder beim Öffnen alle Noten in einen versteckten Ordner `.backups` in der Datenablage. Die letzten 30 Sicherungen bleiben erhalten. Unter **Verwaltung › Daten und Sicherung** siehst du die jüngste Sicherung; **Alle Sicherungen** zeigt die Liste, und mit **Jetzt sichern** legst du zusätzlich eine an, etwa vor größeren Änderungen.
 
 **Einen älteren Stand zurückholen:**
 

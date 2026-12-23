@@ -44,4 +44,4 @@ So legt Classbinder seine Daten ab. Alle Dateien sind JSON und liegen in einem O
 
 ## Schülerimport aus Untis (Plugin)
 
-Verwaltung › Klasse › „Aus Untis importieren“ liest den Untis-Bericht „Schüler*innen im Unterricht“ als CSV nur im Speicher. Übernommen werden Langname, Vorname, Klasse, Eintritts- und Austrittsdatum und die E-Mail-Adresse; Geschlecht und Telefonnummern nie. Kürzel, Klassenliste und Register erhalten nur Kürzel und Daten; Namen und E-Mail-Adressen stehen ausschließlich in der Schlüsseldatei. Die CSV-Datei selbst wird nicht kopiert.
+Verwaltung › Klassen › Klasse › „Aus CSV importieren“ liest den Untis-Bericht „Schüler*innen im Unterricht“ als CSV nur im Speicher. Übernommen werden Langname, Vorname, Klasse, Eintritts- und Austrittsdatum und die E-Mail-Adresse; Geschlecht und Telefonnummern nie. Kürzel, Klassenliste und Register erhalten nur Kürzel und Daten; Namen und E-Mail-Adressen stehen ausschließlich in der Schlüsseldatei. Die CSV-Datei selbst wird nicht kopiert.

@@ -19,44 +19,45 @@ Du brauchst:
 6. Klicke in Obsidian neben **Installierte Erweiterungen** auf das Symbol zum Neuladen. In der Liste erscheint **Classbinder**.
 7. Schalte **Classbinder** mit dem Schalter rechts ein.
 
-Danach siehst du links in der schmalen Leiste ein Symbol mit Doktorhut: **Noten öffnen**.
+Danach siehst du links in der schmalen Leiste ein Symbol mit Doktorhut: **Classbinder öffnen**.
 
 ## Datenablage anlegen
 
 Die Datenablage ist ein Ordner in deinem Vault, in dem Classbinder alle Noten speichert. Er heißt zunächst `Classbinder/Daten`: ein Ordner „Classbinder“ im Vault, darin „Daten“. Daneben legt Classbinder später den Ordner „Ausdrucke“ für deine PDFs an, ebenfalls in „Classbinder“. Die Schlüsseldatei mit den Namen liegt bewusst nicht dort, sondern wo du sie hinlegst (siehe unten).
 
-1. Klicke links auf **Noten öffnen**. Die Ansicht **Noten** öffnet sich und meldet „Noch keine Datenablage“.
+1. Klicke links auf **Classbinder öffnen**. Der Reiter **Noten** öffnet sich und meldet „Noch keine Datenablage“.
 2. Klicke auf **Datenablage anlegen**.
 
-![Ansicht „Noten“ beim ersten Start mit den Knöpfen „Datenablage anlegen“ und „Anderen Ordner wählen“](bilder/setup.png)
+![Reiter „Noten“ beim ersten Start mit den Knöpfen „Datenablage anlegen“ und „Anderen Ordner wählen“](bilder/setup.png)
 
-Danach öffnet sich die **Verwaltung**. Unten steht „Datenablage in „Classbinder/Daten“ angelegt“. Noch gibt es keine Klassen; die legst du im nächsten Kapitel an.
+Danach öffnet sich die **Verwaltung** unter **Daten und Sicherung**. Kurz erscheint die Meldung „Datenablage in „Classbinder/Daten“ angelegt. Lege jetzt die erste Klasse an.“ Noch gibt es keine Klassen; die legst du im nächsten Kapitel an.
 
-![Verwaltung direkt nach dem Anlegen: noch keine Klassen, links „Klasse anlegen“ und die Bereiche für alle Klassen](bilder/created.png)
+![Verwaltung › Daten und Sicherung direkt nach dem Anlegen: Ordner der Datenablage, Schlüsseldatei und die erste Sicherung](bilder/created.png)
 
-Möchtest du einen anderen Ordner, klicke statt auf „Datenablage anlegen“ auf **Anderen Ordner wählen**. Das öffnet die Einstellungen; trage dort unter **Ordner der Datenablage** den Ordner ein und öffne danach wieder die Ansicht **Noten**.
+Möchtest du einen anderen Ordner, klicke statt auf „Datenablage anlegen“ auf **Anderen Ordner wählen**. Das öffnet die Verwaltung unter **Daten und Sicherung**; trage dort bei **Ordner der Datenablage** den Ordner ein oder wähle ihn mit **Auswählen …**.
 
 ## Schlüsseldatei festlegen
 
 In den Noten stehen keine Namen, sondern nur Kürzel wie `KX482`. Die Namen stehen in einer eigenen Datei, der **Schlüsseldatei**. So kannst du die Noten zeigen oder sichern, ohne dass Namen daran hängen. Ohne Schlüsseldatei siehst du überall nur Kürzel und kannst keine Namen eintragen.
 
-1. Öffne die **Einstellungen** und links unter **Externe Erweiterungen** den Eintrag **Classbinder**.
-2. Trage bei **Schlüsseldatei** ein, wo die Datei liegen soll, zum Beispiel `Schluessel/klassen.csv`. Die Datei muss es noch nicht geben: Classbinder legt sie an, sobald du die ersten Namen einträgst.
+1. Öffne in Classbinder oben rechts die **Verwaltung** und links **Daten und Sicherung**.
+2. Trage bei **Schlüsseldatei** ein, wo die Datei liegen soll, zum Beispiel `Schluessel/klassen.csv`. Beim Tippen schlägt Classbinder Ordner und Dateien deines Vaults vor. Die Datei muss es noch nicht geben: Classbinder legt sie an, sobald du die ersten Namen einträgst.
 3. Hast du schon eine passende Datei, klicke auf **Auswählen …** und wähle sie aus.
 
-![Einstellungen von Classbinder: Ordner der Datenablage und Schlüsseldatei mit dem Knopf „Auswählen …“](bilder/settings.png)
+![Verwaltung › Daten und Sicherung: Ordner der Datenablage und Schlüsseldatei mit dem Knopf „Auswählen …“, darunter die Sicherungen](bilder/settings.png)
 
-Unter dem Feld meldet Classbinder, wie viele Namen es in der Datei gefunden hat.
+Unter dem Feld meldet Classbinder, wie viele Namen es in der Datei gefunden hat. Die Eingabe wird gespeichert, sobald du das Feld verlässt oder die Eingabetaste drückst.
 
 Die Schlüsseldatei darf auch außerhalb des Vaults liegen, etwa in einem verschlüsselten Ordner. Dann siehst du die Namen aber nur am Computer; auf Tablet und Smartphone stehen dort Kürzel.
 
 ## Was du danach siehst
 
-Die Verwaltung ist offen, die Datenablage ist angelegt und die Schlüsseldatei festgelegt. Als Nächstes legst du deine erste Klasse an.
+Die Datenablage ist angelegt und die Schlüsseldatei festgelegt. Als Nächstes legst du deine erste Klasse an.
 
 ## Stolperstellen
 
 - **„Classbinder“ fehlt in der Liste der Erweiterungen.** Prüfe, ob der Ordner genau `classbinder` heißt und die drei Dateien direkt darin liegen, nicht in einem weiteren Unterordner. Danach erneut neu laden.
+- **Geändert, aber es steht noch das Alte da.** Hast du Dateien der Datenablage außerhalb von Classbinder geändert, lies sie unter **Verwaltung › Daten und Sicherung › Aktualisieren** mit **Neu laden** ein.
 - **Der Ordner `.obsidian` ist nicht zu sehen.** Er ist versteckt. Öffne ihn über das Ordner-Symbol in den Einstellungen (Schritt 4), dann musst du ihn nicht suchen.
 - **Nach einer Aktualisierung des Plugins.** Ersetze die drei Dateien im Ordner `classbinder` und starte Obsidian neu. Deine Noten liegen in der Datenablage und bleiben erhalten.
 - **Die Schlüsseldatei ist nicht in den Sicherungen.** Classbinder sichert jeden Tag die Noten, aber nie die Namen. Sichere die Schlüsseldatei selbst, zum Beispiel mit der Sicherung deines Computers.

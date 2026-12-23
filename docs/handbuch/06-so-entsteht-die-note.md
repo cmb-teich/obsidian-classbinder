@@ -4,9 +4,9 @@ Classbinder rechnet jede Note nach denselben festen Regeln aus. Diese Seite erkl
 
 ## Den Rechenweg ansehen
 
-Klicke in der Notentabelle auf einen Namen. Rechts öffnet sich eine Spalte; unter **Wie kommt die Note zustande?** steht die Rechnung Schritt für Schritt. Unter **Rechenweg als Text** steht dieselbe Rechnung in ganzen Sätzen.
+Klicke in der Notentabelle auf einen Namen. Rechts öffnet sich eine Spalte; unter **Wie kommt die Note zustande?** steht die Rechnung Schritt für Schritt, unter **Rechenweg als Text** dieselbe Rechnung in ganzen Sätzen. In der Gesprächsansicht (Seite 7) steht sie unter **So entsteht die Note**; **Rechenweg im Detail** klappt die einzelnen Schritte auf.
 
-![Rechenweg von Testperson 03: Bereiche mit Schnitt und Anteil, gewichteter Schnitt, Vorhalbjahr, Dezimalnote und Endnote](bilder/calculation.png)
+![So entsteht die Note in der Gesprächsansicht: Zusammenfassung und aufgeklappter Rechenweg im Detail für Testperson 03](bilder/calculation.png)
 
 ## Die Regeln in fünf Schritten
 

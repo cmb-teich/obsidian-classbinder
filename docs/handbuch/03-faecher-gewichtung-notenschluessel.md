@@ -6,18 +6,21 @@ Auf dieser Seite legst du fest, welche Fächer eine Klasse hat, wie stark die ei
 
 Jedes Fach legst du einmal an und weist es dann den Klassen zu.
 
-1. Öffne die **Verwaltung** und klicke unter **Für alle Klassen** auf **Fächer**.
+1. Öffne die **Verwaltung** und links **Fächer und Noten**. Oben steht die Liste **Fächer**.
 2. Klicke auf **Fach anlegen**. Trage das Kürzel wie im Stundenplan ein, z. B. „IF“, und auf Wunsch den ausgeschriebenen Namen, z. B. „Informatik“.
-3. Wähle links die Klasse, dann den Reiter **Fächer** und **Fach zuweisen**.
+
+![Verwaltung › Fächer und Noten: die Liste der Fächer, darunter die Gewichtung](bilder/subjects.png)
+
+3. Öffne unter **Klassen** die Klasse und klicke bei **Fächer** auf **Fach zuweisen**.
 4. Wähle Fach und Halbjahr.
 
-![Fächer der Klasse AX23 mit Halbjahr und Gewichtung](bilder/class-subjects.png)
+![Seite der Klasse AX23: Fächer mit Halbjahr und Gewichtung](bilder/admin-class.png)
 
 Wie gerechnet wird, folgt aus der **Anlage** der Klasse (Seite 2). Ein Fach nimmst du mit dem Papierkorb wieder aus der Klasse; die Daten landen dabei in einer Sicherung, und **Rückgängig** holt sie sofort zurück.
 
 ## Gewichtung für alle Fächer
 
-Unter **Für alle Klassen › Gewichtung** steht die Grundeinstellung:
+Unter **Verwaltung › Fächer und Noten › Gewichtung** steht die Grundeinstellung:
 
 ![Gewichtung der Grundeinstellung: schriftliche Leistung 50, Mitarbeit 20, Teilleistung 1 20, Teilleistung 2 10](bilder/weights.png)
 
@@ -29,7 +32,7 @@ Unter **Für alle Klassen › Gewichtung** steht die Grundeinstellung:
 
 ## Gewichtung für ein einzelnes Fach
 
-Weicht ein Fach ab, klicke in der Klasse unter **Fächer** in der Spalte **Gewichtung** auf **Grundeinstellung**. Im Dialog **Gewichtung und Anzahl**:
+Weicht ein Fach ab, klicke auf der Seite der Klasse in der Liste **Fächer** in der Spalte **Gewichtung** auf **Grundeinstellung**. Im Dialog **Gewichtung und Anzahl**:
 
 - **Gewichte und Vornote:** Leer lassen heißt „wie Grundeinstellung“. Trage nur ein, was abweicht.
 - **Namen der Bereiche:** gelten nur für dieses Fach in dieser Klasse.
@@ -45,7 +48,7 @@ Der Notenschlüssel legt fest, ab wie viel Prozent welche Note gilt. Mitgeliefer
 
 ![Verwaltung: Notenschlüssel mit ihren Anlagen und die Zuordnung je Anlage](../assets/grading-keys.png)
 
-Unter **Für alle Klassen › Notenschlüssel** kannst du:
+Unter **Verwaltung › Fächer und Noten › Notenschlüssel** kannst du:
 
 - einen Schlüssel **bearbeiten**: Grenzen und Bezeichnungen der Noten ändern,
 - einen Schlüssel **kopieren**, z. B. um eine eigene Fassung neben der mitgelieferten zu haben,
@@ -56,7 +59,7 @@ Beim Speichern fragt Classbinder, wofür die Änderung gilt: **Nur neue Fächer*
 
 ## Stolperstellen
 
-- **Kein Fach zuweisbar.** Der Klasse fehlen Bildungsgang und Anlage. Lege sie über ··· neben dem Klassennamen → **Bearbeiten** fest.
+- **Kein Fach zuweisbar.** Der Klasse fehlen Bildungsgang und Anlage. Lege sie auf der Seite der Klasse über ··· neben dem Klassennamen → **Bearbeiten** fest.
 - **Ein Fach lässt sich nicht löschen.** Es ist noch einer Klasse zugewiesen. Nimm es dort zuerst heraus.
 - **Mitgelieferte Schlüssel** lassen sich ändern, aber nicht löschen.
 

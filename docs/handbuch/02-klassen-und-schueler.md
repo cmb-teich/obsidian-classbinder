@@ -1,12 +1,12 @@
 # 2 Klassen und Schülerinnen und Schüler anlegen
 
-Bevor du Noten einträgst, legst du deine Klassen an und füllst sie mit Namen. Das geht von Hand oder mit einer Klassenliste aus Untis. Alles dazu findest du in der **Verwaltung**: in der Notenansicht über das Menü ··· oben rechts.
+Bevor du Noten einträgst, legst du deine Klassen an und füllst sie mit Namen. Das geht von Hand oder mit einer Klassenliste aus Untis. Alles dazu findest du in der **Verwaltung**: der Reiter oben rechts neben **Noten**. Links wählst du den Bereich, hier **Klassen**.
 
-![Verwaltung mit der Klassenliste links und den Schülerinnen und Schülern der Klasse AX23](bilder/admin-class.png)
+![Verwaltung › Klassen: die Klassen mit Zahl der Schüler und Fächern, darunter die Halbjahre](bilder/classes.png)
 
 ## Eine Klasse anlegen
 
-1. Öffne die **Verwaltung** und klicke links auf **Klasse anlegen**.
+1. Öffne die **Verwaltung** und klicke bei **Klassen** auf **Klasse anlegen**.
 2. Trage den **Klassennamen** ein, wie er im Stundenplan steht, z. B. „AX24“.
 3. Trage den **Bildungsgang** als Kurzform ein, z. B. „AV“ oder „FISI“.
 4. Wähle die **Anlage**. Sie bestimmt, wie gerechnet wird, z. B. ob Noten oder Notenpunkte gelten.
@@ -14,11 +14,13 @@ Bevor du Noten einträgst, legst du deine Klassen an und füllst sie mit Namen. 
 
 ![Dialog „Klasse anlegen“ mit Klasse, Bildungsgang und Anlage](bilder/class-new.png)
 
-Die Fächer der Klasse legst du danach unter **Fächer** fest; das beschreibt Seite 3.
+Die Fächer der Klasse legst du danach auf der Seite der Klasse fest; das beschreibt Seite 3.
 
 ## Namen von Hand eintragen
 
-1. Wähle links die Klasse und dann **Schüler hinzufügen**.
+1. Klicke in der Liste auf die Klasse. Ihre Seite zeigt die Fächer und darunter die Schülerinnen und Schüler. Klicke bei **Schüler** auf **Schüler hinzufügen**.
+
+![Seite der Klasse AX23: Fächer mit Gewichtung, darunter die Schülerinnen und Schüler mit Kürzel und Zugangsdatum](bilder/admin-class.png)
 2. Schreibe einen Namen je Zeile, als „Vorname Nachname“ oder „Nachname, Vorname“.
 3. Prüfe das Datum unter **Zugang ab**.
 4. Klicke auf **Schüler hinzufügen**.
@@ -30,7 +32,7 @@ Jede Person bekommt ein zufälliges **Kürzel** wie „GV390“. In den Notendat
 ## Klassenliste aus Untis übernehmen
 
 1. Exportiere in Untis die Klassenliste als CSV: *Unterricht › Klasse › Berichte › „Schüler\*innen im Unterricht“*.
-2. Wähle in der Verwaltung die Klasse und dann **Aus CSV importieren**.
+2. Öffne in der Verwaltung die Klasse und klicke bei **Schüler** auf **Aus CSV importieren**.
 3. Klicke auf **Datei wählen** und wähle die exportierte Datei. Noch wird nichts gespeichert.
 4. Classbinder zeigt dir, was sich ändern würde:
    - **Neu in der Klasse:** Namen, die noch fehlen.
@@ -45,17 +47,17 @@ Du kannst den Import später mit einer neueren Liste wiederholen. Er ergänzt da
 
 ## Wenn jemand geht oder wechselt
 
-Klicke in der Liste der Klasse auf ··· neben dem Namen:
+Klicke in der Liste der Schülerinnen und Schüler auf ··· neben dem Namen:
 
 - **Abgang eintragen:** Wähle den letzten Tag in der Klasse. Noten und Kürzel bleiben erhalten.
 - **In andere Klasse wechseln:** Das Kürzel bleibt gleich; in der alten Klasse endet die Zugehörigkeit am Tag vor dem Wechsel.
 - **Name und E-Mail ändern:** etwa nach einer Namensänderung. Die Noten bleiben beim Kürzel.
 
-Eine Klasse, die du nicht mehr unterrichtest, kannst du über ··· neben dem Klassennamen **archivieren**. Sie steht dann unter „Archiviert“, ihre Noten und Kürzel bleiben erhalten, und du kannst sie jederzeit wieder aktivieren.
+Eine Klasse, die du nicht mehr unterrichtest, kannst du über ··· neben dem Klassennamen auf ihrer Seite **archivieren**. Sie steht dann in der Klassenliste unter „Archiviert“, ihre Noten und Kürzel bleiben erhalten, und du kannst sie jederzeit wieder aktivieren.
 
 ## Stolperstellen
 
-- **„Für Namen brauchst du eine Schlüsseldatei.“** Lege sie zuerst in den Einstellungen fest ([Seite 1](01-einrichten.md)).
+- **„Für Namen brauchst du eine Schlüsseldatei.“** Lege sie zuerst unter **Verwaltung › Daten und Sicherung** fest ([Seite 1](01-einrichten.md)).
 - **Spalten fehlen beim Import.** Die Datei braucht die Spalten Langname (oder Nachname), Vorname und Klasse. Aus Untis passt der Bericht „Schüler\*innen im Unterricht“.
 - **Zeilen werden übersprungen.** Die Hinweise unter „Hinweise zur Datei“ nennen die Zeile und den Grund, z. B. ein Datum nicht im Format TT.MM.JJJJ.
 

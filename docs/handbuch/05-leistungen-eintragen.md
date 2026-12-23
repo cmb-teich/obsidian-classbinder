@@ -36,7 +36,7 @@ Von links nach rechts:
 - **Bereiche** wie „Schriftliche Leistung“, „Teilleistung 1“ und „Mitarbeit“: der Schnitt der Leistungen darin. Darunter steht das Gewicht, z. B. „Ø · 50 %“.
 - **Vornote:** die Note aus dem letzten Halbjahr. Mit dem Häkchen entscheidest du je Person, ob sie einfließt.
 - **Note:** die errechnete Dezimalnote.
-- **Endnote:** der Vorschlag als ganze Note. Ein Stift daneben zeigt, dass du die Endnote selbst festgelegt hast. Der farbige Punkt davor lässt sich in den Einstellungen ausschalten.
+- **Endnote:** der Vorschlag als ganze Note. Ein Stift daneben zeigt, dass du die Endnote selbst festgelegt hast. Der farbige Punkt davor (wie eine Ampel) lässt sich unter **Verwaltung › Fächer und Noten › Darstellung** ändern oder ausschalten.
 
 Wie aus diesen Werten die Note wird, zeigt Seite 6.
 
@@ -51,7 +51,7 @@ Wie aus diesen Werten die Note wird, zeigt Seite 6.
 ## Stolperstellen
 
 - **Leer und „entschuldigt“ zählen nicht als 6.** Wer nicht mitgeschrieben hat, bekommt dadurch keine schlechte Note. Eine 6 musst du ausdrücklich eintragen.
-- **Mehr Leistungen als geplant.** Die Tabelle weist darauf hin. Passe die Planung in den Fach-Einstellungen an (Seite 3) oder lösche die überzählige Leistung über ihren Spaltenkopf.
+- **Mehr Leistungen als geplant.** Die Tabelle weist darauf hin. Passe die Planung in den Fach-Einstellungen der Klasse an (Seite 3) oder lösche die überzählige Leistung über ihren Spaltenkopf.
 - **Falsche Eingabeart gewählt.** Die Eingabeart einer Leistung steht nach dem Speichern fest. Lösche die Leistung über den Spaltenkopf und lege sie neu an.
 
 ---
