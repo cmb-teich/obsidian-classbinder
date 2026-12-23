@@ -1824,3 +1824,13 @@ tr.classbinder-row-link:hover {
     justify-content: flex-start;
   }
 }
+
+/* Tab "Notizen": the same groups of rows as the administration, a little narrower so "+" stays near its row. */
+.classbinder-notes-main {
+  max-width: 60rem;
+}
+
+.classbinder-notes-footer {
+  margin: var(--size-4-5) 0 0;
+  font-size: var(--font-ui-smaller);
+}

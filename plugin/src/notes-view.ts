@@ -44,7 +44,10 @@ export function renderNotesPage(root: HTMLElement, ctx: NotesPageContext): void 
   const rows: Row[] = [];
   for (const listing of [sections.general, ...sections.own]) rows.push(row(classBox, listing, ctx, true));
   const subjects = sections.subjects;
-  if (subjects.length > 0) for (const listing of subjects) rows.push(row(group(main, notes.subjectsGroup), listing, ctx, false));
+  if (subjects.length > 0) {
+    const box = group(main, notes.subjectsGroup);
+    for (const listing of subjects) rows.push(row(box, listing, ctx, false));
+  }
   const students = sections.students;
   if (students.length > 0) {
     const box = group(main, notes.studentsGroup);
