@@ -99,13 +99,31 @@ export interface ScaleItem {
   value: number | null;
 }
 
+/** Rough width of one character at the chart's 11px font, and the room kept left of a label. */
+const LABEL_CHAR_WIDTH = 6.4;
+const LABEL_GAP = 14;
+const MIN_LABEL_WIDTH = 130;
+const MAX_LABEL_WIDTH = 260;
+
+/** Width of the name column: long names (also self-chosen ones) get room instead of running out of the card. */
+export function scaleLabelWidth(labels: readonly string[]): number {
+  const longest = Math.max(0, ...labels.map((l) => l.length));
+  return Math.min(MAX_LABEL_WIDTH, Math.max(MIN_LABEL_WIDTH, Math.ceil(longest * LABEL_CHAR_WIDTH) + LABEL_GAP));
+}
+
+/** The label, shortened with an ellipsis when even the widest column cannot hold it. */
+export function fitLabel(label: string, labelWidth: number): string {
+  const fits = Math.floor((labelWidth - LABEL_GAP) / LABEL_CHAR_WIDTH);
+  return label.length <= fits ? label : `${label.slice(0, Math.max(1, fits - 1))}…`;
+}
+
 export function renderScale(parent: HTMLElement, items: readonly ScaleItem[], title?: string, scale: GradeScale = GRADE_SCALE): void {
   const { best, worst } = scale;
   const figure = startFigure(parent, title);
   const summary = items.map((i) => `${i.label}: ${i.value === null ? text.noValue : decimal(i.value)}`).join("; ");
   const row = 28;
-  const labelWidth = 130;
-  const width = 420;
+  const labelWidth = scaleLabelWidth(items.map((i) => i.label));
+  const width = labelWidth + 290;
   const right = 44;
   const height = items.length * row + 20;
   const svg = svgOf(figure, width, height, summary);
@@ -116,7 +134,7 @@ export function renderScale(parent: HTMLElement, items: readonly ScaleItem[], ti
   }
   items.forEach((item, i) => {
     const y = i * row + row / 2 + 2;
-    el(svg, "text", { x: labelWidth - 10, y: y + 4, "text-anchor": "end" }, "classbinder-chart-name", item.label);
+    el(svg, "text", { x: labelWidth - 10, y: y + 4, "text-anchor": "end" }, "classbinder-chart-name", fitLabel(item.label, labelWidth));
     el(svg, "line", { x1: x(best), x2: x(worst), y1: y, y2: y }, "classbinder-chart-track");
     if (item.value === null) return;
     const group = el(svg, "g", {}, "classbinder-chart-point");
