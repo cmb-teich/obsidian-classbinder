@@ -17,7 +17,7 @@ async function bundle(): Promise<{ code: string; externals: string[] }> {
     external: ["obsidian", "electron", "@codemirror/*", "@lezer/*"],
   });
   const externals = Object.values(result.metafile.inputs).flatMap((input) => input.imports.filter((i) => i.external).map((i) => i.path));
-  return { code: result.outputFiles[0].text, externals: [...new Set(externals)] };
+  return { code: result.outputFiles?.[0]?.text ?? "", externals: [...new Set(externals)] };
 }
 
 describe("loading the plugin without Node", () => {
