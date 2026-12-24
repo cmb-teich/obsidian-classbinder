@@ -60,7 +60,7 @@ export function noteSections(input: SectionInput): NoteSections {
   });
   return {
     general: listing("general", "", names.general),
-    own: [...input.ownTitles].sort(collator.compare).map((title) => listing("own", title, title)),
+    own: [...input.ownTitles].sort((a, b) => collator.compare(a, b)).map((title) => listing("own", title, title)),
     subjects: [...input.subjects]
       .map((code) => {
         const name = input.subjectNames?.get(code);

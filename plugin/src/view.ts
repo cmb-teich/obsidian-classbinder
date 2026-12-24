@@ -1,4 +1,4 @@
-import { getIconIds, ItemView, Menu, Notice, Platform, setIcon, setTooltip, type WorkspaceLeaf } from "obsidian";
+import { getIconIds, ItemView, Notice, Platform, setIcon, setTooltip, type WorkspaceLeaf } from "obsidian";
 import {
   explainStudent,
   Fraction,
