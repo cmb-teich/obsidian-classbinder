@@ -5,10 +5,12 @@ import { contentsField, parseContents } from "./sheet-contents.js";
 import { ConfirmModal, FormModal, type FormField } from "./form-modal.js";
 import { absoluteFolder, exportFolderFor, folderProblem } from "./export-folder.js";
 import { defaultFolders, lookOf, type PluginSettings } from "./settings-data.js";
-import { environment, findTypst, hasTemplate, printPdf, writeDataSheets } from "./pdf-export.js";
+import { environment, findTypst, hasTemplate as hasTemplateFolder, printHtml, printPdf, writeDataSheets } from "./pdf-export.js";
 import { sheetsHtml } from "./sheet-html.js";
 import { buildGradeOverview, gradeOverviewFileName } from "./grade-overview.js";
 import { gradeOverviewHtml } from "./grade-overview-html.js";
+import { buildStatsSheet, statsSheetFileName } from "./stats-sheet.js";
+import { statsSheetHtml } from "./stats-sheet-html.js";
 import { clampDates, keyListHtml, listPeople, MAX_DATES, MIN_DATES, OVERVIEW_DATES, participationListFileName, participationListHtml, type ListDisplay } from "./participation-list.js";
 import { buildTable, sortRows, type Table } from "./table-model.js";
 import type { CourseData, StoreData } from "./store.js";
@@ -28,243 +30,224 @@ export interface ExportHost {
   /** The term is closed (read only). */
   isClosed(): boolean;
   courseName(): string;
+  /** The category of the lesson grades (participation), for the lessons chart of the evaluation. */
+  lessonCategoryId(): string | undefined;
   saveSettings(): Promise<void>;
   /** Shows a status line under the table, optionally with a file to reveal, and redraws. */
   report(status: { message: string; canUndo: boolean; reveal?: string }): void;
 }
 
-/** A sheet to note participation by hand; nothing but class, subject, term and the names of today's members. */
-export function printParticipationList(host: ExportHost): void {
+export type PrintWhat = "overview" | "stats" | "sheets" | "list-lesson" | "list-overview" | "list-key";
+const ALL_WHATS: PrintWhat[] = ["overview", "stats", "sheets", "list-lesson", "list-overview", "list-key"];
+const WITH_TEACHER: readonly string[] = ["overview", "stats", "sheets"];
+const WITH_DISPLAY: readonly string[] = ["overview", "list-lesson", "list-overview"];
+
+/** What one choice in the dialog makes: the page, its orientation and how the saved file is called and reported. */
+interface Prepared {
+  html: string;
+  landscape: boolean;
+  fileName: string;
+  written: (path: string) => string;
+}
+
+const reasonOf = (error: unknown) => (error instanceof Error ? error.message.split("\n")[0]! : String(error));
+
+/**
+ * One dialog for everything that goes to paper or PDF: grade overview, evaluation, grade sheets and the lists.
+ * "Print …" opens the print dialog of the system and writes no file; "Save as PDF" writes into the chosen folder.
+ */
+export function openPrintDialog(host: ExportHost, initial: PrintWhat, studentId: string | null = null): void {
   if (!host.store || !host.data) return void new Notice(text.noCourses);
   const env = environment();
   if (!env) return void new Notice(text.pdf.desktopOnly);
   const table = host.table();
   if (!table) return;
-  const t = text.participationList;
+  const t = text.printDialog;
+  const store = host.store;
   const data = host.data;
   const settings = host.settings;
   const hasNames = host.names.size > 0;
+  const lists = text.participationList;
   const peopleFor = (display: ListDisplay) => listPeople(table.rows, data.run.memberships, today(), host.names, host.sortKeys, display);
-  if (peopleFor("ids").length === 0) return void new Notice(t.empty);
+  if (initial === "overview" && table.rows.length === 0) return void new Notice(text.gradeOverview.empty);
+  if (initial.startsWith("list") && peopleFor("ids").length === 0) return void new Notice(lists.empty);
+  // The grade sheets have their own language (settings, PDF report); grade words stay German.
+  const sheetLanguage = settings.sheetLanguage;
+  const sheetTable = inLanguage(sheetLanguage, () => buildTable(store, data, host.names, true, host.sortKeys));
+  const sheetRows = studentId === null ? sortRows(sheetTable.rows, { column: "name", ascending: true }) : sheetTable.rows.filter((r) => r.studentId === studentId);
+  const whats = studentId === null ? ALL_WHATS : (["sheets"] as PrintWhat[]);
+  const label = (what: PrintWhat) => t.whats[what];
+  const hasTemplate = settings.templateFolder !== "";
   const counts = Array.from({ length: MAX_DATES - MIN_DATES + 1 }, (_, i) => MIN_DATES + i);
+  const showsNames = (value: (key: string) => string) => value("what") === "list-key" || (WITH_DISPLAY.includes(value("what")) && value("display") === "names" && hasNames);
+
   const fields: FormField[] = [
     {
-      key: "template",
-      label: t.template,
+      key: "what",
+      label: t.what,
       description: (value) => {
-        const template = value("template") as keyof typeof t.templateDescriptions;
-        const display = value("display");
-        // Names only where they are on the sheet: always on the code list, on the others when chosen.
-        const withNames = template === "key" || (display === "names" && hasNames);
-        return [t.templateDescriptions[template], ...(withNames ? [t.privacy] : []), ...(hasNames ? [] : [t.idsOnly])].join(" ");
+        const what = value("what") as PrintWhat;
+        const own = what.startsWith("list-") ? lists.templateDescriptions[what.slice(5) as "lesson" | "overview" | "key"] : t.whatDescriptions[what as "overview" | "stats" | "sheets"];
+        return [own, ...(what === "sheets" && hasTemplate ? [t.typstSaveOnly] : [])].join(" ");
       },
       kind: "select",
-      value: "lesson",
-      options: [["lesson", t.templates.lesson], ["overview", t.templates.overview], ["key", t.templates.key]],
+      value: initial,
+      options: whats.map((w) => [w, label(w)] as const),
     },
+    // Set once in the plugin settings; asked here only while it is still empty (as for the grade sheets).
+    ...(settings.teacherName === ""
+      ? [{ key: "teacher", label: text.pdf.teacher, description: text.pdf.teacherDescription, kind: "text" as const, value: "", showWhen: { key: "what", value: WITH_TEACHER } }]
+      : []),
     {
       key: "display",
-      label: t.display,
-      description: (value) => (value("display") === "ids" ? t.displayDescription : ""),
+      label: text.gradeOverview.display,
+      description: (value) => {
+        const overview = value("what") === "overview";
+        return [value("display") === "ids" ? text.gradeOverview.displayDescription : overview ? text.gradeOverview.privacy : "", ...(hasNames ? [] : [text.gradeOverview.idsOnly])].filter(Boolean).join(" ");
+      },
       kind: "select",
       // As the view is set: hidden names mean codes on the sheet.
       value: settings.showNames && hasNames ? "names" : "ids",
-      options: [["names", t.displays.names], ["ids", t.displays.ids]],
-      showWhen: { key: "template", value: ["lesson", "overview"] },
+      options: [["names", text.gradeOverview.displays.names], ["ids", text.gradeOverview.displays.ids]],
+      showWhen: { key: "what", value: WITH_DISPLAY },
     },
     {
       key: "dates",
-      label: t.dates,
-      description: t.datesDescription,
+      label: lists.dates,
+      description: lists.datesDescription,
       kind: "select",
       value: String(OVERVIEW_DATES),
-      options: counts.map((n) => [String(n), t.datesOption(n)] as const),
-      showWhen: { key: "template", value: "overview" },
+      options: counts.map((n) => [String(n), lists.datesOption(n)] as const),
+      showWhen: { key: "what", value: "list-overview" },
     },
+    { ...contentsField(settings.sheetContents), showWhen: { key: "what", value: "sheets" } },
     {
       key: "folder",
-      label: text.pdf.folder,
-      description: (value) => {
-        const withNames = value("template") === "key" || (value("display") === "names" && hasNames);
-        return withNames ? `${text.pdf.folderDescription} ${t.folderNames}` : text.pdf.folderDescription;
-      },
+      label: t.folder,
+      description: (value) => [t.folderDescription, ...(showsNames(value) || value("what") === "sheets" ? [text.pdf.folderNames] : [])].join(" "),
       kind: "text",
       value: settings.exportFolder || defaultFolders(languageInUse()).export,
       placeholder: defaultFolders(languageInUse()).export,
       path: { chooseTitle: text.settings.exportFolderChooseTitle, clearTooltip: text.settings.pathClear },
     },
   ];
-  new FormModal(host.app, t.title(host.courseName()), fields, t.create, async (v) => {
-    const base = (v.folder ?? "").trim().replace(/\/+$/, "") || defaultFolders(languageInUse()).export;
-    const problem = folderProblem(base);
-    if (problem) return problem;
-    const vaultPath = (host.app.vault.adapter as { getBasePath?: () => string }).getBasePath?.() ?? "";
-    const folder = absoluteFolder(exportFolderFor(base, data.course.term, data.course.className), vaultPath, env.home);
-    const isKey = v.template === "key";
-    if (isKey && !hasNames) return t.noNamesForKey;
-    const target = env.join(folder, participationListFileName(data.course.className, data.course.subject, data.course.term, isKey ? "key" : "list"));
-    const header = { className: data.course.className, subject: data.course.subject, term: text.term(data.course.term) };
-    const display: ListDisplay = isKey || v.display === "ids" || !hasNames ? "ids" : "names";
-    const people = peopleFor(isKey ? "ids" : display);
+
+  const teacherOf = (v: Record<string, string>) => settings.teacherName || (v.teacher ?? "").trim();
+  /** The page for the choice, or the reason it cannot be made. */
+  const prepare = (v: Record<string, string>): Prepared | string => {
+    const what = v.what as PrintWhat;
+    const course = data.course;
+    const header = { className: course.className, subject: course.subject, term: course.term };
+    if (WITH_TEACHER.includes(what) && teacherOf(v) === "") return text.pdf.teacherMissing;
+    const display: ListDisplay = v.display === "ids" || !hasNames ? "ids" : "names";
+    if (what === "overview") {
+      // Sorted as the grade table: by name, or by code while the names stay covered.
+      const shown = buildTable(store, data, host.names, display === "names", host.sortKeys);
+      const sorted = { ...shown, rows: sortRows(shown.rows, { column: "name", ascending: true }) };
+      const overview = buildGradeOverview(sorted, { ...header, teacher: teacherOf(v), exportDate: today(), display, closed: host.isClosed() });
+      return { html: gradeOverviewHtml(overview, languageInUse()), landscape: true, fileName: gradeOverviewFileName(course.className, course.subject, course.term), written: text.gradeOverview.written };
+    }
+    if (what === "stats") {
+      const sheet = buildStatsSheet(buildTable(store, data, new Map(), false), host.lessonCategoryId(), { ...header, teacher: teacherOf(v), exportDate: today(), closed: host.isClosed() });
+      return { html: statsSheetHtml(sheet, languageInUse()), landscape: true, fileName: statsSheetFileName(course.className, course.subject, course.term), written: text.statsSheet.written };
+    }
+    if (what === "sheets") {
+      const options = { teacher: teacherOf(v), exportDate: today(), contents: parseContents(v.contents ?? ""), courseAverage: sheetTable.averages.decimal };
+      const sheets = inLanguage(sheetLanguage, () => sheetRows.map((row) => buildDataSheet(store, data, row, options)));
+      const name = studentId === null ? null : (sheetRows[0]?.label ?? studentId);
+      return {
+        html: inLanguage(sheetLanguage, () => sheetsHtml(sheets, lookOf(settings), sheetLanguage)),
+        landscape: false,
+        fileName: dataSheetFileName(course.className, course.subject, course.term, name),
+        written: (path) => text.pdf.written(sheets.length, path),
+      };
+    }
+    const isKey = what === "list-key";
+    if (isKey && !hasNames) return lists.noNamesForKey;
+    const shownDisplay: ListDisplay = isKey ? "ids" : display;
+    const people = peopleFor(shownDisplay);
     const html = isKey
-      ? keyListHtml({ ...header, entries: people.map((p) => ({ studentId: p.studentId, name: p.name })) }, languageInUse())
+      ? keyListHtml({ ...header, term: text.term(course.term), entries: people.map((p) => ({ studentId: p.studentId, name: p.name })) }, languageInUse())
       : participationListHtml(
-          { ...header, names: people.map((p) => p.label), display, ...(v.template === "overview" ? { template: "overview" as const, dates: clampDates(Number(v.dates ?? OVERVIEW_DATES)) } : { template: "lesson" as const, dates: 1 }) },
+          { ...header, term: text.term(course.term), names: people.map((p) => p.label), display, ...(what === "list-overview" ? { template: "overview" as const, dates: clampDates(Number(v.dates ?? OVERVIEW_DATES)) } : { template: "lesson" as const, dates: 1 }) },
           languageInUse(),
         );
-    try {
-      await printPdf(env, html, target);
-    } catch (error) {
-      return text.pdf.failed(error instanceof Error ? error.message.split("\n")[0]! : String(error));
-    }
-    const inVault = vaultPath !== "" && target.startsWith(`${vaultPath}/`);
-    host.report({ message: t.written(inVault ? target.slice(vaultPath.length + 1) : target), canUndo: false, reveal: target });
-    return null;
-  }, undefined, "file-down", true).open();
-}
+    return { html, landscape: false, fileName: participationListFileName(course.className, course.subject, course.term, isKey ? "key" : "list"), written: lists.written };
+  };
 
-/** One landscape sheet with everybody: single assessments, area averages, previous term, decimal and final grade. */
-export function printGradeOverview(host: ExportHost): void {
-  if (!host.store || !host.data) return void new Notice(text.noCourses);
-  const env = environment();
-  if (!env) return void new Notice(text.pdf.desktopOnly);
-  const table = host.table();
-  if (!table) return;
-  const t = text.gradeOverview;
-  const store = host.store;
-  const data = host.data;
-  const settings = host.settings;
-  const hasNames = host.names.size > 0;
-  if (table.rows.length === 0) return void new Notice(t.empty);
-  const fields: FormField[] = [
-    // Set once in the plugin settings; asked here only while it is still empty (as for the grade sheets).
-    ...(settings.teacherName === "" ? [{ key: "teacher", label: text.pdf.teacher, description: text.pdf.teacherDescription, kind: "text" as const, value: "" }] : []),
-    {
-      key: "folder",
-      label: text.pdf.folder,
-      description: (value) => (value("display") === "names" && hasNames ? `${text.pdf.folderDescription} ${t.folderNames}` : text.pdf.folderDescription),
-      kind: "text",
-      value: settings.exportFolder || defaultFolders(languageInUse()).export,
-      placeholder: defaultFolders(languageInUse()).export,
-      path: { chooseTitle: text.settings.exportFolderChooseTitle, clearTooltip: text.settings.pathClear },
-    },
-    {
-      key: "display",
-      label: t.display,
-      description: (value) => [value("display") === "ids" ? t.displayDescription : t.privacy, ...(hasNames ? [] : [t.idsOnly])].join(" "),
-      kind: "select",
-      // As the view is set: hidden names mean codes on the sheet.
-      value: settings.showNames && hasNames ? "names" : "ids",
-      options: [["names", t.displays.names], ["ids", t.displays.ids]],
-    },
-  ];
-  new FormModal(host.app, t.title(host.courseName()), fields, t.create, async (v) => {
-    const teacher = settings.teacherName || (v.teacher ?? "").trim();
-    if (teacher === "") return text.pdf.teacherMissing;
+  const vaultPath = (host.app.vault.adapter as { getBasePath?: () => string }).getBasePath?.() ?? "";
+  const shortPath = (target: string) => (vaultPath !== "" && target.startsWith(`${vaultPath}/`) ? target.slice(vaultPath.length + 1) : target);
+
+  const print = async (v: Record<string, string>): Promise<string | null> => {
+    const page = prepare(v);
+    if (typeof page === "string") return page;
+    if (WITH_TEACHER.includes(v.what!) && settings.teacherName === "") {
+      settings.teacherName = teacherOf(v);
+      await host.saveSettings();
+    }
+    try {
+      const result = await printHtml(page.html, { landscape: page.landscape });
+      // A cancelled dialog is no error: the dialog of Classbinder stays open for another try.
+      if (result === "cancelled") return "";
+      host.report({ message: t.sent, canUndo: false });
+      return null;
+    } catch (error) {
+      return t.failed(reasonOf(error));
+    }
+  };
+
+  const save = async (v: Record<string, string>): Promise<string | null> => {
+    const page = prepare(v);
+    if (typeof page === "string") return page;
     const base = (v.folder ?? "").trim().replace(/\/+$/, "") || defaultFolders(languageInUse()).export;
     const problem = folderProblem(base);
     if (problem) return problem;
-    const vaultPath = (host.app.vault.adapter as { getBasePath?: () => string }).getBasePath?.() ?? "";
-    const folder = absoluteFolder(exportFolderFor(base, data.course.term, data.course.className), vaultPath, env.home);
-    settings.teacherName = teacher;
+    const course = data.course;
+    const folder = absoluteFolder(exportFolderFor(base, course.term, course.className), vaultPath, env.home);
+    if (WITH_TEACHER.includes(v.what!)) settings.teacherName = teacherOf(v);
     settings.exportFolder = base;
     await host.saveSettings();
-    const display = v.display === "ids" || !hasNames ? "ids" : "names";
-    // Sorted as the grade table: by name, or by code while the names stay covered.
-    const shown = buildTable(store, data, host.names, display === "names", host.sortKeys);
-    const sorted = { ...shown, rows: sortRows(shown.rows, { column: "name", ascending: true }) };
-    const overview = buildGradeOverview(sorted, { className: data.course.className, subject: data.course.subject, term: data.course.term, teacher, exportDate: today(), display, closed: host.isClosed() });
-    const target = env.join(folder, gradeOverviewFileName(data.course.className, data.course.subject, data.course.term));
-    try {
-      await printPdf(env, gradeOverviewHtml(overview, languageInUse()), target);
-    } catch (error) {
-      return text.pdf.failed(error instanceof Error ? error.message.split("\n")[0]! : String(error));
-    }
-    const inVault = vaultPath !== "" && target.startsWith(`${vaultPath}/`);
-    host.report({ message: t.written(inVault ? target.slice(vaultPath.length + 1) : target), canUndo: false, reveal: target });
-    return null;
-  }, undefined, "file-down", true).open();
-}
-
-export function exportDataSheets(host: ExportHost, studentId: string | null): void {
-  if (!host.store || !host.data) return void new Notice(text.noCourses);
-  const env = environment();
-  if (!env) return void new Notice(text.pdf.desktopOnly);
-  const settings = host.settings;
-  const fields: FormField[] = [
-    // Set once in the plugin settings; asked here only while it is still empty.
-    ...(settings.teacherName === "" ? [{ key: "teacher", label: text.pdf.teacher, description: text.pdf.teacherDescription, kind: "text" as const, value: "" }] : []),
-    {
-      key: "folder",
-      label: text.pdf.folder,
-      description: host.names.size > 0 ? `${text.pdf.folderDescription} ${text.pdf.folderNames}` : text.pdf.folderDescription,
-      kind: "text",
-      value: settings.exportFolder || defaultFolders(languageInUse()).export,
-      placeholder: defaultFolders(languageInUse()).export,
-      path: { chooseTitle: text.settings.exportFolderChooseTitle, clearTooltip: text.settings.pathClear },
-    },
-    contentsField(settings.sheetContents),
-  ];
-  const store = host.store;
-  const data = host.data;
-  // The grade sheet has its own language (settings, PDF report); grade words stay German.
-  const sheetLanguage = host.settings.sheetLanguage;
-  const table = inLanguage(sheetLanguage, () => buildTable(store, data, host.names, true, host.sortKeys));
-  const rows = studentId === null ? sortRows(table.rows, { column: "name", ascending: true }) : table.rows.filter((r) => r.studentId === studentId);
-  const title = studentId === null ? text.pdf.titleCourse(host.courseName(), rows.length) : text.pdf.titleStudent(rows[0]?.label ?? studentId);
-  new FormModal(host.app, title, fields, text.pdf.create, async (v) => {
-    const teacher = settings.teacherName || (v.teacher ?? "").trim();
-    if (teacher === "") return text.pdf.teacherMissing;
-    const base = (v.folder ?? "").trim().replace(/\/+$/, "") || defaultFolders(languageInUse()).export;
-    const problem = folderProblem(base);
-    if (problem) return problem;
-    const vaultPath = (host.app.vault.adapter as { getBasePath?: () => string }).getBasePath?.() ?? "";
-    const folder = absoluteFolder(exportFolderFor(base, data.course.term, data.course.className), vaultPath, env.home);
-    settings.teacherName = teacher;
-    settings.exportFolder = base;
-    await host.saveSettings();
-    const options = { teacher, exportDate: today(), contents: parseContents(v.contents ?? ""), courseAverage: table.averages.decimal };
-    const sheets = inLanguage(sheetLanguage, () => rows.map((row) => buildDataSheet(store, data, row, options)));
-    const name = studentId === null ? null : (rows[0]?.label ?? studentId);
-    const target = env.join(folder, dataSheetFileName(data.course.className, data.course.subject, data.course.term, name));
-    // Inside the vault the short vault path is enough; outside it the full path.
-    const done = () => {
-      const inVault = vaultPath !== "" && target.startsWith(`${vaultPath}/`);
-      host.report({ message: text.pdf.written(sheets.length, inVault ? target.slice(vaultPath.length + 1) : target), canUndo: false, reveal: target });
-    };
+    const target = env.join(folder, page.fileName);
+    const done = () => host.report({ message: page.written(shortPath(target)), canUndo: false, reveal: target });
     const standard = async () => {
-      await printPdf(env, inLanguage(sheetLanguage, () => sheetsHtml(sheets, lookOf(settings), sheetLanguage)), target);
+      await printPdf(env, page.html, target);
       done();
     };
-    const reason = (error: unknown) => (error instanceof Error ? error.message.split("\n")[0]! : String(error));
-    if (settings.templateFolder === "") {
+    if (v.what !== "sheets" || !hasTemplate) {
       try {
         await standard();
       } catch (error) {
-        return text.pdf.failed(reason(error));
+        return text.pdf.failed(reasonOf(error));
       }
       return null;
     }
     // An own template that does not work is named, and the standard PDF offered, never taken silently.
-    let typstProblem: string | null = !findTypst(env, settings.typstPath) ? text.pdf.typstMissing : !hasTemplate(env, settings.templateFolder) ? text.pdf.templateMissing : null;
+    const sheets = inLanguage(sheetLanguage, () => sheetRows.map((row) => buildDataSheet(store, data, row, { teacher: teacherOf(v), exportDate: today(), contents: parseContents(v.contents ?? ""), courseAverage: sheetTable.averages.decimal })));
+    let typstProblem: string | null = !findTypst(env, settings.typstPath) ? text.pdf.typstMissing : !hasTemplateFolder(env, settings.templateFolder) ? text.pdf.templateMissing : null;
     if (!typstProblem) {
       try {
         await writeDataSheets(env, { typstPath: settings.typstPath, templateFolder: settings.templateFolder, school: settings.schoolName, language: sheetLanguage }, sheets, target);
         done();
         return null;
       } catch (error) {
-        typstProblem = text.pdf.templateProblem(reason(error));
+        typstProblem = text.pdf.templateProblem(reasonOf(error));
       }
     }
     new ConfirmModal(host.app, text.pdf.templateTitle, [typstProblem, text.pdf.templateOffer], text.pdf.useStandard, async () => {
       try {
         await standard();
       } catch (error) {
-        new Notice(text.pdf.failed(reason(error)), 10000);
+        new Notice(text.pdf.failed(reasonOf(error)), 10000);
       }
     }).open();
     return null;
-  }, undefined, "file-down", true).open();
+  };
+
+  new FormModal(host.app, t.title(host.courseName()), fields, t.print, print, undefined, "printer", true, {
+    second: { label: t.save, icon: "file-down", run: save },
+    // Typst always makes a file: with an own template for the grade sheets there is nothing to print.
+    mainVisible: (value) => !(value("what") === "sheets" && hasTemplate),
+  }).open();
 }
 
 /** The standard sheet of the first row, for the preview in the settings; the name is replaced. */

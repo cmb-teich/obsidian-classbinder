@@ -19,7 +19,7 @@ import {
   shownDecimal,
 } from "../../src/core/index.js";
 import { asDate, ISO_DATE, isTyping, json, isPhoneWidth, markText, shortDate, shownDate, today } from "./view-helpers.js";
-import { exportDataSheets, previewSheet, printGradeOverview, printParticipationList, type ExportHost } from "./view-export.js";
+import { openPrintDialog, previewSheet, type ExportHost, type PrintWhat } from "./view-export.js";
 import { parentPage } from "./admin-areas.js";
 import { adminTarget, nextStep, type NextStep, type StartState } from "./next-step.js";
 import { renderAdmin, type AdminState, type FileChange } from "./admin-view.js";
@@ -705,6 +705,7 @@ export class GradesView extends ItemView {
     bar.createEl("h3", { cls: "classbinder-mode-title", text: `${this.courseName()} · ${text.statsTitle}` });
     const actions = bar.createDiv({ cls: "classbinder-actions" });
     this.viewSwitch(actions, "stats");
+    this.printButton(actions, "stats");
 
     const stats = buildStatistics(table, this.lessonCategory()?.id);
     const page = root.createDiv({ cls: "classbinder-stats" });
@@ -842,6 +843,15 @@ export class GradesView extends ItemView {
     return group;
   }
 
+  /**
+   * One button for paper and PDF, next to the view switch. Grey, not the accent colour; at little room only the icon stays
+   * (the label is the tooltip). The PDF needs the printer and files of the computer, so a phone or tablet has none.
+   */
+  private printButton(parent: HTMLElement, what: PrintWhat): void {
+    if (!Platform.isDesktopApp) return;
+    this.button(parent, { label: text.printDialog.button, icon: "printer", collapse: "early", onClick: () => this.openPrint(what) });
+  }
+
   private renderToolbar(root: HTMLElement, table: Table): void {
     const { course } = this.data!;
     const bar = root.createDiv({ cls: "classbinder-toolbar" });
@@ -909,6 +919,7 @@ export class GradesView extends ItemView {
     names.setAttr("aria-label", showNames ? text.hideNames : text.showNames);
     names.addClass("classbinder-overflow");
     if (!hasNames) names.disabled = true;
+    this.printButton(actions, "overview");
     // In a very narrow view these three move into the ··· menu.
     const hidden = (el: HTMLElement | null) => el !== null && getComputedStyle(el).display === "none";
     this.button(actions, {
@@ -922,12 +933,6 @@ export class GradesView extends ItemView {
           menu.addItem((i) => i.setTitle(text.statsButton).setIcon("bar-chart-3").onClick(() => this.startStats()));
           menu.addItem((i) => i.setTitle(showNames ? text.hideNames : text.showNames).setIcon(showNames ? "eye-off" : "eye").setDisabled(!hasNames).onClick(() => this.toggleNames()));
           menu.addSeparator();
-        }
-        // The PDFs need the printer and files of the computer; on a phone or tablet they are left out.
-        if (Platform.isDesktopApp) {
-          menu.addItem((i) => i.setTitle(text.gradeOverview.menu).setIcon("file-down").onClick(() => this.printGradeOverview()));
-          menu.addItem((i) => i.setTitle(text.pdf.menuCourse).setIcon("file-down").onClick(() => this.exportDataSheets(null)));
-          menu.addItem((i) => i.setTitle(text.participationList.menu).setIcon("file-down").onClick(() => this.printParticipationList()));
         }
         if (table.previousTerm && !this.isReadOnly) {
           const better = improvingStudents(table.rows).length;
@@ -1376,7 +1381,7 @@ export class GradesView extends ItemView {
 
     const panelActions = panel.createDiv({ cls: "classbinder-panel-actions" });
     this.button(panelActions, { label: text.conversation.open, icon: "messages-square", onClick: () => void this.plugin.openConversation(row.studentId) });
-    this.button(panelActions, { label: text.pdf.panelButton, icon: "file-down", onClick: () => this.exportDataSheets(row.studentId) });
+    this.button(panelActions, { label: text.pdf.panelButton, icon: "printer", onClick: () => this.exportDataSheets(row.studentId) });
     panel.createEl("p", { cls: "classbinder-final-line", text: text.finalLine(row.final.grade, row.final.isManual, row.final.suggested) });
     if (!this.isReadOnly) this.renderOwnGrade(panel, row);
     if (row.previousTerm) this.renderPreviousChoice(panel, row);
@@ -1630,6 +1635,7 @@ export class GradesView extends ItemView {
       table: () => this.table(),
       isClosed: () => this.isReadOnly,
       courseName: () => this.courseName(),
+      lessonCategoryId: () => this.lessonCategory()?.id,
       saveSettings: () => this.plugin.saveData(this.plugin.settings),
       report: (status) => {
         this.status = status;
@@ -1640,16 +1646,13 @@ export class GradesView extends ItemView {
     return host;
   }
 
-  printParticipationList(): void {
-    printParticipationList(this.exportHost());
-  }
-
-  printGradeOverview(): void {
-    printGradeOverview(this.exportHost());
+  /** The one dialog for paper and PDF, with the choice the entry point stands for. */
+  openPrint(what: PrintWhat, studentId: string | null = null): void {
+    openPrintDialog(this.exportHost(), what, studentId);
   }
 
   exportDataSheets(studentId: string | null): void {
-    exportDataSheets(this.exportHost(), studentId);
+    this.openPrint("sheets", studentId);
   }
 
   previewSheet(): DataSheet | null {
@@ -1681,7 +1684,7 @@ export class GradesView extends ItemView {
       this.render();
     });
     const actions = bar.createDiv({ cls: "classbinder-actions" });
-    if (Platform.isDesktopApp) this.button(actions, { label: text.participationList.lessonButton, icon: "file-down", onClick: () => this.printParticipationList() });
+    if (Platform.isDesktopApp) this.button(actions, { label: text.participationList.lessonButton, icon: "printer", onClick: () => this.openPrint("list-lesson") });
     this.button(actions, { label: text.done, icon: "check", cta: true, onClick: () => this.leaveMode() });
 
     const lesson = { courseId: this.data!.course.id, categoryId: category.id, date };

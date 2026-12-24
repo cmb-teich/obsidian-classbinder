@@ -124,7 +124,7 @@ export class ConversationView extends ItemView {
     // Only the button: earlier entries are not shown here, the student may look at this page.
     this.button(actions, messages.plugin.notesTab.noteButton, "notebook-pen", () => this.source()?.writeStudentNote(sheet.studentId));
     if (Platform.isDesktopApp) {
-      this.button(actions, c.pdf, "file-down", () => this.source()?.exportSheet(sheet.studentId));
+      this.button(actions, c.pdf, "printer", () => this.source()?.exportSheet(sheet.studentId));
       // Only in the main window; a page already in its own window needs no second one.
       if (this.containerEl.win === window) {
         this.button(actions, c.popout, "picture-in-picture-2", () => {

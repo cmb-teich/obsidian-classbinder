@@ -65,13 +65,13 @@ Die Benotung ist ein schlichtes A4-Blatt mit Endnote, Begründung je Bereich, Ve
 
 ![Benotung als PDF für Testperson 14](../assets/sheet.png)
 
-**Für eine Person:** Klicke auf den Namen und in der rechten Spalte auf **Benotung als PDF**. Das geht auch in der Gesprächsansicht mit dem Knopf **PDF**.
+**Für eine Person:** Klicke auf den Namen und in der rechten Spalte auf **Drucken / PDF**. Das geht auch in der Gesprächsansicht mit dem Knopf **Drucken / PDF**.
 
 ![Rechte Spalte zu einer Person: Gesprächsansicht, Benotung als PDF, eigene Endnote, Vornote und Verlauf der Mitarbeit](bilder/panel.png)
 
-**Für die ganze Klasse:** Wähle im Menü ··· oben rechts in der Notentabelle **Benotungen als PDF …**. Dann entsteht ein PDF je Person.
+**Für die ganze Klasse:** Klicke oben in der Notentabelle auf **Drucken / PDF** und wähle **Benotungen**. Ein Druckauftrag bzw. ein PDF enthält dann eine Seite je Person.
 
-Im Dialog wählst du unter **Inhalt der Benotung**, was hinein soll: Einzelleistungen, Verlauf der Mitarbeit, Rechenweg, Bemerkungen aus den Stunden und den Kursschnitt. Die Auswahl gilt nur für diesen Export; die Grundeinstellung steht unter **Verwaltung › Druck**. Deine Notizen kommen nie ins PDF. Der Knopf **PDF erstellen** ist vorausgewählt; Namen im PDF siehst du im Dialog als Hinweis.
+Im Dialog wählst du unter **Inhalt der Benotung**, was hinein soll: Einzelleistungen, Verlauf der Mitarbeit, Rechenweg, Bemerkungen aus den Stunden und den Kursschnitt. Die Auswahl gilt nur für diesen Export; die Grundeinstellung steht unter **Verwaltung › Druck**. Deine Notizen kommen nie ins PDF. Der Knopf **Drucken …** ist vorausgewählt; Namen im PDF siehst du im Dialog als Hinweis.
 
 Die PDFs landen im Ordner **Classbinder/Ausdrucke**, darunter je Schuljahr und Klasse, z. B. `Classbinder/Ausdrucke/2026-27/AX23`. Den Ordner, deinen Namen unter der Unterschrift, Titel, Schulname und Fußzeile stellst du unter **Verwaltung › Druck** ein.
 
@@ -79,17 +79,32 @@ Die PDFs landen im Ordner **Classbinder/Ausdrucke**, darunter je Schuljahr und K
 
 ## Notenübersicht als PDF
 
-Die Notenübersicht ist ein A4-Blatt im Querformat mit dem ganzen Kurs: je Person die Einzelleistungen je Bereich mit Datum, der Schnitt des Bereichs mit seinem Gewicht, die Mitarbeit, die Vornote (nur dort, wo sie zählt), die Dezimalnote und die Endnote in Fettdruck. Ein Stern an der Endnote heißt: selbst gesetzt. Die Fußzeile zeigt den Schnitt der Dezimalnoten (bei Notenpunkten den Punktschnitt) neben dem Schnitt der Endnoten und die Verteilung der Endnoten; bei Punkten stehen nur die vergebenen Werte da.
+Die Notenübersicht ist ein A4-Blatt im Querformat mit dem ganzen Kurs: je Person die Einzelleistungen je Bereich mit Datum, der Schnitt des Bereichs mit seinem Gewicht, die Mitarbeit, die Vornote (nur dort, wo sie zählt), die Dezimalnote und die Endnote in Fettdruck. Ein Stern an der Endnote heißt: selbst gesetzt. Die Fußzeile zeigt den Schnitt der Dezimalnoten (bei Notenpunkten den Punktedurchschnitt) neben dem Schnitt der Endnoten und die Verteilung der Endnoten; bei Punkten stehen nur die vergebenen Werte da.
 
 ![Notenübersicht als PDF für den ganzen Kurs](../assets/overview.png)
 
-Wähle im Menü ··· oben rechts in der Notentabelle **Notenübersicht als PDF …**. Im Dialog stehen der Zielordner und **Auf dem Blatt**: Namen oder Kürzel. Sind die Namen gerade ausgeblendet, ist Kürzel vorausgewählt; mit Kürzeln steht kein Name auf dem Blatt. **PDF erstellen** ist vorausgewählt.
+Klicke oben in der Notentabelle auf **Drucken / PDF** und wähle **Notenübersicht**. Im Dialog stehen **Auf dem Blatt**: Namen oder Kürzel, und der Ordner zum Speichern. Sind die Namen gerade ausgeblendet, ist Kürzel vorausgewählt; mit Kürzeln steht kein Name auf dem Blatt.
 
 Bis zu 30 Personen passen auf eine Seite. Bei mehr Personen läuft die Tabelle auf weitere Seiten, der Kopf steht auf jeder. Sind es sehr viele Leistungen, lässt Classbinder zuerst die Einzelleistungen der Bereiche mit dem geringsten Gewicht weg (bei gleichem Gewicht zuerst im breiteren Bereich; die Schnitte bleiben) und nennt die betroffenen Bereiche in der Fußzeile; die Schrift wird nie kleiner als 7,5 pt. Notizen und Bemerkungen kommen nicht ins PDF. Auch Kurse mit Notenpunkten (Q1/Q2) und abgeschlossene Halbjahre lassen sich so drucken.
 
+## Auswertung als PDF
+
+Auch die Auswertung gibt es als A4-Blatt im Querformat, eine Seite mit demselben Kopf wie die Notenübersicht: oben die Kennzahlen (Personen, Dezimalnoten Ø bzw. Punktedurchschnitt, Endnoten Ø), darunter die Verteilung der Endnoten, der Schnitt je Bereich und die Mitarbeit im Verlauf, unten die Verteilung je Leistung. An den Diagrammen stehen die Werte ausgeschrieben; das Blatt ist schwarz-weiß-tauglich und enthält weder Namen noch Kürzel. Bei sehr vielen Leistungen laufen sie auf einer Folgeseite weiter, die Schrift wird nie kleiner als 7,5 pt.
+
+Klicke in der Auswertung oben auf **Drucken / PDF**; **Auswertung** ist schon gewählt.
+
+## Drucken oder als PDF speichern
+
+Alles, was auf Papier oder als PDF geht, liegt hinter einem Knopf: **Drucken / PDF** in der Notentabelle und in der Auswertung, in der rechten Spalte einer Person, in der Gesprächsansicht und in **Stunde benoten**. Der Dialog fragt, was gedruckt werden soll (Notenübersicht, Auswertung, Benotungen, Mitarbeitslisten, Kürzelliste), und bietet zwei Wege:
+
+- **Drucken …** öffnet den Druckdialog deines Systems, in dem du Drucker, Exemplare und Seiten wählst. Es entsteht keine Datei. Brichst du dort ab, bleibt der Dialog von Classbinder offen; eine Fehlermeldung gibt es dafür nicht.
+- **Als PDF speichern** legt das PDF im **Ordner zum Speichern** ab. Der Ordner gilt nur dafür.
+
+Mit einer eigenen Typst-Vorlage für die Benotungen geht nur **Als PDF speichern**, denn Typst erzeugt immer eine Datei; **Drucken …** ist dann ausgeblendet.
+
 ## Stolperstellen
 
-- **Kein PDF auf Tablet oder Handy.** Benotungen und Notenübersicht als PDF gehen nur in Obsidian auf dem Computer; im Menü ··· fehlen die PDF-Einträge dort.
+- **Kein Drucken und kein PDF auf Tablet oder Handy.** Beides geht nur in Obsidian auf dem Computer; der Knopf **Drucken / PDF** fehlt dort.
 - **Die PDFs enthalten Namen.** Lege den Zielordner so, wie es deine Schule für Notenunterlagen erlaubt, und gib die Blätter nur an die betroffene Person weiter.
 - **Bemerkungen im PDF.** Sie kommen nur hinein, wenn du sie beim Export ankreuzt. Lies sie vorher noch einmal.
 - **Eigene Vorlage.** Wer das Blatt anders gestalten möchte, kann eine eigene Typst-Vorlage nutzen; das beschreibt [Eigene Typst-Vorlage](../typst-vorlage.md).

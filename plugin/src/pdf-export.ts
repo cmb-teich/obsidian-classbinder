@@ -87,15 +87,33 @@ export async function writeDataSheets(env: Environment, setup: PdfSetup, sheets:
   }
 }
 
+/** The hidden window the HTML is printed from; replaced in tests so that no dialog ever opens. */
+export interface PrintWindow {
+  loadURL(url: string): Promise<void>;
+  webContents: {
+    printToPDF(options: object): Promise<Uint8Array>;
+    print(options: object, callback: (success: boolean, failureReason: string) => void): void;
+  };
+  destroy(): void;
+}
+export type PrintWindowFactory = () => PrintWindow;
+
+/** A window without a screen, no Node, no network: the page is only its own HTML. */
+const hiddenWindow: PrintWindowFactory = () => {
+  const remote = nodeRequire()!("@electron/remote") as { BrowserWindow: new (o: object) => PrintWindow };
+  return new remote.BrowserWindow({ show: false, webPreferences: { javascript: true, nodeIntegration: false, contextIsolation: true, sandbox: true } });
+};
+
+const dataUrl = (html: string) => `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;
+
 /**
  * The standard PDF: the HTML of sheet-html.ts printed by a hidden window of Obsidian, without a dialog.
  * Scripts run only for the fixed fit-to-page script; the page has no access to Node and loads nothing from outside.
  */
-export async function printPdf(env: Environment, html: string, target: string): Promise<void> {
-  const remote = nodeRequire()!("@electron/remote") as { BrowserWindow: new (o: object) => PrintWindow };
-  const win = new remote.BrowserWindow({ show: false, webPreferences: { javascript: true, nodeIntegration: false, contextIsolation: true, sandbox: true } });
+export async function printPdf(env: Environment, html: string, target: string, makeWindow: PrintWindowFactory = hiddenWindow): Promise<void> {
+  const win = makeWindow();
   try {
-    await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+    await win.loadURL(dataUrl(html));
     const pdf = await win.webContents.printToPDF({ pageSize: "A4", printBackground: true, preferCSSPageSize: true });
     await env.fs.promises.mkdir(target.slice(0, target.lastIndexOf("/")), { recursive: true });
     await env.fs.promises.writeFile(target, pdf);
@@ -104,8 +122,24 @@ export async function printPdf(env: Environment, html: string, target: string): 
   }
 }
 
-interface PrintWindow {
-  loadURL(url: string): Promise<void>;
-  webContents: { printToPDF(o: object): Promise<Uint8Array> };
-  destroy(): void;
+/**
+ * The same HTML through the print dialog of the system; no file is written anywhere. The dialog is the system's own, so the
+ * choice of printer, copies and page range is the person's. Size and orientation are given here because the page size of
+ * the style sheet counts only for the PDF; the page margins come from the style sheet.
+ * A cancelled dialog is an answer, not an error.
+ */
+export async function printHtml(html: string, options: { landscape: boolean }, makeWindow: PrintWindowFactory = hiddenWindow): Promise<"printed" | "cancelled"> {
+  const win = makeWindow();
+  try {
+    await win.loadURL(dataUrl(html));
+    return await new Promise((resolve, reject) => {
+      win.webContents.print({ silent: false, printBackground: true, pageSize: "A4", landscape: options.landscape }, (success, reason) => {
+        if (success) resolve("printed");
+        else if (/cancel/i.test(reason)) resolve("cancelled");
+        else reject(new Error(reason || "Print job failed"));
+      });
+    });
+  } finally {
+    win.destroy();
+  }
 }

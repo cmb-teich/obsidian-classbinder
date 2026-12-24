@@ -41,8 +41,9 @@ export default class ClassbinderPlugin extends Plugin {
     this.addCommand({ id: "add-assessment", name: text.commands.addAssessment, callback: () => void this.withView((v) => v.startAssessment()) });
     this.addCommand({ id: "toggle-names", name: text.commands.toggleNames, callback: () => void this.withView((v) => v.toggleNames()) });
     this.addCommand({ id: "export-data-sheets", name: text.commands.exportDataSheets, callback: () => void this.withView((v) => v.exportDataSheets(null)) });
-    this.addCommand({ id: "grade-overview", name: text.commands.gradeOverview, callback: () => void this.withView((v) => v.printGradeOverview()) });
-    this.addCommand({ id: "participation-list", name: text.commands.participationList, callback: () => void this.withView((v) => v.printParticipationList()) });
+    this.addCommand({ id: "grade-overview", name: text.commands.gradeOverview, callback: () => void this.withView((v) => v.openPrint("overview")) });
+    this.addCommand({ id: "stats-sheet", name: text.commands.statsSheet, callback: () => void this.withView((v) => v.openPrint("stats")) });
+    this.addCommand({ id: "participation-list", name: text.commands.participationList, callback: () => void this.withView((v) => v.openPrint("list-lesson")) });
     // No default hotkey: the user chooses one, if wanted.
     this.addCommand({ id: "write-note", name: text.commands.writeNote, callback: () => void this.withView((v) => void v.writeNote()) });
     this.addCommand({ id: "open-admin", name: text.commands.admin, callback: () => void this.openAdmin() });

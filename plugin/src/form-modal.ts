@@ -26,6 +26,15 @@ export interface FormField {
   showWhen?: { key: string; value: string | readonly string[] };
 }
 
+/** A second main action next to the first, e.g. "Als PDF speichern" beside "Drucken …". */
+export interface SecondAction {
+  label: string;
+  icon: string;
+  run: (values: Record<string, string>) => Promise<string | null>;
+  /** Shown only while this is true for the current values (it gets a reader of them). */
+  visible?: (value: (key: string) => string) => boolean;
+}
+
 /**
  * A small form in a modal: one row per field, the error under the fields and two buttons.
  * `onSubmit` returns an error to show, or null to close.
@@ -45,6 +54,8 @@ export class FormModal extends Modal {
     private readonly submitIcon?: string,
     /** The first focus goes to the main button, so Enter creates at once (dialogs whose first field is a folder). */
     private readonly focusSubmit = false,
+    /** Another action next to the main one (accent colour); either may be shown only for some values. */
+    private readonly more?: { second?: SecondAction; mainVisible?: (value: (key: string) => string) => boolean },
   ) {
     super(app);
     for (const f of fields) this.values[f.key] = f.value;
@@ -59,7 +70,12 @@ export class FormModal extends Modal {
     const dependent: { el: HTMLElement; when: { key: string; value: string | readonly string[] } }[] = [];
     const current = (key: string) => this.values[key] ?? this.fields.find((f) => f.key === key)?.value ?? "";
     const described: { setting: Setting; describe: (value: (key: string) => string) => string }[] = [];
+    let secondButton: HTMLElement | null = null;
+    let mainButton: HTMLElement | null = null;
     const updateVisible = () => {
+      const second = this.more?.second;
+      if (second?.visible && secondButton) secondButton.toggleClass("classbinder-hidden", !second.visible(current));
+      if (this.more?.mainVisible && mainButton) mainButton.toggleClass("classbinder-hidden", !this.more.mainVisible(current));
       for (const d of described) d.setting.setDesc(d.describe(current));
       for (const d of dependent) d.el.toggleClass("classbinder-hidden", ![d.when.value].flat().includes(current(d.when.key)));
     };
@@ -159,19 +175,29 @@ export class FormModal extends Modal {
       );
       buttons.settingEl.addClass("classbinder-buttons-split");
     }
+    buttons.addButton((b) => b.setButtonText(text.cancel).onClick(() => this.close()));
+    if (this.more?.second) {
+      const second = this.more.second;
+      buttons.addButton((b) => {
+        secondButton = b.buttonEl;
+        b.onClick(() => void this.submit(error, second.run));
+        styleButton(b.buttonEl, second.label, second.icon, false);
+      });
+    }
     buttons
-      .addButton((b) => b.setButtonText(text.cancel).onClick(() => this.close()))
       .addButton((b) => {
         submitButton = b.buttonEl;
+        mainButton = b.buttonEl;
         b.onClick(() => void this.submit(error));
         if (this.submitIcon) styleButton(b.buttonEl, this.submitLabel, this.submitIcon, true);
         else b.setButtonText(this.submitLabel).setCta();
       });
+    updateVisible();
     window.setTimeout(() => (this.focusSubmit ? submitButton : (first ?? submitButton))?.focus(), 0);
   }
 
-  private async submit(error: HTMLElement): Promise<void> {
-    const problem = await this.onSubmit({ ...this.values });
+  private async submit(error: HTMLElement, run: (values: Record<string, string>) => Promise<string | null> = this.onSubmit): Promise<void> {
+    const problem = await run({ ...this.values });
     if (problem === null) this.close();
     else error.setText(problem);
   }

@@ -21,7 +21,7 @@ Gilt für `src/core/messages-en.ts`. Die deutsche Fassung (`src/core/messages.ts
 | Vorschlag | suggestion |
 | selbst gesetzt | set by teacher |
 | Dezimalnote | decimal grade |
-| Punktschnitt | points average |
+| Punktedurchschnitt | points average |
 | Vornote, Vorhalbjahr | previous term (Spalte: Previous) |
 | Halbjahr | term (1. Halbjahr 2026/27 → Term 1 2026/27, kurz T1 26/27) |
 | Mitarbeit | participation |

@@ -138,7 +138,7 @@ describe("plugin: grade overview, content from the table", () => {
     const overview = buildGradeOverview(await tableOf("CZ24-IF"), { ...header, className: "CZ24", subject: "IF" });
     expect(overview.unit).toBe("points");
     const html = gradeOverviewHtml(overview, "de");
-    expect(html).toContain("Punktschnitt");
+    expect(html).toContain("Punktedurchschnitt");
   });
 
   it("names only the awarded point values in the distribution, best first, and every mark 1 to 6 for grades", async () => {
@@ -363,8 +363,8 @@ describe("plugin: grade overview, layout", () => {
 
   it("names the kind of both averages in the foot: points average for points, in German and English", () => {
     const points = synthetic({ people: 3, unit: "points" });
-    expect(gradeOverviewHtml(points, "de")).toContain("Punktschnitt Ø 2,97 · Endnoten Ø 3,0");
-    expect(inLanguage("en", () => gradeOverviewHtml(points, "en"))).toContain("Points avg 2,97 · Final grades avg 3,0");
+    expect(gradeOverviewHtml(points, "de")).toContain("Punktedurchschnitt 2,97 · Endnoten Ø 3,0");
+    expect(inLanguage("en", () => gradeOverviewHtml(points, "en"))).toContain("Points average 2,97 · Final grades avg 3,0");
   });
 });
 

@@ -139,10 +139,10 @@ describe("plugin: Benotung of a Q1 course in points", () => {
   it("names the average a point average and gives the points in words", async () => {
     const { sheet, row } = await pointsSheet();
     expect(sheet.unit).toBe("points");
-    expect(sheet.final.decimalLabel).toBe("Punktschnitt");
+    expect(sheet.final.decimalLabel).toBe("Punktedurchschnitt");
     expect(sheet.final.grade).toBe(String(row.final.grade));
     expect(sheet.final.label).toMatch(/^(sehr gut|gut|befriedigend|ausreichend|mangelhaft|ungenügend)( plus| minus)?$/);
-    expect(sheet.lines.find((l) => l.label.startsWith("Punktschnitt"))).toBeDefined();
+    expect(sheet.lines.find((l) => l.label.startsWith("Punktedurchschnitt"))).toBeDefined();
   });
   it("shows a lesson or assessment grade with the points it gives, and explains the conversion", async () => {
     const { sheet } = await pointsSheet();
