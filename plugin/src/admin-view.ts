@@ -857,7 +857,10 @@ function renderWeightGroups(main: HTMLElement, ctx: AdminContext): void {
   if (sum !== FULL_WEIGHT) sumRow.setDesc(admin.weightSumNote(shownNumber(sum))).descEl.addClass("mod-warning");
   sumRow.controlEl.createSpan({ cls: "classbinder-number", text: `${shownNumber(sum)} %` });
   const previous = defaults.previousTerm;
-  new Setting(box).setName(admin.previousShare).setDesc(previous.isActive ? admin.previousShareLine(shownNumber(previous.value)) : admin.previousShareTicked(shownNumber(previous.value)));
+  const share = shownNumber(previous.value);
+  const rest = shownNumber(FULL_WEIGHT - previous.value);
+  const previousRow = new Setting(box).setName(admin.previousRow).setDesc(previous.isActive ? admin.previousShareLine(share, rest) : admin.previousShareTicked(share, rest));
+  previousRow.controlEl.createSpan({ cls: "classbinder-number", text: `${share} %` });
 
   const custom = ctx.store.courses.courses.filter((c) => weightsAreCustom(ctx, c.id));
   if (custom.length === 0) return;

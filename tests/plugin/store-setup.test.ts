@@ -15,6 +15,14 @@ describe("plugin: setting up a new data store", () => {
     expect(await storeState(files, ROOT)).toBe("store");
   });
 
+  it("starts with the previous term not included, to be ticked per student, still with its 20 % share", async () => {
+    const files = new MemoryFiles();
+    for (const f of newStoreFiles(ROOT)) await files.write(f.path, f.content);
+    const { previousTerm } = (await loadStore(files, ROOT)).settings.defaults;
+    expect(previousTerm.isActive).toBe(false);
+    expect(previousTerm.value).toBe(20);
+  });
+
   it("writes a store that loads: no courses, the school's default weights 50/20/20/10", async () => {
     const files = new MemoryFiles();
     for (const f of newStoreFiles(ROOT)) await files.write(f.path, f.content);

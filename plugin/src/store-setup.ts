@@ -34,7 +34,7 @@ const DEFAULT_SETTINGS = {
       category("assessment1", "Teilleistung 1", 20, "grade"),
       category("assessment2", "Teilleistung 2", 10, "grade"),
     ],
-    previousTerm: { isActive: true, mode: "share", value: 20, basis: "final", isLenient: false },
+    previousTerm: { isActive: false, mode: "share", value: 20, basis: "final", isLenient: false },
     rounding: { gradeFromAverage: "truncateDecimal" },
   },
   courses: {},
