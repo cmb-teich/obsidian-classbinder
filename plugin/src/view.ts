@@ -806,6 +806,8 @@ export class GradesView extends ItemView {
       icon?: string;
       cta?: boolean;
       iconOnly?: boolean;
+      /** A normal grey button with only an icon (square), unlike the flat icon of iconOnly. */
+      square?: boolean;
       pressed?: boolean;
       tooltip?: string;
       /** In a narrow view only the icon stays (container query); the label then is the tooltip. */
@@ -818,14 +820,15 @@ export class GradesView extends ItemView {
     if (options.collapse) el.addClass(`classbinder-collapse-${options.collapse}`);
     if (options.cta) el.addClass("mod-cta");
     if (options.icon) setIcon(el.createSpan({ cls: "classbinder-button-icon" }), options.icon);
-    if (options.iconOnly) {
-      el.addClass("clickable-icon");
+    if (options.iconOnly || options.square) {
+      if (options.square) el.addClass("classbinder-button-square");
+      else el.addClass("clickable-icon");
       el.setAttr("aria-label", options.label);
     } else {
       el.createSpan({ cls: options.collapse ? "classbinder-button-label" : "", text: options.label });
     }
     if (options.pressed !== undefined) el.setAttr("aria-pressed", String(options.pressed));
-    if (options.tooltip || options.iconOnly || options.collapse) setTooltip(el, options.tooltip ?? options.label);
+    if (options.tooltip || options.iconOnly || options.square || options.collapse) setTooltip(el, options.tooltip ?? options.label);
     el.addEventListener("click", options.onClick);
     return el;
   }
@@ -849,7 +852,7 @@ export class GradesView extends ItemView {
    */
   private printButton(parent: HTMLElement, what: PrintWhat): void {
     if (!Platform.isDesktopApp) return;
-    this.button(parent, { label: text.printDialog.iconLabel, icon: "printer", iconOnly: true, onClick: () => this.openPrint(what) });
+    this.button(parent, { label: text.printDialog.iconLabel, icon: "printer", square: true, onClick: () => this.openPrint(what) });
   }
 
   private renderToolbar(root: HTMLElement, table: Table): void {
@@ -914,7 +917,8 @@ export class GradesView extends ItemView {
     const names = this.button(actions, {
       label: showNames ? text.hideNames : text.showNames,
       icon: showNames ? "eye-off" : "eye",
-      iconOnly: true,
+      square: true,
+      pressed: !showNames,
       tooltip: hasNames ? undefined : text.noKeyFile,
       onClick: () => this.toggleNames(),
     });

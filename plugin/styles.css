@@ -133,6 +133,15 @@
   color: var(--text-normal);
 }
 
+/* Printer and eye: normal grey buttons like the others, icon only, square. */
+.classbinder-button.classbinder-button-square {
+  justify-content: center;
+  padding-inline: 0;
+  aspect-ratio: 1;
+  height: var(--input-height);
+  flex: none;
+}
+
 .classbinder-hints-button .classbinder-button-icon {
   color: var(--text-warning);
 }
