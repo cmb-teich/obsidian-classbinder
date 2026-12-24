@@ -62,9 +62,17 @@ The user interface is German or English, following Obsidian's language. Code, id
 - Participation grade per lesson in at most two steps, with a short remark per student.
 - **Printable participation list** (PDF, A4) for noting grades by hand: class, subject and term, an empty date field and the names; as a lesson sheet with grade digits to circle, an "E" box and a remark column, or as an overview sheet for up to 16 lessons with one empty column each for your own marks or grades. No grades or codes beside the names; enter them later under *Grade lesson*.
 - Participation trend per student as a small chart.
-- Conversation view for talks with a student: the grade sheet as a calm screen page with the final grade, every assessment, the participation trend and the derivation, for this one person only. Category grades stand out on cards with their set weight; the course average is always shown next to the decimal grade; lesson remarks fold out on demand; arrow keys move to the next student; the page can be moved to its own window (e.g. a second screen). A **note** (*Notiz*) per student and course (saved automatically, also in the side panel) keeps preparation and agreements; older notes from other subjects and terms are listed below it. Notes are never printed and stay hidden while names are hidden. Works on mobile, where no PDF can be made.
+- Conversation view for talks with a student: the grade sheet as a calm screen page with the final grade, every assessment, the participation trend and the derivation, for this one person only. Category grades stand out on cards with their set weight; the course average is always shown next to the decimal grade; lesson remarks fold out on demand; arrow keys move to the next student; the page can be moved to its own window (e.g. a second screen). The button *Note* leads to the note of this person (see below). Notes are never printed and stay hidden while names are hidden. Works on mobile, where no PDF can be made.
 
 ![Conversation view: one student's grades, participation trend and derivation](docs/assets/en/conversation.png)
+
+**Notes**
+- A *Notes* tab next to *Grades* lists, for the class and school year you choose, the class note, the subjects and every student. Click a row to write an entry for today; the trash can deletes a note (after a question; it goes to the trash as Obsidian is set up). *New class note* makes an own note with a title of your choice, for example for a parents' evening.
+- Notes are ordinary Markdown files in your vault, one per class, subject and person and school year (`Classbinder/Notes/2026-27/AX23/AX23 (D).md`; students: `AX23 (KX482).md`). You can edit them with everything Obsidian offers (formatting, checkboxes, links, other plugins) and move or rename them in the file explorer.
+- Each entry is a section with the date and weekday as heading (`## 2026-12-24 (Thu)`), newest on top. The cursor lands at the end of the newest entry. An entry you start and leave empty disappears again; text you wrote is never removed by Classbinder.
+- The command *Write note* searches all classes, subjects and people and opens today's entry. *Copy notes to the new school year* is offered when you start the next term; older conversation notes of earlier versions are taken over once into the person notes (the old files stay).
+- If you change a subject's code or move a student to another class, the notes are renamed or moved with them; a note whose new name is taken keeps its old name and stays untouched.
+- Notes are not part of Classbinder's backups: back the folder up with your vault. Write only the code, no names, in notes about people.
 
 **Planning**
 - Planned number of assessments per category, suggested from the lessons per week according to a bundled default, overridable per subject (single number or range such as 2–3).
@@ -176,8 +184,9 @@ These settings are in the administration: data store folder and key file under *
 
 | Setting | Default | Description |
 |---|---|---|
-| Data store folder | `Classbinder/Data` (German interface: `Classbinder/Daten`) | Vault folder with the grade data (`courses.json`, `settings.json`, `classes/`, `courses/`, own grading keys in `grade-keys/`, notes in `notes/`). Suggests folders while typing and checks that the folder is a data store. |
+| Data store folder | `Classbinder/Data` (German interface: `Classbinder/Daten`) | Vault folder with the grade data (`courses.json`, `settings.json`, `classes/`, `courses/`, own grading keys in `grade-keys/`, old conversation notes in `notes/`). Suggests folders while typing and checks that the folder is a data store. |
 | Key file | empty | CSV file with ID, last name, first name and e-mail, in the vault or anywhere on the disk (`/…`, `~/…`, desktop only); *Choose …* opens the system file dialog. Reports how many IDs of the data store have a name. Not part of the backups. Empty: only IDs are shown. |
+| Folder for notes | `Classbinder/Notes` (German: `Classbinder/Notizen`) | Vault folder for the notes of classes, subjects and students, one subfolder per school year and class. Suggests folders while typing. Not part of the backups. |
 | Teacher's name | empty | Printed under the signature on every grade sheet. |
 | Folder for PDFs | `Classbinder/Printouts` (German: `Classbinder/Ausdrucke`) | Target folder in or outside the vault; one subfolder per school year and class. |
 | Content of the grade sheet (PDF) | single assessments, participation trend, calculation | Default for every export; remarks and course average can be added, each export can change it once. |

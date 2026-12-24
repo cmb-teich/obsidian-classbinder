@@ -10,7 +10,7 @@ So legt Classbinder seine Daten ab. Alle Dateien sind JSON und liegen in einem O
   courses.json             alle Kurse mit Bildungsgang und Anlage
   student-ids.json         Register aller je vergebenen Kürzel (ohne Namen)
   grade-keys/              optional: eigene Notenschlüssel; sonst die mitgelieferten Beispielschlüssel
-  notes/<Kürzel>.json      Notizen je Schüler und Kurs (nur lokal, personenbezogener Freitext, nie im PDF)
+  notes/<Kürzel>.json      alte Gesprächsnotizen aus Version 1.2 und früher (werden einmal in die Markdown-Notizen übernommen; die Dateien bleiben)
   classes/
     AX23/
       class.json           Bildungsgang, Anlage, archiviert (Verwaltung)

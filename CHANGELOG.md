@@ -2,6 +2,17 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org); a tag carries the plain version (`1.0.0`), as Obsidian expects.
 
+## 1.3.0 – 2026-12-25
+
+- New: **Notes.** A *Notes* tab next to *Grades* lists the class note, the subjects and every student of a class and school year; a click writes an entry for today. The notes are ordinary Markdown files in your vault (`Classbinder/Notes/2026-27/AX23/AX23 (D).md`, students `AX23 (KX482).md`), so formatting, checkboxes, links and other plugins work in them. Each entry is a section headed by date and weekday, newest on top; the cursor lands at the end of the newest entry. Own class notes (for example for a parents' evening) have a title of your choice.
+- New: the command *Write note* searches classes, subjects and people. The *Note* button in the side panel and the conversation view opens the note of that person. The folder is set under *Administration › Data and backup* (*Folder for notes*).
+- New: notes can be deleted from the list (after a question, to the trash as Obsidian is set up). An entry that was started and left empty disappears again, together with a file and folders made only for it; text you wrote is never removed.
+- New: notes follow the data. A changed subject code renames the subject's notes; a student who changes the class takes the note of the school year along; a note whose new name is taken keeps its name and is reported. When you start the next term, Classbinder offers to copy the notes of the class into the new school year.
+- Changed: older conversation notes (version 1.2 and before) are taken over once into the notes of the people; the old files stay.
+- Changed: the administration area *Printing and PDF* is now called *Print*; the short hints in boxes of the administration share one look.
+- Docs: readme and manual describe the notes; the notes are not part of Classbinder's backups, so back up the notes folder with your vault.
+- Internal: file operations of the notes are tested against a small stand-in for the vault; the cursor is placed with Obsidian's open state instead of timers.
+
 ## 1.2.2 – 2026-12-24
 
 Maintenance release in answer to the checks of the community directory. Nothing changes in how the plugin works or in your data.

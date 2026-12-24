@@ -62,9 +62,17 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 - Mitarbeitsnote je Stunde in höchstens zwei Schritten, mit kurzer Bemerkung je Person.
 - Mitarbeitsverlauf je Person als kleines Diagramm.
 - **Mitarbeitsliste zum Ausdrucken** (PDF, A4): Klasse, Fach und Halbjahr, ein leeres Datumsfeld und die Namen; als Stundenblatt mit Notenziffern zum Einkreisen, „E“ und Bemerkung oder als Sammelblatt für bis zu 16 Stunden mit je einer leeren Spalte für eigene Zeichen oder Noten. Ohne Noten oder Kürzel neben den Namen; zum Nachtragen unter „Stunde benoten“.
-- Gesprächsansicht für Gespräche mit einer Schülerin oder einem Schüler: das Datenblatt als ruhige Bildschirmseite mit Endnote, allen Leistungen, Mitarbeitsverlauf und Herleitung, nur für diese eine Person. Bereichsnoten stehen gut sichtbar auf Karten mit ihrem eingestellten Gewicht; der Kursschnitt steht immer neben der Dezimalnote; Bemerkungen aus den Stunden klappen bei Bedarf auf; Pfeiltasten wechseln zur nächsten Person; die Seite lässt sich in ein eigenes Fenster verschieben (z. B. auf einen zweiten Bildschirm). Eine **Notiz** je Person und Kurs (speichert automatisch, auch in der Seitenleiste) hält Vorbereitung und Absprachen fest; ältere Notizen aus anderen Fächern und Halbjahren stehen darunter. Notizen werden nie gedruckt und sind verborgen, solange Namen ausgeblendet sind. Funktioniert auch mobil, dort ohne PDF.
+- Gesprächsansicht für Gespräche mit einer Schülerin oder einem Schüler: das Datenblatt als ruhige Bildschirmseite mit Endnote, allen Leistungen, Mitarbeitsverlauf und Herleitung, nur für diese eine Person. Bereichsnoten stehen gut sichtbar auf Karten mit ihrem eingestellten Gewicht; der Kursschnitt steht immer neben der Dezimalnote; Bemerkungen aus den Stunden klappen bei Bedarf auf; Pfeiltasten wechseln zur nächsten Person; die Seite lässt sich in ein eigenes Fenster verschieben (z. B. auf einen zweiten Bildschirm). Der Knopf *Notiz* führt zur Notiz dieser Person (siehe unten). Notizen werden nie gedruckt und sind verborgen, solange Namen ausgeblendet sind. Funktioniert auch mobil, dort ohne PDF.
 
 ![Gesprächsansicht: Noten einer Person, Mitarbeitsverlauf und Herleitung](docs/assets/conversation.png)
+
+**Notizen**
+- Der Reiter *Notizen* neben *Noten* listet für die gewählte Klasse und das Schuljahr die Klassennotiz, die Fächer und alle Schülerinnen und Schüler. Ein Klick auf eine Zeile schreibt einen Eintrag für heute; der Papierkorb löscht eine Notiz (nach einer Rückfrage; sie landet im Papierkorb, so wie Obsidian eingestellt ist). *Neue Klassennotiz* legt eine eigene Notiz mit frei gewähltem Titel an, zum Beispiel für einen Elternabend.
+- Notizen sind gewöhnliche Markdown-Dateien in deinem Vault, je eine pro Klasse, Fach und Person und Schuljahr (`Classbinder/Notizen/2026-27/AX23/Fächer/AX23 (D).md`; Schüler: `AX23 (KX482).md`). Du kannst sie mit allem bearbeiten, was Obsidian bietet (Formatierung, Aufgabenlisten, Links, andere Plugins), und im Datei-Explorer verschieben oder umbenennen.
+- Jeder Eintrag ist ein Abschnitt mit Datum und Wochentag als Überschrift (`## 2026-12-24 (Do)`), der neueste oben. Der Cursor steht am Ende des neuesten Eintrags. Ein begonnener, aber leer gelassener Eintrag verschwindet wieder; Text, den du geschrieben hast, entfernt Classbinder nie.
+- Der Befehl *Notiz schreiben* durchsucht alle Klassen, Fächer und Personen und öffnet den heutigen Eintrag. *Notizen ins neue Schuljahr kopieren* wird beim Anlegen des nächsten Halbjahrs angeboten; ältere Gesprächsnotizen früherer Versionen werden einmalig in die Personennotizen übernommen (die alten Dateien bleiben).
+- Änderst du das Kürzel eines Fachs oder wechselt eine Person die Klasse, werden die Notizen umbenannt bzw. mitgenommen; eine Notiz, deren neuer Name schon vergeben ist, behält ihren alten Namen und bleibt unangetastet.
+- Notizen sind nicht in den Sicherungen von Classbinder: Sichere den Ordner mit dem Vault. Schreibe in Notizen zu Personen nur das Kürzel, keine Namen.
 
 **Planung**
 - Geplante Zahl der Leistungen je Bereich, vorgeschlagen aus den Wochenstunden nach einer mitgelieferten Vorgabe, je Fach änderbar (eine Zahl oder ein Bereich wie 2–3).
@@ -176,8 +184,9 @@ Diese Einstellungen stehen in der Verwaltung: Ordner der Datenablage und Schlüs
 
 | Einstellung | Standard | Beschreibung |
 |---|---|---|
-| Ordner der Datenablage | `Classbinder/Daten` | Ordner im Vault mit den Notendaten (`courses.json`, `settings.json`, `classes/`, `courses/`, eigene Notenschlüssel in `grade-keys/`, Notizen in `notes/`). Schlägt beim Tippen Ordner vor und prüft, ob der Ordner eine Datenablage ist. |
+| Ordner der Datenablage | `Classbinder/Daten` | Ordner im Vault mit den Notendaten (`courses.json`, `settings.json`, `classes/`, `courses/`, eigene Notenschlüssel in `grade-keys/`, alte Gesprächsnotizen in `notes/`). Schlägt beim Tippen Ordner vor und prüft, ob der Ordner eine Datenablage ist. |
 | Schlüsseldatei | leer | CSV-Datei mit Kürzel, Nachname, Vorname und E-Mail, im Vault oder irgendwo auf der Festplatte (`/…`, `~/…`, nur am Computer); *Auswählen …* öffnet die Dateiauswahl des Systems. Meldet, wie viele Kürzel der Datenablage einen Namen haben. Nicht Teil der Sicherungen. Leer: nur Kürzel. |
+| Ordner für Notizen | `Classbinder/Notizen` | Ordner im Vault für die Notizen zu Klassen, Fächern und Personen, je Schuljahr und Klasse ein Unterordner. Schlägt beim Tippen Ordner vor. Nicht in den Sicherungen. |
 | Name der Lehrkraft | leer | Steht auf jeder Benotung unter der Unterschrift. |
 | Ordner für PDFs | `Classbinder/Ausdrucke` | Zielordner im Vault oder außerhalb; je Schuljahr und Klasse ein Unterordner. |
 | Inhalt der Benotung (PDF) | Einzelleistungen, Verlauf der Mitarbeit, Rechenweg | Grundeinstellung für jeden Export; Bemerkungen und Kursschnitt lassen sich dazunehmen, jeder Export kann es einmalig ändern. |

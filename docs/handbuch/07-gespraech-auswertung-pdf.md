@@ -20,13 +20,29 @@ Auf einem zweiten Bildschirm öffnest du die Ansicht mit **In eigenem Fenster** 
 
 ## Notizen
 
-Für längere Gedanken, etwa zur Vorbereitung eines Gesprächs, gibt es die **Notiz**. Du findest sie in der rechten Spalte der Notentabelle (Klick auf einen Namen) und unten in der Gesprächsansicht.
+Für längere Gedanken, etwa zur Vorbereitung eines Gesprächs, gibt es Notizen. Sie sind gewöhnliche Markdown-Dateien in deinem Vault; du schreibst sie in Obsidian wie jede andere Notiz.
 
-- Es gibt eine Notiz je Person, Fach und Halbjahr.
-- Sie speichert sich beim Schreiben selbst; darunter steht, wann sie zuletzt geändert wurde.
-- Notizen aus früheren Halbjahren und Fächern stehen darunter unter **Frühere Notizen**.
-- Notizen sind nur für dich: Sie kommen nie ins PDF und sind verborgen, solange die Namen ausgeblendet sind.
-- Schreibe keine Namen anderer Personen hinein. Wie lange du solche Notizen aufbewahren darfst, klärst du mit deiner Schule.
+**Notiz schreiben**
+1. Öffne oben den Reiter **Notizen** und wähle Halbjahr und Klasse.
+2. Dort stehen die **Klassennotiz**, die **Fächer** und alle **Schülerinnen und Schüler**. Klicke auf eine Zeile: Die Notiz öffnet sich neben der Ansicht, mit einem neuen Eintrag für heute. Der Cursor steht schon darin.
+3. Alternativ: **Notiz** in der rechten Spalte der Notentabelle oder in der Gesprächsansicht, oder der Befehl **Notiz schreiben** (suchen und öffnen).
+4. Für eigene Notizen, etwa einen Elternabend, klicke auf **Neue Klassennotiz** und gib einen Titel ein.
+
+**Wie die Dateien heißen und aufgebaut sind**
+- Eine Datei je Klasse, Fach und Person und Schuljahr, im Ordner für Notizen (Standard `Classbinder/Notizen`, einstellbar unter **Verwaltung › Daten und Sicherung**): zum Beispiel `2026-27/AX23/Fächer/AX23 (D).md`. Die Klassennotiz heißt `AX23 (Allgemein).md`, die Notiz einer Person `AX23 (KX482).md`, nur mit dem Kürzel.
+- Jeder Eintrag ist ein Abschnitt mit Datum und Wochentag als Überschrift, der neueste oben, zum Beispiel `## 2026-12-24 (Do)`. Darunter schreibst du frei, mit allem, was Obsidian kann.
+- Einen Eintrag, den du anlegst und leer lässt, räumt Classbinder wieder weg. Text, den du geschrieben hast, entfernt es nie.
+- Du darfst die Dateien selbst bearbeiten, verschieben und umbenennen. Ändert sich das Kürzel eines Fachs oder wechselt eine Person die Klasse, benennt Classbinder die Notizen mit um. Ist der neue Name schon vergeben, bleibt die Notiz unter ihrem alten Namen liegen und es erscheint ein Hinweis.
+- Mit dem Papierkorb in der Liste löschst du eine Notiz (nach einer Rückfrage; sie kommt in den Papierkorb, so wie Obsidian eingestellt ist).
+
+**Neues Schuljahr:** Beim Anlegen des nächsten Halbjahrs fragt Classbinder, ob die Notizen der Klasse ins neue Schuljahr kopiert werden sollen. Die alten bleiben unverändert.
+
+**Gesprächsnotizen früherer Versionen** (bis 1.2) werden beim ersten Start einmal in die Notizen der Personen übernommen, mit einer Zeile, woher sie stammen. Die alten Dateien bleiben liegen.
+
+**Datenschutz**
+- Notizen sind nur für dich: Sie kommen nie ins PDF und sind in der Ansicht verborgen, solange die Namen ausgeblendet sind.
+- Notizen sind **nicht** in den Sicherungen von Classbinder. Sichere den Notizordner zusammen mit deinem Vault.
+- Schreibe in Notizen zu Personen nur das Kürzel, keine Namen. Wie lange du solche Notizen aufbewahren darfst, klärst du mit deiner Schule.
 
 ## Die Auswertung
 
