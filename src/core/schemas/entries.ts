@@ -8,6 +8,8 @@ const commonFields = {
   courseId: id,
   categoryId: id,
   kind: z.string().optional(),
+  // The addition typed by a person, only written when it reads like a word the plugin puts into `kind` itself.
+  addition: z.string().optional(),
   weight: z.number().positive().optional(),
   status: z.enum(["graded", "notGraded", "excused", "pending"]).optional(),
   date: z.iso.date().optional(),

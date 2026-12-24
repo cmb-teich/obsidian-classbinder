@@ -9,7 +9,7 @@ import { marksOf } from "./marks.js";
 import { buildStatistics } from "./statistics.js";
 import type { OverviewHeader } from "./grade-overview.js";
 import type { Table } from "./table-model.js";
-import { topicOfKind, withTopic } from "./topic.js";
+import { topicOfEntry, withTopic } from "./topic.js";
 import { shortDate } from "./view-helpers.js";
 
 const text = messages.plugin;
@@ -64,7 +64,7 @@ export function buildStatsSheet(table: Table, lessonCategoryId: string | undefin
     assessments: stats.assessments.map((a) => {
       const total = a.counts.reduce((x, y) => x + y, 0);
       // An addition names the category: "Teilleistung 1 (Präsentation)"; a class test or exam stands for itself.
-      const topic = topicOfKind(a.kind);
+      const topic = topicOfEntry(a);
       const title = topic ? withTopic(a.categoryName, topic) : a.categoryName;
       return {
         title: text.assessmentLabel(title, a.date ? shortDate(a.date) : "", topic ? undefined : a.kind),

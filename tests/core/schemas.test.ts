@@ -86,6 +86,11 @@ describe("entries", () => {
   it("accepts valid entries", () => {
     expect(accepts(entriesSchema, file(entry, { ...entry, id: "e002", scale: "points", value: 37, max: 50 }))).toBe(true);
   });
+  it("accepts a kind with an addition next to it, and an addition alone", () => {
+    expect(accepts(entriesSchema, file({ ...entry, kind: "Klassenarbeit", addition: "Klausur" }))).toBe(true);
+    expect(accepts(entriesSchema, file({ ...entry, addition: "Klausur" }))).toBe(true);
+    expect(accepts(entriesSchema, file({ ...entry, addition: 3 }))).toBe(false);
+  });
   it.each([
     ["grade 7", { scale: "grade", value: 7 }],
     ["grade 0", { scale: "grade", value: 0 }],

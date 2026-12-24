@@ -2,7 +2,7 @@
  * The data sheet of one student in one course: everything the printed page shows, already formatted.
  * Pure, so that the page (Typst) only lays out and the content is tested here.
  */
-import { categoryTopic, topicOfKind, withTopic } from "./topic.js";
+import { categoryTopic, topicOfEntry, withTopic } from "./topic.js";
 import { categoryLabel, explainStudent, formatDecimalString, formatFraction, formatNumber, formatSetGrade, messages, type Entry, type Fraction, shownDecimal } from "../../src/core/index.js";
 import { PARTICIPATION } from "./grade-book.js";
 import { courseScale } from "./marks.js";
@@ -88,7 +88,7 @@ function entriesOf(store: StoreData, data: CourseData, row: Row, unit: "grade" |
       const result = status !== "graded" ? text.status[status] : grade === undefined ? text.empty : entryShort(e, grade, unit);
       const shown = grade === undefined ? text.empty : formatNumber(Number(grade.toDecimal(1)));
       // An addition names the assessment: "Teilleistung 1 (Präsentation)"; a class test or exam stays its kind.
-      const topic = topicOfKind(e.kind);
+      const topic = topicOfEntry(e);
       const category = withTopic(names.get(e.categoryId) ?? e.categoryId, topic);
       return { isoDate: e.date ?? "", date: e.date ? germanDate(e.date) : text.empty, categoryId: e.categoryId, category, kind: topic ? "" : (e.kind ?? ""), topic: topic ?? "", result, grade: shown };
     });

@@ -40,13 +40,13 @@ import { ConfirmModal, FormModal, type FormField } from "./form-modal.js";
 import { improvingStudents, setPreviousIncluded } from "./previous-term.js";
 import { environment } from "./pdf-export.js";
 import { AssessmentModal, type AssessmentSetup, type Slot } from "./assessment-modal.js";
-import { cleanTopic, isAutoKind, TOPIC_MAX, topicOfKind, withTopic } from "./topic.js";
+import { cleanTopic, fieldsOfTopic, isAutoKind, TOPIC_MAX, topicOfEntry, withTopic } from "./topic.js";
 import { CellModal, type CellChanges } from "./cell-modal.js";
 import {
   addAssessment,
   addLateResult,
   changeOccasion,
-  setOccasionKind,
+  setOccasionTopic,
   occasionTemplate,
   OccasionError,
   removeOccasion,
@@ -501,7 +501,7 @@ export class GradesView extends ItemView {
       const list = column.details.map((d): Slot => {
         if (d.date === null) return { label: d.label, occasion: null };
         const template = occasionTemplate(this.data!.entries, { courseId: course, categoryId: column.id, occasion: d.date });
-        return { label: d.label, occasion: template ? d.date : null, date: template?.date, scale: template?.scale, max: template?.max, kind: template?.kind ?? "" };
+        return { label: d.label, occasion: template ? d.date : null, date: template?.date, scale: template?.scale, max: template?.max, kind: template?.kind ?? "", topic: topicOfEntry(template) ?? "" };
       });
       list.push({ label: detailLabel(column.name, column.details.length + 1), occasion: null, isExtra: true });
       slots.set(column.id, list);
@@ -749,7 +749,7 @@ export class GradesView extends ItemView {
         const section = small.createEl("section", { cls: "classbinder-stats-card" });
         const total = a.counts.reduce((x, y) => x + y, 0);
         // An addition names the category: "Teilleistung 1 (Präsentation)"; a class test or exam stands for itself.
-        const topic = topicOfKind(a.kind);
+        const topic = topicOfEntry(a);
         const title = topic ? withTopic(a.categoryName, topic) : a.categoryName;
         section.createEl("h5", { text: text.assessmentLabel(title, a.date ? shortDate(a.date) : "", topic ? undefined : a.kind) });
         section.createDiv({ cls: "classbinder-muted classbinder-stats-sub", text: [a.kind && !topic ? a.categoryName : "", text.assessmentMean(decimal(a.mean), total)].filter(Boolean).join(" · ") });
@@ -1198,7 +1198,7 @@ export class GradesView extends ItemView {
     const fields: FormField[] = [
       { key: "date", label: text.occasionDate, kind: "date", value: template.date },
       // Not for participation: lessons are no assessments with an addition.
-      { key: "topic", label: text.topic, description: text.topicDescription, kind: "text", value: topicOfKind(template.kind) ?? "", placeholder: text.topicPlaceholder },
+      { key: "topic", label: text.topic, description: text.topicDescription, kind: "text", value: topicOfEntry(template) ?? "", placeholder: text.topicPlaceholder },
       ...(isPoints
         ? [{ key: "max", label: text.maxPoints, description: text.occasionMaxDescription, kind: "text" as const, value: formatNumber(template.max ?? 0), inputMode: "decimal" as const }]
         : []),
@@ -1221,7 +1221,7 @@ export class GradesView extends ItemView {
       try {
         // Empty keeps a class test or exam the plugin wrote itself.
         const kept = template.kind && isAutoKind(template.kind) ? template.kind : "";
-        const named = setOccasionKind(this.data!.entries, at, topic || kept);
+        const named = setOccasionTopic(this.data!.entries, at, fieldsOfTopic(topic, kept));
         await this.saveEntries(changeOccasion(named, at, { date: v.date!, ...(max === undefined ? {} : { max }) }), text.occasionSaved(detail.label));
         return null;
       } catch (error) {
@@ -1931,13 +1931,14 @@ export class GradesView extends ItemView {
     if (setup.occasion !== null) {
       const at = { courseId: this.data!.course.id, categoryId: setup.categoryId, occasion: setup.occasion };
       this.mode = { kind: "table" };
-      await this.saveEntries(setOccasionKind(setOccasionResults(this.data!.entries, at, results), at, setup.kind), `${setup.label}: ${text.saved(results.size)}`);
+      await this.saveEntries(setOccasionTopic(setOccasionResults(this.data!.entries, at, results), at, { ...(setup.kind ? { kind: setup.kind } : {}), ...(setup.addition ? { addition: setup.addition } : {}) }), `${setup.label}: ${text.saved(results.size)}`);
       return;
     }
     const entries = addAssessment(this.data!.entries, {
       courseId: this.data!.course.id,
       categoryId: setup.categoryId,
       kind: setup.kind || undefined,
+      addition: setup.addition || undefined,
       date: setup.date,
       scale: setup.scale,
       max: setup.max,

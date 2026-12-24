@@ -1686,13 +1686,18 @@ body.theme-dark {
 .classbinder-preview-page { width: 397px; height: 562px; overflow: hidden; border: 1px solid var(--background-modifier-border); margin: 0 auto; }
 .classbinder-preview-frame { width: 794px; height: 1123px; border: 0; transform: scale(0.5); transform-origin: top left; background: white; }
 
-/* The addition of an assessment under the short name: never widens the column, cut with "…", full text in the tooltip. */
+/* The addition of an assessment under the short name: never widens the column, wraps to at most two lines, then cut with "…"; full text in the tooltip. */
 .classbinder-column-topic {
   width: 0;
   min-width: 100%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  line-height: var(--line-height-tight);
   font-size: var(--font-ui-smaller);
   font-weight: var(--font-normal);
   color: var(--text-muted);

@@ -19,6 +19,8 @@ All notable changes to this project. Versions follow [Semantic Versioning](https
 - Changed: German texts say *Gewichtungen* (weightings) instead of *Gewichte*; the first-start text names the defaults as "weightings 50/20/20/10, previous grade not included at first". The tooltip of the eye reads *Hide names* / *Show names* (German *Namen ausblenden* / *Namen einblenden*); the button no longer announces itself as a toggle in addition, because its label already changes. In the English interface the grade sheet files are named *Grade sheet … .pdf* (the target folder stays as set).
 - Docs: the roadmap is reordered (other school types, forming groups, weekly planner, further grading systems, phone and tablet); the installation section names the community catalogue first and the manual installation second. All images of readme and manual are redone; the PDF images are rendered with anti-aliasing at double resolution.
 - Fixed: a new data store starts with the previous term not included (it is ticked per student), as agreed; existing data stores are not changed.
+- Fixed: an addition typed for an assessment that reads exactly like the word the plugin writes itself (*Klausur*, *Klassenarbeit*, *Exam*, *Class test*) was swallowed: the field stayed empty and nothing showed in the column head. It is kept and shown now; the automatic words themselves still stay hidden. Nothing was written wrongly before, the word was just not recognised as an addition (older data is unchanged).
+- Changed: in the column heads of the grade table the addition wraps to two lines before it is cut (full text in the tooltip), so *Hausaufgabe* is readable.
 
 ## 1.3.0 – 2026-12-24
 

@@ -19,7 +19,7 @@ import { courseScale, markIndex, marksOf } from "./marks.js";
 import { resultForAll } from "./previous-term.js";
 import { formatRange, plannedOf, type Range } from "./assessment-plan.js";
 import { PARTICIPATION } from "./grade-book.js";
-import { categoryTopic, topicOfKind } from "./topic.js";
+import { categoryTopic, topicOfEntry } from "./topic.js";
 
 const text = messages.plugin;
 
@@ -212,7 +212,7 @@ export const detailLabel = (categoryName: string, n: number): string => {
 function detailsOf(categoryId: string, name: string, occasions: readonly string[], planned: Range | null, entries: readonly Entry[]): Detail[] {
   const label = (n: number) => detailLabel(name, n);
   const open = Math.max(0, (planned?.min ?? 0) - occasions.length);
-  const topic = (key: string) => topicOfKind(entries.find((e) => occasionKey(e) === key)?.kind);
+  const topic = (key: string) => topicOfEntry(entries.find((e) => occasionKey(e) === key));
   const held = occasions.map((key, i): Detail => ({ key: `${categoryId}#${key}`, label: label(i + 1), date: key, topic: topic(key) }));
   const later = Array.from({ length: open }, (_, i): Detail => ({ key: `${categoryId}#open${i}`, label: label(occasions.length + i + 1), date: null, topic: null }));
   return [...held, ...later];

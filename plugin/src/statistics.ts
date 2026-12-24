@@ -22,6 +22,7 @@ export interface AssessmentSpread {
   categoryName: string;
   date: string | undefined;
   kind: string | undefined;
+  addition: string | undefined;
   /** Number per grade, best first (1 to 6, or 15 to 0 points). */
   counts: number[];
   mean: number;
@@ -63,13 +64,14 @@ export function buildStatistics(table: Table, lessonCategoryId: string | undefin
         if (entry.date) byDate.set(entry.date, [...(byDate.get(entry.date) ?? []), given]);
         continue;
       }
-      const key = [result.categoryId, entry.date ?? "", entry.kind ?? ""].join("|");
+      const key = [result.categoryId, entry.date ?? "", entry.kind ?? "", entry.addition ?? ""].join("|");
       const spread = byAssessment.get(key) ?? {
         key,
         categoryId: result.categoryId,
         categoryName: table.columns.find((c) => c.id === result.categoryId)?.name ?? result.categoryId,
         date: entry.date,
         kind: entry.kind,
+        addition: entry.addition,
         counts: marksOf(table.scale).map(() => 0),
         mean: 0,
       };

@@ -1,6 +1,6 @@
 import { Modal, Setting, type App } from "obsidian";
 import { messages, type Category, type Entry, shownDecimal } from "../../src/core/index.js";
-import { cleanTopic, TOPIC_MAX, topicOfKind } from "./topic.js";
+import { cleanTopic, fieldsOfTopic, isAutoKind, TOPIC_MAX } from "./topic.js";
 
 const text = messages.plugin;
 
@@ -12,8 +12,10 @@ export interface AssessmentSetup {
   label: string;
   /** Date key of an assessment already held: its results are completed or changed; null for a new one. */
   occasion: string | null;
-  /** "Klassenarbeit" for the written category, otherwise none. */
+  /** "Klassenarbeit" for the written category, otherwise none; with a typed addition that reads differently, the addition. */
   kind: string;
+  /** Only a typed addition that reads like an automatic word ("Klausur"). */
+  addition?: string;
   date: string;
   scale: InputScale;
   max: number | undefined;
@@ -28,8 +30,10 @@ export interface Slot {
   scale?: InputScale;
   max?: number;
   isExtra?: boolean;
-  /** The addition of an assessment held. */
+  /** The kind of an assessment held, as stored. */
   kind?: string;
+  /** Its addition as shown (stored in kind or addition). */
+  topic?: string;
 }
 
 /** One choice per category; the written category (percent values) is offered as class test. */
@@ -54,7 +58,7 @@ const slotText = (s: Slot) =>
     ? text.slotExtra(s.label)
     : s.occasion === null
       ? text.slotOpen(s.label)
-      : [text.slotHeld(s.label, s.date ? shortDay(s.date) : ""), topicOfKind(s.kind)].filter(Boolean).join(" · ");
+      : [text.slotHeld(s.label, s.date ? shortDay(s.date) : ""), s.topic].filter(Boolean).join(" · ");
 const shortDay = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
 
 /** Step 1 of "Leistung hinzufügen": which assessment, when, and how it is entered. Step 2 is the list in the view. */
@@ -89,6 +93,8 @@ export class AssessmentModal extends Modal {
   private readonly today: string;
   /** Class test or exam for the written category, otherwise no addition. */
   private defaultKind = "";
+  /** What the addition field shows. */
+  private topicText = "";
   private refresh: () => void = () => {};
 
   private slotsOf(categoryId: string): readonly Slot[] {
@@ -106,11 +112,13 @@ export class AssessmentModal extends Modal {
     this.setup.occasion = slot?.occasion ?? null;
     if (slot?.occasion) {
       this.setup.kind = slot.kind ?? this.setup.kind;
+      this.topicText = slot.topic ?? "";
       this.setup.date = slot.date ?? this.setup.date;
       this.setup.scale = slot.scale ?? this.setup.scale;
       this.setup.max = slot.max;
     } else if (this.setup.occasion === null) {
       this.setup.kind = this.defaultKind;
+      this.topicText = "";
       this.setup.date = this.setup.date || this.today;
     }
   }
@@ -129,6 +137,7 @@ export class AssessmentModal extends Modal {
           const choice = this.choices.find((c) => c.key === key)!;
           this.setup.categoryId = choice.categoryId;
           this.setup.kind = choice.kind;
+          this.topicText = "";
           this.defaultKind = choice.kind;
           this.pick(this.firstOpen(choice.categoryId));
           this.refresh();
@@ -154,7 +163,7 @@ export class AssessmentModal extends Modal {
         topicInput = t.inputEl;
         t.inputEl.maxLength = TOPIC_MAX;
         // The class test or exam is no addition: the field stays empty for it, and empty keeps it.
-        t.setPlaceholder(text.topicPlaceholder).setValue(topicOfKind(this.setup.kind) ?? "").onChange((v) => (this.setup.kind = v));
+        t.setPlaceholder(text.topicPlaceholder).setValue(this.topicText).onChange((v) => (this.topicText = v));
       });
     let maxSetting: Setting | undefined;
     let scaleSelect: HTMLSelectElement | undefined;
@@ -187,7 +196,7 @@ export class AssessmentModal extends Modal {
       which.settingEl.toggleClass("classbinder-hidden", all.length === 0);
       const isHeld = this.setup.occasion !== null;
       which.setDesc(isHeld ? text.whichHeldDescription : "");
-      if (topicInput) topicInput.value = topicOfKind(this.setup.kind) ?? "";
+      if (topicInput) topicInput.value = this.topicText;
       if (dateInput) {
         dateInput.value = this.setup.date;
         dateInput.disabled = isHeld;
@@ -220,13 +229,16 @@ export class AssessmentModal extends Modal {
       error.setText(text.maxPointsInvalid);
       return;
     }
-    const kind = cleanTopic(topicOfKind(this.setup.kind) ?? "") || this.defaultKind;
-    if (kind.length > TOPIC_MAX) {
+    const topic = cleanTopic(this.topicText);
+    if (topic.length > TOPIC_MAX) {
       error.setText(text.topicTooLong(TOPIC_MAX));
       return;
     }
     this.close();
-    this.onConfirm({ ...this.setup, kind, max: needsMax ? this.setup.max : undefined });
+    // Empty keeps the automatic word of the written category (class test, exam) and drops other earlier text.
+    const autoKind = this.setup.occasion === null ? this.defaultKind : isAutoKind(this.setup.kind) ? this.setup.kind : "";
+    const { kind = "", addition } = fieldsOfTopic(topic, autoKind);
+    this.onConfirm({ ...this.setup, kind, ...(addition === undefined ? {} : { addition }), max: needsMax ? this.setup.max : undefined });
   }
 
   onClose(): void {

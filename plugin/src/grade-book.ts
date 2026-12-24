@@ -103,6 +103,8 @@ export interface Assessment {
   courseId: string;
   categoryId: string;
   kind?: string | undefined;
+  /** Only for an addition that reads like an automatic word (topic.ts). */
+  addition?: string | undefined;
   date: string;
   scale: Entry["scale"];
   /** Highest points, only for the scale "points". */
@@ -117,6 +119,7 @@ export function addAssessment(file: Entries, a: Assessment): Entries {
     return {
       id: ids[i]!, studentId, courseId: a.courseId, categoryId: a.categoryId,
       ...(a.kind === undefined ? {} : { kind: a.kind }),
+      ...(a.addition === undefined ? {} : { addition: a.addition }),
       scale: a.scale,
       ...(value === undefined ? {} : { value }),
       ...(a.scale === "points" ? { max: a.max } : {}),
@@ -143,6 +146,7 @@ export function occasionTemplate(file: Entries, at: Occasion): Omit<Assessment, 
     courseId: first.courseId,
     categoryId: first.categoryId,
     kind: first.kind,
+    addition: first.addition,
     date: first.date,
     scale: first.scale,
     max: first.scale === "points" ? first.max : undefined,
@@ -197,17 +201,20 @@ export function setOccasionResults(file: Entries, at: Occasion, results: Readonl
   return missing.size === 0 ? { ...file, entries } : addAssessment({ ...file, entries }, { ...template, results: missing });
 }
 
-/** The addition (kind) of one assessment for all its results; empty removes it. */
-export function setOccasionKind(file: Entries, at: Occasion, kind: string): Entries {
+/** The addition of one assessment for all its results: `kind` and, only where needed, `addition`; empty removes both. */
+export function setOccasionTopic(file: Entries, at: Occasion, fields: { kind?: string; addition?: string }): Entries {
   return {
     ...file,
     entries: file.entries.map((e) => {
       if (!isAt(e, at)) return e;
-      const { kind: _kind, ...rest } = e;
-      return kind === "" ? rest : { ...rest, kind };
+      const { kind: _kind, addition: _addition, ...rest } = e;
+      return { ...rest, ...(fields.kind ? { kind: fields.kind } : {}), ...(fields.addition ? { addition: fields.addition } : {}) };
     }),
   };
 }
+
+/** The addition (kind) of one assessment for all its results; empty removes it. */
+export const setOccasionKind = (file: Entries, at: Occasion, kind: string): Entries => setOccasionTopic(file, at, kind === "" ? {} : { kind });
 
 /** Takes an assessment out with all its results (undo brings it back). */
 export const removeOccasion = (file: Entries, at: Occasion): Entries => ({ ...file, entries: file.entries.filter((e) => !isAt(e, at)) });

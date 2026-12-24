@@ -76,6 +76,7 @@ Gemeinsame Regeln:
 | `gradeKeyId` | nein | Schlüssel nur für diesen Eintrag |
 | `origin` | nein | `{"courseId", "note"?}` für mitgebrachte Leistungen |
 | `kind`, `date`, `lessonId` | nein | Zusatz der Leistung (frei, höchstens 40 Zeichen im Plugin, z. B. „Präsentation“; „Klassenarbeit“ bzw. „Klausur“ setzt das Plugin selbst), Datum, Stunden-ID. Alle Einträge einer Leistung tragen denselben Zusatz; hat ein Bereich nur eine Leistung, zeigt das Plugin ihn am Bereichsnamen: „Teilleistung 1 (Präsentation)“ |
+| `addition` | nein | Nur wenn ein getippter Zusatz genau wie ein vom Plugin gesetztes Wort lautet („Klausur“, „Klassenarbeit“, „Exam“, „Class test“): Der Zusatz steht dann hier, das automatische Wort bleibt in `kind`. Sonst steht der Zusatz in `kind` und `addition` fehlt. Beim Lesen gilt `addition`, wenn vorhanden. Unsichtbare Zeichen werden beim Lesen entfernt und beim Speichern nicht geschrieben. Plugin-Version 1.3.x kennt das Feld nicht und lehnt eine Datei damit ab (strenges Schema); deshalb wird es nur in diesem Sonderfall geschrieben. |
 
 Kein Freitextfeld für Bemerkungen.
 
