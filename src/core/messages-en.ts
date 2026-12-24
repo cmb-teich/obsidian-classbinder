@@ -197,6 +197,7 @@ export const en: Messages = {
       nextTermNoneChosen: "Please tick at least one subject.",
       nextTermNotes: "Copy notes",
       nextTermNotesDescription: "Copies the notes of the class into the new school year, with a line about where they come from. With \"No\" they stay in the old school year.",
+      notesKeptName: (count: number) => `${count} ${count === 1 ? "note kept its" : "notes kept their"} old name because the new name is taken or the file could not be renamed. You find ${count === 1 ? "it" : "them"} in the notes folder.`,
       nextTermNotesCopied: (count: number) => `${count} ${count === 1 ? "note" : "notes"} copied to the new school year.`,
       nextTermPrevious: "Carry final grades over as previous term",
       nextTermPreviousDescription: "For the subjects carried over: the suggestion and your own final grade. New subjects have no previous term.",

@@ -16,6 +16,12 @@ interface Pending {
   created: boolean;
 }
 
+/** What a run of renames did: how many notes got the new name, and which stayed where they were. */
+export interface RenameResult {
+  renamed: number;
+  skipped: string[];
+}
+
 export interface NoteState {
   exists: boolean;
   /** Date of the latest entry; null for a file without one. */
@@ -87,10 +93,9 @@ export class NotesService {
     return copied;
   }
 
-  /** A subject got a new code: its notes in every class and year are renamed with it (Obsidian keeps links to them); a name that is taken is left alone. */
-  async renameSubjectCode(root: string, oldCode: string, newCode: string, subjectFolders: readonly string[]): Promise<void> {
-    const folder = this.app.vault.getFolderByPath(root.replace(/\/+$/, ""));
-    if (!folder) return;
+  /** The markdown files below a folder, or none for a folder that is not there. */
+  private markdownBelow(path: string): TFile[] {
+    const folder = this.app.vault.getFolderByPath(path);
     const files: TFile[] = [];
     const collect = (parent: TFolder): void => {
       for (const child of parent.children) {
@@ -98,31 +103,46 @@ export class NotesService {
         else if (child instanceof TFile && child.extension === "md") files.push(child);
       }
     };
-    collect(folder);
-    for (const file of files) {
-      const target = renamedSubjectNote(file.path, oldCode, newCode, subjectFolders);
-      if (target !== null && !this.app.vault.getFileByPath(target)) await this.app.fileManager.renameFile(file, target);
-    }
+    if (folder) collect(folder);
+    return files;
   }
 
-  /** A person changed the class: the note of the school year goes with them into the folder of the new class. A note already there is left alone. */
-  async moveStudentNotes(root: string, year: string, code: string, fromClass: string, toClass: string, studentFolders: readonly string[]): Promise<void> {
-    const folder = this.app.vault.getFolderByPath(`${root.replace(/\/+$/, "")}/${year}/${fromClass}`);
-    if (!folder) return;
-    const files: TFile[] = [];
-    const collect = (parent: TFolder): void => {
-      for (const child of parent.children) {
-        if (child instanceof TFolder) collect(child);
-        else if (child instanceof TFile && child.extension === "md") files.push(child);
-      }
-    };
-    collect(folder);
+  /**
+   * Renames files to the paths `target` gives. A file whose new name is taken, or whose rename fails (a file system that does not tell
+   * upper from lower case, a locked file), keeps its name; the run goes on, and the paths that stayed are returned. Nothing is overwritten.
+   */
+  private async renameAll(files: readonly TFile[], target: (path: string) => string | null): Promise<RenameResult> {
+    const result: RenameResult = { renamed: 0, skipped: [] };
     for (const file of files) {
-      const target = movedStudentNote(file.path, code, fromClass, toClass, studentFolders);
-      if (target === null || this.app.vault.getFileByPath(target)) continue;
-      await this.ensureFolder(target.slice(0, target.lastIndexOf("/")));
-      await this.app.fileManager.renameFile(file, target);
+      const path = file.path;
+      const to = target(path);
+      if (to === null) continue;
+      try {
+        if (this.app.vault.getFileByPath(to)) {
+          result.skipped.push(path);
+          continue;
+        }
+        await this.ensureFolder(to.slice(0, to.lastIndexOf("/")));
+        await this.app.fileManager.renameFile(file, to);
+        result.renamed++;
+      } catch (error) {
+        console.error("Classbinder: renaming a note failed", error);
+        result.skipped.push(path);
+      }
     }
+    return result;
+  }
+
+  /** A subject got a new code: its notes in every class and year are renamed with it (Obsidian keeps links to them). */
+  async renameSubjectCode(root: string, oldCode: string, newCode: string, subjectFolders: readonly string[]): Promise<RenameResult> {
+    const files = this.markdownBelow(root.replace(/\/+$/, ""));
+    return this.renameAll(files, (path) => renamedSubjectNote(path, oldCode, newCode, subjectFolders));
+  }
+
+  /** A person changed the class: the note of the school year goes with them into the folder of the new class. */
+  async moveStudentNotes(root: string, year: string, code: string, fromClass: string, toClass: string, studentFolders: readonly string[]): Promise<RenameResult> {
+    const files = this.markdownBelow(`${root.replace(/\/+$/, "")}/${year}/${fromClass}`);
+    return this.renameAll(files, (path) => movedStudentNote(path, code, fromClass, toClass, studentFolders));
   }
 
   /** What Obsidian does with a deleted file, for the question before deleting. */

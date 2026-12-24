@@ -214,6 +214,7 @@ const de = {
       nextTermNoneChosen: "Bitte mindestens ein Fach ankreuzen.",
       nextTermNotes: "Notizen kopieren",
       nextTermNotesDescription: "Kopiert die Notizen der Klasse ins neue Schuljahr, mit einem Hinweis auf ihre Herkunft. Bei „Nein“ bleiben sie im alten Schuljahr.",
+      notesKeptName: (count: number) => `${count} ${count === 1 ? "Notiz hat" : "Notizen haben"} den alten Namen behalten, weil der neue schon vergeben ist oder die Datei nicht umbenannt werden konnte. Du findest sie im Notizordner.`,
       nextTermNotesCopied: (count: number) => `${count} ${count === 1 ? "Notiz" : "Notizen"} ins neue Schuljahr kopiert.`,
       nextTermPrevious: "Endnoten als Vorhalbjahr übernehmen",
       nextTermPreviousDescription: "Für die übernommenen Fächer: der Vorschlag und deine eigene Endnote. Neue Fächer haben kein Vorhalbjahr.",

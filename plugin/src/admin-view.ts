@@ -494,7 +494,8 @@ function moveForm(ctx: AdminContext, c: AdminClass, m: ClassMember): void {
         admin.moved(labelOf(ctx, m.studentId), target.name),
       );
       const folders = Object.values(translations).flatMap((t) => (t ? [t.plugin.noteFiles.students] : []));
-      await new NotesService(ctx.app).moveStudentNotes(ctx.notesFolder, schoolYearOf(ctx.term), m.studentId, c.name, target.name, folders);
+      const kept = await new NotesService(ctx.app).moveStudentNotes(ctx.notesFolder, schoolYearOf(ctx.term), m.studentId, c.name, target.name, folders);
+      if (kept.skipped.length > 0) new Notice(admin.notesKeptName(kept.skipped.length));
       return null;
     } catch (error) {
       if (error instanceof AdminError) return error.message;
@@ -792,7 +793,8 @@ function catalogForm(ctx: AdminContext, subject: SubjectCatalog["subjects"][numb
       const newCode = (v.code ?? "").trim();
       if (newCode !== subject.code) {
         const folders = Object.values(translations).flatMap((t) => (t ? [t.plugin.noteFiles.subjects] : []));
-        await new NotesService(ctx.app).renameSubjectCode(ctx.notesFolder, subject.code, newCode, folders);
+        const kept = await new NotesService(ctx.app).renameSubjectCode(ctx.notesFolder, subject.code, newCode, folders);
+        if (kept.skipped.length > 0) new Notice(admin.notesKeptName(kept.skipped.length));
       }
       return null;
     } catch (error) {
