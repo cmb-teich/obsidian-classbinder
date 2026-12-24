@@ -99,7 +99,7 @@ The user interface is German or English, following Obsidian's language. Code, id
 ![Administration: grading keys with their frameworks and the assignment per framework](docs/assets/en/grading-keys.png)
 
 **Export**
-- **Grade overview** (··· menu of the table, *Grade overview as PDF …*): one A4 landscape sheet for the whole course. Per person the single assessments by area with date, the area averages with their weight, participation, the previous term (only where it counts), the decimal grade and the final grade in bold; a star marks a final grade you set. The foot shows the course average and the distribution of the final grades. Up to 30 people fit on one page; more continue on further pages with the head repeated. Names or codes, as chosen in the dialog; works for points (Q1/Q2). No notes or remarks.
+- **Grade overview** (··· menu of the table, *Grade overview as PDF …*): one A4 landscape sheet for the whole course. Per person the single assessments by area with date, the area averages with their weight, participation, the previous term (only where it counts), the decimal grade and the final grade in bold; a star marks a final grade you set. The foot shows the average of the decimal grades next to the average of the final grades, and the distribution of the final grades. Up to 30 people fit on one page; more continue on further pages with the head repeated. Names or codes, as chosen in the dialog; works for points (Q1/Q2). No notes or remarks.
 
 ![Grade overview as PDF: all students with single assessments, area averages and final grade](docs/assets/en/overview.png)
 

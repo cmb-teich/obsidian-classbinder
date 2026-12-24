@@ -99,7 +99,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 ![Verwaltung: Notenschlüssel mit ihren Anlagen und die Zuordnung je Anlage](docs/assets/grading-keys.png)
 
 **Export**
-- **Notenübersicht** (Menü ··· der Tabelle, *Notenübersicht als PDF …*): ein A4-Blatt quer für den ganzen Kurs. Je Person die Einzelleistungen je Bereich mit Datum, der Bereichsschnitt mit Gewicht, Mitarbeit, die Vornote (nur wo sie zählt), die Dezimalnote und die Endnote fett; ein Stern kennzeichnet eine selbst gesetzte Endnote. Die Fußzeile zeigt Kursschnitt und Verteilung der Endnoten. Bis zu 30 Personen passen auf eine Seite; mehr laufen mit wiederholtem Kopf auf weitere Seiten. Namen oder Kürzel, wie im Dialog gewählt; auch für Notenpunkte (Q1/Q2). Keine Notizen, keine Bemerkungen.
+- **Notenübersicht** (Menü ··· der Tabelle, *Notenübersicht als PDF …*): ein A4-Blatt quer für den ganzen Kurs. Je Person die Einzelleistungen je Bereich mit Datum, der Bereichsschnitt mit Gewicht, Mitarbeit, die Vornote (nur wo sie zählt), die Dezimalnote und die Endnote fett; ein Stern kennzeichnet eine selbst gesetzte Endnote. Die Fußzeile zeigt den Schnitt der Dezimalnoten neben dem Schnitt der Endnoten und die Verteilung der Endnoten. Bis zu 30 Personen passen auf eine Seite; mehr laufen mit wiederholtem Kopf auf weitere Seiten. Namen oder Kürzel, wie im Dialog gewählt; auch für Notenpunkte (Q1/Q2). Keine Notizen, keine Bemerkungen.
 
 ![Notenübersicht als PDF: alle Personen mit Einzelleistungen, Bereichsschnitten und Endnote](docs/assets/overview.png)
 

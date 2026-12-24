@@ -79,13 +79,13 @@ Die PDFs landen im Ordner **Classbinder/Ausdrucke**, darunter je Schuljahr und K
 
 ## Notenübersicht als PDF
 
-Die Notenübersicht ist ein A4-Blatt im Querformat mit dem ganzen Kurs: je Person die Einzelleistungen je Bereich mit Datum, der Schnitt des Bereichs mit seinem Gewicht, die Mitarbeit, die Vornote (nur dort, wo sie zählt), die Dezimalnote und die Endnote in Fettdruck. Ein Stern an der Endnote heißt: selbst gesetzt. Die Fußzeile zeigt den Kursschnitt und die Verteilung der Endnoten.
+Die Notenübersicht ist ein A4-Blatt im Querformat mit dem ganzen Kurs: je Person die Einzelleistungen je Bereich mit Datum, der Schnitt des Bereichs mit seinem Gewicht, die Mitarbeit, die Vornote (nur dort, wo sie zählt), die Dezimalnote und die Endnote in Fettdruck. Ein Stern an der Endnote heißt: selbst gesetzt. Die Fußzeile zeigt den Schnitt der Dezimalnoten (bei Notenpunkten den Punktschnitt) neben dem Schnitt der Endnoten und die Verteilung der Endnoten; bei Punkten stehen nur die vergebenen Werte da.
 
 ![Notenübersicht als PDF für den ganzen Kurs](../assets/overview.png)
 
 Wähle im Menü ··· oben rechts in der Notentabelle **Notenübersicht als PDF …**. Im Dialog stehen der Zielordner und **Auf dem Blatt**: Namen oder Kürzel. Sind die Namen gerade ausgeblendet, ist Kürzel vorausgewählt; mit Kürzeln steht kein Name auf dem Blatt. **PDF erstellen** ist vorausgewählt.
 
-Bis zu 30 Personen passen auf eine Seite. Bei mehr Personen läuft die Tabelle auf weitere Seiten, der Kopf steht auf jeder. Sind es sehr viele Leistungen, lässt Classbinder zuerst die Einzelleistungen der breitesten Bereiche weg (die Schnitte bleiben) und sagt das in der Fußzeile; die Schrift wird nie kleiner als 7,5 pt. Notizen und Bemerkungen kommen nicht ins PDF. Auch Kurse mit Notenpunkten (Q1/Q2) und abgeschlossene Halbjahre lassen sich so drucken.
+Bis zu 30 Personen passen auf eine Seite. Bei mehr Personen läuft die Tabelle auf weitere Seiten, der Kopf steht auf jeder. Sind es sehr viele Leistungen, lässt Classbinder zuerst die Einzelleistungen der Bereiche mit dem geringsten Gewicht weg (bei gleichem Gewicht zuerst im breiteren Bereich; die Schnitte bleiben) und nennt die betroffenen Bereiche in der Fußzeile; die Schrift wird nie kleiner als 7,5 pt. Notizen und Bemerkungen kommen nicht ins PDF. Auch Kurse mit Notenpunkten (Q1/Q2) und abgeschlossene Halbjahre lassen sich so drucken.
 
 ## Stolperstellen
 
