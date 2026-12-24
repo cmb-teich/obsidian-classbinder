@@ -33,7 +33,7 @@ Fehlende Ergebnisse, etwa von einer Nachschreibarbeit, trägst du später nach: 
 Von links nach rechts:
 
 - **Einzelne Leistungen** wie „SL 1“, „SL 2“ oder „T1.1“, darunter das Datum. Ein Strich heißt: kein Ergebnis.
-- **Bereiche** wie „Schriftliche Leistung“, „Teilleistung 1“ und „Mitarbeit“: der Schnitt der Leistungen darin. Darunter steht das Gewicht, z. B. „Ø · 50 %“.
+- **Bereiche** wie „Schriftliche Leistung“, „Teilleistung 1“ und „Mitarbeit“: der Schnitt der Leistungen darin. Darunter steht die Gewichtung, z. B. „Ø · 50 %“.
 - **Vornote:** die Note aus dem letzten Halbjahr. Mit dem Häkchen entscheidest du je Person, ob sie einfließt.
 - **Note:** die errechnete Dezimalnote.
 - **Endnote:** der Vorschlag als ganze Note. Ein Stift daneben zeigt, dass du die Endnote selbst festgelegt hast. Der farbige Punkt davor (wie eine Ampel) lässt sich unter **Verwaltung › Fächer und Noten › Darstellung** ändern oder ausschalten.

@@ -24,7 +24,7 @@ Unter **Verwaltung › Fächer und Noten › Gewichtung** steht die Grundeinstel
 
 ![Gewichtung der Grundeinstellung: schriftliche Leistung 50, Mitarbeit 20, Teilleistung 1 20, Teilleistung 2 10](bilder/weights.png)
 
-- Mit **Gewichtung bearbeiten** änderst du die Gewichte der Bereiche. Ergeben sie nicht 100, rechnet Classbinder sie anteilig um.
+- Mit **Gewichtung bearbeiten** änderst du die Gewichtungen der Bereiche. Ergeben sie nicht 100, rechnet Classbinder sie anteilig um.
 - Dort stellst du auch ein, mit wie viel Prozent die **Vornote** aus dem 1. Halbjahr zählt und ob sie bei allen oder nur bei angehakten Personen einfließt.
 - Du kannst die Bereiche dort auch **umbenennen**, z. B. „Teilleistung 1“ in „Präsentation“. Der neue Name erscheint in Tabelle, Gespräch und PDF; die Noten bleiben erhalten.
 
@@ -34,7 +34,7 @@ Unter **Verwaltung › Fächer und Noten › Gewichtung** steht die Grundeinstel
 
 Weicht ein Fach ab, klicke auf der Seite der Klasse in der Liste **Fächer** in der Spalte **Gewichtung** auf **Grundeinstellung**. Im Dialog **Gewichtung und Anzahl**:
 
-- **Gewichte und Vornote:** Leer lassen heißt „wie Grundeinstellung“. Trage nur ein, was abweicht.
+- **Gewichtungen und Vornote:** Leer lassen heißt „wie Grundeinstellung“. Trage nur ein, was abweicht.
 - **Namen der Bereiche:** gelten nur für dieses Fach in dieser Klasse.
 - **Unterrichtsstunden pro Woche:** Daraus schlägt Classbinder vor, wie viele Klassenarbeiten und Teilleistungen geplant sind.
 - **Schriftliches Fach:** Bei „Nein“ zählt die schriftliche Leistung nicht, und die übrigen Bereiche werden hochgerechnet.

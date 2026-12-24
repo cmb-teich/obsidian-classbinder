@@ -47,7 +47,7 @@ Gemeinsame Regeln:
 
 **Profil, zusätzlich:** `hoursPerWeek` (optional, Zahl > 0 bis 40: Unterrichtsstunden pro Woche des Fachs in der Klasse; das Plugin schlägt daraus die geplante Anzahl je Kategorie nach dem Leistungskonzept vor, `plugin/src/assessment-plan.ts`; die Rechnung beachtet es nicht). „Schriftliches Fach: Nein“ ist `categories.written.isActive: false` im Kurs.
 
-**Vorhalbjahr** (`previousTerm`): `isActive` (ja/nein), `mode` (`share` = Anteil in % der Gesamtnote, 0 bis 100 · `weight` = weitere Kategorie mit diesem Gewicht, ≥ 0), `value`, `basis` (`final` = gesetzte, sonst berechnete Note · `calculated` = nur berechnete), `isLenient` (optional, Standard nein; zählt nur, wenn es die Note verbessert).
+**Vorhalbjahr** (`previousTerm`): `isActive` (ja/nein), `mode` (`share` = Anteil in % der Gesamtnote, 0 bis 100 · `weight` = weitere Kategorie mit dieser Gewichtung, ≥ 0), `value`, `basis` (`final` = gesetzte, sonst berechnete Note · `calculated` = nur berechnete), `isLenient` (optional, Standard nein; zählt nur, wenn es die Note verbessert).
 
 **Patch** (Kurs und Schüler): dieselben Felder, alle optional; Objekte werden feldweise zusammengeführt. `categories` als Objekt nach ID (`{"assessment2": {"weight": 0}}`) oder als Liste mit `id`; eine neue Kategorie braucht alle Pflichtfelder. Das Ergebnis nennt je Feld die Herkunft (`default` · `course` · `student`).
 
@@ -122,8 +122,8 @@ Exakte Werte stehen als `{"exact": "13/5", "decimal": "2.60"}` (Bruch und zwei S
 
 | Kennung | Bedeutung |
 |---|---|
-| `W01` | Summe der aktiven Gewichte ≠ 100, wird umgerechnet |
-| `W02` | keine Kategorie mit Gewicht belegt, keine Note |
+| `W01` | Summe der aktiven Gewichtungen ≠ 100, wird umgerechnet |
+| `W02` | keine Kategorie mit Gewichtung belegt, keine Note |
 | `W03` | nur das Vorhalbjahr ist belegt, keine Note |
 | `W04` | Leistung steht aus (`pending`) |
 | `W05` | Einträge aus anderen Zeiträumen nicht berücksichtigt (im Lauf, mit Anzahl) |

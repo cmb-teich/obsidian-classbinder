@@ -18,8 +18,8 @@ describe("T-AUS step list", () => {
   const steps = explain({ entries: a9, previousGrades: [{ studentId: "S01", suggested: 5 }] });
 
   it("names every category with its entries and applied weights", () => {
-    expect(stepWith(steps, "Schriftliche Leistung")).toMatch(/75 % → 2.*Gewicht 50.*50 %/);
-    expect(stepWith(steps, "Teilleistung 2")).toMatch(/Gewicht 10.*10 %/);
+    expect(stepWith(steps, "Schriftliche Leistung")).toMatch(/75 % → 2.*Gewichtung 50.*50 %/);
+    expect(stepWith(steps, "Teilleistung 2")).toMatch(/Gewichtung 10.*10 %/);
   });
   it("shows the current average, the previous term and the rounding", () => {
     expect(stepWith(steps, "Mittel der Bereiche")).toContain("2,00");
@@ -41,7 +41,7 @@ describe("T-AUS step list", () => {
       patch: { categories: { assessment2: { isActive: false }, written: { weight: 0 } } },
     });
     expect(stepWith(s, "Teilleistung 2")).toContain("abgeschaltet");
-    expect(stepWith(s, "Schriftliche Leistung")).toContain("Gewicht 0");
+    expect(stepWith(s, "Schriftliche Leistung")).toContain("Gewichtung 0");
     expect(stepWith(s, "Teilleistung 1")).toMatch(/gesetzte Note 2.*berechnet 4,00/);
   });
   it("writes a set category grade with one decimal as 2,3", () => {
@@ -50,7 +50,7 @@ describe("T-AUS step list", () => {
   });
   it("lists settings that differ from the defaults", () => {
     const s = explain({ entries: a9, patch: { categories: { assessment2: { weight: 30 } } } });
-    expect(stepWith(s, "Abweichend")).toContain("Gewicht von „Teilleistung 2“ (Kurs)");
+    expect(stepWith(s, "Abweichend")).toContain("Gewichtung von „Teilleistung 2“ (Kurs)");
   });
   it("names a changed previous-term setting in words, not as a data path", () => {
     const s = explain({ entries: a9, previousGrades: [{ studentId: "S01", suggested: 5 }], patch: { previousTerm: { isActive: true } } });

@@ -48,7 +48,7 @@ describe("T-AUS JSON result", () => {
     expect([s01.suggestedGrade, s01.manualGrade, s01.finalGrade]).toEqual([3, 1, 1]);
     expect(s01.manualReasons).toEqual({ overall: "Projekt sehr gut" });
     expect(s01.origins["categories.assessment2.name"]).toBe("course");
-    expect(s01.steps.some((step) => step.includes("Gewicht 20"))).toBe(true);
+    expect(s01.steps.some((step) => step.includes("Gewichtung 20"))).toBe(true);
     expect(s01.hints.map((h) => h.code)).toEqual(["W04"]);
   });
   it("is the same byte for byte on every run", () => expect(reports().json).toBe(json));
@@ -61,7 +61,7 @@ describe("T-AUS Markdown result", () => {
   it("has a row for every student and a step list", () => {
     expect(rows.map((r) => r.slice(2, 5))).toEqual(["S01", "S02", "S03"]);
     expect(markdown).toContain("### S02");
-    expect(markdown).toMatch(/\d\. Schriftliche Leistung: 75 % → 2; .*Gewicht 50/);
+    expect(markdown).toMatch(/\d\. Schriftliche Leistung: 75 % → 2; .*Gewichtung 50/);
   });
   it("shows categories, mean, suggestion, manual and final grade and hints", () => {
     expect(markdown).toContain("| Kürzel | Schriftliche Leistung | Mitarbeit | Teilleistung 1 |");

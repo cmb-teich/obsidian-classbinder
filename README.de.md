@@ -18,7 +18,7 @@ Classbinder führt Noten je Klasse und Fach, berechnet Halbjahresnoten mit exakt
 
 > **Bevor du echte Noten einträgst:** Kläre mit deiner Schule, ob und wo du Notendaten mit eigener Software führen darfst. Hinweise dazu stehen in [`docs/datenschutz.md`](docs/datenschutz.md).
 
-![Notentabelle eines Kurses mit Einzelleistungen je Bereich, Gewichten, Dezimal- und Endnote](docs/assets/table.png)
+![Notentabelle eines Kurses mit Einzelleistungen je Bereich, Gewichtungen, Dezimal- und Endnote](docs/assets/table.png)
 
 Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, Bezeichner und Kommentare sind englisch; Datenformate und Glossar liegen in [`docs/`](docs/).
 
@@ -47,7 +47,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 
 **Notentabelle**
 - Oberfläche auf Deutsch und Englisch, je nach Sprache von Obsidian. Die mitgelieferten Bereichsnamen erscheinen übersetzt; Notenwörter (z. B. *befriedigend*) und selbst vergebene Namen bleiben deutsch.
-- Eine Tabelle je Klasse und Fach: Spalten für die Bereiche (schriftliche Leistung, Mitarbeit, Teilleistungen) mit Gewichten; Mitarbeit zuletzt, dann die Note (mit Nachkommastellen) und die Endnote.
+- Eine Tabelle je Klasse und Fach: Spalten für die Bereiche (schriftliche Leistung, Mitarbeit, Teilleistungen) mit Gewichtungen; Mitarbeit zuletzt, dann die Note (mit Nachkommastellen) und die Endnote.
 - Jede Einzelleistung als eigene Spalte („SL 1 · 18.11.“, „T1.2 · offen“), je Bereich einklappbar.
 - Klick in eine Zelle: Ergebnis eintragen, ändern, nachtragen oder als entschuldigt markieren; Klick auf einen Spaltenkopf: Datum ändern oder Leistung löschen.
 - Selbst gesetzte Bereichsnote und selbst gesetzte Endnote, immer als solche erkennbar.
@@ -62,7 +62,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 - Mitarbeitsnote je Stunde in höchstens zwei Schritten, mit kurzer Bemerkung je Person.
 - Mitarbeitsverlauf je Person als kleines Diagramm.
 - **Mitarbeitsliste zum Ausdrucken** (PDF, A4): Klasse, Fach und Halbjahr, ein leeres Datumsfeld und die Namen; als Stundenblatt mit Notenziffern zum Einkreisen, „E“ und Bemerkung oder als Sammelblatt für bis zu 16 Stunden mit je einer leeren Spalte für eigene Zeichen oder Noten. Ohne Noten oder Kürzel neben den Namen; zum Nachtragen unter „Stunde benoten“.
-- Gesprächsansicht für Gespräche mit einer Schülerin oder einem Schüler: das Datenblatt als ruhige Bildschirmseite mit Endnote, allen Leistungen, Mitarbeitsverlauf und Herleitung, nur für diese eine Person. Bereichsnoten stehen gut sichtbar auf Karten mit ihrem eingestellten Gewicht; der Kursschnitt steht immer neben der Dezimalnote; Bemerkungen aus den Stunden klappen bei Bedarf auf; Pfeiltasten wechseln zur nächsten Person; die Seite lässt sich in ein eigenes Fenster verschieben (z. B. auf einen zweiten Bildschirm). Der Knopf *Notiz* führt zur Notiz dieser Person (siehe unten). Notizen werden nie gedruckt und sind verborgen, solange Namen ausgeblendet sind. Funktioniert auch mobil, dort ohne PDF.
+- Gesprächsansicht für Gespräche mit einer Schülerin oder einem Schüler: das Datenblatt als ruhige Bildschirmseite mit Endnote, allen Leistungen, Mitarbeitsverlauf und Herleitung, nur für diese eine Person. Bereichsnoten stehen gut sichtbar auf Karten mit ihrem eingestellten Gewichtung; der Kursschnitt steht immer neben der Dezimalnote; Bemerkungen aus den Stunden klappen bei Bedarf auf; Pfeiltasten wechseln zur nächsten Person; die Seite lässt sich in ein eigenes Fenster verschieben (z. B. auf einen zweiten Bildschirm). Der Knopf *Notiz* führt zur Notiz dieser Person (siehe unten). Notizen werden nie gedruckt und sind verborgen, solange Namen ausgeblendet sind. Funktioniert auch mobil, dort ohne PDF.
 
 ![Gesprächsansicht: Noten einer Person, Mitarbeitsverlauf und Herleitung](docs/assets/conversation.png)
 
@@ -88,7 +88,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 ![Auswertung: Endnoten, Kursschnitt je Bereich, Mitarbeit im Verlauf, Verteilung je Leistung](docs/assets/stats.png)
 
 **Verwaltung**
-- Klassen, Schülerinnen und Schüler, Fächer und Gewichte direkt in Obsidian; Grundeinstellung und Abweichungen je Fach. Bereiche lassen sich umbenennen, für alle Fächer oder nur für eines (*Verwaltung › Fächer und Noten › Gewichtung*).
+- Klassen, Schülerinnen und Schüler, Fächer und Gewichtungen direkt in Obsidian; Grundeinstellung und Abweichungen je Fach. Bereiche lassen sich umbenennen, für alle Fächer oder nur für eines (*Verwaltung › Fächer und Noten › Gewichtung*).
 - Ordner und Dateien (Datenablage, Schlüsseldatei, PDF-Ordner) trägst du in ein Feld mit Vorschlagsliste ein oder wählst sie mit *Auswählen …*. *Daten neu laden* liest Änderungen ein, die außerhalb von Classbinder an den Dateien passiert sind.
 - Änderbare Notenschlüssel: anlegen, kopieren, bearbeiten (Note ab … Prozent, Bezeichnung) und löschen, und festlegen, welchen Schlüssel jede Anlage nutzt; einen Schlüssel als Datei exportieren und anderswo importieren, um ihn weiterzugeben. Beispielschlüssel für jede Anlage sind dabei, es muss also nichts eingerichtet werden. Ändert sich ein Schlüssel, der schon genutzt wird, behalten bestehende Fächer wahlweise die alte Fassung oder werden neu berechnet.
 - Import der Schülerinnen und Schüler aus einer CSV-Datei (z. B. der Untis-Bericht „Schüler*innen im Unterricht“), mit Vorschau, bevor etwas geschrieben wird.
@@ -99,11 +99,13 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 ![Verwaltung: Notenschlüssel mit ihren Anlagen und die Zuordnung je Anlage](docs/assets/grading-keys.png)
 
 **Export**
-- **Notenübersicht** (Drucker-Symbol, dann *Notenübersicht*): ein A4-Blatt quer für den ganzen Kurs. Je Person die Einzelleistungen je Bereich mit Datum, der Bereichsschnitt mit Gewicht, Mitarbeit, die Vornote (nur wo sie zählt), die Dezimalnote und die Endnote fett; ein Stern kennzeichnet eine selbst gesetzte Endnote. Die Fußzeile zeigt den Schnitt der Dezimalnoten neben dem Schnitt der Endnoten und die Verteilung der Endnoten, gelesen als Anzahl × Note (bei Punkten Anzahl × Punkte). Bis zu 30 Personen passen auf eine Seite; mehr laufen mit wiederholtem Kopf auf weitere Seiten. Namen oder Kürzel, wie im Dialog gewählt; auch für Notenpunkte (Q1/Q2). Keine Notizen, keine Bemerkungen.
+- **Notenübersicht** (Drucker-Symbol, dann *Notenübersicht*): ein A4-Blatt quer für den ganzen Kurs. Je Person die Einzelleistungen je Bereich mit Datum, der Bereichsschnitt mit Gewichtung, Mitarbeit, die Vornote (nur wo sie zählt), die Dezimalnote und die Endnote fett; ein Stern kennzeichnet eine selbst gesetzte Endnote. Die Fußzeile zeigt den Schnitt der Dezimalnoten neben dem Schnitt der Endnoten und die Verteilung der Endnoten, gelesen als Anzahl × Note (bei Punkten Anzahl × Punkte). Bis zu 30 Personen passen auf eine Seite; mehr laufen mit wiederholtem Kopf auf weitere Seiten. Namen oder Kürzel, wie im Dialog gewählt; auch für Notenpunkte (Q1/Q2). Keine Notizen, keine Bemerkungen.
 
 ![Notenübersicht als PDF: alle Personen mit Einzelleistungen, Bereichsschnitten und Endnote](docs/assets/overview.png)
 
 - **Auswertung als Blatt**: die Diagramme der Auswertung auf einer A4-Seite quer (Kennzahlen, Endnoten, Schnitt je Bereich, Mitarbeit im Verlauf, Verteilung je Leistung, alle Werte ausgeschrieben, ohne Namen und Kürzel); viele Leistungen laufen auf einer Folgeseite weiter.
+
+![Auswertung als PDF: Kennzahlen, Endnoten, Schnitt je Bereich, Mitarbeit im Verlauf und Verteilung je Leistung](docs/assets/evaluation.png)
 - **Ein Dialog für Papier und PDF** (das Drucker-Symbol oben rechts in Notentabelle und Auswertung, links neben dem Auge; dasselbe Symbol in Seitenleiste, Gesprächsansicht und *Stunde benoten*): Du wählst, was gedruckt werden soll; *Drucken …* öffnet den Druckdialog deines Systems (es entsteht keine Datei), *Als PDF speichern* legt die Datei in deinen Ordner. Mit eigener Typst-Vorlage geht nur das Speichern.
 - Benotung je Person (Seitenleiste, Gesprächsansicht) oder für den ganzen Kurs (Drucker-Symbol, dann *Benotungen*) als PDF (A4), schlicht in Schwarz und Grau, ohne Zusatzprogramm. Was außer Name, Endnote und Bereichsnoten draufsteht, wählst du je Export (Einzelleistungen, Verlauf der Mitarbeit, Rechenweg, Bemerkungen aus den Stunden, Kursschnitt); die Grundeinstellung steht unter *Verwaltung › Druck*. Notizen kommen nie ins PDF. Das PDF gibt es auf Deutsch oder Englisch (Einstellung); die Noten in Worten bleiben deutsch.
 - Titel, Schulname, Fußzeile und Unterschriftszeilen sind einstellbar, mit Vorschau. Wer mehr will, nutzt eine eigene Typst-Vorlage ([`docs/typst-vorlage.md`](docs/typst-vorlage.md)).
@@ -120,11 +122,11 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 
 1. **Eintrag → Note.** Punkte werden exakt in Prozent umgerechnet, Prozent über den Notenschlüssel des Kurses in eine Note. Noten werden so übernommen, wie sie sind.
 2. **Wert eines Bereichs.** Gewichteter Schnitt der benoteten Einträge eines Bereichs. Eine selbst gesetzte Bereichsnote ersetzt ihn.
-3. **Aktueller Schnitt.** Gewichteter Schnitt aller aktiven, benoteten Bereiche; die Gewichte leerer Bereiche werden umverteilt.
-4. **Vorhalbjahr (wahlweise).** Entweder als Anteil (z. B. 20 %) oder als zusätzliches Gewicht; eine wohlwollende Variante nimmt das bessere der beiden Ergebnisse.
+3. **Aktueller Schnitt.** Gewichteter Schnitt aller aktiven, benoteten Bereiche; die Gewichtungen leerer Bereiche werden umverteilt.
+4. **Vorhalbjahr (wahlweise).** Entweder als Anteil (z. B. 20 %) oder als zusätzliche Gewichtung; eine wohlwollende Variante nimmt das bessere der beiden Ergebnisse.
 5. **Rundung.** Keine Zwischenrundung. Der letzte Schritt folgt der Regel des Kurses (Standard: auf eine Nachkommastelle abschneiden, dann die Notenstufen der Schule; in der Qualifikationsphase der gymnasialen Oberstufe: Punkte 15–0, halbe Punkte zugunsten der Schülerin oder des Schülers).
 
-Unterstützte Anlagen der APO-BK: **A**, **A-AV**, **B**, **C**, **D (EF)** und **D (Q1/Q2, Punkte 0–15)**, jede mit eigener Vorlage für Bereiche, Gewichte, Notenschlüssel und Rundung. Den Notenschlüssel jeder Anlage änderst du unter *Verwaltung › Fächer und Noten › Notenschlüssel*.
+Unterstützte Anlagen der APO-BK: **A**, **A-AV**, **B**, **C**, **D (EF)** und **D (Q1/Q2, Punkte 0–15)**, jede mit eigener Vorlage für Bereiche, Gewichtungen, Notenschlüssel und Rundung. Den Notenschlüssel jeder Anlage änderst du unter *Verwaltung › Fächer und Noten › Notenschlüssel*.
 
 Alle Rechnungen nutzen Brüche mit `BigInt`-Zähler und -Nenner, so wird aus 2,45 nie 2,4499999. Regeln, Grenzfälle und von Hand gerechnete Referenzfälle prüfen die Tests in [`tests/core/`](tests/core/) und die unabhängige Gegenrechnung [`scripts/crosscheck.py`](scripts/crosscheck.py).
 
@@ -164,7 +166,7 @@ npm run test-vault
 2. Das Plugin aktivieren, wenn gefragt; die Ansicht **Noten** öffnet sich über die Seitenleiste oder den Befehl *Classbinder: Ansicht öffnen*.
 3. Halbjahr, Klasse und Fach in der Kopfleiste wählen.
 4. *Stunde benoten* benotet eine Stunde; *Leistung hinzufügen* trägt eine Klassenarbeit oder Teilleistung ein, auf Wunsch mit Zusatz wie „Präsentation“: Er steht dann als „Teilleistung 1 (Präsentation)“ in Tabelle, Gespräch, Auswertung und PDF.
-5. *Verwaltung* (oben rechts neben *Noten*) verwaltet Klassen, Schülerinnen und Schüler, Fächer, Gewichte und Notenschlüssel; Ordner und Schlüsseldatei stehen unter *Datenablage*, Sicherungen unter *Sicherung*, PDF-Einstellungen unter *Druck*.
+5. *Verwaltung* (oben rechts neben *Noten*) verwaltet Klassen, Schülerinnen und Schüler, Fächer, Gewichtungen und Notenschlüssel; Ordner und Schlüsseldatei stehen unter *Datenablage*, Sicherungen unter *Sicherung*, PDF-Einstellungen unter *Druck*.
 
 `npm run test-vault -- --reset` stellt die erfundenen Daten wieder her.
 
@@ -210,8 +212,8 @@ Die Einstellungen zur Notenberechnung liegen in der Datenablage und werden in de
 
 | Ebene | Was sich einstellen lässt |
 |---|---|
-| Grundeinstellung | Gewichte der Bereiche (Standard 50 / 20 / 20 / 10), Anteil und Art des Vorhalbjahrs, geplante Leistungen. |
-| Fach in einer Klasse | Abweichende Gewichte, Wochenstunden, schriftliches Fach ja/nein, geplante Zahl der Leistungen (Zahl oder Bereich). |
+| Grundeinstellung | Gewichtungen der Bereiche (Standard 50 / 20 / 20 / 10), Anteil und Art des Vorhalbjahrs, geplante Leistungen. |
+| Fach in einer Klasse | Abweichende Gewichtungen, Wochenstunden, schriftliches Fach ja/nein, geplante Zahl der Leistungen (Zahl oder Bereich). |
 | Schülerin oder Schüler | Vornote einbeziehen oder nicht; Dezimalnoten erlaubt. |
 
 ## Datenablage und Datenschutz
@@ -254,7 +256,7 @@ Grundsätze:
 
 - **Laufende Integration.** Jeder Push startet auf GitHub Actions Typprüfung, alle Tests, die Python-Gegenrechnung und den Datenschutz-Wächter und baut das Plugin.
 - **714 Tests** (Vitest) für Notenkern, Kommandozeile, Datenablage, Plugin-Logik und Import.
-- **Eigenschaftsbasierte Tests** (fast-check): Das Ergebnis liegt zwischen den Eingangsnoten, Reihenfolge und Skalierung der Gewichte spielen keine Rolle, Kürzel bleiben eindeutig, und mehr.
+- **Eigenschaftsbasierte Tests** (fast-check): Das Ergebnis liegt zwischen den Eingangsnoten, Reihenfolge und Skalierung der Gewichtungen spielen keine Rolle, Kürzel bleiben eindeutig, und mehr.
 - **Unabhängige Referenz.** [`scripts/crosscheck.py`](scripts/crosscheck.py) setzt die Rechenregeln unabhängig in Python um, ohne den TypeScript-Code anzusehen. Jeder Testlauf vergleicht beide an den Referenzfällen und an 60 zufälligen Kursen (mehr als 600 Personen).
 - **Abdeckung.** Notenkern 100 % der Zeilen, Kurslogik 100 %, Kommandozeile 97 %, Plugin-Logik (Datenablage, Tabellenmodell, Import, Planung) 93–100 %. Die Ansichten und Dialoge in Obsidian werden vor jeder Veröffentlichung im Test-Vault geprüft.
 - **Datenschutz-Wächter.** [`tests/guard.test.ts`](tests/guard.test.ts) hält Office-Dokumente und Echtdaten aus dem Repository.

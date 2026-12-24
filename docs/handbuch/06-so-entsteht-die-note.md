@@ -12,7 +12,7 @@ Klicke in der Notentabelle auf einen Namen. Rechts öffnet sich eine Spalte; unt
 
 1. **Jede Leistung bekommt eine Note.** Punkte und Prozente werden über den Notenschlüssel des Fachs in eine Note umgerechnet, z. B. 67 % → 3. Mitarbeitsnoten trägst du direkt als Note ein.
 2. **Jeder Bereich bekommt einen Schnitt.** Das ist der Durchschnitt aller Noten im Bereich. Leere Felder und „entschuldigt“ zählen nicht mit.
-3. **Die Bereiche werden gewichtet.** Die Grundeinstellung ist: schriftliche Leistung 50 %, Mitarbeit 20 %, Teilleistung 1 20 %, Teilleistung 2 10 %. Hat ein Bereich noch keine Note, fällt er heraus, und die übrigen Gewichte werden so umgerechnet, dass sie wieder 100 % ergeben.
+3. **Die Bereiche werden gewichtet.** Die Grundeinstellung ist: schriftliche Leistung 50 %, Mitarbeit 20 %, Teilleistung 1 20 %, Teilleistung 2 10 %. Hat ein Bereich noch keine Note, fällt er heraus, und die übrigen Gewichtungen werden so umgerechnet, dass sie wieder 100 % ergeben.
 4. **Das Vorhalbjahr kann mitzählen.** Ist bei der Vornote das Häkchen gesetzt, zählt sie mit 20 % zur Note, der Rest mit 80 %.
 5. **Aus der Dezimalnote wird der Vorschlag.** Die Dezimalnote wird nach der ersten Nachkommastelle abgeschnitten. Bis einschließlich x,5 gilt die bessere Note, ab x,6 die schlechtere: 2,5 wird 2, 2,6 wird 3.
 
@@ -29,7 +29,7 @@ Testperson 03 aus dem Übungs-Vault hat diese Noten:
 | Teilleistung 1 | 5 | 5,00 |
 | Teilleistung 2 | noch keine Note | zählt nicht |
 
-**Gewichte umrechnen.** Teilleistung 2 (10 %) fällt heraus. Es bleiben 50 + 20 + 20 = 90. Damit zählt die schriftliche Leistung mit 50 : 90 = 55,6 %, Mitarbeit und Teilleistung 1 mit je 20 : 90 = 22,2 %.
+**Gewichtungen umrechnen.** Teilleistung 2 (10 %) fällt heraus. Es bleiben 50 + 20 + 20 = 90. Damit zählt die schriftliche Leistung mit 50 : 90 = 55,6 %, Mitarbeit und Teilleistung 1 mit je 20 : 90 = 22,2 %.
 
 **Gewichteter Schnitt.**
 (50 · 3,00 + 20 · 3,71 + 20 · 5,00) : 90 = (150 + 74,29 + 100) : 90 = **3,60**
@@ -73,7 +73,7 @@ Beides nimmst du zurück, indem du das Feld leerst oder „Keine eigene Note“ 
 
 - **Ein Bereich ist leer.** Dann zählen die anderen Bereiche mehr, wie im Beispiel. Das ist gewollt, kann aber am Halbjahresanfang überraschen.
 - **Die Vornote ändert nichts.** Unter dem Häkchen steht, ob die Vornote den Vorschlag verändert, z. B. „Ändert den Vorschlag nicht (4)“.
-- **Andere Gewichte für ein Fach.** Gewichte und Vorhalbjahr lassen sich für einzelne Fächer anders einstellen (Seite 3). Im Rechenweg steht dann „Abweichend von der Grundeinstellung“.
+- **Andere Gewichtungen für ein Fach.** Gewichtungen und Vorhalbjahr lassen sich für einzelne Fächer anders einstellen (Seite 3). Im Rechenweg steht dann „Abweichend von der Grundeinstellung“.
 
 ---
 
