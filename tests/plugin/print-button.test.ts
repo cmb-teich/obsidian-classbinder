@@ -59,6 +59,10 @@ describe("plugin: excused toggle in 'Grade lesson'", () => {
   const lesson = view.slice(view.indexOf("rows.forEach((row, index) => {\n      const item = list.createDiv({ cls: \"classbinder-entry-row\", attr: { role: \"listitem\", tabindex"), view.indexOf("private lessonRemark("));
   it("has a toggle button E instead of the ··· menu and the text badge", () => {
     expect(lesson).toContain("classbinder-mark-excused");
+    // The letter, not the word: the same E as the key and the box on the printed list.
+    expect(lesson).toContain("text: text.participationList.excused");
+    expect(messages.plugin.participationList.excused).toBe("E");
+    expect(inLanguage("en", () => messages.plugin.participationList.excused)).toBe("E");
     expect(lesson).toContain('"aria-pressed"');
     expect(lesson).not.toContain("new Menu()");
     expect(lesson).not.toContain("classbinder-badge");

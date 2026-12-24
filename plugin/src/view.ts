@@ -1741,7 +1741,7 @@ export class GradesView extends ItemView {
       const isExcused = current === "excused";
       const excused = group.createEl("button", {
         cls: "classbinder-mark classbinder-mark-excused",
-        text: text.excused,
+        text: text.participationList.excused,
         attr: { type: "button", "aria-pressed": String(isExcused), "aria-label": text.excusedToggle(isExcused), tabindex: "-1" },
       });
       setTooltip(excused, text.excusedToggle(isExcused));
