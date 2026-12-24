@@ -27,6 +27,11 @@ export function actionButton(parent: HTMLElement, action: GroupAction): HTMLButt
   return button;
 }
 
+/** A line of explanation inside a group box, in the look of the descriptions of its rows: one component for every such text. */
+export function groupNote(box: HTMLElement, text: string): HTMLElement {
+  return box.createDiv({ cls: "classbinder-group-note", text });
+}
+
 /** A group: heading with an optional button at its right, then the box that holds the rows. Returns the box. */
 export function group(parent: HTMLElement, title: string, actions: GroupAction | GroupAction[] = []): HTMLElement {
   const wrap = parent.createDiv({ cls: "classbinder-group" });

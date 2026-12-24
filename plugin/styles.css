@@ -1672,8 +1672,16 @@ body.theme-dark {
   border-top: none;
 }
 
-.classbinder-group-empty {
-  margin: var(--size-4-3) 0;
+/* A line of explanation in a group box: the size and colour of the row descriptions, the padding of the rows. */
+.classbinder-group-note {
+  padding: var(--size-4-3) var(--size-4-4);
+  border-top: 1px solid var(--background-modifier-border);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.classbinder-group-note:first-child {
+  border-top: none;
 }
 
 .classbinder-row-link {

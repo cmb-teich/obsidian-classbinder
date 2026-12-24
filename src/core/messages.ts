@@ -1024,7 +1024,7 @@ const de = {
       notesFolder: "Ordner für Notizen",
       notesFolderDescription: "Jede Klasse, jedes Fach und jede Person bekommt hier ihre eigene Markdown-Datei, je Schuljahr. Die Notizen gehören dir, Classbinder ändert nur, was es selbst eintragen hat.",
       notesFolderChooseTitle: "Ordner für Notizen auswählen",
-      notesBackupHint: "Notizen sind nicht in den Sicherungen von Classbinder. Sichere diesen Ordner mit dem Vault. Notizen zu Personen sind Schülerdaten: nur das Kürzel steht in Datei und Text.",
+      notesBackupHint: "Die Sicherungen von Classbinder enthalten die Notizen nicht. Sichere sie zusammen mit deinem Vault. Schreibe in Notizen zu Personen nur das Kürzel, keine Namen.",
       folderMissing: "Diesen Ordner gibt es im Vault noch nicht. Classbinder bietet an, hier eine neue Datenablage anzulegen.",
       storeWithoutCourses: "In diesem Ordner liegt noch keine Datenablage (courses.json fehlt). Classbinder bietet an, sie anzulegen.",
       storeFound: "Datenablage gefunden.",

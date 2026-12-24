@@ -995,7 +995,7 @@ export const en: Messages = {
       notesFolder: "Notes folder",
       notesFolderDescription: "Each class, subject and person gets its own Markdown file here, per school year. The notes are yours; Classbinder only changes what it wrote itself.",
       notesFolderChooseTitle: "Choose notes folder",
-      notesBackupHint: "Notes are not part of Classbinder's backups. Back this folder up with your vault. Notes about people are student data: only the code appears in the file and its text.",
+      notesBackupHint: "Classbinder's backups do not include the notes. Back them up together with your vault. In notes about people, write only the code, no names.",
       folderMissing: "This folder does not exist in the vault yet. Classbinder offers to create a new data store here.",
       storeWithoutCourses: "There is no data store in this folder yet (courses.json is missing). Classbinder offers to create it.",
       storeFound: "Data store found.",

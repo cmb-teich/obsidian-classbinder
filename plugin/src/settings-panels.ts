@@ -1,6 +1,6 @@
 import { folderProblem } from "./export-folder.js";
 import { addPathField } from "./path-field.js";
-import { styleButton } from "./admin-rows.js";
+import { groupNote, styleButton } from "./admin-rows.js";
 import { normalizePath, Notice, Setting, TFile, TFolder, type App } from "obsidian";
 import { isOutsidePath } from "./file-access.js";
 import { parseKeyFilePeople } from "./key-file.js";
@@ -124,7 +124,7 @@ export class SettingsPanels {
         await this.plugin.saveSettings();
       },
     });
-    containerEl.createEl("p", { cls: "classbinder-muted classbinder-group-empty", text: text.notesBackupHint });
+    groupNote(containerEl, text.notesBackupHint);
   }
 
   /** How the final grade looks in the table. */

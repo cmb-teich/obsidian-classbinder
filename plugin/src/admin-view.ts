@@ -15,7 +15,7 @@ import { formatKeyFile, sortName, type Person } from "./key-file.js";
 import { applyImport, isEmail } from "./untis-import.js";
 import { nextTerm, termsOf } from "./grade-book.js";
 import { areaOfPage, areasFor, firstPageOf, pageWhenAvailable, parentPage, type AdminArea, type AdminPage } from "./admin-areas.js";
-import { actionButton, backBar, group, navRow, pageHead, styleButton } from "./admin-rows.js";
+import { actionButton, backBar, group, groupNote, navRow, pageHead, styleButton } from "./admin-rows.js";
 import type { SettingsPanels } from "./settings-panels.js";
 import { schoolYearOf } from "./notes.js";
 import { NotesService } from "./notes-service.js";
@@ -175,7 +175,7 @@ function renderClasses(main: HTMLElement, shell: AdminShell, ctx: AdminContext):
   };
   rows(ctx.classes.filter((c) => !c.info?.isArchived));
   rows(ctx.classes.filter((c) => c.info?.isArchived));
-  if (ctx.classes.length === 0) box.createEl("p", { cls: "classbinder-muted classbinder-group-empty", text: admin.noClasses });
+  if (ctx.classes.length === 0) groupNote(box, admin.noClasses);
 
   const terms = [...new Set([ctx.term, ...termsOf(ctx.store.courses)].filter((t) => t !== ""))].sort().reverse();
   if (terms.length === 0) return;
@@ -673,7 +673,7 @@ function renderSubjectGroup(main: HTMLElement, ctx: AdminContext): void {
   const box = group(main, admin.subjectsGroup, { label: admin.addCatalogSubject, icon: "plus", isPrimary: true, onClick: () => catalogForm(ctx, null) });
   const subjects = ctx.store.subjects.subjects;
   if (subjects.length === 0) {
-    box.createEl("p", { cls: "classbinder-muted classbinder-group-empty", text: admin.noCatalogSubjects });
+    groupNote(box, admin.noCatalogSubjects);
     return;
   }
   for (const subject of subjects) {

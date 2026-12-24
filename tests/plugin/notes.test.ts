@@ -43,12 +43,12 @@ describe("paths", () => {
   it("puts the class, the subjects and the students in their own places (German)", () => {
     expect(notePath({ ...base, names: de, kind: "general" })).toBe("Classbinder/Notizen/2026-27/AX23/AX23 (Allgemein).md");
     expect(notePath({ ...base, names: de, kind: "subject", key: "D" })).toBe("Classbinder/Notizen/2026-27/AX23/Fächer/AX23 (D).md");
-    expect(notePath({ ...base, names: de, kind: "student", key: "GV390" })).toBe("Classbinder/Notizen/2026-27/AX23/Schüler/GV390.md");
+    expect(notePath({ ...base, names: de, kind: "student", key: "GV390" })).toBe("Classbinder/Notizen/2026-27/AX23/Schüler/AX23 (GV390).md");
   });
   it("uses English folder names for the English interface", () => {
     expect(notePath({ ...base, names: en, kind: "general" })).toBe("Classbinder/Notizen/2026-27/AX23/AX23 (General).md");
     expect(notePath({ ...base, names: en, kind: "subject", key: "D" })).toBe("Classbinder/Notizen/2026-27/AX23/Subjects/AX23 (D).md");
-    expect(notePath({ ...base, names: en, kind: "student", key: "GV390" })).toBe("Classbinder/Notizen/2026-27/AX23/Students/GV390.md");
+    expect(notePath({ ...base, names: en, kind: "student", key: "GV390" })).toBe("Classbinder/Notizen/2026-27/AX23/Students/AX23 (GV390).md");
   });
   it("makes the name of an own note safe for a file name", () => {
     expect(notePath({ ...base, names: de, kind: "own", key: 'Elternabend: 3/4 "Mai"?' })).toBe("Classbinder/Notizen/2026-27/AX23/Elternabend 3-4 Mai.md");
@@ -63,8 +63,9 @@ describe("paths", () => {
   it("keeps characters a file name or link would not take out of a subject code", () => {
     expect(subjectFileName("AX23", "W/P #1")).toBe("AX23 (W-P 1)");
   });
-  it("keeps a person as the code alone: no name in a file name", () => {
-    expect(notePath({ ...base, names: de, kind: "student", key: "GV390" })).toBe("Classbinder/Notizen/2026-27/AX23/Schüler/GV390.md");
+  it("names a person by class and code, never by name", () => {
+    expect(notePath({ ...base, names: de, kind: "student", key: "GV390" })).toBe("Classbinder/Notizen/2026-27/AX23/Schüler/AX23 (GV390).md");
+    expect(notePath({ ...base, names: en, kind: "student", key: "GV390" })).toBe("Classbinder/Notizen/2026-27/AX23/Students/AX23 (GV390).md");
   });
 });
 
@@ -250,7 +251,7 @@ describe("weekday", () => {
 
 describe("carried path", () => {
   it("moves a note of the class folder into the next year, with its subfolder", () => {
-    expect(carriedPath("N/2026-27/AX23/Schüler/GV390.md", "N", "2026-27", "2027-28", "AX23")).toBe("N/2027-28/AX23/Schüler/GV390.md");
+    expect(carriedPath("N/2026-27/AX23/Schüler/AX23 (GV390).md", "N", "2026-27", "2027-28", "AX23")).toBe("N/2027-28/AX23/Schüler/AX23 (GV390).md");
     expect(carriedPath("N/2026-27/AX23/Allgemein.md", "N/", "2026-27", "2027-28", "AX23")).toBe("N/2027-28/AX23/Allgemein.md");
   });
   it("leaves other classes and years alone", () => {

@@ -65,7 +65,7 @@ export function renamedSubjectNote(path: string, oldCode: string, newCode: strin
   return [...parts, className, folder, `${subjectFileName(className, newCode)}.md`].join("/");
 }
 
-/** The file of a note. The general note and the subject notes carry the class in their name, a person is only the code. */
+/** The file of a note. All but an own note carry the class in their name, a person only with the code: "AX23 (GV390)". */
 export function notePath({ root, year, className, kind, key = "", names }: PathOptions): string {
   const folder = `${root.replace(/\/+$/, "")}/${year}/${className}`;
   switch (kind) {
@@ -74,7 +74,7 @@ export function notePath({ root, year, className, kind, key = "", names }: PathO
     case "subject":
       return `${folder}/${names.subjects}/${subjectFileName(className, key)}.md`;
     case "student":
-      return `${folder}/${names.students}/${key}.md`;
+      return `${folder}/${names.students}/${subjectFileName(className, key)}.md`;
     case "own":
       return `${folder}/${safeFileName(key)}.md`;
   }
