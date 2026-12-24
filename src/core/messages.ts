@@ -449,7 +449,7 @@ const de = {
       editSubject: (code: string) => `Fach ${code} bearbeiten`,
       catalogSubjectChanged: (code: string) => `Fach ${code} gespeichert; die Änderung gilt in allen Klassen.`,
       subjectMenu: (code: string) => `Aktionen für Fach ${code}`,
-      noCatalogSubjects: "Noch keine Fächer. Lege sie mit „Fach anlegen“ an.",
+      noCatalogSubjects: "Noch keine Fächer vorhanden. Lege sie mit „Fach anlegen“ an.",
       notUsed: "noch keine Klasse",
       assignSubject: "Fach zuweisen",
       assignSubjectTitle: (name: string) => `Fach zuweisen · ${name}`,
@@ -1076,7 +1076,7 @@ const de = {
     },
     loadError: "Die Daten lassen sich nicht laden",
     loadErrorHelp: "Bitte die genannte Datei prüfen und dann neu laden.",
-    noCourses: "Noch keine Fächer. Lege in der Verwaltung eine Klasse an und ordne ihr Fächer zu.",
+    noCourses: "Noch keine Fächer vorhanden. Lege in der Verwaltung eine Klasse an und ordne ihr Fächer zu.",
     outsideDesktopOnly: "Dateien außerhalb des Vaults gibt es nur am Desktop.",
     disclaimer: "Classbinder ist ein Hilfsmittel. Bepunktung und Notengebung verantwortet allein die Lehrkraft. Prüfe alle Werte vor der Verwendung auf Richtigkeit und Plausibilität.",
     setup: {
