@@ -102,11 +102,11 @@ export class ConversationView extends ItemView {
     this.renderRemarks(page, sheet);
   }
 
-  private button(parent: HTMLElement, label: string, icon: string, onClick: () => void, options: { iconOnly?: boolean; pressed?: boolean } = {}): void {
+  private button(parent: HTMLElement, label: string, icon: string, onClick: () => void, options: { iconOnly?: boolean; square?: boolean; pressed?: boolean } = {}): void {
     const el = parent.createEl("button", { cls: "classbinder-button", attr: { type: "button" } });
     setIcon(el.createSpan({ cls: "classbinder-button-icon" }), icon);
-    if (options.iconOnly) {
-      el.addClass("clickable-icon");
+    if (options.iconOnly || options.square) {
+      el.addClass(options.square ? "classbinder-button-square" : "clickable-icon");
       el.setAttr("aria-label", label);
       setTooltip(el, label);
     } else el.createSpan({ text: label });
@@ -124,14 +124,14 @@ export class ConversationView extends ItemView {
     // Only the button: earlier entries are not shown here, the student may look at this page.
     this.button(actions, messages.plugin.notesTab.noteButton, "notebook-pen", () => this.source()?.writeStudentNote(sheet.studentId));
     if (Platform.isDesktopApp) {
-      this.button(actions, c.pdf, "printer", () => this.source()?.exportSheet(sheet.studentId));
+      this.button(actions, messages.plugin.printDialog.iconLabel, "printer", () => this.source()?.exportSheet(sheet.studentId), { square: true });
       // Only in the main window; a page already in its own window needs no second one.
       if (this.containerEl.win === window) {
         this.button(actions, c.popout, "picture-in-picture-2", () => {
           this.app.workspace.moveLeafToPopout(this.leaf);
           // The page moves into the new window; drawing it again there drops this button.
           window.setTimeout(() => this.render(), 300);
-        }, { iconOnly: true });
+        }, { square: true });
       }
     }
   }

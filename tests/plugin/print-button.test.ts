@@ -80,3 +80,17 @@ describe("plugin: excused toggle in 'Grade lesson'", () => {
     expect(css).toMatch(/\.classbinder-mark-excused\.is-active \{[^}]*--interactive-accent/);
   });
 });
+
+describe("plugin: printer and window buttons in conversation view and Grade lesson", () => {
+  const conversation = readFileSync("plugin/src/conversation-view.ts", "utf8");
+  const view = readFileSync("plugin/src/view.ts", "utf8");
+  it("shows printer and own window as grey square icon buttons next to the note button", () => {
+    expect(conversation).toContain('"printer", () => this.source()?.exportSheet(sheet.studentId), { square: true }');
+    expect(conversation).toContain('"picture-in-picture-2"');
+    expect(conversation).toMatch(/\}, \{ square: true \}\);/);
+  });
+  it("shows the printer in Grade lesson as a square icon button, with no Print / PDF text button anywhere", () => {
+    expect(view).toContain('icon: "printer", square: true, onClick: () => this.openPrint("list-lesson")');
+    expect(conversation + view).not.toMatch(/c\.pdf|participationList\.lessonButton/);
+  });
+});

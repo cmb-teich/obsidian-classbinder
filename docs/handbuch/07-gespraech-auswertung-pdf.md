@@ -65,7 +65,7 @@ Die Benotung ist ein schlichtes A4-Blatt mit Endnote, Begründung je Bereich, Ve
 
 ![Benotung als PDF für Testperson 14](../assets/sheet.png)
 
-**Für eine Person:** Klicke auf den Namen und in der rechten Spalte neben **Gesprächsansicht** auf das **Drucker-Symbol**. Das geht auch in der Gesprächsansicht mit dem Knopf **Drucken / PDF**.
+**Für eine Person:** Klicke auf den Namen und in der rechten Spalte neben **Gesprächsansicht** auf das **Drucker-Symbol**. Das geht auch in der Gesprächsansicht mit dem Drucker-Symbol neben **Notiz**.
 
 ![Rechte Spalte zu einer Person: Gesprächsansicht, Benotung als PDF, eigene Endnote, Vornote und Verlauf der Mitarbeit](bilder/panel.png)
 
@@ -95,7 +95,7 @@ Klicke in der Auswertung oben rechts auf das **Drucker-Symbol**; **Auswertung** 
 
 ## Drucken oder als PDF speichern
 
-Alles, was auf Papier oder als PDF geht, liegt hinter einem Symbol oder Knopf: dem **Drucker-Symbol** oben rechts in der Notentabelle und in der Auswertung (Tooltip: „Drucken oder als PDF speichern“) und dem Knopf **Drucken / PDF** in der rechten Spalte einer Person, in der Gesprächsansicht und in **Stunde benoten**. Der Dialog fragt, was gedruckt werden soll (Notenübersicht, Auswertung, Benotungen, Mitarbeitslisten, Kürzelliste), und bietet zwei Wege:
+Alles, was auf Papier oder als PDF geht, liegt hinter einem Symbol: dem **Drucker-Symbol** (Tooltip: „Drucken oder als PDF speichern“) oben rechts in der Notentabelle, in der Auswertung, in der rechten Spalte einer Person, in der Gesprächsansicht und in **Stunde benoten**. Der Dialog fragt, was gedruckt werden soll (Notenübersicht, Auswertung, Benotungen, Mitarbeitslisten, Kürzelliste), und bietet zwei Wege:
 
 - **Drucken …** öffnet den Druckdialog deines Systems, in dem du Drucker, Exemplare und Seiten wählst. Es entsteht keine Datei. Brichst du dort ab, bleibt der Dialog von Classbinder offen; eine Fehlermeldung gibt es dafür nicht.
 - **Als PDF speichern** legt das PDF im **Ordner zum Speichern** ab. Der Ordner gilt nur dafür.
@@ -104,7 +104,7 @@ Mit einer eigenen Typst-Vorlage für die Benotungen geht nur **Als PDF speichern
 
 ## Stolperstellen
 
-- **Kein Drucken und kein PDF auf Tablet oder Handy.** Beides geht nur in Obsidian auf dem Computer; das Drucker-Symbol und der Knopf **Drucken / PDF** fehlen dort.
+- **Kein Drucken und kein PDF auf Tablet oder Handy.** Beides geht nur in Obsidian auf dem Computer; das Drucker-Symbol fehlt dort.
 - **Die PDFs enthalten Namen.** Lege den Zielordner so, wie es deine Schule für Notenunterlagen erlaubt, und gib die Blätter nur an die betroffene Person weiter.
 - **Bemerkungen im PDF.** Sie kommen nur hinein, wenn du sie beim Export ankreuzt. Lies sie vorher noch einmal.
 - **Eigene Vorlage.** Wer das Blatt anders gestalten möchte, kann eine eigene Typst-Vorlage nutzen; das beschreibt [Eigene Typst-Vorlage](../typst-vorlage.md).

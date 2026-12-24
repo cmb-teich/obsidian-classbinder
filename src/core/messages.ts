@@ -594,7 +594,6 @@ const de = {
       remarks: "Bemerkungen",
       average: "Kursschnitt",
       popout: "In eigenem Fenster",
-      pdf: "Drucken / PDF",
       finalTitle: "Endnote",
       setByTeacher: "selbst gesetzt",
       decimal: (label: string, value: string) => `${label} ${value}`,
@@ -649,7 +648,6 @@ const de = {
       desktopOnly: "Drucken und PDF gehen nur in Obsidian auf dem Computer.",
     },
     participationList: {
-      lessonButton: "Drucken / PDF",
       title: (course: string) => `Mitarbeitsliste als PDF · ${course}`,
       template: "Vorlage",
       templateDescriptions: {

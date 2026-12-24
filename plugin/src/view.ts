@@ -1695,7 +1695,7 @@ export class GradesView extends ItemView {
       this.render();
     });
     const actions = bar.createDiv({ cls: "classbinder-actions" });
-    if (Platform.isDesktopApp) this.button(actions, { label: text.participationList.lessonButton, icon: "printer", onClick: () => this.openPrint("list-lesson") });
+    if (Platform.isDesktopApp) this.button(actions, { label: text.printDialog.iconLabel, icon: "printer", square: true, onClick: () => this.openPrint("list-lesson") });
     this.button(actions, { label: text.done, icon: "check", cta: true, onClick: () => this.leaveMode() });
 
     const lesson = { courseId: this.data!.course.id, categoryId: category.id, date };

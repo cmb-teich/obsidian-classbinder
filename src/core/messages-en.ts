@@ -578,7 +578,6 @@ export const en: Messages = {
       remarks: "Remarks",
       average: "Course average",
       popout: "In its own window",
-      pdf: "Print / PDF",
       finalTitle: "Final grade",
       setByTeacher: "set by teacher",
       decimal: (label: string, value: string) => `${label} ${value}`,
@@ -633,7 +632,6 @@ export const en: Messages = {
       desktopOnly: "Print and PDF work only in Obsidian on the computer.",
     },
     participationList: {
-      lessonButton: "Print / PDF",
       title: (course: string) => `Participation list as PDF · ${course}`,
       template: "Template",
       templateDescriptions: {
