@@ -966,7 +966,10 @@ export class GradesView extends ItemView {
       }
       if (c.id !== PARTICIPATION && !this.isReadOnly) this.addMoreButton(th, c);
     }
-    if (table.previousTerm) this.headerCell(head, null, text.columns.previousTerm, table.previousTerm.weight, true);
+    if (table.previousTerm) {
+      const th = this.headerCell(head, null, text.columns.previousTerm, table.previousTerm.weight, true);
+      if (!this.isReadOnly) this.includeBetterButton(th, table);
+    }
     this.headerCell(head, "decimal", text.columns.decimal[table.scale.unit], null, true);
     this.headerCell(head, "final", text.columns.final, null, true);
 
@@ -1281,6 +1284,21 @@ export class GradesView extends ItemView {
       this.startAssessment(column.id);
     });
     th.querySelector(".classbinder-header")?.prepend(add);
+  }
+
+  /** Was in the ··· menu: ticks the previous term for everybody it improves; disabled (and saying so) when nobody. */
+  private includeBetterButton(th: HTMLElement, table: Table): void {
+    const better = improvingStudents(table.rows).length;
+    const label = text.previous.includeBetter(better);
+    const button = createEl("button", { cls: "clickable-icon classbinder-detail-toggle", attr: { type: "button", "aria-label": label } });
+    setIcon(button, "trending-up");
+    setTooltip(button, label);
+    button.disabled = better === 0;
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      void this.includeWhereBetter(table);
+    });
+    th.querySelector(".classbinder-header")?.prepend(button);
   }
 
   private detailToggle(th: HTMLElement, column: Column, isOpen: boolean): void {

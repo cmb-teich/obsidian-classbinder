@@ -46,4 +46,9 @@ describe("plugin: archive button replaces the ··· menu of the grade table", (
     expect(messages.plugin.closeTermLines("1. Halbjahr 2026/27").join(" ")).toContain("wieder offen");
     expect(inLanguage("en", () => messages.plugin.closeTermLines("Term 1").join(" "))).toContain("open again");
   });
+  it("keeps the previous-term action as an icon in the column head with the old text", () => {
+    expect(view).toContain("text.previous.includeBetter(better)");
+    expect(view).toContain('"trending-up"');
+    expect(view).not.toMatch(/menu\.addItem[^\n]*includeBetter/);
+  });
 });
