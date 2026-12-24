@@ -678,6 +678,7 @@ export const en: Messages = {
     /** One dialog for everything that goes to paper or PDF; the labels of its parts. */
     printDialog: {
       button: "Print / PDF",
+      iconLabel: "Print or save as PDF",
       title: (course: string) => `Print / PDF · ${course}`,
       what: "What do you want to print?",
       whats: { overview: "Grade overview", stats: "Evaluation", sheets: "Grade sheets", "list-lesson": "Participation list for one lesson", "list-overview": "Participation list for several dates", "list-key": "Code list" },

@@ -49,7 +49,7 @@ Wer im Unterricht lieber auf Papier notiert, erstellt sich eine **Mitarbeitslist
 So druckst du sie:
 
 1. Wähle oben Klasse und Fach.
-2. Klicke in **Stunde benoten** oben rechts auf **Drucken / PDF**, oder in der Notentabelle auf **Drucken / PDF** und wähle im Dialog unter **Was soll gedruckt werden?** eine der Mitarbeitslisten.
+2. Klicke in **Stunde benoten** oben rechts auf **Drucken / PDF**, oder in der Notentabelle auf das **Drucker-Symbol** (oben rechts, links neben dem Auge) und wähle im Dialog unter **Was soll gedruckt werden?** eine der Mitarbeitslisten.
 
 3. Wähle die **Vorlage**; bei Stunden- und Sammelblatt außerdem, ob **Namen** oder **Kürzel** auf dem Blatt stehen (vorbelegt wie die Ansicht: ausgeblendete Namen heißen Kürzel), und beim Sammelblatt die Zahl der **Stunden** (vorbelegt 12). Bei der Kürzelliste entfällt diese Wahl.
 4. Klicke auf **Drucken …** (der Knopf ist schon vorausgewählt, die Eingabetaste genügt): Der Druckdialog deines Systems öffnet sich, es entsteht keine Datei. Oder klicke auf **Als PDF speichern**: Das PDF entsteht im **Ordner zum Speichern**, z. B. `Classbinder/Ausdrucke/2026-27/AX23`; klicke in der Rückmeldung auf **Im Ordner zeigen**.

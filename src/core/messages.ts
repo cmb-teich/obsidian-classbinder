@@ -694,6 +694,8 @@ const de = {
     /** One dialog for everything that goes to paper or PDF; the labels of its parts. */
     printDialog: {
       button: "Drucken / PDF",
+      /** Tooltip and name of the printer icon alone in the head bars of the table and the evaluation. */
+      iconLabel: "Drucken oder als PDF speichern",
       title: (course: string) => `Drucken / PDF · ${course}`,
       what: "Was soll gedruckt werden?",
       whats: { overview: "Notenübersicht", stats: "Auswertung", sheets: "Benotungen", "list-lesson": "Mitarbeitsliste für eine Stunde", "list-overview": "Mitarbeitsliste für mehrere Termine", "list-key": "Kürzelliste" },

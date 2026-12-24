@@ -844,12 +844,12 @@ export class GradesView extends ItemView {
   }
 
   /**
-   * One button for paper and PDF, next to the view switch. Grey, not the accent colour; at little room only the icon stays
-   * (the label is the tooltip). The PDF needs the printer and files of the computer, so a phone or tablet has none.
+   * One printer icon for paper and PDF, never with text, in the head bars of the table (left of the eye, which is left of the
+   * ··· menu) and the evaluation (last, where there is no eye). The PDF needs the printer and files of the computer, so a phone or tablet has none.
    */
   private printButton(parent: HTMLElement, what: PrintWhat): void {
     if (!Platform.isDesktopApp) return;
-    this.button(parent, { label: text.printDialog.button, icon: "printer", collapse: "early", onClick: () => this.openPrint(what) });
+    this.button(parent, { label: text.printDialog.iconLabel, icon: "printer", iconOnly: true, onClick: () => this.openPrint(what) });
   }
 
   private renderToolbar(root: HTMLElement, table: Table): void {
@@ -907,6 +907,8 @@ export class GradesView extends ItemView {
       this.button(actions, { label: text.addAssessment, icon: "plus", collapse: "late", onClick: () => this.startAssessment() }).addClass("classbinder-overflow");
     }
     this.viewSwitch(actions, "table").addClass("classbinder-overflow");
+    // Order at the right: printer, eye, ··· (the printer stays in every width).
+    this.printButton(actions, "overview");
     const showNames = this.plugin.settings.showNames;
     const hasNames = this.names.size > 0;
     const names = this.button(actions, {
@@ -919,7 +921,6 @@ export class GradesView extends ItemView {
     names.setAttr("aria-label", showNames ? text.hideNames : text.showNames);
     names.addClass("classbinder-overflow");
     if (!hasNames) names.disabled = true;
-    this.printButton(actions, "overview");
     // In a very narrow view these three move into the ··· menu.
     const hidden = (el: HTMLElement | null) => el !== null && getComputedStyle(el).display === "none";
     this.button(actions, {
