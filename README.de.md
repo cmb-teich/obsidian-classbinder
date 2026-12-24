@@ -99,6 +99,10 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 ![Verwaltung: Notenschlüssel mit ihren Anlagen und die Zuordnung je Anlage](docs/assets/grading-keys.png)
 
 **Export**
+- **Notenübersicht** (Menü ··· der Tabelle, *Notenübersicht als PDF …*): ein A4-Blatt quer für den ganzen Kurs. Je Person die Einzelleistungen je Bereich mit Datum, der Bereichsschnitt mit Gewicht, Mitarbeit, die Vornote (nur wo sie zählt), die Dezimalnote und die Endnote fett; ein Stern kennzeichnet eine selbst gesetzte Endnote. Die Fußzeile zeigt Kursschnitt und Verteilung der Endnoten. Bis zu 30 Personen passen auf eine Seite; mehr laufen mit wiederholtem Kopf auf weitere Seiten. Namen oder Kürzel, wie im Dialog gewählt; auch für Notenpunkte (Q1/Q2). Keine Notizen, keine Bemerkungen.
+
+![Notenübersicht als PDF: alle Personen mit Einzelleistungen, Bereichsschnitten und Endnote](docs/assets/overview.png)
+
 - Benotung je Person (Seitenleiste, Gesprächsansicht) oder für den ganzen Kurs (Menü ··· der Tabelle, *Benotungen als PDF …*) als PDF (A4), schlicht in Schwarz und Grau, ohne Zusatzprogramm. Was außer Name, Endnote und Bereichsnoten draufsteht, wählst du je Export (Einzelleistungen, Verlauf der Mitarbeit, Rechenweg, Bemerkungen aus den Stunden, Kursschnitt); die Grundeinstellung steht unter *Verwaltung › Druck*. Notizen kommen nie ins PDF. Das PDF gibt es auf Deutsch oder Englisch (Einstellung); die Noten in Worten bleiben deutsch.
 - Titel, Schulname, Fußzeile und Unterschriftszeilen sind einstellbar, mit Vorschau. Wer mehr will, nutzt eine eigene Typst-Vorlage ([`docs/typst-vorlage.md`](docs/typst-vorlage.md)).
 
@@ -173,7 +177,7 @@ Das Plugin läuft am Computer und auf Smartphone und Tablet (`isDesktopOnly: fal
 | Import aus CSV (Dateiauswahl des Systems) | ✓ | ✓ |
 | Schlüsseldatei **im** Vault (Namen am Bildschirm) | ✓ | ✓ |
 | Schlüsseldatei **außerhalb** des Vaults (`/…`, `~/…`) und der Knopf *Auswählen …* | ✓ | – (nur Kürzel) |
-| Benotungen und Mitarbeitsliste als PDF | ✓ | – |
+| Benotungen, Notenübersicht und Mitarbeitsliste als PDF | ✓ | – |
 | PDF-Ordner außerhalb des Vaults | ✓ | – |
 | Import und Export von Notenschlüsseln als Datei | ✓ | – |
 

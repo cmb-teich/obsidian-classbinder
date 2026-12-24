@@ -19,7 +19,7 @@ import {
   shownDecimal,
 } from "../../src/core/index.js";
 import { asDate, ISO_DATE, isTyping, json, isPhoneWidth, markText, shortDate, shownDate, today } from "./view-helpers.js";
-import { exportDataSheets, previewSheet, printParticipationList, type ExportHost } from "./view-export.js";
+import { exportDataSheets, previewSheet, printGradeOverview, printParticipationList, type ExportHost } from "./view-export.js";
 import { parentPage } from "./admin-areas.js";
 import { adminTarget, nextStep, type NextStep, type StartState } from "./next-step.js";
 import { renderAdmin, type AdminState, type FileChange } from "./admin-view.js";
@@ -923,8 +923,12 @@ export class GradesView extends ItemView {
           menu.addItem((i) => i.setTitle(showNames ? text.hideNames : text.showNames).setIcon(showNames ? "eye-off" : "eye").setDisabled(!hasNames).onClick(() => this.toggleNames()));
           menu.addSeparator();
         }
-        menu.addItem((i) => i.setTitle(text.pdf.menuCourse).setIcon("file-down").onClick(() => this.exportDataSheets(null)));
-        menu.addItem((i) => i.setTitle(text.participationList.menu).setIcon("file-down").onClick(() => this.printParticipationList()));
+        // The PDFs need the printer and files of the computer; on a phone or tablet they are left out.
+        if (Platform.isDesktopApp) {
+          menu.addItem((i) => i.setTitle(text.gradeOverview.menu).setIcon("file-down").onClick(() => this.printGradeOverview()));
+          menu.addItem((i) => i.setTitle(text.pdf.menuCourse).setIcon("file-down").onClick(() => this.exportDataSheets(null)));
+          menu.addItem((i) => i.setTitle(text.participationList.menu).setIcon("file-down").onClick(() => this.printParticipationList()));
+        }
         if (table.previousTerm && !this.isReadOnly) {
           const better = improvingStudents(table.rows).length;
           menu.addSeparator();
@@ -1624,6 +1628,7 @@ export class GradesView extends ItemView {
       names: this.names,
       sortKeys: this.sortKeys,
       table: () => this.table(),
+      isClosed: () => this.isReadOnly,
       courseName: () => this.courseName(),
       saveSettings: () => this.plugin.saveData(this.plugin.settings),
       report: (status) => {
@@ -1637,6 +1642,10 @@ export class GradesView extends ItemView {
 
   printParticipationList(): void {
     printParticipationList(this.exportHost());
+  }
+
+  printGradeOverview(): void {
+    printGradeOverview(this.exportHost());
   }
 
   exportDataSheets(studentId: string | null): void {

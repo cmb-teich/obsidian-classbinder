@@ -99,6 +99,10 @@ The user interface is German or English, following Obsidian's language. Code, id
 ![Administration: grading keys with their frameworks and the assignment per framework](docs/assets/en/grading-keys.png)
 
 **Export**
+- **Grade overview** (··· menu of the table, *Grade overview as PDF …*): one A4 landscape sheet for the whole course. Per person the single assessments by area with date, the area averages with their weight, participation, the previous term (only where it counts), the decimal grade and the final grade in bold; a star marks a final grade you set. The foot shows the course average and the distribution of the final grades. Up to 30 people fit on one page; more continue on further pages with the head repeated. Names or codes, as chosen in the dialog; works for points (Q1/Q2). No notes or remarks.
+
+![Grade overview as PDF: all students with single assessments, area averages and final grade](docs/assets/en/overview.png)
+
 - Grade sheet per student (side panel, conversation view) or for the whole course (··· menu of the table, *Grade sheets as PDF …*) as PDF (A4), plain black and grey, without any extra program. What it shows besides name, final grade and category grades is chosen per export (single assessments, participation trend, calculation, remarks from lessons, course average); the default is set under *Administration › Print*. Notes never go into the PDF. The sheet is printed in German or English (setting); grades in words stay German.
 - Title, school name, footer and signature lines can be set, with a preview. For more control, use your own Typst template ([`docs/typst-vorlage.md`](docs/typst-vorlage.md)).
 
@@ -173,7 +177,7 @@ The plugin runs on desktop and on phones and tablets (`isDesktopOnly: false`); i
 | Student import from CSV (file picker of the system) | ✓ | ✓ |
 | Key file **inside** the vault (names on screen) | ✓ | ✓ |
 | Key file **outside** the vault (`/…`, `~/…`) and the *Choose …* button | ✓ | – (only IDs are shown) |
-| Grade sheets and participation list as PDF | ✓ | – |
+| Grade sheets, grade overview and participation list as PDF | ✓ | – |
 | PDF folder outside the vault | ✓ | – |
 | Import and export of grading keys as files | ✓ | – |
 
