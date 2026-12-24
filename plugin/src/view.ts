@@ -580,8 +580,9 @@ export class GradesView extends ItemView {
       otherNames,
     };
     const folder = noteSections({ ...base, subjects: [], studentIds: [], ownTitles: [] }).general.path.replace(/\/[^/]+$/, "");
-    const general = otherNames.map((n) => n.general);
-    return noteSections({ ...base, ownTitles: this.plugin.notes.ownTitles(folder, [names.general, ...general]) });
+    // The general note of every language is not an own note: "AX23 Allgemein", "AX23 General".
+    const general = [names, ...otherNames].map((n) => `${className} ${n.general}`);
+    return noteSections({ ...base, ownTitles: this.plugin.notes.ownTitles(folder, general) });
   }
 
   /** The class of the notes is the class of the grades: the choice carries over to the tab "Noten". */

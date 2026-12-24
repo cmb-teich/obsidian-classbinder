@@ -42,11 +42,11 @@ const collator = new Intl.Collator("de");
 export function noteSections(input: SectionInput): NoteSections {
   const year = schoolYearOf(input.term);
   const { root, className, names } = input;
-  const listing = (kind: NoteTarget["kind"], key: string, title: string, searchText = title): NoteListing => ({
+  const listing = (kind: NoteTarget["kind"], key: string, title: string, searchText = title, label?: string): NoteListing => ({
     target: { kind, key, className, year },
     title,
-    path: notePath({ root, year, className, kind, key, names }),
-    alternatives: (input.otherNames ?? []).map((other) => notePath({ root, year, className, kind, key, names: other })).filter((p) => p !== notePath({ root, year, className, kind, key, names })),
+    path: notePath({ root, year, className, kind, key, label, names }),
+    alternatives: (input.otherNames ?? []).map((other) => notePath({ root, year, className, kind, key, label, names: other })).filter((p) => p !== notePath({ root, year, className, kind, key, label, names })),
     searchText: `${className} ${searchText}`,
   });
   const studentKey = (id: string) => input.sortKeys.get(id) ?? input.displayNames.get(id) ?? "";
@@ -64,10 +64,10 @@ export function noteSections(input: SectionInput): NoteSections {
     subjects: [...input.subjects]
       .map((code) => {
         const name = input.subjectNames?.get(code);
-        return { code, title: name ? `${name} (${code})` : code, search: name ? `${code} ${name}` : code };
+        return { code, name, title: name ? `${name} (${code})` : code, search: name ? `${code} ${name}` : code };
       })
       .sort((a, b) => collator.compare(a.title, b.title))
-      .map(({ code, title, search }) => listing("subject", code, title, search)),
+      .map(({ code, name, title, search }) => listing("subject", code, title, search, name)),
     students: students.map((id) => {
       const name = input.showNames ? input.displayNames.get(id) : undefined;
       return listing("student", id, name ?? id, name === undefined ? id : `${id} ${name}`);

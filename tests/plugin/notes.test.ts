@@ -7,7 +7,8 @@ import {
   latestDayEnd,
   dayHeading,
   findDays,
-  headFor,
+  isSubjectFile,
+  subjectFileName,
   importedText,
   lastEntryDate,
   notePath,
@@ -40,38 +41,48 @@ describe("paths", () => {
   const de = namesOf("de");
   const en = namesOf("en");
   it("puts the class, the subjects and the students in their own places (German)", () => {
-    expect(notePath({ ...base, names: de, kind: "general" })).toBe("Classbinder/Notizen/2026-27/AX23/Allgemein.md");
-    expect(notePath({ ...base, names: de, kind: "subject", key: "D" })).toBe("Classbinder/Notizen/2026-27/AX23/Fächer/D.md");
+    expect(notePath({ ...base, names: de, kind: "general" })).toBe("Classbinder/Notizen/2026-27/AX23/AX23 Allgemein.md");
+    expect(notePath({ ...base, names: de, kind: "subject", key: "D", label: "Deutsch" })).toBe("Classbinder/Notizen/2026-27/AX23/Fächer/AX23 Deutsch (D).md");
     expect(notePath({ ...base, names: de, kind: "student", key: "GV390" })).toBe("Classbinder/Notizen/2026-27/AX23/Schüler/GV390.md");
   });
   it("uses English folder names for the English interface", () => {
-    expect(notePath({ ...base, names: en, kind: "general" })).toBe("Classbinder/Notizen/2026-27/AX23/General.md");
-    expect(notePath({ ...base, names: en, kind: "subject", key: "D" })).toBe("Classbinder/Notizen/2026-27/AX23/Subjects/D.md");
+    expect(notePath({ ...base, names: en, kind: "general" })).toBe("Classbinder/Notizen/2026-27/AX23/AX23 General.md");
+    expect(notePath({ ...base, names: en, kind: "subject", key: "D", label: "German" })).toBe("Classbinder/Notizen/2026-27/AX23/Subjects/AX23 German (D).md");
     expect(notePath({ ...base, names: en, kind: "student", key: "GV390" })).toBe("Classbinder/Notizen/2026-27/AX23/Students/GV390.md");
   });
   it("makes the name of an own note safe for a file name", () => {
     expect(notePath({ ...base, names: de, kind: "own", key: 'Elternabend: 3/4 "Mai"?' })).toBe("Classbinder/Notizen/2026-27/AX23/Elternabend 3-4 Mai.md");
   });
   it("does not let a trailing slash of the root double", () => {
-    expect(notePath({ ...base, root: "Notizen/", names: de, kind: "general" })).toBe("Notizen/2026-27/AX23/Allgemein.md");
+    expect(notePath({ ...base, root: "Notizen/", names: de, kind: "general" })).toBe("Notizen/2026-27/AX23/AX23 Allgemein.md");
   });
-});
-
-describe("file head", () => {
-  const target = (kind: NoteTarget["kind"], key = ""): NoteTarget => ({ kind, key, className: "AX23", year: "2026-27" });
-  it("has no head for a person, the class or an own note: year, class and code are in the path and the file name", () => {
-    expect(headFor(target("student", "GV390"))).toBe("");
-    expect(headFor(target("general"))).toBe("");
-    expect(headFor(target("own", "Elternabend"))).toBe("");
+  it("names a subject note by class, name and code, or by class and code without a name", () => {
+    expect(subjectFileName("AX23", "D", "Deutsch")).toBe("AX23 Deutsch (D)");
+    expect(subjectFileName("AX23", "D")).toBe("AX23 D");
+    expect(notePath({ ...base, names: de, kind: "subject", key: "D" })).toBe("Classbinder/Notizen/2026-27/AX23/Fächer/AX23 D.md");
   });
-  it("gives a subject only the alias class and subject, so \"AX23 D\" finds it", () => {
-    expect(headFor(target("subject", "D"))).toBe("---\naliases:\n  - AX23 D\n---\n");
+  it("keeps characters a file name or link would not take out of a subject name", () => {
+    expect(subjectFileName("AX23", "WL", "Wirtschaft/Politik: [A] #1 ^x | y")).toBe("AX23 Wirtschaft-Politik A 1 x y (WL)");
+  });
+  it("keeps a person as the code alone: no name in a file name", () => {
+    expect(notePath({ ...base, names: de, kind: "student", key: "GV390", label: "Anna" })).toBe("Classbinder/Notizen/2026-27/AX23/Schüler/GV390.md");
+  });
+  it("recognises a subject note under any name the subject had", () => {
+    expect(isSubjectFile("AX23 Mathe (M)", "AX23", "M")).toBe(true);
+    expect(isSubjectFile("AX23 M", "AX23", "M")).toBe(true);
+    expect(isSubjectFile("AX23 Mathe (MA)", "AX23", "M")).toBe(false);
+    expect(isSubjectFile("BY25 Mathe (M)", "AX23", "M")).toBe(false);
+    expect(isSubjectFile("Mathe (M)", "AX23", "M")).toBe(false);
   });
 });
 
 describe("day headings", () => {
-  it("has a fixed form with the weekday", () => {
-    expect(dayHeading("2026-12-23", "Mi")).toBe("## 2026-12-23 Mi");
+  it("has a fixed form with the weekday in brackets", () => {
+    expect(dayHeading("2026-12-23", "Mi")).toBe("## 2026-12-23 (Mi)");
+    expect(dayHeading("2026-12-23", "")).toBe("## 2026-12-23");
+  });
+  it("reads the bracketed, the bare weekday and no weekday as the same day", () => {
+    expect(findDays("## 2026-12-23 (Mi)\n## 2026-12-22 Di\n## 2026-12-21").map((d) => d.date)).toEqual(["2026-12-23", "2026-12-22", "2026-12-21"]);
   });
   it("finds the days outside the head and outside code fences", () => {
     const text = ["---", "title: x", "## 2020-01-01 Mi", "---", "intro", "## 2026-12-23 Mi", "a", "```", "## 2025-01-01", "```", "## 2026-12-01", "b", "## not a day", "c"].join("\n");
@@ -89,15 +100,25 @@ describe("day headings", () => {
 describe("adding a day", () => {
   it("starts a new text with the day", () => {
     const result = addDay("", "2026-12-23", "Mi");
-    expect(result.text).toBe("## 2026-12-23 Mi\n\n");
-    expect(result.line).toBe(1);
+    expect(result.text).toBe("## 2026-12-23 (Mi)\n\n\n");
+    expect(result.line).toBe(2);
+    expect(result.created).toBe(true);
+  });
+  it("leaves a blank line between the heading and the text, and the cursor in the paragraph below", () => {
+    for (const before of ["", "intro\n", "## 2026-12-01 Di\nold\n", "intro\n\n## 2026-12-01 (Di)\nold\n"]) {
+      const { text, line } = addDay(before, "2026-12-23", "Mi");
+      const lines = text.split("\n");
+      expect(lines[line]).toBe("");
+      expect(lines[line - 1]).toBe("");
+      expect(lines[line - 2]).toBe("## 2026-12-23 (Mi)");
+    }
   });
   it("puts the newest day on top, below the head and the introduction", () => {
     const before = ["---", "studentId: GV390", "---", "Intro line", "", "## 2026-12-01 Di", "old", ""].join("\n");
     const result = addDay(before, "2026-12-23", "Mi");
-    expect(result.text).toBe(["---", "studentId: GV390", "---", "Intro line", "", "## 2026-12-23 Mi", "", "", "## 2026-12-01 Di", "old", ""].join("\n"));
+    expect(result.text).toBe(["---", "studentId: GV390", "---", "Intro line", "", "## 2026-12-23 (Mi)", "", "", "", "## 2026-12-01 Di", "old", ""].join("\n"));
     expect(result.text.split("\n")[result.line]).toBe("");
-    expect(result.text.split("\n")[result.line - 1]).toBe("## 2026-12-23 Mi");
+    expect(result.text.split("\n")[result.line - 2]).toBe("## 2026-12-23 (Mi)");
   });
   it("sorts an earlier date below a later one", () => {
     const before = "## 2026-12-23 Mi\nnew\n\n## 2026-12-01 Di\nold\n";
@@ -110,13 +131,24 @@ describe("adding a day", () => {
     const before = "## 2026-12-23 Mi\nfirst\n\n## 2026-12-01 Di\nold\n";
     const result = addDay(before, "2026-12-23", "Mi");
     expect(result.text).toBe(before);
+    expect(result.created).toBe(false);
     expect(result.text.split("\n")[result.line]).toBe("first");
   });
-  it("puts the cursor into the empty body of an existing empty day", () => {
-    const before = "## 2026-12-23 Mi\n\n## 2026-12-01 Di\nold\n";
+  it("finds a day written with the weekday in brackets and does not add a second one", () => {
+    const before = "## 2026-12-23 (Mi)\nfirst\n";
     const result = addDay(before, "2026-12-23", "Mi");
     expect(result.text).toBe(before);
-    expect(result.line).toBe(1);
+    expect(result.created).toBe(false);
+  });
+  it("puts the cursor into a paragraph below the heading of an existing empty day, without calling it new", () => {
+    const before = "## 2026-12-23 Mi\n\n## 2026-12-01 Di\nold\n";
+    const result = addDay(before, "2026-12-23", "Mi");
+    expect(result.created).toBe(false);
+    expect(result.text).toBe("## 2026-12-23 Mi\n\n\n## 2026-12-01 Di\nold\n");
+    expect(result.text.split("\n")[result.line]).toBe("");
+    expect(result.line).toBe(2);
+    // Asked again, nothing is added.
+    expect(addDay(result.text, "2026-12-23", "Mi").text).toBe(result.text);
   });
   it("appends below an introduction when there is no day yet and keeps every foreign line", () => {
     const before = "# My notes\n- [ ] call parents\nsome text";
@@ -171,7 +203,7 @@ describe("removing an empty day", () => {
 describe("taking over old conversation notes", () => {
   it("writes the old text into a day of its date, below an own line of origin", () => {
     const text = importedText("", { date: "2026-11-03", weekday: "Di", intro: translations.de!.plugin.noteFiles.importedFrom("D · 1. Halbjahr 2026/27"), note: "Spricht ungern.\nZweite Zeile" });
-    expect(text).toContain("## 2026-11-03 Di");
+    expect(text).toContain("## 2026-11-03 (Di)\n\nAus der Gesprächsnotiz");
     expect(text).toContain("Aus der Gesprächsnotiz (D · 1. Halbjahr 2026/27):");
     expect(text).toContain("Spricht ungern.\nZweite Zeile");
   });
@@ -230,6 +262,9 @@ describe("where the cursor goes when a note is opened", () => {
   it("goes below the heading of an empty day", () => {
     const text = "## 2026-12-23 Mi\n\n## 2026-12-01 Di\nold\n";
     expect(latestDayEnd(text)).toBe(1);
+  });
+  it("goes into the paragraph below the heading of an empty day that has one", () => {
+    expect(latestDayEnd("## 2026-12-23 (Mi)\n\n\n## 2026-12-01 Di\nold\n")).toBe(2);
   });
   it("is the end of the text for a file without days and 0 for an empty file", () => {
     expect(linesAt("Intro\nmore\n", latestDayEnd("Intro\nmore\n"))).toBe("more");

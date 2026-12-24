@@ -1,6 +1,6 @@
 /**
  * Notes as plain Markdown files in the vault: where they live, how a new file starts, and the one fixed form
- * of a day in them (`## 2026-12-23 Mi`, newest on top). Pure functions without Obsidian, so the rules are tested;
+ * of a day in them (`## 2026-12-23 (Mi)`, newest on top). Pure functions without Obsidian, so the rules are tested;
  * the weekly planner reads the same form later. Text that is not ours is never changed, moved or deleted:
  * every function only inserts, or removes a day it was asked to remove while that day is still empty.
  */
@@ -44,30 +44,36 @@ export interface PathOptions {
   className: string;
   kind: NoteKind;
   key?: string;
+  /** The subject's name, for the file name of a subject note. */
+  label?: string;
   names: FolderNames;
 }
 
-/** The file of a note; the class name appears once, as the folder. */
-export function notePath({ root, year, className, kind, key = "", names }: PathOptions): string {
+/**
+ * The file name is the title Obsidian shows in the tab and finds in the quick switcher, so it says class and subject in full:
+ * "AX23 Deutsch (D)", or "AX23 D" for a subject without a name.
+ */
+export const subjectFileName = (className: string, code: string, label?: string): string =>
+  safeFileName(label ? `${className} ${label} (${code})` : `${className} ${code}`);
+
+/** Whether a file name is a subject note of this class and code, whatever name the subject had when it was written. */
+export function isSubjectFile(basename: string, className: string, code: string): boolean {
+  return basename === `${className} ${code}` || (basename.startsWith(`${className} `) && basename.endsWith(` (${code})`));
+}
+
+/** The file of a note. The general note and the subject notes carry the class in their name, a person is only the code. */
+export function notePath({ root, year, className, kind, key = "", label, names }: PathOptions): string {
   const folder = `${root.replace(/\/+$/, "")}/${year}/${className}`;
   switch (kind) {
     case "general":
-      return `${folder}/${names.general}.md`;
+      return `${folder}/${safeFileName(`${className} ${names.general}`)}.md`;
     case "subject":
-      return `${folder}/${names.subjects}/${key}.md`;
+      return `${folder}/${names.subjects}/${subjectFileName(className, key, label)}.md`;
     case "student":
       return `${folder}/${names.students}/${key}.md`;
     case "own":
       return `${folder}/${safeFileName(key)}.md`;
   }
-}
-
-/**
- * The head (frontmatter) of a new file. Year, class and code are in the path and the file name, so a file has no head
- * of its own; only a subject note gets the alias "AX23 D", so Obsidian's link search finds it by class and subject.
- */
-export function headFor({ kind, key, className }: NoteTarget): string {
-  return kind === "subject" ? `---\naliases:\n  - ${className} ${key}\n---\n` : "";
 }
 
 // ── The day sections ───────────────────────────────────────────────────────
@@ -76,7 +82,7 @@ const DAY = /^##[ \t]+(\d{4}-\d{2}-\d{2})(?:[ \t]+\S{1,12})?[ \t]*$/;
 const FENCE = /^\s*(```|~~~)/;
 const LINE_BREAK = /\r?\n/;
 
-export const dayHeading = (date: string, weekday: string): string => `## ${date}${weekday === "" ? "" : ` ${weekday}`}`;
+export const dayHeading = (date: string, weekday: string): string => `## ${date}${weekday === "" ? "" : ` (${weekday})`}`;
 
 const eolOf = (text: string): string => (text.includes("\r\n") ? "\r\n" : "\n");
 const linesOf = (text: string): string[] => text.split(LINE_BREAK);
@@ -118,8 +124,10 @@ const sectionEnd = (days: readonly Day[], day: Day, total: number): number => da
 
 export interface AddedDay {
   text: string;
-  /** Line of the new text where the cursor goes (the end of what is already written for that day). */
+  /** Line of the new text where the cursor goes (the end of what is already written for that day, or the paragraph below the heading). */
   line: number;
+  /** The heading was added now; false for a day that was there before. */
+  created: boolean;
 }
 
 /**
@@ -135,26 +143,26 @@ export function addDay(text: string, date: string, weekday: string): AddedDay {
     const end = sectionEnd(days, own, lines.length);
     let last = -1;
     for (let i = own.line + 1; i < end; i++) if (lines[i]!.trim() !== "") last = i;
-    if (last >= 0) return { text, line: last };
-    if (own.line + 1 >= lines.length) {
-      lines.push("");
-      return { text: lines.join(eol), line: own.line + 1 };
-    }
-    return { text, line: own.line + 1 };
+    if (last >= 0) return { text, line: last, created: false };
+    // An empty day: the text goes into a paragraph below the heading, so there is a blank line between them.
+    const blanks = Math.max(0, end - own.line - 1);
+    if (blanks >= 2) return { text, line: own.line + 2, created: false };
+    lines.splice(own.line + 1, 0, ...Array<string>(2 - blanks).fill(""));
+    return { text: lines.join(eol), line: own.line + 2, created: false };
   }
   const older = days.find((d) => d.date < date);
   const heading = dayHeading(date, weekday);
   if (older) {
     const spaced = older.line > 0 && lines[older.line - 1]!.trim() !== "";
-    const block = [...(spaced ? [""] : []), heading, "", ""];
+    const block = [...(spaced ? [""] : []), heading, "", "", ""];
     lines.splice(older.line, 0, ...block);
-    return { text: lines.join(eol), line: older.line + (spaced ? 1 : 0) + 1 };
+    return { text: lines.join(eol), line: older.line + (spaced ? 1 : 0) + 2, created: true };
   }
   const end = lines[lines.length - 1] === "" ? lines.length - 1 : lines.length;
   const spaced = end > 0 && lines[end - 1]!.trim() !== "";
-  const block = [...(spaced ? [""] : []), heading, ""];
+  const block = [...(spaced ? [""] : []), heading, "", ""];
   lines.splice(end, 0, ...block);
-  return { text: lines.join(eol), line: end + (spaced ? 1 : 0) + 1 };
+  return { text: lines.join(eol), line: end + (spaced ? 1 : 0) + 2, created: true };
 }
 
 /** The text without the day if that day holds nothing at all; null when it holds anything or is not there. */
@@ -231,7 +239,9 @@ export function latestDayEnd(text: string): number {
   let last = -1;
   for (let i = from; i < to; i++) if (lines[i]!.trim() !== "") last = i;
   if (last >= 0) return last;
-  return newest === null ? 0 : Math.min(newest.line + 1, lines.length - 1);
+  if (newest === null) return 0;
+  // An empty day: the paragraph below its heading, if the day has one.
+  return Math.min(newest.line + (to - newest.line > 2 ? 2 : 1), lines.length - 1);
 }
 
 /** What Obsidian does with a deleted file, from its setting "trashOption": system trash, its own .trash folder, or gone for good. */

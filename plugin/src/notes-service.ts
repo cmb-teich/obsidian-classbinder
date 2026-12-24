@@ -1,9 +1,12 @@
 /** Notes in the vault: open (and create) a note for today, read the last dates, and clear an entry that stayed empty. */
 import { MarkdownView, TFile, TFolder, type App, type WorkspaceLeaf } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { addDay, carriedPath, carryOver, foldersBelow, headFor, importedText, lastEntryDate, latestDayEnd, removeEmptyDay, trashKindOf, weekdayOf, type TrashKind } from "./notes.js";
+import { addDay, carriedPath, carryOver, foldersBelow, importedText, isSubjectFile, lastEntryDate, latestDayEnd, removeEmptyDay, trashKindOf, weekdayOf, type TrashKind } from "./notes.js";
 import type { NoteListing } from "./notes-targets.js";
 import { today } from "./view-helpers.js";
+
+/** How long a freshly opened note may still move its cursor by itself (restoring the position of the last visit). */
+const SETTLE_MS = 80;
 
 /** A day opened by "+" that must disappear again if nothing was written into it. */
 interface Pending {
@@ -11,7 +14,6 @@ interface Pending {
   date: string;
   /** The file was created for this entry; it goes away with the empty entry. */
   created: boolean;
-  head: string;
 }
 
 export interface NoteState {
@@ -28,38 +30,58 @@ export class NotesService {
 
   constructor(private readonly app: App, private readonly rootFolder: () => string = () => "") {}
 
-  /** The file of a note: one that exists under any language's names, else the path in the language in use. */
-  pathOf(listing: NoteListing): string {
-    return [listing.path, ...listing.alternatives].find((p) => this.app.vault.getFileByPath(p)) ?? listing.path;
+  /**
+   * The file of a note, if there is one. A subject note is also found under the name the subject had when it was written
+   * ("AX23 Mathe (M)" after the subject became "Mathematik"), so renaming a subject does not lose its note.
+   */
+  private fileOf(listing: NoteListing): TFile | null {
+    for (const path of [listing.path, ...listing.alternatives]) {
+      const file = this.app.vault.getFileByPath(path);
+      if (file) return file;
+    }
+    if (listing.target.kind !== "subject") return null;
+    const { className, key } = listing.target;
+    for (const path of [listing.path, ...listing.alternatives]) {
+      const folder = this.app.vault.getFolderByPath(path.replace(/\/[^/]+$/, ""));
+      const found = folder?.children.find((c): c is TFile => c instanceof TFile && c.extension === "md" && isSubjectFile(c.basename, className, key));
+      if (found) return found;
+    }
+    return null;
+  }
+
+  /** Gives a note found under an old subject name the file name of today, unless that name is taken. */
+  private async adopt(listing: NoteListing): Promise<TFile | null> {
+    const file = this.fileOf(listing);
+    if (file && file.path !== listing.path && listing.alternatives.every((p) => p !== file.path) && !this.app.vault.getFileByPath(listing.path)) {
+      await this.app.fileManager.renameFile(file, listing.path);
+    }
+    return file;
   }
 
   /** Opens the note with today's entry and puts the cursor into it; creates the file at the first entry. */
   async write(listing: NoteListing): Promise<void> {
     await this.clearPending();
-    const path = this.pathOf(listing);
     const date = today();
     const weekday = weekdayOf(date, messages.format.locale);
-    const existing = this.app.vault.getFileByPath(path);
-    const head = headFor(listing.target);
-    const file = existing ?? (await this.createFile(path, head));
+    const existing = await this.adopt(listing);
+    const file = existing ?? (await this.createFile(listing.path, ""));
     let line = 0;
-    let changed = false;
+    let created = false;
     await this.app.vault.process(file, (text) => {
       const result = addDay(text, date, weekday);
       line = result.line;
-      changed = result.text !== text;
+      created = result.created;
       return result.text;
     });
     // An entry that was there before is only continued, never cleared.
     await this.open(file, line);
     // Registered after opening: a layout change while the leaf is made must not clear it.
-    if (changed) this.pending.push({ path, date, created: existing === null, head });
+    if (created) this.pending.push({ path: file.path, date, created: existing === null });
   }
 
   /** Adds an old note to the file of a person, in a day of its own date; the file is made if needed. Nothing is opened. */
   async takeOver(listing: NoteListing, item: { date: string; intro: string; note: string }): Promise<void> {
-    const path = this.pathOf(listing);
-    const file = this.app.vault.getFileByPath(path) ?? (await this.createFile(path, headFor(listing.target)));
+    const file = (await this.adopt(listing)) ?? (await this.createFile(listing.path, ""));
     const weekday = weekdayOf(item.date, messages.format.locale);
     await this.app.vault.process(file, (text) => importedText(text, { date: item.date, weekday, intro: item.intro, note: item.note }));
   }
@@ -92,9 +114,9 @@ export class NotesService {
 
   /** Deletes a note as Obsidian is set to (trash, never a hard delete of our own); open tabs of it close, a waiting empty entry is forgotten. */
   async remove(listing: NoteListing): Promise<void> {
-    const path = this.pathOf(listing);
-    const file = this.app.vault.getFileByPath(path);
+    const file = this.fileOf(listing);
     if (!file) return;
+    const { path } = file;
     this.pending = this.pending.filter((p) => p.path !== path);
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) if (leaf.view instanceof MarkdownView && leaf.view.file?.path === path) leaf.detach();
     await this.app.fileManager.trashFile(file);
@@ -104,7 +126,7 @@ export class NotesService {
 
   /** Opens a note as it is, without adding anything. */
   async show(listing: NoteListing): Promise<boolean> {
-    const file = this.app.vault.getFileByPath(this.pathOf(listing));
+    const file = await this.adopt(listing);
     if (!file) return false;
     await this.open(file, "latest");
     return true;
@@ -112,7 +134,7 @@ export class NotesService {
 
   /** For the list: whether the file is there and the date of its last entry. */
   async state(listing: NoteListing): Promise<NoteState> {
-    const file = this.app.vault.getFileByPath(this.pathOf(listing));
+    const file = this.fileOf(listing);
     if (!file) return { exists: false, last: null };
     return { exists: true, last: lastEntryDate(await this.app.vault.cachedRead(file)) };
   }
@@ -145,7 +167,7 @@ export class NotesService {
         const result = removeEmptyDay(text, pending.date);
         if (result === null) return text;
         removed = true;
-        emptied = pending.created && result.trim() === pending.head.trim();
+        emptied = pending.created && result.trim() === "";
         return result;
       });
       if (emptied) {
@@ -181,20 +203,31 @@ export class NotesService {
     await this.app.vault.createFolder(path);
   }
 
-  /** In a leaf that shows the note already, else in a new one beside the plugin view. */
+  /**
+   * In a leaf that shows the note already, else in a new one beside the plugin view; the cursor goes to the line asked for, with focus,
+   * every time. A leaf that was just made restores its own cursor once it is loaded, so the position is set again a moment later.
+   */
   private async open(file: TFile, where: number | "latest"): Promise<void> {
     const leaf = this.leafOf(file) ?? this.app.workspace.getLeaf("split", "vertical");
     await leaf.openFile(file);
     this.app.workspace.setActiveLeaf(leaf, { focus: true });
     const view = leaf.view;
     if (!(view instanceof MarkdownView)) return;
-    const { editor } = view;
-    // Only the cursor moves; the file is not changed.
-    const line = where === "latest" ? latestDayEnd(editor.getValue()) : where;
-    const position = { line, ch: editor.getLine(line).length };
-    editor.focus();
-    editor.setCursor(position);
-    editor.scrollIntoView({ from: position, to: position }, true);
+    const place = () => {
+      if (leaf.view !== view) return;
+      const { editor } = view;
+      // Only the cursor moves; the file is not changed.
+      const line = where === "latest" ? latestDayEnd(editor.getValue()) : where;
+      const position = { line, ch: editor.getLine(line).length };
+      editor.focus();
+      editor.setCursor(position);
+      editor.scrollIntoView({ from: position, to: position }, true);
+    };
+    place();
+    const win = view.containerEl.win;
+    await new Promise<void>((resolve) => win.requestAnimationFrame(() => resolve()));
+    place();
+    win.setTimeout(place, SETTLE_MS);
   }
 
   private leafOf(file: TFile): WorkspaceLeaf | null {
