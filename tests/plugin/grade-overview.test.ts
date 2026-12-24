@@ -22,12 +22,13 @@ async function tableOf(courseId: string, showNames = true): Promise<Table> {
 const cell = (text: string, manual = false) => ({ text, manual });
 
 /** A model without a store, to test the layout with sizes the dummy data does not have. */
-function synthetic(o: { people: number; items?: number[]; nameLength?: number; unit?: "grade" | "points"; previous?: boolean; longAreas?: boolean }): GradeOverview {
+function synthetic(o: { people: number; items?: number[]; weights?: number[]; nameLength?: number; unit?: "grade" | "points"; previous?: boolean; longAreas?: boolean }): GradeOverview {
   const counts = o.items ?? [2, 2, 0];
   const areas = counts.map((n, a) => ({
     id: `a${a}`,
     name: a === counts.length - 1 ? "Mitarbeit" : o.longAreas ? `Bereich ${a + 1} mit sehr langem Namen (Zusatz)` : `Bereich ${a + 1}`,
-    weight: "30 %",
+    weight: `${o.weights?.[a] ?? 30} %`,
+    weightValue: o.weights?.[a] ?? 30,
     counts: true,
     items: Array.from({ length: n }, (_, i) => ({ label: `B${a + 1}.${i + 1}`, date: `${String((i % 28) + 1).padStart(2, "0")}.10.` })),
   }));
@@ -136,10 +137,27 @@ describe("plugin: grade overview, content from the table", () => {
   it("knows the points of a course in Q1/Q2: 15 to 0 and the points average", async () => {
     const overview = buildGradeOverview(await tableOf("CZ24-IF"), { ...header, className: "CZ24", subject: "IF" });
     expect(overview.unit).toBe("points");
-    expect(overview.distribution.map((d) => d.mark)).toEqual(Array.from({ length: 16 }, (_, i) => String(15 - i)));
     const html = gradeOverviewHtml(overview, "de");
     expect(html).toContain("Punktschnitt");
-    expect(html).toContain("15: ");
+  });
+
+  it("names only the awarded point values in the distribution, best first, and every mark 1 to 6 for grades", async () => {
+    const points = buildGradeOverview(await tableOf("CZ24-IF"), { ...header, className: "CZ24", subject: "IF" });
+    expect(points.distribution.length).toBeGreaterThan(0);
+    expect(points.distribution.length).toBeLessThan(16);
+    expect(points.distribution.every((d) => d.count > 0)).toBe(true);
+    const marks = points.distribution.map((d) => Number(d.mark));
+    expect(marks).toEqual([...marks].sort((a, b) => b - a));
+    expect(points.distribution.reduce((sum, d) => sum + d.count, 0)).toBe(points.rows.filter((r) => r.final.text !== "–").length);
+    const grades = buildGradeOverview(await tableOf("AX23-D"), header);
+    expect(grades.distribution.map((d) => d.mark)).toEqual(["1", "2", "3", "4", "5", "6"]);
+    expect(grades.distribution.some((d) => d.count === 0)).toBe(true);
+  });
+
+  it("shows a dash instead of an empty distribution when no point value is awarded", () => {
+    const overview = { ...synthetic({ people: 2, unit: "points" }), distribution: [] };
+    const html = gradeOverviewHtml(overview, "de");
+    expect(html).toMatch(/Verteilung der Endnoten:<\/span> –/);
   });
 
   it("names a closed term", async () => {
@@ -184,7 +202,7 @@ describe("plugin: grade overview, layout", () => {
     expect(rowsOf(html)).toBe(35);
     expect(html).toContain("Seite 1 von 2");
     expect(html).toContain("Seite 2 von 2");
-    expect(html.match(/Kursschnitt/g)).toHaveLength(2);
+    expect(html.match(/Dezimalnoten Ø/g)).toHaveLength(2);
   });
 
   it("has no page number on a single page", () => {
@@ -202,6 +220,55 @@ describe("plugin: grade overview, layout", () => {
     expect(html).toContain("Einzelleistungen");
     expect(html.match(/class="mean/g)!.length).toBe(overview.areas.length * 30);
     expect(rowsOf(html)).toBe(30);
+  });
+
+  it("gives up single assessments in the areas with the least weight first, as the example of 50 %, 20 % and 10 % shows", () => {
+    // The widest area is the one with the most weight: it must stay while the light ones go.
+    const overview = synthetic({ people: 30, items: [14, 12, 10, 0], weights: [50, 20, 10, 20], previous: true });
+    const layout = layoutOverview(overview);
+    expect(layout.itemsShown[2]).toBe(false);
+    // Whatever goes, an area with more weight never goes before one with less.
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (overview.areas[a]!.weightValue > overview.areas[b]!.weightValue && !layout.itemsShown[a]) expect(layout.itemsShown[b]).toBe(false);
+  });
+
+  it("takes the broader area first when the weight is equal, and goes through the order one area at a time", () => {
+    const equal = synthetic({ people: 30, items: [16, 22, 18, 0], weights: [25, 25, 25, 25], previous: true });
+    const layout = layoutOverview(equal);
+    expect(layout.itemsShown[1]).toBe(false);
+    const order = [1, 2, 0];
+    const gone = order.map((a) => !layout.itemsShown[a]);
+    expect(gone).toEqual([...gone].sort((a, b) => Number(b) - Number(a)));
+  });
+
+  it("leaves areas without a weight out first", () => {
+    const overview = synthetic({ people: 30, items: [14, 12, 10, 0], weights: [50, 0, 20, 30], previous: true });
+    overview.areas[1]!.counts = false;
+    const layout = layoutOverview(overview);
+    expect(layout.itemsShown[1]).toBe(false);
+  });
+
+  it("names the areas that lack single assessments in the legend, and only those", () => {
+    const overview = synthetic({ people: 30, items: [14, 12, 10, 0], weights: [50, 20, 10, 20], previous: true });
+    const layout = layoutOverview(overview);
+    const lacking = overview.areas.filter((_, a) => !layout.itemsShown[a]).map((a) => a.name);
+    expect(lacking.length).toBeGreaterThan(0);
+    const html = gradeOverviewHtml(overview, "de");
+    const note = html.match(/<span>(Einzelleistungen[^<]*)<\/span>/)![1]!;
+    expect(note).toBe(`Einzelleistungen aus Platzgründen ausgelassen bei: ${lacking.join(", ")}`);
+    for (const area of overview.areas.filter((_, a) => layout.itemsShown[a])) expect(note).not.toContain(area.name);
+    expect(layout.omitted).toEqual(lacking);
+    inLanguage("en", () => {
+      const english = layoutOverview(overview).omitted;
+      expect(english.length).toBeGreaterThan(0);
+      expect(gradeOverviewHtml(overview, "en")).toContain(`Single assessments left out to make room for: ${english.join(", ")}`);
+    });
+  });
+
+  it("keeps the foot on the page when the legend names long areas", () => {
+    const overview = synthetic({ people: 30, items: [14, 12, 10, 0], weights: [50, 20, 10, 20], longAreas: true });
+    const layout = layoutOverview(overview);
+    expect(layout.omitted.length).toBeGreaterThan(0);
+    for (const used of layout.pageHeightsMm) expect(used).toBeLessThanOrEqual(CONTENT_HEIGHT_MM);
   });
 
   it("keeps all single assessments when they fit", () => {
@@ -264,8 +331,8 @@ describe("plugin: grade overview, layout", () => {
 
   it("shows the course average and the distribution of the final grades in the foot", () => {
     const html = gradeOverviewHtml(synthetic({ people: 5 }), "de");
-    expect(html).toContain("Kursschnitt");
-    expect(html).toContain("2,97");
+    expect(html).toContain("Dezimalnoten Ø 2,97 · Endnoten Ø 3,0");
+    expect(html).not.toContain("Kursschnitt");
     expect(html).toContain("Verteilung der Endnoten");
     expect(html).toContain("1: 1 · 2: 1 · 3: 1 · 4: 1 · 5: 1 · 6: 1");
   });
@@ -289,8 +356,15 @@ describe("plugin: grade overview, layout", () => {
     const html = inLanguage("en", () => gradeOverviewHtml(synthetic({ people: 35 }), "en"));
     expect(html).toContain("Grade overview");
     expect(html).toContain("Page 1 of 2");
-    expect(html).toContain("Class average");
+    expect(html).toContain("Decimal grades avg 2,97 · Final grades avg 3,0");
+    expect(html).not.toContain("Class average");
     expect(html).not.toContain("Notenübersicht");
+  });
+
+  it("names the kind of both averages in the foot: points average for points, in German and English", () => {
+    const points = synthetic({ people: 3, unit: "points" });
+    expect(gradeOverviewHtml(points, "de")).toContain("Punktschnitt Ø 2,97 · Endnoten Ø 3,0");
+    expect(inLanguage("en", () => gradeOverviewHtml(points, "en"))).toContain("Points avg 2,97 · Final grades avg 3,0");
   });
 });
 

@@ -30,8 +30,11 @@ export const CONTENT_WIDTH_MM = PAGE_WIDTH_MM - 2 * MARGIN_X_MM;
 export const CONTENT_HEIGHT_MM = PAGE_HEIGHT_MM - 2 * MARGIN_Y_MM;
 /** Title and the line with class, subject, term, teacher and date. */
 export const HEAD_MM = 19.8;
-/** Legend, class average, distribution; page number. */
+/** Legend, averages, distribution; page number. */
 export const FOOT_MM = 12.2;
+const FOOT_FONT_PT = 7.5;
+/** A further line in the foot: the note on the single assessments left out. */
+const FOOT_LINE_MM = FOOT_FONT_PT * PT_MM * LINE_FACTOR;
 /** Kept free below the estimate. */
 const SAFETY_MM = 1.8;
 const CELL_PAD_MM = 2.4;
@@ -57,6 +60,10 @@ export interface OverviewLayout {
   /** Per area: its single assessments are shown. True for an area without any. */
   itemsShown: boolean[];
   itemsOmitted: boolean;
+  /** The names of the areas whose single assessments are left out, in the order of the table. */
+  omitted: string[];
+  /** Height of the foot, a line more where the areas that lack single assessments are named. */
+  footMm: number;
   /** Column widths in mm. */
   columns: { nr: number; name: number; areas: { items: number[]; mean: number }[]; previous: number; decimal: number; final: number };
   tableWidthMm: number;
@@ -206,11 +213,17 @@ export function paginate(heights: readonly number[], room: number): number[] {
   return greedy(room);
 }
 
-const areasWithItems = (areas: readonly OverviewArea[]) => areas.map((a, i) => i).filter((i) => areas[i]!.items.length > 0);
+/** The areas with single assessments in the order they are given up: the least weight first, the broader area first among equals. */
+export function giveUpOrder(areas: readonly OverviewArea[]): number[] {
+  return areas
+    .map((_, i) => i)
+    .filter((i) => areas[i]!.items.length > 0)
+    .sort((a, b) => areas[a]!.weightValue - areas[b]!.weightValue || areas[b]!.items.length - areas[a]!.items.length || a - b);
+}
 
-/** The largest font that works; items of the widest areas are given up before the font goes below 8 pt. */
+/** The largest font that works; single assessments are given up area by area before the font goes below 8 pt. */
 export function layoutOverview(o: GradeOverview): OverviewLayout {
-  const order = areasWithItems(o.areas).sort((a, b) => o.areas[b]!.items.length - o.areas[a]!.items.length || a - b);
+  const order = giveUpOrder(o.areas);
   const shownAfter = (drop: number) => o.areas.map((_, i) => !order.slice(0, drop).includes(i));
   let drop = 0;
   let fits: Measured[] = [];
@@ -232,24 +245,35 @@ export function layoutOverview(o: GradeOverview): OverviewLayout {
   return attempts.find((l) => l.pages.length === 1) ?? attempts[0]!;
 }
 
+/** Lines of the note on the areas without single assessments in the foot: none when nothing is left out. */
+function noteLines(omitted: readonly string[]): number {
+  if (omitted.length === 0) return 0;
+  const note = messages.plugin.gradeOverview.itemsOmitted(omitted.join(", "));
+  return Math.ceil(width(chars(note), FOOT_FONT_PT) / (CONTENT_WIDTH_MM * WRAP_ROOM));
+}
+
 function place(o: GradeOverview, m: Measured, shown: boolean[], drop: number): OverviewLayout {
   const { columns, widthMm } = spread(m);
   const rowLines = rowLinesOf(o, m.font, columns.name);
   const lineMm = lineHeight(m.font);
   const rowHeightsMm = rowLines.map((n) => n * lineMm + ROW_PAD_MM);
   const headMm = (m.groupLines + 0) * lineMm + HEAD_PAD_MM + (lineMm + lineHeight(dateFont(m.font))) + HEAD_PAD_MM;
-  const room = CONTENT_HEIGHT_MM - HEAD_MM - FOOT_MM - SAFETY_MM - headMm;
+  const omitted = o.areas.filter((_, a) => !shown[a] && o.areas[a]!.items.length > 0).map((a) => a.name);
+  const footMm = FOOT_MM + noteLines(omitted) * FOOT_LINE_MM;
+  const room = CONTENT_HEIGHT_MM - HEAD_MM - footMm - SAFETY_MM - headMm;
   const pages = paginate(rowHeightsMm, room);
   let first = 0;
   const pageHeightsMm = pages.map((count) => {
     const rows = rowHeightsMm.slice(first, first + count).reduce((a, b) => a + b, 0);
     first += count;
-    return HEAD_MM + headMm + rows + FOOT_MM;
+    return HEAD_MM + headMm + rows + footMm;
   });
   return {
     font: m.font,
     itemsShown: shown,
     itemsOmitted: drop > 0,
+    omitted,
+    footMm,
     columns,
     tableWidthMm: widthMm,
     rowLines,

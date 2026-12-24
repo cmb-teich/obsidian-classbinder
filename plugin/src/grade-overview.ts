@@ -24,6 +24,8 @@ export interface OverviewArea {
   name: string;
   /** "50 %", or a dash while the area does not count. */
   weight: string;
+  /** The weight in percent; an area that does not count has none, whatever it is set to. */
+  weightValue: number;
   counts: boolean;
   /** The assessments held, oldest first; none for participation. */
   items: { label: string; date: string }[];
@@ -57,7 +59,7 @@ export interface GradeOverview {
   rows: OverviewRow[];
   courseAverage: string;
   finalAverage: string;
-  /** Best mark first: 1 to 6, or 15 to 0 in Q1/Q2. */
+  /** Best mark first: every mark 1 to 6, but of the points 15 to 0 only those that were given. */
   distribution: { mark: string; count: number }[];
 }
 
@@ -83,6 +85,7 @@ export function buildGradeOverview(table: Table, header: OverviewHeader): GradeO
       id: c.id,
       name: withTopic(c.name, c.topic),
       weight: c.counts ? c.weight : text.empty,
+      weightValue: c.counts ? c.weightValue : 0,
       counts: c.counts,
       items: c.details.filter((d) => d.date !== null).map((d) => ({ label: d.label, date: shortDay(d.date) })),
     }),
@@ -115,7 +118,9 @@ export function buildGradeOverview(table: Table, header: OverviewHeader): GradeO
     rows,
     courseAverage: table.averages.decimal,
     finalAverage: table.averages.final,
-    distribution: marksOf(table.scale).map((mark, i) => ({ mark: String(mark), count: table.distribution[i] ?? 0 })),
+    distribution: marksOf(table.scale)
+      .map((mark, i) => ({ mark: String(mark), count: table.distribution[i] ?? 0 }))
+      .filter((d) => table.scale.unit === "grade" || d.count > 0),
   };
 }
 

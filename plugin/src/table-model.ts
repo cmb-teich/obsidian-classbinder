@@ -29,6 +29,8 @@ export interface Column {
   /** The addition of the only assessment held, e.g. "Präsentation"; shown as "Teilleistung 1 (Präsentation)". */
   topic: string | null;
   weight: string;
+  /** The weight as a number, in percent. */
+  weightValue: number;
   /** Inactive or without weight: shown muted. */
   counts: boolean;
   /** Assessments held so far (one per date) and planned; progress "1 von 2" only when a number is planned. */
@@ -150,6 +152,7 @@ export function buildTable(
       name: c.name,
       topic: isLessons ? null : categoryTopic(own),
       weight: text.weight(formatNumber(c.weight)),
+      weightValue: c.weight,
       counts: c.isActive && c.weight > 0,
       held: occasions.length,
       planned,

@@ -5,7 +5,7 @@
  */
 import { messages } from "../../src/core/index.js";
 import type { GradeOverview, OverviewCell } from "./grade-overview.js";
-import { CONTENT_HEIGHT_MM, CONTENT_WIDTH_MM, FOOT_MM, MARGIN_X_MM, MARGIN_Y_MM, dateFont, layoutOverview, type OverviewLayout } from "./grade-overview-layout.js";
+import { CONTENT_HEIGHT_MM, CONTENT_WIDTH_MM, MARGIN_X_MM, MARGIN_Y_MM, dateFont, layoutOverview, type OverviewLayout } from "./grade-overview-layout.js";
 import { escapeHtml } from "./sheet-html.js";
 
 const e = escapeHtml;
@@ -52,11 +52,12 @@ function foot(o: GradeOverview, layout: OverviewLayout, number: number, total: n
   const t = messages.plugin.gradeOverview;
   const hasSet = o.rows.some((r) => r.final.manual || r.mean.some((m) => m.manual));
   const hasExcused = o.rows.some((r) => r.items.some((cells) => cells.includes(messages.plugin.detailExcused)));
-  const legend = [t.legend, hasSet ? t.legendSet : "", hasExcused ? t.legendExcused : "", layout.itemsOmitted ? t.itemsOmitted : ""].filter(Boolean).join(" · ");
-  const distribution = o.distribution.map((d) => `${e(d.mark)}: ${d.count}`).join(" · ");
+  const legend = [t.legend, hasSet ? t.legendSet : "", hasExcused ? t.legendExcused : ""].filter(Boolean).join(" · ");
+  const omitted = layout.omitted.length > 0 ? `\n<div class="line"><span>${e(t.itemsOmitted(layout.omitted.join(", ")))}</span></div>` : "";
+  const distribution = o.distribution.length > 0 ? o.distribution.map((d) => `${e(d.mark)}: ${d.count}`).join(" · ") : e(messages.plugin.empty);
   return `<footer class="foot">
-<div class="line"><span>${e(legend)}</span>${total > 1 ? `<span class="pages">${e(t.page(number, total))}</span>` : ""}</div>
-<div class="line"><strong>${e(t.courseAverage(o.courseAverage, o.finalAverage))}</strong></div>
+<div class="line"><span>${e(legend)}</span>${total > 1 ? `<span class="pages">${e(t.page(number, total))}</span>` : ""}</div>${omitted}
+<div class="line"><strong>${e(t.averages(o.unit, o.courseAverage, o.finalAverage))}</strong></div>
 <div class="line"><span><span class="label">${e(t.distribution)}:</span> ${distribution}</span></div>
 </footer>`;
 }
@@ -106,7 +107,7 @@ table.grid { border-collapse: collapse; table-layout: fixed; }
 .grid td.final { font-weight: 700; }
 .set { font-weight: 400; margin-left: 0.2mm; }
 tr { break-inside: avoid; }
-.foot { margin-top: auto; height: ${FOOT_MM}mm; padding-top: 2mm; font-size: 7.5pt; color: #333; border-top: 0.5pt solid #999; }
+.foot { margin-top: auto; height: ${mm(layout.footMm)}; padding-top: 2mm; font-size: 7.5pt; color: #333; border-top: 0.5pt solid #999; }
 .foot .line { display: flex; justify-content: space-between; gap: 6mm; }
 .foot .label { text-transform: none; letter-spacing: 0; font-size: 7.5pt; color: #555; }
 .foot .pages { white-space: nowrap; }
