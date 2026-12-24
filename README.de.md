@@ -141,7 +141,7 @@ npm run build
 
 und kopiere den Inhalt von `dist/plugin/` wie oben in den Plugin-Ordner.
 
-Beim ersten Start in einem Vault ohne Daten zeigt Classbinder die Verwaltung und bietet unter *Daten und Sicherung* **Datenablage anlegen** an: Das legt `courses.json` (noch ohne Fächer) und `settings.json` mit den Standardgewichten an; danach legst du die erste Klasse an.
+Beim ersten Start in einem Vault ohne Daten zeigt Classbinder die Verwaltung und bietet unter *Datenablage* **Datenablage anlegen** an: Das legt `courses.json` (noch ohne Fächer) und `settings.json` mit den Standardgewichten an; danach legst du die erste Klasse an.
 
 Der PDF-Export läuft nur am Computer und braucht kein weiteres Programm. Wer eine eigene Vorlage nutzen will, braucht zusätzlich [Typst](https://typst.app), siehe [`docs/typst-vorlage.md`](docs/typst-vorlage.md).
 
@@ -158,7 +158,7 @@ npm run test-vault
 2. Das Plugin aktivieren, wenn gefragt; die Ansicht **Noten** öffnet sich über die Seitenleiste oder den Befehl *Classbinder: Ansicht öffnen*.
 3. Halbjahr, Klasse und Fach in der Kopfleiste wählen.
 4. *Stunde benoten* benotet eine Stunde; *Leistung hinzufügen* trägt eine Klassenarbeit oder Teilleistung ein, auf Wunsch mit Zusatz wie „Präsentation“: Er steht dann als „Teilleistung 1 (Präsentation)“ in Tabelle, Gespräch, Auswertung und PDF.
-5. *Verwaltung* (oben rechts neben *Noten*) verwaltet Klassen, Schülerinnen und Schüler, Fächer, Gewichte und Notenschlüssel; Ordner, Schlüsseldatei und PDF-Einstellungen stehen unter *Daten und Sicherung* und *Druck*.
+5. *Verwaltung* (oben rechts neben *Noten*) verwaltet Klassen, Schülerinnen und Schüler, Fächer, Gewichte und Notenschlüssel; Ordner und Schlüsseldatei stehen unter *Datenablage*, Sicherungen unter *Sicherung*, PDF-Einstellungen unter *Druck*.
 
 `npm run test-vault -- --reset` stellt die erfundenen Daten wieder her.
 
@@ -183,7 +183,7 @@ Hinweise für mehrere Geräte:
 
 ## Einstellungen
 
-Diese Einstellungen stehen in der Verwaltung: Ordner der Datenablage und Schlüsseldatei unter *Daten und Sicherung*, alles zum PDF unter *Druck*, der Farbpunkt unter *Fächer und Noten*. (Auf Obsidians eigener Einstellungsseite hat Classbinder nur einen Knopf, der dorthin führt.)
+Diese Einstellungen stehen in der Verwaltung: Ordner der Datenablage und Schlüsseldatei unter *Datenablage*, Sicherungen unter *Sicherung*, alles zum PDF unter *Druck*, der Farbpunkt unter *Fächer und Noten*. (Auf Obsidians eigener Einstellungsseite hat Classbinder nur einen Knopf, der dorthin führt.)
 
 | Einstellung | Standard | Beschreibung |
 |---|---|---|

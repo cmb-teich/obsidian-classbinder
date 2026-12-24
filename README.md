@@ -141,7 +141,7 @@ npm run build
 
 and copy the contents of `dist/plugin/` into the plugin folder as above.
 
-On first start in a vault without data Classbinder shows the administration and offers **Create data store** under *Data and backup*: it creates `courses.json` (no subjects yet) and `settings.json` with the default weights; then you add the first class.
+On first start in a vault without data Classbinder shows the administration and offers **Create data store** under *Data storage*: it creates `courses.json` (no subjects yet) and `settings.json` with the default weights; then you add the first class.
 
 PDF export runs on desktop only and needs no other program. Your own template additionally needs [Typst](https://typst.app), see [`docs/typst-vorlage.md`](docs/typst-vorlage.md) (German).
 
@@ -158,7 +158,7 @@ npm run test-vault
 2. Enable the plugin when asked; the view **Grades** (*Noten*) opens from the ribbon or the command *Classbinder: Open view*.
 3. Pick term, class and subject in the toolbar.
 4. *Grade lesson* (*Stunde benoten*) grades a lesson; *Add assessment* (*Leistung hinzufügen*) enters a class test or partial assessment, optionally with an addition such as "Presentation", shown as "Partial assessment 1 (Presentation)" in the table, talk view, statistics and PDF.
-5. *Administration* (top right, next to *Grades*) manages classes, students, subjects, weights and grading keys; folders, key file and PDF settings are under *Data and backup* and *Print*.
+5. *Administration* (top right, next to *Grades*) manages classes, students, subjects, weights and grading keys; folders and key file are under *Data storage*, backups under *Backup*, PDF settings under *Print*.
 
 `npm run test-vault -- --reset` restores the invented data.
 
@@ -183,7 +183,7 @@ Notes for using several devices:
 
 ## Settings
 
-These settings are in the administration: data store folder and key file under *Data and backup*, everything about the PDF under *Print*, the colour dot under *Subjects and grades*. (On Obsidian's own settings page Classbinder has only a button that leads there.)
+These settings are in the administration: data store folder and key file under *Data storage*, backups under *Backup*, everything about the PDF under *Print*, the colour dot under *Subjects and grades*. (On Obsidian's own settings page Classbinder has only a button that leads there.)
 
 | Setting | Default | Description |
 |---|---|---|

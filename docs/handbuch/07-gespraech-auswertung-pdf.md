@@ -31,7 +31,7 @@ Für längere Gedanken, etwa zur Vorbereitung eines Gesprächs, gibt es Notizen.
 4. Für eigene Notizen, etwa einen Elternabend, klicke auf **Neue Klassennotiz** und gib einen Titel ein.
 
 **Wie die Dateien heißen und aufgebaut sind**
-- Eine Datei je Klasse, Fach und Person und Schuljahr, im Ordner für Notizen (Standard `Classbinder/Notizen`, einstellbar unter **Verwaltung › Daten und Sicherung**): zum Beispiel `2026-27/AX23/Fächer/AX23 (D).md`. Die Klassennotiz heißt `AX23 (Allgemein).md`, die Notiz einer Person `AX23 (KX482).md`, nur mit dem Kürzel.
+- Eine Datei je Klasse, Fach und Person und Schuljahr, im Ordner für Notizen (Standard `Classbinder/Notizen`, einstellbar unter **Verwaltung › Datenablage**): zum Beispiel `2026-27/AX23/Fächer/AX23 (D).md`. Die Klassennotiz heißt `AX23 (Allgemein).md`, die Notiz einer Person `AX23 (KX482).md`, nur mit dem Kürzel.
 - Jeder Eintrag ist ein Abschnitt mit Datum und Wochentag als Überschrift, der neueste oben, zum Beispiel `## 2026-12-24 (Do)`. Darunter schreibst du frei, mit allem, was Obsidian kann.
 - Einen Eintrag, den du anlegst und leer lässt, räumt Classbinder wieder weg. Text, den du geschrieben hast, entfernt es nie.
 - Du darfst die Dateien selbst bearbeiten, verschieben und umbenennen. Ändert sich das Kürzel eines Fachs oder wechselt eine Person die Klasse, benennt Classbinder die Notizen mit um. Ist der neue Name schon vergeben, bleibt die Notiz unter ihrem alten Namen liegen und es erscheint ein Hinweis.

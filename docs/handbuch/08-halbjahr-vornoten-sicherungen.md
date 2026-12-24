@@ -32,9 +32,9 @@ Im 2. Halbjahr steht in der Notentabelle die Spalte **Vornote**. Je Person entsc
 
 ## Sicherungen
 
-![Verwaltung › Daten und Sicherung › Sicherungen mit „Jetzt sichern“ und „Wiederherstellen“](bilder/backups.png)
+![Verwaltung › Sicherung mit „Jetzt sichern“ und „Wiederherstellen“](bilder/backups.png)
 
-Einmal am Tag sichert Classbinder beim Öffnen alle Noten in einen versteckten Ordner `.backups` in der Datenablage. Die letzten 30 Sicherungen bleiben erhalten. Unter **Verwaltung › Daten und Sicherung** siehst du die jüngste Sicherung; **Alle Sicherungen** zeigt die Liste, und mit **Jetzt sichern** legst du zusätzlich eine an, etwa vor größeren Änderungen.
+Einmal am Tag sichert Classbinder beim Öffnen alle Noten in einen versteckten Ordner `.backups` in der Datenablage. Die letzten 30 Sicherungen bleiben erhalten. Unter **Verwaltung › Sicherung** siehst du die Liste der Sicherungen, und mit **Jetzt sichern** legst du zusätzlich eine an, etwa vor größeren Änderungen.
 
 **Einen älteren Stand zurückholen:**
 

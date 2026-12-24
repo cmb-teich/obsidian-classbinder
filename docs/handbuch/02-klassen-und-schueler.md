@@ -57,7 +57,7 @@ Eine Klasse, die du nicht mehr unterrichtest, kannst du über ··· neben dem K
 
 ## Stolperstellen
 
-- **„Für Namen brauchst du eine Schlüsseldatei.“** Lege sie zuerst unter **Verwaltung › Daten und Sicherung** fest ([Seite 1](01-einrichten.md)).
+- **„Für Namen brauchst du eine Schlüsseldatei.“** Lege sie zuerst unter **Verwaltung › Datenablage** fest ([Seite 1](01-einrichten.md)).
 - **Spalten fehlen beim Import.** Die Datei braucht die Spalten Langname (oder Nachname), Vorname und Klasse. Aus Untis passt der Bericht „Schüler\*innen im Unterricht“.
 - **Zeilen werden übersprungen.** Die Hinweise unter „Hinweise zur Datei“ nennen die Zeile und den Grund, z. B. ein Datum nicht im Format TT.MM.JJJJ.
 

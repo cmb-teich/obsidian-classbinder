@@ -2,6 +2,14 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org); a tag carries the plain version (`1.0.0`), as Obsidian expects.
 
+## 1.3.1 – 2026-12-24
+
+- Changed: on an empty start every page offers exactly one sentence and one button for the next missing step: data store, class, subject, students. The button opens the right page and its dialog at once, for the class that needs it. Empty lists say *No … yet* in the same way.
+- Changed: narrow views and phones: the side panel of the table opens as a sheet at the bottom and the table keeps room to scroll past it; column heads break instead of being cut off; the name column stays narrow; in *Grade lesson* the six marks sit on their own row over the full width; icon buttons have a touch size of 44 px on mobile. A test makes sure the plugin needs no Node module when it loads.
+- Changed: the administration page *Data and backup* is split into *Data storage* (folders, key file, notes, reload) and *Backup* (back up now, all backups, restore).
+- Changed: the row *Previous term* under *Subjects and grades › Weighting* shows its share ("20 %") and says in one sentence that the categories share the rest. The group *Assignment to the Anlagen* is now *Grading key for each Anlage*.
+- Fixed: a new data store starts with the previous term not included (it is ticked per student), as agreed; existing data stores are not changed.
+
 ## 1.3.0 – 2026-12-24
 
 - New: **Notes.** A *Notes* tab next to *Grades* lists the class note, the subjects and every student of a class and school year; a click writes an entry for today. The notes are ordinary Markdown files in your vault (`Classbinder/Notes/2026-27/AX23/AX23 (D).md`, students `AX23 (KX482).md`), so formatting, checkboxes, links and other plugins work in them. Each entry is a section headed by date and weekday, newest on top; the cursor lands at the end of the newest entry. Own class notes (for example for a parents' evening) have a title of your choice.
