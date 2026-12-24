@@ -800,6 +800,27 @@ th[aria-sort="descending"] .classbinder-column-name::after {
   }
 }
 
+/* Phones and tablets: the final grade stays at the right edge while the grades in between scroll under it. */
+@container (max-width: 52rem) {
+  .classbinder-table thead th:last-child,
+  .classbinder-table td.classbinder-final {
+    position: sticky;
+    right: 0;
+    border-left: var(--border-width) solid var(--background-modifier-border);
+    background-color: var(--background-primary);
+  }
+
+  .classbinder-table thead th:last-child {
+    z-index: 2;
+    background-color: var(--background-secondary);
+    overflow-wrap: normal;
+  }
+
+  .classbinder-row:hover td.classbinder-final {
+    background-color: var(--background-modifier-hover);
+  }
+}
+
 /* Phones: the lesson row has the name and the buttons on top, the six marks below over the full width. */
 @container (max-width: 30rem) {
   /* Headings with action buttons: the buttons wrap below the heading instead of being cut off. */
@@ -810,6 +831,33 @@ th[aria-sort="descending"] .classbinder-column-name::after {
   .classbinder-group-actions {
     flex-wrap: wrap;
     max-width: 100%;
+  }
+
+  /* The grade table: name and final grade stay in view, the grades in between scroll. */
+  .classbinder-table thead th:first-child,
+  .classbinder-table tbody th.classbinder-name,
+  .classbinder-table tfoot th.classbinder-name {
+    width: 7.5rem;
+    min-width: 7.5rem;
+    max-width: 7.5rem;
+  }
+
+  .classbinder-view .classbinder-table button.classbinder-name-button {
+    display: block;
+    width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Column heads wrap between words only; a head that cannot fit is wider, not broken in the middle of a word. */
+  .classbinder-table thead th:not(:first-child, :last-child) {
+    min-width: 6rem;
+    overflow-wrap: break-word;
+  }
+
+  /* Adding a single assessment is in the ··· menu; the header keeps only the fold button. */
+  .classbinder-detail-add {
+    display: none;
   }
 
   .classbinder-body.is-lesson .classbinder-entry-list {
@@ -858,8 +906,13 @@ body.is-mobile .classbinder-mark {
   min-width: 44px;
 }
 
-body.is-mobile .classbinder-view .clickable-icon {
+body.is-mobile .classbinder-view .clickable-icon,
+body.is-mobile .classbinder-conversation .clickable-icon {
   min-width: 44px;
+  min-height: 44px;
+}
+
+body.is-mobile .classbinder-conversation button {
   min-height: 44px;
 }
 
@@ -1945,4 +1998,92 @@ tr.classbinder-row-link:hover {
 /* The trash symbol of a note row keeps its place so "+" lines up in every row; it only disappears while there is no note. */
 .classbinder-note-delete.is-absent {
   visibility: hidden;
+}
+
+/* Phones: each subject of a class is a card (subject and term on the left, the remove symbol on the right, the weights below). */
+@container (max-width: 30rem) {
+  .classbinder-subjects-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .classbinder-subjects-table,
+  .classbinder-subjects-table tbody {
+    display: block;
+  }
+
+  .classbinder-subjects-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "subject menu"
+      "term menu"
+      "weights weights";
+    align-items: center;
+    padding: var(--size-4-2) var(--size-4-3);
+    border-bottom: var(--border-width) solid var(--background-modifier-border);
+  }
+
+  .classbinder-subjects-table tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .classbinder-group-box.is-table .classbinder-subjects-table :is(th, td),
+  .classbinder-group-box.is-table .classbinder-subjects-table :is(th, td):first-child,
+  .classbinder-group-box.is-table .classbinder-subjects-table :is(th, td):last-child {
+    padding: var(--size-2-1) 0;
+    border-bottom: none;
+  }
+
+  .classbinder-subjects-table tbody th {
+    grid-area: subject;
+    font-weight: var(--font-semibold);
+  }
+
+  .classbinder-subjects-table .classbinder-term-cell {
+    grid-area: term;
+    color: var(--text-muted);
+  }
+
+  .classbinder-subjects-table .classbinder-weights-cell {
+    grid-area: weights;
+  }
+
+  .classbinder-subjects-table .classbinder-admin-menu {
+    grid-area: menu;
+    justify-self: end;
+    width: auto;
+  }
+}
+
+/* A note row keeps its text and its two symbols in one line, also where Obsidian stacks the controls of a setting under its text on phones. */
+.classbinder-view .classbinder-group-box > .setting-item.classbinder-note-row {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--size-4-2);
+  padding-top: var(--size-4-2);
+  padding-bottom: var(--size-4-2);
+}
+
+.classbinder-view .classbinder-note-row .setting-item-info {
+  flex: 1 1 auto;
+  align-self: center;
+  min-width: 0;
+}
+
+.classbinder-view .classbinder-note-row .setting-item-control {
+  flex: 0 0 auto;
+  width: auto;
+  justify-content: flex-end;
+}
+
+/* Touch size of the two symbols; the trash symbol keeps its place so "+" stays at the same spot in every row. */
+body.is-mobile .classbinder-note-row .clickable-icon {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
 }

@@ -555,7 +555,8 @@ function renderSubjects(main: HTMLElement, ctx: AdminContext, c: AdminClass, cou
     main.createEl("p", { cls: "classbinder-muted", text: admin.noSubjectsYet });
     return;
   }
-  const table = main.createEl("table", { cls: "classbinder-admin-table" });
+  // On a phone each subject is a card (see styles.css), so the table needs no side scrolling.
+  const table = main.createEl("table", { cls: "classbinder-admin-table classbinder-subjects-table" });
   table.createEl("caption", { cls: "classbinder-sr-only", text: admin.subjectsCaption(c.name) });
   const head = table.createEl("thead").createEl("tr");
   for (const h of [admin.columns.subject, admin.columns.term, admin.columns.weights, ""]) head.createEl("th", { text: h, attr: { scope: "col" } });
@@ -564,11 +565,11 @@ function renderSubjects(main: HTMLElement, ctx: AdminContext, c: AdminClass, cou
   for (const course of sorted) {
     const tr = body.createEl("tr");
     tr.createEl("th", { text: course.subject, attr: { scope: "row" } });
-    tr.createEl("td", { text: text.term(course.term) });
+    tr.createEl("td", { cls: "classbinder-term-cell", text: text.term(course.term) });
     // One click to the weights of this course; the label says whether it has its own.
     const label = weightsAreCustom(ctx, course.id) ? admin.weightsCustom : admin.weightsStandard;
     const full = admin.adjustWeightsOf(course.subject, text.term(course.term));
-    const b = ctx.button(tr.createEl("td"), { label, icon: "scale", tooltip: full, onClick: () => weightsForm(ctx, course) });
+    const b = ctx.button(tr.createEl("td", { cls: "classbinder-weights-cell" }), { label, icon: "scale", tooltip: full, onClick: () => weightsForm(ctx, course) });
     // The visible text alone ("Grundeinstellung") lacks the subject for a screen reader.
     b.setAttr("aria-label", `${label}: ${full}`);
     const cell = tr.createEl("td", { cls: "classbinder-admin-menu" });

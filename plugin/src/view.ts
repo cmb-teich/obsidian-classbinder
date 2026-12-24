@@ -18,7 +18,7 @@ import {
   type Entry,
   shownDecimal,
 } from "../../src/core/index.js";
-import { asDate, ISO_DATE, isTyping, json, markText, shortDate, shownDate, today } from "./view-helpers.js";
+import { asDate, ISO_DATE, isTyping, json, isPhoneWidth, markText, shortDate, shownDate, today } from "./view-helpers.js";
 import { exportDataSheets, previewSheet, printParticipationList, type ExportHost } from "./view-export.js";
 import { parentPage } from "./admin-areas.js";
 import { adminTarget, nextStep, type NextStep, type StartState } from "./next-step.js";
@@ -1158,8 +1158,8 @@ export class GradesView extends ItemView {
   }
 
   private shownDetails(column: Column): Detail[] {
-    // Open by default, so every single assessment has a header to edit its date or remove it.
-    const isOpen = this.expanded.get(this.detailKey(column)) ?? column.details.length > 0;
+    // Open by default, so every single assessment has a header to edit its date or remove it; closed on a phone, where the final grade must fit beside the name.
+    const isOpen = this.expanded.get(this.detailKey(column)) ?? (column.details.length > 0 && !isPhoneWidth(this.contentEl.clientWidth));
     return isOpen ? column.details : [];
   }
 
@@ -1276,7 +1276,7 @@ export class GradesView extends ItemView {
   }
 
   private addMoreButton(th: HTMLElement, column: Column): void {
-    const add = createEl("button", { cls: "clickable-icon classbinder-detail-toggle", attr: { type: "button" } });
+    const add = createEl("button", { cls: "clickable-icon classbinder-detail-toggle classbinder-detail-add", attr: { type: "button" } });
     setIcon(add, "plus");
     setTooltip(add, text.addMore(column.name));
     add.addEventListener("click", (event) => {

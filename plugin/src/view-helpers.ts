@@ -18,3 +18,7 @@ export const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 export const markText = (mark: Mark) => (typeof mark === "number" ? text.gradeButton(mark) : mark === "excused" ? text.excused : text.notGraded);
 export const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
+/** Width of the view up to which the layout is the phone one (the same 30 rem as the container query in styles.css). */
+export const PHONE_WIDTH = 480;
+/** A width of 0 means the view is not laid out yet, which is not a phone. */
+export const isPhoneWidth = (width: number) => width > 0 && width <= PHONE_WIDTH;
