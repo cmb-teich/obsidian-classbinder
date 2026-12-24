@@ -199,7 +199,7 @@ describe("plugin: evaluation sheet, page", () => {
   it("speaks English in the English interface", async () => {
     const table = await tableOf("AX23-D");
     const html = inLanguage("en", () => statsSheetHtml(buildStatsSheet(table, PARTICIPATION, header), "en"));
-    expect(html).toContain("<h1>Evaluation</h1>");
+    expect(html).toContain("<h1>Statistics</h1>");
     expect(html).toContain("Grades 1 (best) to 6");
     expect(html).not.toContain("Auswertung");
   });

@@ -103,10 +103,10 @@ The user interface is German or English, following Obsidian's language. Code, id
 
 ![Grade overview as PDF: all students with single assessments, area averages and final grade](docs/assets/en/overview.png)
 
-- **Evaluation as a sheet**: the charts of the evaluation on one A4 landscape page (key figures, final grades, average per area, participation over time, distribution per assessment, all values written out, no names or codes); many assessments continue on a further page.
+- **Statistics as a sheet**: the charts of the statistics on one A4 landscape page (key figures, final grades, average per area, participation over time, distribution per assessment, all values written out, no names or codes); many assessments continue on a further page.
 
-![Evaluation as PDF: key figures, final grades, average per category, participation over time and distribution per assessment](docs/assets/en/evaluation.png)
-- **One dialog for paper and PDF** (the printer icon at the top right of the grade table and the evaluation, left of the eye; the same icon in the side panel, the conversation view and *Grade lesson*): choose what to print, then *Print …* opens the print dialog of your system (no file is made) or *Save as PDF* writes the file into your folder. With your own Typst template only saving works.
+![Statistics as PDF: key figures, final grades, average per category, participation over time and distribution per assessment](docs/assets/en/evaluation.png)
+- **One dialog for paper and PDF** (the printer icon at the top right of the grade table and the statistics, left of the eye; the same icon in the side panel, the conversation view and *Grade lesson*): choose what to print, then *Print …* opens the print dialog of your system (no file is made) or *Save as PDF* writes the file into your folder. With your own Typst template only saving works.
 - Grade sheet per student (side panel, conversation view) or for the whole course (printer icon, then *Grade sheets*) as PDF (A4), plain black and grey, without any extra program. What it shows besides name, final grade and category grades is chosen per export (single assessments, participation trend, calculation, remarks from lessons, course average); the default is set under *Administration › Print*. Notes never go into the PDF. The sheet is printed in German or English (setting); grades in words stay German.
 - Title, school name, footer and signature lines can be set, with a preview. For more control, use your own Typst template ([`docs/typst-vorlage.md`](docs/typst-vorlage.md)).
 
