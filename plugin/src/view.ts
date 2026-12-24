@@ -1737,7 +1737,7 @@ export class GradesView extends ItemView {
         this.focusIndex = index;
       });
     });
-    root.createDiv({ cls: "classbinder-help classbinder-muted", text: text.lessonHelp(Platform.isMacOS) });
+    if (!Platform.isMobile) root.createDiv({ cls: "classbinder-help classbinder-muted", text: text.lessonHelp(Platform.isMacOS) });
     this.renderStatus(root);
     window.setTimeout(() => this.focusLessonRow(list), 0);
   }

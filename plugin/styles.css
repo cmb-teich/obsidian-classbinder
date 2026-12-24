@@ -802,6 +802,16 @@ th[aria-sort="descending"] .classbinder-column-name::after {
 
 /* Phones: the lesson row has the name and the buttons on top, the six marks below over the full width. */
 @container (max-width: 30rem) {
+  /* Headings with action buttons: the buttons wrap below the heading instead of being cut off. */
+  .classbinder-group-head {
+    flex-wrap: wrap;
+  }
+
+  .classbinder-group-actions {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
   .classbinder-body.is-lesson .classbinder-entry-list {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 6rem);
   }
