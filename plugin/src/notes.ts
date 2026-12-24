@@ -70,7 +70,7 @@ export function notePath({ root, year, className, kind, key = "", names }: PathO
   const folder = `${root.replace(/\/+$/, "")}/${year}/${className}`;
   switch (kind) {
     case "general":
-      return `${folder}/${safeFileName(`${className} ${names.general}`)}.md`;
+      return `${folder}/${safeFileName(`${className} (${names.general})`)}.md`;
     case "subject":
       return `${folder}/${names.subjects}/${subjectFileName(className, key)}.md`;
     case "student":

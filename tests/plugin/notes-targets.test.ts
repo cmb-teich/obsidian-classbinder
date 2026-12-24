@@ -20,7 +20,7 @@ const input: SectionInput = {
 describe("note sections of a class", () => {
   it("lists general, own, subjects and students with their files", () => {
     const sections = noteSections(input);
-    expect(sections.general.path).toBe("Classbinder/Notizen/2026-27/AX23/AX23 Allgemein.md");
+    expect(sections.general.path).toBe("Classbinder/Notizen/2026-27/AX23/AX23 (Allgemein).md");
     expect(sections.own.map((t) => [t.title, t.path])).toEqual([
       ["Elternabend", "Classbinder/Notizen/2026-27/AX23/Elternabend.md"],
       ["Fahrt", "Classbinder/Notizen/2026-27/AX23/Fahrt.md"],
@@ -63,7 +63,7 @@ describe("other languages", () => {
   const en = (({ general, subjects, students }) => ({ general, subjects, students }))(translations.en!.plugin.noteFiles);
   it("knows the file names of the other language for the same note", () => {
     const sections = noteSections({ ...input, otherNames: [en] });
-    expect(sections.general.alternatives).toEqual(["Classbinder/Notizen/2026-27/AX23/AX23 General.md"]);
+    expect(sections.general.alternatives).toEqual(["Classbinder/Notizen/2026-27/AX23/AX23 (General).md"]);
     expect(sections.subjects[0]!.alternatives).toEqual(["Classbinder/Notizen/2026-27/AX23/Subjects/AX23 (D).md"]);
     expect(sections.students[0]!.alternatives[0]).toMatch(/\/Students\//);
   });

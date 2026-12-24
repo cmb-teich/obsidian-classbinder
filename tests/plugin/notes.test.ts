@@ -41,12 +41,12 @@ describe("paths", () => {
   const de = namesOf("de");
   const en = namesOf("en");
   it("puts the class, the subjects and the students in their own places (German)", () => {
-    expect(notePath({ ...base, names: de, kind: "general" })).toBe("Classbinder/Notizen/2026-27/AX23/AX23 Allgemein.md");
+    expect(notePath({ ...base, names: de, kind: "general" })).toBe("Classbinder/Notizen/2026-27/AX23/AX23 (Allgemein).md");
     expect(notePath({ ...base, names: de, kind: "subject", key: "D" })).toBe("Classbinder/Notizen/2026-27/AX23/Fächer/AX23 (D).md");
     expect(notePath({ ...base, names: de, kind: "student", key: "GV390" })).toBe("Classbinder/Notizen/2026-27/AX23/Schüler/GV390.md");
   });
   it("uses English folder names for the English interface", () => {
-    expect(notePath({ ...base, names: en, kind: "general" })).toBe("Classbinder/Notizen/2026-27/AX23/AX23 General.md");
+    expect(notePath({ ...base, names: en, kind: "general" })).toBe("Classbinder/Notizen/2026-27/AX23/AX23 (General).md");
     expect(notePath({ ...base, names: en, kind: "subject", key: "D" })).toBe("Classbinder/Notizen/2026-27/AX23/Subjects/AX23 (D).md");
     expect(notePath({ ...base, names: en, kind: "student", key: "GV390" })).toBe("Classbinder/Notizen/2026-27/AX23/Students/GV390.md");
   });
@@ -54,7 +54,7 @@ describe("paths", () => {
     expect(notePath({ ...base, names: de, kind: "own", key: 'Elternabend: 3/4 "Mai"?' })).toBe("Classbinder/Notizen/2026-27/AX23/Elternabend 3-4 Mai.md");
   });
   it("does not let a trailing slash of the root double", () => {
-    expect(notePath({ ...base, root: "Notizen/", names: de, kind: "general" })).toBe("Notizen/2026-27/AX23/AX23 Allgemein.md");
+    expect(notePath({ ...base, root: "Notizen/", names: de, kind: "general" })).toBe("Notizen/2026-27/AX23/AX23 (Allgemein).md");
   });
   it("names a subject note by class and code, like the day headings: no subject name in the file name", () => {
     expect(subjectFileName("AX23", "D")).toBe("AX23 (D)");
