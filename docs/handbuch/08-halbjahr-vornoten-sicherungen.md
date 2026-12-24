@@ -7,9 +7,9 @@ Am Ende eines Halbjahres schließt du es ab, legst das nächste an und nimmst di
 Wenn alle Endnoten feststehen:
 
 1. Wähle oben das Halbjahr.
-2. Öffne das Menü ··· oben rechts und wähle **… abschließen (nur noch lesen)**. Dasselbe erreichst du in der **Verwaltung** unter **Klassen** bei **Halbjahr** mit dem Schalter neben dem Halbjahr.
+2. Klicke oben rechts in der Notentabelle auf das **Archiv-Symbol** (rechts neben dem Auge; Tooltip „… abschließen (nur noch lesen)“) und bestätige die Rückfrage. Dasselbe erreichst du in der **Verwaltung** unter **Klassen** bei **Halbjahr** mit dem Schalter neben dem Halbjahr.
 
-Das gilt für alle Klassen und Fächer dieses Halbjahres. Es steht dann in der Auswahl mit dem Zusatz „(abgeschlossen)“. Du kannst alles ansehen und PDFs erstellen, aber nichts mehr ändern. Musst du doch noch etwas korrigieren, öffnest du es über ··· **wieder**. Der Abschluss wird in den Einstellungen des Plugins gespeichert, nicht bei den Noten. Gleicht dein zweites Gerät die Plugin-Einstellungen nicht mit ab, ist das Halbjahr dort weiter offen; schließe es dann auch dort ab.
+Das gilt für alle Klassen und Fächer dieses Halbjahres. Es steht dann in der Auswahl mit dem Zusatz „(abgeschlossen)“. Du kannst alles ansehen und PDFs erstellen, aber nichts mehr ändern. Musst du doch noch etwas korrigieren, öffnest du es mit demselben Symbol wieder (jetzt ein Archiv-Symbol mit Pfeil, Tooltip „… wieder öffnen“). Der Abschluss wird in den Einstellungen des Plugins gespeichert, nicht bei den Noten. Gleicht dein zweites Gerät die Plugin-Einstellungen nicht mit ab, ist das Halbjahr dort weiter offen; schließe es dann auch dort ab.
 
 ## Das nächste Halbjahr anlegen
 
@@ -27,7 +27,7 @@ Das gilt für alle Klassen und Fächer dieses Halbjahres. Es steht dann in der A
 Im 2. Halbjahr steht in der Notentabelle die Spalte **Vornote**. Je Person entscheidest du mit dem Häkchen, ob die Vornote einfließt; wie stark sie zählt, steht unter dem Spaltennamen (Grundeinstellung 20 %).
 
 - Neben dem Häkchen siehst du, wohin sich der Vorschlag ändern würde, z. B. „1 → 3“.
-- Im Menü ··· hakt **Vornote einbeziehen, wo sie verbessert** die Vornote bei allen an, bei denen sie den Vorschlag verbessert.
+- Das kleine Symbol mit dem Pfeil nach oben in der Spaltenüberschrift **Vornote** (Tooltip **Vornote einbeziehen, wo sie verbessert**) hakt die Vornote bei allen an, bei denen sie den Vorschlag verbessert.
 - Ob die Vornote standardmäßig bei allen oder nur bei angehakten Personen zählt, stellst du unter **Verwaltung › Fächer und Noten › Gewichtung** ein (Seite 3).
 
 ## Sicherungen

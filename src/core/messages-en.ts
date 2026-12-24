@@ -777,9 +777,15 @@ export const en: Messages = {
     readOnly: "Closed, read only",
     closeTerm: (term: string) => `Close ${term} (read only)`,
     openTerm: (term: string) => `Reopen ${term}`,
-    termClosed: (term: string) => `${term} is closed and read only. Reopen it via ⋯.`,
+    closeTermTitle: (term: string) => `Close ${term}?`,
+    closeTermLines: (term: string) => [
+      `${term} becomes read only for all classes and subjects: you can still look at grades and create PDFs, but not change them.`,
+      "Nothing is deleted. To undo it, click the archive icon at the top right; the term is open again.",
+    ],
+    closeTermConfirm: "Close term",
+    termClosed: (term: string) => `${term} is closed and read only. Reopen it with the archive icon.`,
     termOpened: (term: string) => `${term} is open again; you can change grades.`,
-    termClosedNotice: "This term is closed. Reopen it via ⋯ to make changes.",
+    termClosedNotice: "This term is closed. Reopen it with the archive icon to make changes.",
     classLabel: "Class",
     subjectLabel: "Subject",
     term: (term: string) => {

@@ -794,9 +794,15 @@ const de = {
     readOnly: "Abgeschlossen, nur lesen",
     closeTerm: (term: string) => `${term} abschließen (nur noch lesen)`,
     openTerm: (term: string) => `${term} wieder öffnen`,
-    termClosed: (term: string) => `${term} ist abgeschlossen und nur noch lesbar. Wieder öffnen über ⋯.`,
+    closeTermTitle: (term: string) => `${term} abschließen?`,
+    closeTermLines: (term: string) => [
+      `${term} wird für alle Klassen und Fächer nur noch lesbar: Noten ansehen und PDFs erstellen geht weiter, ändern nicht.`,
+      "Nichts wird gelöscht. Rückgängig: oben rechts auf das Archiv-Symbol klicken, dann ist das Halbjahr wieder offen.",
+    ],
+    closeTermConfirm: "Halbjahr abschließen",
+    termClosed: (term: string) => `${term} ist abgeschlossen und nur noch lesbar. Wieder öffnen über das Archiv-Symbol.`,
     termOpened: (term: string) => `${term} ist wieder offen; du kannst Noten ändern.`,
-    termClosedNotice: "Dieses Halbjahr ist abgeschlossen. Zum Ändern über ⋯ wieder öffnen.",
+    termClosedNotice: "Dieses Halbjahr ist abgeschlossen. Zum Ändern über das Archiv-Symbol wieder öffnen.",
     classLabel: "Klasse",
     subjectLabel: "Fach",
     term: (term: string) => {

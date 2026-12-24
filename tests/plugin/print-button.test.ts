@@ -25,3 +25,25 @@ describe("plugin: printer and eye as single grey buttons", () => {
     expect(view).toContain('label: text.printDialog.iconLabel, icon: "printer", square: true, onClick: () => this.exportDataSheets');
   });
 });
+
+describe("plugin: archive button replaces the ··· menu of the grade table", () => {
+  const view = readFileSync("plugin/src/view.ts", "utf8");
+  const css = readFileSync("plugin/styles.css", "utf8");
+  const bar = view.slice(view.indexOf("private renderToolbar"), view.indexOf("private renderTable"));
+  it("has no ··· menu and no overflow class in the head bar", () => {
+    expect(bar).not.toContain("new Menu()");
+    expect(bar).not.toContain("more-horizontal");
+    expect(bar).not.toContain("classbinder-overflow");
+    expect(css).not.toContain("classbinder-overflow");
+  });
+  it("puts printer, eye and archive in this order as square buttons", () => {
+    const order = ["this.printButton(", "icon: showNames", 'isClosed ? "archive-restore" : "archive"'].map((s) => bar.indexOf(s));
+    expect(order.every((i) => i > 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+  it("asks before closing a term and says how to undo it", () => {
+    expect(bar).toContain("new ConfirmModal(");
+    expect(messages.plugin.closeTermLines("1. Halbjahr 2026/27").join(" ")).toContain("wieder offen");
+    expect(inLanguage("en", () => messages.plugin.closeTermLines("Term 1").join(" "))).toContain("open again");
+  });
+});

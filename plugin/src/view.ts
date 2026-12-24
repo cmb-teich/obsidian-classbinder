@@ -907,10 +907,10 @@ export class GradesView extends ItemView {
     if (!this.isReadOnly) {
       // The most frequent task keeps its label at every width.
       this.button(actions, { label: text.gradeLesson, icon: "pencil", cta: true, onClick: () => this.startLesson() });
-      this.button(actions, { label: text.addAssessment, icon: "plus", collapse: "late", onClick: () => this.startAssessment() }).addClass("classbinder-overflow");
+      this.button(actions, { label: text.addAssessment, icon: "plus", collapse: "late", onClick: () => this.startAssessment() });
     }
-    this.viewSwitch(actions, "table").addClass("classbinder-overflow");
-    // Order at the right: printer, eye, ··· (the printer stays in every width).
+    this.viewSwitch(actions, "table");
+    // Order at the right: printer, eye, archive; all grey icon buttons that stay visible at every width.
     this.printButton(actions, "overview");
     const showNames = this.plugin.settings.showNames;
     const hasNames = this.names.size > 0;
@@ -923,35 +923,18 @@ export class GradesView extends ItemView {
       onClick: () => this.toggleNames(),
     });
     names.setAttr("aria-label", showNames ? text.hideNames : text.showNames);
-    names.addClass("classbinder-overflow");
     if (!hasNames) names.disabled = true;
-    // In a very narrow view these three move into the ··· menu.
-    const hidden = (el: HTMLElement | null) => el !== null && getComputedStyle(el).display === "none";
+    const thisTerm = this.data!.course.term;
+    const isClosed = this.isReadOnly;
+    const termTitle = text.term(thisTerm);
     this.button(actions, {
-      label: text.more,
-      icon: "more-horizontal",
-      iconOnly: true,
-      onClick: (event) => {
-        const menu = new Menu();
-        if (hidden(actions.querySelector(".classbinder-overflow"))) {
-          if (!this.isReadOnly) menu.addItem((i) => i.setTitle(text.addAssessment).setIcon("plus").onClick(() => this.startAssessment()));
-          menu.addItem((i) => i.setTitle(text.statsButton).setIcon("bar-chart-3").onClick(() => this.startStats()));
-          menu.addItem((i) => i.setTitle(showNames ? text.hideNames : text.showNames).setIcon(showNames ? "eye-off" : "eye").setDisabled(!hasNames).onClick(() => this.toggleNames()));
-          menu.addSeparator();
-        }
-        if (table.previousTerm && !this.isReadOnly) {
-          const better = improvingStudents(table.rows).length;
-          menu.addSeparator();
-          menu.addItem((i) => i.setTitle(text.previous.includeBetter(better)).setIcon("trending-up").setDisabled(better === 0).onClick(() => void this.includeWhereBetter(table)));
-        }
-        menu.addSeparator();
-        const term = this.data!.course.term;
-        menu.addItem((i) =>
-          this.isReadOnly
-            ? i.setTitle(text.openTerm(text.term(term))).setIcon("unlock").onClick(() => void this.setTermClosed(term, false))
-            : i.setTitle(text.closeTerm(text.term(term))).setIcon("lock").onClick(() => void this.setTermClosed(term, true)),
-        );
-        menu.showAtMouseEvent(event);
+      label: isClosed ? text.openTerm(termTitle) : text.closeTerm(termTitle),
+      icon: isClosed ? "archive-restore" : "archive",
+      square: true,
+      onClick: () => {
+        if (isClosed) return void this.setTermClosed(thisTerm, false);
+        // Closing changes how the whole term behaves, so it is asked first (and reopened with the same button).
+        new ConfirmModal(this.app, text.closeTermTitle(termTitle), text.closeTermLines(termTitle), text.closeTermConfirm, () => this.setTermClosed(thisTerm, true)).open();
       },
     });
   }

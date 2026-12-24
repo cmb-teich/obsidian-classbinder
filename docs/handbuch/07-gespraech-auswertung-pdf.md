@@ -65,7 +65,7 @@ Die Benotung ist ein schlichtes A4-Blatt mit Endnote, Begründung je Bereich, Ve
 
 ![Benotung als PDF für Testperson 14](../assets/sheet.png)
 
-**Für eine Person:** Klicke auf den Namen und in der rechten Spalte auf **Drucken / PDF**. Das geht auch in der Gesprächsansicht mit dem Knopf **Drucken / PDF**.
+**Für eine Person:** Klicke auf den Namen und in der rechten Spalte neben **Gesprächsansicht** auf das **Drucker-Symbol**. Das geht auch in der Gesprächsansicht mit dem Knopf **Drucken / PDF**.
 
 ![Rechte Spalte zu einer Person: Gesprächsansicht, Benotung als PDF, eigene Endnote, Vornote und Verlauf der Mitarbeit](bilder/panel.png)
 

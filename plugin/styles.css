@@ -319,6 +319,7 @@ th[aria-sort="descending"] .classbinder-column-name::after {
 }
 
 .classbinder-panel-head {
+  margin-bottom: var(--size-4-2);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1280,13 +1281,6 @@ body.is-mobile .classbinder-conversation button {
 
 @container (max-width: 920px) {
   .classbinder-collapse-late .classbinder-button-label {
-    display: none;
-  }
-}
-
-/* Very narrow: the secondary actions are in the ··· menu; "Stunde benoten" stays. */
-@container (max-width: 740px) {
-  .classbinder-toolbar .classbinder-overflow {
     display: none;
   }
 }
