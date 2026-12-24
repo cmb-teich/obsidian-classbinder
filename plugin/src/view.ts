@@ -506,7 +506,10 @@ export class GradesView extends ItemView {
     const body = page.createDiv({ cls: "classbinder-body" });
     this.renderTable(body, table);
     const selected = table.rows.find((r) => r.studentId === this.selectedId);
-    if (selected) this.renderPanel(body, selected);
+    if (selected) {
+      body.addClass("has-panel");
+      this.renderPanel(body, selected);
+    }
     this.renderStatus(page);
   }
 

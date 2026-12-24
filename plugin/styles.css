@@ -772,9 +772,64 @@ th[aria-sort="descending"] .classbinder-column-name::after {
 
   .classbinder-panel {
     position: absolute;
-    inset: 0 0 auto auto;
-    width: min(22rem, 100%);
+    inset: auto 0 0 0;
+    width: auto;
+    max-height: 60%;
+    z-index: 3;
+    border-radius: var(--radius-m) var(--radius-m) 0 0;
     box-shadow: var(--shadow-s);
+  }
+
+  /* The sheet covers the lower part: the table keeps room to scroll past it. */
+  .classbinder-body.has-panel .classbinder-table-wrap {
+    padding-bottom: 50vh;
+  }
+
+  /* Words in the column heads break instead of being cut off; the name column stays narrow so the grades fit beside it. */
+  .classbinder-table thead th {
+    min-width: 4.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .classbinder-table thead th:first-child,
+  .classbinder-table tbody th.classbinder-name {
+    min-width: 0;
+    max-width: 7rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Phones: the lesson row has the name and the buttons on top, the six marks below over the full width. */
+@container (max-width: 30rem) {
+  .classbinder-body.is-lesson .classbinder-entry-list {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 6rem);
+  }
+
+  .classbinder-body.is-lesson .classbinder-entry-row > .classbinder-name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .classbinder-body.is-lesson .classbinder-mark-state {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .classbinder-body.is-lesson .classbinder-remark-cell {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .classbinder-body.is-lesson .classbinder-mark-group {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-bottom: var(--size-2-2);
+  }
+
+  .classbinder-body.is-lesson .classbinder-mark {
+    flex: 1;
+    min-width: 0;
   }
 }
 
@@ -791,6 +846,11 @@ body.is-mobile .classbinder-row th {
 
 body.is-mobile .classbinder-mark {
   min-width: 44px;
+}
+
+body.is-mobile .classbinder-view .clickable-icon {
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .classbinder-row.is-selected th.classbinder-name {
