@@ -67,6 +67,9 @@ The user interface is German or English, following Obsidian's language. Code, id
 ![Conversation view: one student's grades, participation trend and derivation](docs/assets/en/conversation.png)
 
 **Notes**
+
+![Notes: list of the class, subjects and students on the left, a note with entries on the right](docs/assets/en/notes.png)
+
 - A *Notes* tab next to *Grades* lists, for the class and school year you choose, the class note, the subjects and every student. Click a row to write an entry for today; the trash can deletes a note (after a question; it goes to the trash as Obsidian is set up). *New class note* makes an own note with a title of your choice, for example for a parents' evening.
 - Notes are ordinary Markdown files in your vault, one per class, subject and person and school year (`Classbinder/Notes/2026-27/AX23/AX23 (D).md`; students: `AX23 (KX482).md`). You can edit them with everything Obsidian offers (formatting, checkboxes, links, other plugins) and move or rename them in the file explorer.
 - Each entry is a section with the date and weekday as heading (`## 2026-12-24 (Thu)`), newest on top. The cursor lands at the end of the newest entry. An entry you start and leave empty disappears again; text you wrote is never removed by Classbinder.
