@@ -1,28 +1,30 @@
 // Bundles the Obsidian plugin: main.js in the repository root (where Obsidian and the community directory expect it,
 // git ignores it) and a copy of the three release files in dist/plugin/. The output depends only on the sources and
 // the lock file: no timestamps, no absolute paths, no source map.
-import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
-import { build } from "esbuild";
+//
+// CLASSBINDER_FORCE_LANGUAGE=en (or de) makes a check build for pictures in another language: it goes to
+// out/force-language-<language>/ and touches neither main.js nor dist/. Never set it for a release.
+import { copyFileSync, mkdirSync } from "node:fs";
+import { bundlePlugin, forcedBuildFolder } from "./plugin-bundle.mjs";
 
-const OUT = "dist/plugin";
-const BUNDLE = "main.js";
-// A release carries only main.js, manifest.json and styles.css, so the licence of the bundled zod travels inside main.js.
-const ZOD_LICENCE = readFileSync("node_modules/zod/LICENSE", "utf8").replaceAll("*/", "* /");
-mkdirSync(OUT, { recursive: true });
-await build({
-  entryPoints: ["plugin/src/main.ts"],
-  bundle: true,
-  format: "cjs",
-  platform: "browser",
-  target: "es2022",
-  outfile: BUNDLE,
-  external: ["obsidian", "electron", "@codemirror/*", "@lezer/*"],
-  logLevel: "warning",
-  minify: true,
-  legalComments: "eof",
-  banner: { js: `/*! Classbinder, MIT licence. This file bundles zod:\n\n${ZOD_LICENCE}*/` },
-});
+const forced = process.env.CLASSBINDER_FORCE_LANGUAGE || undefined;
 // The manifest lives in the repository root (the community directory looks for it there); the styles stay with the plugin.
-copyFileSync(BUNDLE, `${OUT}/main.js`);
-copyFileSync("manifest.json", `${OUT}/manifest.json`);
-copyFileSync("plugin/styles.css", `${OUT}/styles.css`);
+const copyFiles = (folder) => {
+  copyFileSync("manifest.json", `${folder}/manifest.json`);
+  copyFileSync("plugin/styles.css", `${folder}/styles.css`);
+};
+
+if (forced !== undefined) {
+  const folder = forcedBuildFolder(forced);
+  mkdirSync(folder, { recursive: true });
+  await bundlePlugin({ outfile: `${folder}/main.js`, forceLanguage: forced });
+  copyFiles(folder);
+  console.log(`Check build with the language forced to "${forced}" in ${folder}; main.js and dist/ are untouched.`);
+} else {
+  const OUT = "dist/plugin";
+  const BUNDLE = "main.js";
+  mkdirSync(OUT, { recursive: true });
+  await bundlePlugin({ outfile: BUNDLE });
+  copyFileSync(BUNDLE, `${OUT}/main.js`);
+  copyFiles(OUT);
+}

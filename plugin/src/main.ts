@@ -11,6 +11,9 @@ import { GradesView, VIEW_TYPE } from "./view.js";
 // No code generation at runtime: Obsidian's review forbids eval and new Function.
 z.config({ jitless: true });
 
+/** Set by the check build for pictures (CLASSBINDER_FORCE_LANGUAGE); replaced by `undefined` in every other build. */
+declare const CLASSBINDER_FORCE_LANGUAGE: "de" | "en" | undefined;
+
 const text = messages.plugin;
 
 export default class ClassbinderPlugin extends Plugin {
@@ -19,7 +22,7 @@ export default class ClassbinderPlugin extends Plugin {
 
   async onload(): Promise<void> {
     // The interface follows Obsidian's language (no language setting of its own).
-    const language = pickLanguage(getLanguage());
+    const language = pickLanguage(CLASSBINDER_FORCE_LANGUAGE ?? getLanguage());
     useLanguage(language);
     const stored = (await this.loadData()) as Record<string, unknown> | null;
     // Without settings, a store of 1.0.0 in its old folder keeps its place.
