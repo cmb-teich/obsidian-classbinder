@@ -2,7 +2,7 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org); a tag carries the plain version (`1.0.0`), as Obsidian expects.
 
-## 1.3.0 – 2026-12-25
+## 1.3.0 – 2026-12-24
 
 - New: **Notes.** A *Notes* tab next to *Grades* lists the class note, the subjects and every student of a class and school year; a click writes an entry for today. The notes are ordinary Markdown files in your vault (`Classbinder/Notes/2026-27/AX23/AX23 (D).md`, students `AX23 (KX482).md`), so formatting, checkboxes, links and other plugins work in them. Each entry is a section headed by date and weekday, newest on top; the cursor lands at the end of the newest entry. Own class notes (for example for a parents' evening) have a title of your choice.
 - New: the command *Write note* searches classes, subjects and people. The *Note* button in the side panel and the conversation view opens the note of that person. The folder is set under *Administration › Data and backup* (*Folder for notes*).
