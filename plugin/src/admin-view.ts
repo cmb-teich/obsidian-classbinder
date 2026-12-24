@@ -1,6 +1,6 @@
 /** The section "Verwaltung": classes, their students and subjects. Changes go through the view's write (undo). */
 import { Menu, Notice, Setting, setIcon, type App } from "obsidian";
-import { categoryLabel, createStudentIds, keyLabel, messages, resolveProfile, TRACKS, type GradeKey, takenStudentIds, type ClassInfo, type ClassMember, type Course, type CourseResult, type ProfilePatch, type SubjectCatalog, shownDecimal } from "../../src/core/index.js";
+import { categoryLabel, createStudentIds, keyLabel, messages, resolveProfile, TRACKS, type GradeKey, takenStudentIds, type ClassInfo, type ClassMember, type Course, type CourseResult, type ProfilePatch, type SubjectCatalog, shownDecimal, translations } from "../../src/core/index.js";
 import { PARTICIPATION } from "./grade-book.js";
 import { carriesPreviousGrades, nextTermChoices, nextTermCourses, previousGradesOf } from "./next-term.js";
 import { addStudents, AdminError, leaveClass, moveStudent, nameProblem, newCourse, normalizeClassName, removeCourse } from "./admin.js";
@@ -787,6 +787,11 @@ function catalogForm(ctx: AdminContext, subject: SubjectCatalog["subjects"][numb
         changes.push({ path: `${ctx.store.root}/courses.json`, content: json(result.courses) });
       }
       await ctx.write(changes, admin.catalogSubjectChanged((v.code ?? "").trim()));
+      const newCode = (v.code ?? "").trim();
+      if (newCode !== subject.code) {
+        const folders = Object.values(translations).flatMap((t) => (t ? [t.plugin.noteFiles.subjects] : []));
+        await new NotesService(ctx.app).renameSubjectCode(ctx.notesFolder, subject.code, newCode, folders);
+      }
       return null;
     } catch (error) {
       if (error instanceof AdminError) return error.message;

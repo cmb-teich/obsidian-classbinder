@@ -11,6 +11,7 @@ import {
   importedText,
   lastEntryDate,
   notePath,
+  renamedSubjectNote,
   removeEmptyDay,
   schoolYearOf,
   type NoteTarget,
@@ -64,6 +65,23 @@ describe("paths", () => {
   });
   it("keeps a person as the code alone: no name in a file name", () => {
     expect(notePath({ ...base, names: de, kind: "student", key: "GV390" })).toBe("Classbinder/Notizen/2026-27/AX23/Schüler/GV390.md");
+  });
+});
+
+describe("renaming a subject's notes with its code", () => {
+  const folders = ["Fächer", "Subjects"];
+  const base = "Classbinder/Notizen/2026-27/AX23";
+  it("renames the subject note of every class and year", () => {
+    expect(renamedSubjectNote(`${base}/Fächer/AX23 (D).md`, "D", "DE", folders)).toBe(`${base}/Fächer/AX23 (DE).md`);
+    expect(renamedSubjectNote("Notes/2025-26/BY25/Subjects/BY25 (D).md", "D", "DE", folders)).toBe("Notes/2025-26/BY25/Subjects/BY25 (DE).md");
+  });
+  it("leaves every other file alone", () => {
+    expect(renamedSubjectNote(`${base}/Fächer/AX23 (M).md`, "D", "DE", folders)).toBeNull();
+    expect(renamedSubjectNote(`${base}/AX23 (D).md`, "D", "DE", folders)).toBeNull();
+    expect(renamedSubjectNote(`${base}/Schüler/AX23 (D).md`, "D", "DE", folders)).toBeNull();
+    expect(renamedSubjectNote(`${base}/Fächer/BY25 (D).md`, "D", "DE", folders)).toBeNull();
+    expect(renamedSubjectNote(`${base}/Fächer/AX23 (D) Kopie.md`, "D", "DE", folders)).toBeNull();
+    expect(renamedSubjectNote("D.md", "D", "DE", folders)).toBeNull();
   });
 });
 

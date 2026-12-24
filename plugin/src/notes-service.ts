@@ -1,7 +1,7 @@
 /** Notes in the vault: open (and create) a note for today, read the last dates, and clear an entry that stayed empty. */
 import { MarkdownView, TFile, TFolder, type App, type WorkspaceLeaf } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { addDay, carriedPath, carryOver, foldersBelow, importedText, lastEntryDate, latestDayEnd, removeEmptyDay, trashKindOf, weekdayOf, type TrashKind } from "./notes.js";
+import { addDay, carriedPath, carryOver, foldersBelow, importedText, lastEntryDate, renamedSubjectNote, latestDayEnd, removeEmptyDay, trashKindOf, weekdayOf, type TrashKind } from "./notes.js";
 import type { NoteListing } from "./notes-targets.js";
 import { today } from "./view-helpers.js";
 
@@ -85,6 +85,24 @@ export class NotesService {
     };
     await walk(folder);
     return copied;
+  }
+
+  /** A subject got a new code: its notes in every class and year are renamed with it (Obsidian keeps links to them); a name that is taken is left alone. */
+  async renameSubjectCode(root: string, oldCode: string, newCode: string, subjectFolders: readonly string[]): Promise<void> {
+    const folder = this.app.vault.getFolderByPath(root.replace(/\/+$/, ""));
+    if (!folder) return;
+    const files: TFile[] = [];
+    const collect = (parent: TFolder): void => {
+      for (const child of parent.children) {
+        if (child instanceof TFolder) collect(child);
+        else if (child instanceof TFile && child.extension === "md") files.push(child);
+      }
+    };
+    collect(folder);
+    for (const file of files) {
+      const target = renamedSubjectNote(file.path, oldCode, newCode, subjectFolders);
+      if (target !== null && !this.app.vault.getFileByPath(target)) await this.app.fileManager.renameFile(file, target);
+    }
   }
 
   /** What Obsidian does with a deleted file, for the question before deleting. */

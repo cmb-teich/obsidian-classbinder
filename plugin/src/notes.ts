@@ -53,6 +53,18 @@ export interface PathOptions {
  */
 export const subjectFileName = (className: string, code: string): string => safeFileName(`${className} (${code})`);
 
+/**
+ * Where a subject note goes when the subject's code changes ("…/Fächer/AX23 (D).md" → "…/Fächer/AX23 (DE).md"); null for any other file.
+ * Only a file in a subjects folder, named after the class folder above it, is taken for a subject note.
+ */
+export function renamedSubjectNote(path: string, oldCode: string, newCode: string, subjectFolders: readonly string[]): string | null {
+  const parts = path.split("/");
+  const [file, folder, className] = [parts.pop(), parts.pop(), parts.pop()];
+  if (file === undefined || folder === undefined || className === undefined || !subjectFolders.includes(folder)) return null;
+  if (file !== `${subjectFileName(className, oldCode)}.md`) return null;
+  return [...parts, className, folder, `${subjectFileName(className, newCode)}.md`].join("/");
+}
+
 /** The file of a note. The general note and the subject notes carry the class in their name, a person is only the code. */
 export function notePath({ root, year, className, kind, key = "", names }: PathOptions): string {
   const folder = `${root.replace(/\/+$/, "")}/${year}/${className}`;
