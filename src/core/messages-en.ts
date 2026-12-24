@@ -1047,6 +1047,14 @@ export const en: Messages = {
     },
     loadError: "The data cannot be loaded",
     loadErrorHelp: "Please check the file named and then reload.",
+    /** One sentence and one button for the next missing step of the start (class, subject, students). */
+    firstSteps: {
+      createStore: { sentence: "No data store yet. First decide where Classbinder keeps your grades.", button: "Create data store" },
+      addClass: { sentence: "No classes yet. Create your first class.", button: "Create class" },
+      addCatalogSubject: { sentence: "No subjects yet. Create your first subject.", button: "Create subject" },
+      assignSubject: { sentence: (className: string) => `No subjects yet. Assign a subject to the class ${className}.`, button: "Assign subject" },
+      addStudents: { sentence: (className: string) => `No students yet. Add the first students to the class ${className}.`, button: "Add students" },
+    },
     noCourses: "No subjects yet. Create a class in the administration and assign subjects to it.",
     outsideDesktopOnly: "Files outside the vault work on the desktop only.",
     disclaimer: "Classbinder is a tool to support teachers. The teacher alone is responsible for marking and grading. Check all values for correctness and plausibility before using them.",

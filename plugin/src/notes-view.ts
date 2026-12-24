@@ -21,6 +21,8 @@ export interface NotesPageContext {
   /** Everything the sections need for the class. */
   sections: () => NoteSections;
   shownDate: (iso: string) => string;
+  /** Fills a box with the next step of the start (class, subject, students); the sentence is shown when no step is missing. */
+  emptyStart: (box: HTMLElement, fallback: string) => void;
   chooseTerm: (term: string) => void;
   chooseClass: (className: string) => void;
   /** A message for the status line of the view. */
@@ -36,7 +38,7 @@ export function renderNotesPage(root: HTMLElement, ctx: NotesPageContext): void 
   selectField(choice, text.classLabel, ctx.classes, ctx.className, ctx.chooseClass);
   const main = root.createDiv({ cls: "classbinder-admin-main classbinder-notes-main" });
   if (ctx.classes.length === 0) {
-    main.createEl("p", { cls: "classbinder-muted", text: notes.noClasses });
+    ctx.emptyStart(main.createDiv({ cls: "classbinder-message" }), notes.noClasses);
     return;
   }
   const sections = ctx.sections();

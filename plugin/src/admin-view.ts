@@ -14,6 +14,7 @@ import { ImportModal } from "./import-modal.js";
 import { formatKeyFile, sortName, type Person } from "./key-file.js";
 import { applyImport, isEmail } from "./untis-import.js";
 import { nextTerm, termsOf } from "./grade-book.js";
+import type { PendingDialog } from "./next-step.js";
 import { areaOfPage, areasFor, firstPageOf, pageWhenAvailable, parentPage, type AdminArea, type AdminPage } from "./admin-areas.js";
 import { actionButton, backBar, group, groupNote, navRow, pageHead, styleButton } from "./admin-rows.js";
 import type { SettingsPanels } from "./settings-panels.js";
@@ -40,6 +41,8 @@ export interface AdminState {
   page: AdminPage;
   className: string | null;
   tab: "students" | "subjects";
+  /** A dialog to open once the page is drawn (set by the first steps of an empty start), then cleared. */
+  then?: PendingDialog;
 }
 
 export interface AdminContext {
@@ -110,24 +113,47 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
       shell.rerender();
     });
   }
-  switch (state.page) {
-    case "classes":
-      return renderClasses(main, shell, ctx!);
-    case "grades":
-      return renderGrades(main, shell, ctx!);
-    case "backups":
-      return void renderBackups(main, ctx!);
-    case "print":
-      return renderPrint(main, shell);
-    case "data":
-      return renderData(main, shell, ctx);
-    case "about":
-      return renderAbout(main, shell);
-    default: {
-      const selected = ctx!.classes.find((c) => c.name === state.className);
-      if (!selected) return renderClasses(main, shell, ctx!);
-      renderClass(main, ctx!, selected);
+  const draw = (): void => {
+    switch (state.page) {
+      case "classes":
+        return renderClasses(main, shell, ctx!);
+      case "grades":
+        return renderGrades(main, shell, ctx!);
+      case "backups":
+        return void renderBackups(main, ctx!);
+      case "print":
+        return renderPrint(main, shell);
+      case "data":
+        return renderData(main, shell, ctx);
+      case "about":
+        return renderAbout(main, shell);
+      default: {
+        const selected = ctx!.classes.find((c) => c.name === state.className);
+        if (!selected) return renderClasses(main, shell, ctx!);
+        renderClass(main, ctx!, selected);
+      }
     }
+  };
+  draw();
+  if (ctx) openPendingDialog(ctx);
+}
+
+/** The first steps of an empty start lead here with a dialog to open: it opens once, after the page is drawn. */
+function openPendingDialog(ctx: AdminContext): void {
+  const pending = ctx.state.then;
+  if (!pending) return;
+  delete ctx.state.then;
+  const c = ctx.classes.find((x) => x.name === ctx.state.className);
+  switch (pending) {
+    case "add-class":
+      return addClass(ctx);
+    case "add-catalog-subject":
+      return catalogForm(ctx, null);
+    case "assign-subject":
+      if (c?.info && ctx.store.subjects.subjects.length > 0) assignSubjectForm(ctx, c);
+      return;
+    case "add-students":
+      if (c) addStudentsForm(ctx, c);
   }
 }
 

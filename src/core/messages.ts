@@ -1076,6 +1076,14 @@ const de = {
     },
     loadError: "Die Daten lassen sich nicht laden",
     loadErrorHelp: "Bitte die genannte Datei prüfen und dann neu laden.",
+    /** One sentence and one button for the next missing step of the start (class, subject, students). */
+    firstSteps: {
+      createStore: { sentence: "Noch keine Datenablage vorhanden. Lege zuerst fest, wo Classbinder deine Noten speichert.", button: "Datenablage anlegen" },
+      addClass: { sentence: "Noch keine Klassen vorhanden. Lege deine erste Klasse an.", button: "Klasse anlegen" },
+      addCatalogSubject: { sentence: "Noch keine Fächer vorhanden. Lege dein erstes Fach an.", button: "Fach anlegen" },
+      assignSubject: { sentence: (className: string) => `Noch keine Fächer vorhanden. Ordne der Klasse ${className} ein Fach zu.`, button: "Fach zuordnen" },
+      addStudents: { sentence: (className: string) => `Noch keine Schüler vorhanden. Füge der Klasse ${className} die ersten Schüler hinzu.`, button: "Schüler hinzufügen" },
+    },
     noCourses: "Noch keine Fächer vorhanden. Lege in der Verwaltung eine Klasse an und ordne ihr Fächer zu.",
     outsideDesktopOnly: "Dateien außerhalb des Vaults gibt es nur am Desktop.",
     disclaimer: "Classbinder ist ein Hilfsmittel. Bepunktung und Notengebung verantwortet allein die Lehrkraft. Prüfe alle Werte vor der Verwendung auf Richtigkeit und Plausibilität.",

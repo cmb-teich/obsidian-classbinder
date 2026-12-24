@@ -21,6 +21,7 @@ import {
 import { asDate, ISO_DATE, isTyping, json, markText, shortDate, shownDate, today } from "./view-helpers.js";
 import { exportDataSheets, previewSheet, printParticipationList, type ExportHost } from "./view-export.js";
 import { parentPage } from "./admin-areas.js";
+import { adminTarget, nextStep, type NextStep, type StartState } from "./next-step.js";
 import { renderAdmin, type AdminState, type FileChange } from "./admin-view.js";
 import type { AdminPage } from "./admin-areas.js";
 import { SettingsPanels } from "./settings-panels.js";
@@ -341,6 +342,61 @@ export class GradesView extends ItemView {
     this.render();
   }
 
+  /** Carries out a step of the empty start: the store is made here, everything else opens its page and dialog. */
+  async openStep(step: NextStep): Promise<void> {
+    if (step.kind === "create-store") {
+      if (this.setupState === "none") return this.createStore();
+      return this.startAdmin("data");
+    }
+    const target = adminTarget(step);
+    this.adminState.then = target.then;
+    if (target.className) this.adminState.className = target.className;
+    await this.startAdmin(target.page);
+  }
+
+  /** What is there so far, for the choice of the next step. */
+  private startState(classes: AdminClass[]): StartState {
+    const store = this.store;
+    return {
+      hasStore: store !== null,
+      classes: classes.map((c) => ({ name: c.name, activeMembers: c.members.filter((m) => m.to === undefined).length, isArchived: c.info?.isArchived ?? false })),
+      courses: store?.courses.courses.map((c) => ({ className: c.className, term: c.term })) ?? [],
+      catalogSize: store?.subjects.subjects.length ?? 0,
+      term: this.currentTermName(),
+    };
+  }
+
+  private currentTermName(): string {
+    const courses = this.store ? termsOf(this.store.courses) : [];
+    return this.data?.course.term ?? (currentTerm(courses, today()) || termOfDate(today()));
+  }
+
+  /** The one sentence and the one button of the next missing step; draws nothing when nothing is missing. */
+  private renderFirstStep(box: HTMLElement, step: NextStep): void {
+    const first = text.firstSteps;
+    const [sentence, label] =
+      step.kind === "create-store"
+        ? [first.createStore.sentence, first.createStore.button]
+        : step.kind === "add-class"
+          ? [first.addClass.sentence, first.addClass.button]
+          : step.kind === "add-catalog-subject"
+            ? [first.addCatalogSubject.sentence, first.addCatalogSubject.button]
+            : step.kind === "assign-subject"
+              ? [first.assignSubject.sentence(step.className), first.assignSubject.button]
+              : [first.addStudents.sentence(step.className), first.addStudents.button];
+    box.createEl("p", { text: sentence });
+    if (!this.isReadOnly) this.button(box, { label, icon: "plus", cta: true, onClick: () => void this.openStep(step) });
+  }
+
+  /** An empty page: the next step of the start, found once the classes are read. */
+  private renderEmptyStart(box: HTMLElement, classes: () => Promise<AdminClass[]>, fallback: string): void {
+    void classes().then((list) => {
+      const step = nextStep(this.startState(list));
+      if (step) this.renderFirstStep(box, step);
+      else box.createEl("p", { text: fallback });
+    });
+  }
+
   /** Opens the tab "Notizen". */
   async startNotes(): Promise<void> {
     if (this.store) this.notesClasses = await loadClasses(this.plugin.files, this.store.root, this.store.courses);
@@ -497,7 +553,8 @@ export class GradesView extends ItemView {
     if (this.setupState !== null && this.setupState !== "store") return this.renderSetup(page, this.setupState);
     const table = this.table();
     if (this.store && !this.data) return this.renderNoCourses(page);
-    if (!this.store || !this.data || !table) return this.renderMessage(page, text.noCourses);
+    if (!this.store) return this.renderFirstStep(page.createDiv({ cls: "classbinder-message" }), { kind: "create-store" });
+    if (!this.data || !table) return this.renderMessage(page, text.noCourses);
     if (this.mode.kind === "notes") return this.renderNotesSection(page);
     if (this.mode.kind === "lesson") return this.renderLesson(page, table, this.mode.date, this.mode.category);
     if (this.mode.kind === "assessment") return this.renderAssessment(page, table, this.mode.setup);
@@ -552,6 +609,7 @@ export class GradesView extends ItemView {
       className: course.className,
       sections: () => this.sectionsOf(course.className, course.term),
       shownDate,
+      emptyStart: (box, fallback) => this.renderEmptyStart(box, async () => this.notesClasses, fallback),
       chooseTerm: (term) => void this.chooseNotesClass(term, course.className),
       chooseClass: (className) => void this.chooseNotesClass(course.term, className),
       say: (message) => {
@@ -629,7 +687,7 @@ export class GradesView extends ItemView {
       keyFile: this.plugin.settings.keyFile,
       notesFolder: this.plugin.settings.notesFolder,
       // Without any course yet the admin offers the term of today (first start).
-      term: this.data?.course.term ?? (currentTerm(termsOf(store.courses), today()) || termOfDate(today())),
+      term: this.currentTermName(),
       today: today(),
       state: this.adminState,
       shownDate: (iso) => asDate(iso).toLocaleDateString(messages.format.locale, { day: "2-digit", month: "2-digit", year: "numeric" }),
@@ -731,8 +789,8 @@ export class GradesView extends ItemView {
 
   private renderNoCourses(root: HTMLElement): void {
     const box = root.createDiv({ cls: "classbinder-message" });
-    box.createEl("p", { text: text.noCourses });
-    this.button(box, { label: text.admin.open, icon: "users", cta: true, onClick: () => void this.startAdmin() });
+    const store = this.store!;
+    this.renderEmptyStart(box, () => loadClasses(this.plugin.files, store.root, store.courses), text.noCourses);
     this.renderStatus(root);
   }
 
@@ -890,8 +948,7 @@ export class GradesView extends ItemView {
       .filter((r) => !this.onlyHints || r.hints.length > 0);
     if (table.rows.length === 0) {
       const box = wrap.createDiv({ cls: "classbinder-message" });
-      box.createEl("p", { text: text.noStudents });
-      if (!this.isReadOnly) this.button(box, { label: text.admin.open, icon: "users", cta: true, onClick: () => void this.startAdmin() });
+      this.renderFirstStep(box, { kind: "add-students", className: this.data!.course.className });
       return;
     }
     // A caption instead of aria-label: Obsidian shows every aria-label as a tooltip.
