@@ -249,7 +249,7 @@ export class NotesService {
     const line = Math.min(where === "latest" ? latestDayEnd(text) : where, lines.length - 1);
     const position = { line, ch: lines[line]?.length ?? 0 };
     const leaf = this.leafOf(file) ?? this.app.workspace.getLeaf("split", "vertical");
-    await leaf.openFile(file, { eState: { line, cursor: { from: position, to: position }, focus: true } });
+    await leaf.openFile(file, { eState: { cursor: { from: position, to: position }, focus: true } });
     this.app.workspace.setActiveLeaf(leaf, { focus: true });
     const view = leaf.view;
     if (!(view instanceof MarkdownView)) return;

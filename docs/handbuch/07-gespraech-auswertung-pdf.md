@@ -22,6 +22,8 @@ Auf einem zweiten Bildschirm öffnest du die Ansicht mit **In eigenem Fenster** 
 
 Für längere Gedanken, etwa zur Vorbereitung eines Gesprächs, gibt es Notizen. Sie sind gewöhnliche Markdown-Dateien in deinem Vault; du schreibst sie in Obsidian wie jede andere Notiz.
 
+![Reiter Notizen: links die Liste, rechts eine geöffnete Notiz](../assets/notes.png)
+
 **Notiz schreiben**
 1. Öffne oben den Reiter **Notizen** und wähle Halbjahr und Klasse.
 2. Dort stehen die **Klassennotiz**, die **Fächer** und alle **Schülerinnen und Schüler**. Klicke auf eine Zeile: Die Notiz öffnet sich neben der Ansicht, mit einem neuen Eintrag für heute. Der Cursor steht schon darin.

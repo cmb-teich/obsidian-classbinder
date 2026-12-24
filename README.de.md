@@ -67,6 +67,9 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 ![Gesprächsansicht: Noten einer Person, Mitarbeitsverlauf und Herleitung](docs/assets/conversation.png)
 
 **Notizen**
+
+![Notizen: Liste der Klasse, der Fächer und der Schüler links, eine Notiz mit Einträgen rechts](docs/assets/notes.png)
+
 - Der Reiter *Notizen* neben *Noten* listet für die gewählte Klasse und das Schuljahr die Klassennotiz, die Fächer und alle Schülerinnen und Schüler. Ein Klick auf eine Zeile schreibt einen Eintrag für heute; der Papierkorb löscht eine Notiz (nach einer Rückfrage; sie landet im Papierkorb, so wie Obsidian eingestellt ist). *Neue Klassennotiz* legt eine eigene Notiz mit frei gewähltem Titel an, zum Beispiel für einen Elternabend.
 - Notizen sind gewöhnliche Markdown-Dateien in deinem Vault, je eine pro Klasse, Fach und Person und Schuljahr (`Classbinder/Notizen/2026-27/AX23/Fächer/AX23 (D).md`; Schüler: `AX23 (KX482).md`). Du kannst sie mit allem bearbeiten, was Obsidian bietet (Formatierung, Aufgabenlisten, Links, andere Plugins), und im Datei-Explorer verschieben oder umbenennen.
 - Jeder Eintrag ist ein Abschnitt mit Datum und Wochentag als Überschrift (`## 2026-12-24 (Do)`), der neueste oben. Der Cursor steht am Ende des neuesten Eintrags. Ein begonnener, aber leer gelassener Eintrag verschwindet wieder; Text, den du geschrieben hast, entfernt Classbinder nie.

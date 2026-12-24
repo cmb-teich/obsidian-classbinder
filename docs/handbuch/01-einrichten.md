@@ -44,7 +44,7 @@ In den Noten stehen keine Namen, sondern nur Kürzel wie `KX482`. Die Namen steh
 2. Trage bei **Schlüsseldatei** ein, wo die Datei liegen soll, zum Beispiel `Schluessel/klassen.csv`. Beim Tippen schlägt Classbinder Ordner und Dateien deines Vaults vor. Die Datei muss es noch nicht geben: Classbinder legt sie an, sobald du die ersten Namen einträgst.
 3. Hast du schon eine passende Datei, klicke auf **Auswählen …** und wähle sie aus.
 
-![Verwaltung › Daten und Sicherung: Ordner der Datenablage und Schlüsseldatei mit dem Knopf „Auswählen …“, darunter die Sicherungen](bilder/settings.png)
+![Verwaltung › Daten und Sicherung: Ordner der Datenablage, Schlüsseldatei und Ordner für Notizen mit dem Knopf „Auswählen …“](bilder/settings.png)
 
 Unter dem Feld meldet Classbinder, wie viele Namen es in der Datei gefunden hat. Die Eingabe wird gespeichert, sobald du das Feld verlässt oder die Eingabetaste drückst.
 
