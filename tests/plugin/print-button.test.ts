@@ -21,4 +21,7 @@ describe("plugin: printer and eye as single grey buttons", () => {
     expect(rule).toContain("aspect-ratio: 1");
     expect(rule).not.toMatch(/#[0-9a-f]{3,6}|rgb/i);
   });
+  it("shows the printer in the person panel as a square icon next to the conversation view", () => {
+    expect(view).toContain('label: text.printDialog.iconLabel, icon: "printer", square: true, onClick: () => this.exportDataSheets');
+  });
 });

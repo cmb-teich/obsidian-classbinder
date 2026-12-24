@@ -602,7 +602,6 @@ export const en: Messages = {
       empty: "There are no people in this subject yet.",
     },
     pdf: {
-      panelButton: "Print / PDF",
       contents: "Content of the grade sheet",
       contentsDescription: "Applies to this export only. The default is in the administration under \"Print\"; notes never go into the PDF.",
       contentLabels: {

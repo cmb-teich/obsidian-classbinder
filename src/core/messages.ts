@@ -618,7 +618,6 @@ const de = {
       empty: "In diesem Fach sind noch keine Personen.",
     },
     pdf: {
-      panelButton: "Drucken / PDF",
       contents: "Inhalt der Benotung",
       contentsDescription: "Gilt nur für diesen Export. Die Grundeinstellung steht in der Verwaltung unter „Druck“; Notizen kommen nie ins PDF.",
       contentLabels: {

@@ -1386,7 +1386,7 @@ export class GradesView extends ItemView {
 
     const panelActions = panel.createDiv({ cls: "classbinder-panel-actions" });
     this.button(panelActions, { label: text.conversation.open, icon: "messages-square", onClick: () => void this.plugin.openConversation(row.studentId) });
-    this.button(panelActions, { label: text.pdf.panelButton, icon: "printer", onClick: () => this.exportDataSheets(row.studentId) });
+    this.button(panelActions, { label: text.printDialog.iconLabel, icon: "printer", square: true, onClick: () => this.exportDataSheets(row.studentId) });
     panel.createEl("p", { cls: "classbinder-final-line", text: text.finalLine(row.final.grade, row.final.isManual, row.final.suggested) });
     if (!this.isReadOnly) this.renderOwnGrade(panel, row);
     if (row.previousTerm) this.renderPreviousChoice(panel, row);
