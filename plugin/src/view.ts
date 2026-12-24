@@ -360,6 +360,8 @@ export class GradesView extends ItemView {
       const files = this.plugin.files;
       const names = (await files.list(`${store.root}/notes`)).filter((f) => f.endsWith(".json")).map((f) => f.slice(f.lastIndexOf("/") + 1, -".json".length));
       const people = await Promise.all(names.map(async (studentId) => ({ studentId, notes: await loadNotes(files, store.root, studentId) })));
+      // The classes with their people are what tells which person note an old note belongs to; they must be loaded before the plan is made.
+      this.notesClasses = await loadClasses(files, store.root, store.courses);
       const settings = this.plugin.settings;
       const plan = legacyImports(people, store.courses.courses, settings.importedNotes, (c) => `${c.subject} · ${text.term(c.term)}`);
       for (const item of plan) {
