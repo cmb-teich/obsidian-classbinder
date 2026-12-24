@@ -1,4 +1,6 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -13,6 +15,12 @@ const listFiles = (folder: string): string[] =>
     const path = join(folder, e.name);
     return e.isDirectory() ? listFiles(path) : [path];
   });
+
+/** What git tracks or would track (ignored folders such as out/ can never reach the repository). */
+const gitVisibleFiles = (cwd: string): string[] =>
+  execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd, encoding: "utf8" })
+    .split("\0")
+    .filter(Boolean);
 
 const isForbidden = (path: string) => /\.(xlsx|xls|docx|pdf)$/i.test(path);
 
@@ -58,7 +66,26 @@ describe("T-SEC privacy guard", () => {
     const source = 'import { readFileSync } from "node:fs"; require("path"); import x from "../../cli/x.js";';
     expect(foreignImports("src/core/grading/a.ts", source)).toEqual(["node:fs", "path", "../../cli/x.js"]);
   });
-  it("finds no spreadsheets or documents", () => expect(all.filter(isForbidden)).toEqual([]));
+  it("finds no spreadsheets or documents in what git tracks or would track", () =>
+    expect(gitVisibleFiles(ROOT).filter(isForbidden)).toEqual([]));
+  it("still finds a document in an unignored place and one added by force", () => {
+    const repo = mkdtempSync(join(tmpdir(), "guard-"));
+    try {
+      const git = (...args: string[]) => execFileSync("git", args, { cwd: repo, stdio: "pipe" });
+      git("init", "-q");
+      writeFileSync(join(repo, ".gitignore"), "out/\n");
+      mkdirSync(join(repo, "out"));
+      mkdirSync(join(repo, "docs"));
+      writeFileSync(join(repo, "out/ignored.pdf"), "x");
+      expect(gitVisibleFiles(repo).filter(isForbidden)).toEqual([]);
+      writeFileSync(join(repo, "docs/open.pdf"), "x");
+      expect(gitVisibleFiles(repo).filter(isForbidden)).toEqual(["docs/open.pdf"]);
+      git("add", "-f", "out/ignored.pdf");
+      expect(gitVisibleFiles(repo).filter(isForbidden).sort()).toEqual(["docs/open.pdf", "out/ignored.pdf"]);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+  });
   it("finds only IDs matching the pattern in fixtures/ and out/", () => {
     const jsonFiles = all.filter((p) => /^(fixtures|out)\/.*\.json$/.test(p));
     expect(jsonFiles.length).toBeGreaterThan(0);
