@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PARTICIPATION } from "../../plugin/src/grade-book.js";
 import { buildStatsSheet, type StatsSheet } from "../../plugin/src/stats-sheet.js";
-import { layoutStatsSheet, statsSheetHtml } from "../../plugin/src/stats-sheet-html.js";
+import { layoutStatsSheet, planParticipationLabels, SPACING, statsSheetHtml } from "../../plugin/src/stats-sheet-html.js";
 import { loadCourse, loadStore } from "../../plugin/src/store.js";
 import { buildTable, type Table } from "../../plugin/src/table-model.js";
 import { buildStatistics } from "../../plugin/src/statistics.js";
@@ -202,5 +202,154 @@ describe("plugin: evaluation sheet, page", () => {
     expect(html).toContain("<h1>Evaluation</h1>");
     expect(html).toContain("Grades 1 (best) to 6");
     expect(html).not.toContain("Auswertung");
+  });
+});
+
+const labelBoxes = (html: string) => [...html.matchAll(/<text x="([\d.]+)" y="([\d.]+)"[^>]*class="pv"[^>]*>([^<]*)</g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), text: m[3]!, w: m[3]!.length * 0.55 * 2.65 }));
+const dotsOf = (html: string) => [...html.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="0.9"/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]) }));
+const overlap = (a: { x: number; y: number; w: number }, b: { x: number; y: number; w: number }) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < 2.65;
+
+describe("plugin: evaluation sheet, participation line", () => {
+  it("keeps the first point away from the axis and writes low points below and the others above their point", () => {
+    const sheet = synthetic({ lessons: 7, assessments: 0 });
+    sheet.participation = [2.82, 3.23, 2.74, 2.86, 3.0, 4.0, 3.14].map((m) => ({ date: "02.11.", mean: m, text: String(m.toFixed(2)).replace(".", ",") }));
+    const html = statsSheetHtml(sheet, "de");
+    const dots = dotsOf(html);
+    expect(dots[0]!.x).toBeGreaterThanOrEqual(12 + 4);
+    const labels = labelBoxes(html);
+    expect(labels).toHaveLength(7);
+    labels.forEach((l, i) => {
+      const lowPoint = (i === 0 || sheet.participation[i]!.mean >= sheet.participation[i - 1]!.mean) && (i === 6 || sheet.participation[i]!.mean >= sheet.participation[i + 1]!.mean);
+      if (lowPoint && i > 0 && i < 6) expect(l.y).toBeGreaterThan(dots[i]!.y);
+      else if (!lowPoint) expect(l.y).toBeLessThan(dots[i]!.y);
+    });
+    // The worst value is a low point: its label sits under it.
+    expect(labels[5]!.y).toBeGreaterThan(dots[5]!.y);
+  });
+
+  it("gives every value label a white outline so the line and the grid never show through", () => {
+    const html = statsSheetHtml(synthetic({ lessons: 6, assessments: 0 }), "de");
+    expect(html).toMatch(/class="pv"[^>]*stroke="#fff"/);
+  });
+
+  it("labels as many values as fit without touching, never fewer than first, last, best and worst", () => {
+    for (const n of [1, 2, 3, 7, 12, 20, 30, 40]) {
+      const sheet = synthetic({ lessons: n, assessments: 0 });
+      sheet.participation = sheet.participation.map((p, i) => { const mean = 1.5 + ((i * 7) % 11) / 3; return { ...p, mean, text: mean.toFixed(2).replace(".", ",") }; });
+      const html = statsSheetHtml(sheet, "de");
+      const labels = labelBoxes(html);
+      const means = sheet.participation.map((p) => p.mean);
+      for (const index of new Set([0, n - 1, means.indexOf(Math.min(...means)), means.indexOf(Math.max(...means))])) expect(labels.map((l) => l.text)).toContain(sheet.participation[index]!.text);
+      for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) expect(overlap(labels[i]!, labels[j]!), `${n} lessons: ${labels[i]!.text} / ${labels[j]!.text}`).toBe(false);
+      // Not on the axis numbers at the left of the plot.
+      for (const l of labels) expect(l.x - l.w / 2).toBeGreaterThanOrEqual(12);
+    }
+  });
+
+  it("keeps the optional labels off the line itself", () => {
+    for (const n of [12, 20, 40]) {
+      const sheet = synthetic({ lessons: n, assessments: 0 });
+      let seed = n;
+      sheet.participation = sheet.participation.map((p) => { seed = (seed * 9301 + 49297) % 233280; const mean = Math.round((2 + (seed / 233280) * 2.2) * 100) / 100; return { ...p, mean, text: mean.toFixed(2).replace(".", ",") }; });
+      const html = statsSheetHtml(sheet, "de");
+      const dots = dotsOf(html);
+      const means = sheet.participation.map((p) => p.mean);
+      const must = new Set([sheet.participation[0]!.text, sheet.participation[n - 1]!.text, sheet.participation[means.indexOf(Math.min(...means))]!.text, sheet.participation[means.indexOf(Math.max(...means))]!.text]);
+      const crossing = labelBoxes(html).filter((l) => {
+        if (must.has(l.text)) return false;
+        const dot = dots.reduce((best, d) => (Math.abs(d.x - l.x) < Math.abs(best.x - l.x) ? d : best));
+        const y0 = l.y > dot.y ? l.y - 2.1 : l.y - 2.65;
+        const y1 = y0 + (l.y > dot.y ? 2.1 : 2.65);
+        for (let j = 0; j < dots.length - 1; j++) for (let t = 0; t <= 1; t += 0.02) {
+          const px = dots[j]!.x + (dots[j + 1]!.x - dots[j]!.x) * t;
+          const py = dots[j]!.y + (dots[j + 1]!.y - dots[j]!.y) * t;
+          if (px > l.x - l.w / 2 && px < l.x + l.w / 2 && py > y0 && py < y1) return true;
+        }
+        return false;
+      });
+      expect(crossing.map((c) => c.text), `${n} lessons`).toEqual([]);
+    }
+  });
+
+  it("plans the labels from the positions: mandatory ones first, the rest only where there is room", () => {
+    const xs = Array.from({ length: 30 }, (_, i) => 17 + i * 2);
+    const means = xs.map((_, i) => 2 + ((i * 5) % 9) / 3);
+    const plan = planParticipationLabels(xs.map((x, i) => ({ x, y: 10 + means[i]! * 8, mean: means[i]!, text: means[i]!.toFixed(2) })));
+    const indices = plan.map((p) => p.index);
+    for (const index of [0, 29, means.indexOf(Math.min(...means)), means.indexOf(Math.max(...means))]) expect(indices).toContain(index);
+    expect(plan.length).toBeLessThan(30);
+    expect(plan.find((p) => p.index === means.indexOf(Math.min(...means)))!.side).toBe("above");
+    expect(plan.find((p) => p.index === means.indexOf(Math.max(...means)))!.side).toBe("below");
+  });
+
+  it("says in the title that the line is in grades 1 to 6 when the course is graded in points", () => {
+    const grade = statsSheetHtml(synthetic({ lessons: 7, assessments: 0 }), "de");
+    expect(grade).toContain("<h2>Mitarbeit im Kurs · 7 Stunden</h2>");
+    const points = statsSheetHtml(synthetic({ lessons: 7, assessments: 0, unit: "points" }), "de");
+    expect(points).toContain("<h2>Mitarbeit im Kurs (Noten 1 bis 6) · 7 Stunden</h2>");
+    const en = inLanguage("en", () => statsSheetHtml(synthetic({ lessons: 7, assessments: 0, unit: "points" }), "en"));
+    expect(en).toContain("<h2>Participation (grades 1 to 6) · 7 lessons</h2>");
+  });
+});
+
+describe("plugin: evaluation sheet, spacing and use of the page", () => {
+  it("keeps the agreed distances", () => {
+    expect(SPACING.kpiGapMm).toBeGreaterThanOrEqual(5);
+    expect(SPACING.titleGapMm).toBeGreaterThanOrEqual(5);
+    expect(SPACING.sectionGapMm).toBeGreaterThanOrEqual(6);
+    expect(SPACING.headingGapMm).toBeGreaterThanOrEqual(3);
+    expect(SPACING.cellTextGapMm).toBeGreaterThanOrEqual(2);
+    const html = statsSheetHtml(synthetic({ assessments: 4 }), "de");
+    expect(html).toContain(`.top { margin-top: ${SPACING.kpiGapMm}mm`);
+    expect(html).toContain(`.panel h2 { margin-bottom: ${SPACING.titleGapMm}mm`);
+    expect(html).toContain(`h3 { margin-top: ${SPACING.sectionGapMm}mm; margin-bottom: ${SPACING.headingGapMm}mm`);
+    expect(html).toContain(`.cell svg { margin-top: ${SPACING.cellTextGapMm}mm`);
+  });
+
+  it("fills a sheet with few assessments calmly instead of leaving a third empty", () => {
+    for (const assessments of [1, 4]) for (const unit of ["grade", "points"] as const) {
+      const layout = layoutStatsSheet(synthetic({ assessments, unit }));
+      expect(layout.pageHeightsMm[0]!, `${assessments} ${unit}`).toBeGreaterThanOrEqual(0.88 * 190);
+      expect(layout.pageHeightsMm[0]!).toBeLessThanOrEqual(190);
+    }
+  });
+
+  it("still fits when the content is tall: more rows, long names", () => {
+    for (const assessments of [5, 9, 13]) {
+      const layout = layoutStatsSheet(synthetic({ assessments, longNames: true }));
+      for (const used of layout.pageHeightsMm) expect(used).toBeLessThanOrEqual(190);
+    }
+  });
+
+  it("starts the next page without a second line under the head", () => {
+    const html = statsSheetHtml(synthetic({ assessments: 40 }), "de");
+    const pages = html.split('<article class="page">').slice(1);
+    expect(pages[0]).toMatch(/<h3>Verteilung je Leistung<\/h3>/);
+    for (const later of pages.slice(1)) expect(later).toMatch(/<h3 class="cont">Verteilung je Leistung<\/h3>/);
+    expect(html).toMatch(/h3\.cont \{[^}]*margin-top: 0[^}]*border-top: 0/);
+  });
+
+  it("puts the baselines of all charts of a page at the same height", () => {
+    const sheet = synthetic({ assessments: 12, longNames: true });
+    sheet.assessments[1]!.title = "Teilleistung 1 (Präsentation) mit einem langen Zusatz für zwei Zeilen · 23.11.";
+    const html = statsSheetHtml(sheet, "de");
+    const heights = [...html.matchAll(/<section class="cell">.*?<svg [^>]*height="([\d.]+)mm"/gs)].map((m) => m[1]);
+    expect(heights).toHaveLength(12);
+    expect(new Set(heights).size).toBe(1);
+    const text = [...html.matchAll(/<div class="ctext" style="height:([\d.]+)mm"/g)].map((m) => m[1]);
+    expect(new Set(text).size).toBe(1);
+  });
+
+  it("scales the bars of one sheet by the same measure: equal counts are equally tall", () => {
+    const sheet = synthetic({ assessments: 2 });
+    sheet.assessments[0]!.counts = [8, 4, 0, 0, 0, 0];
+    sheet.assessments[1]!.counts = [4, 2, 0, 0, 0, 0];
+    const html = statsSheetHtml(sheet, "de");
+    const cells = html.split('<section class="cell">').slice(1);
+    const rects = (cell: string) => [...cell.matchAll(/<rect [^>]*height="([\d.]+)"/g)].map((m) => Number(m[1]));
+    const [a, b] = [rects(cells[0]!), rects(cells[1]!)];
+    expect(a[0]!).toBeCloseTo(2 * b[0]!, 1);
+    expect(a[1]!).toBeCloseTo(b[0]!, 1);
+    expect(b[1]!).toBeCloseTo(a[1]! / 2, 1);
   });
 });

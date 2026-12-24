@@ -157,7 +157,7 @@ describe("plugin: grade overview, content from the table", () => {
   it("shows a dash instead of an empty distribution when no point value is awarded", () => {
     const overview = { ...synthetic({ people: 2, unit: "points" }), distribution: [] };
     const html = gradeOverviewHtml(overview, "de");
-    expect(html).toMatch(/Verteilung der Endnoten:<\/span> –/);
+    expect(html).toMatch(/Verteilung der Endnoten \(Anzahl × Punkte\):<\/span> –/);
   });
 
   it("names a closed term", async () => {
@@ -333,8 +333,24 @@ describe("plugin: grade overview, layout", () => {
     const html = gradeOverviewHtml(synthetic({ people: 5 }), "de");
     expect(html).toContain("Dezimalnoten Ø 2,97 · Endnoten Ø 3,0");
     expect(html).not.toContain("Kursschnitt");
-    expect(html).toContain("Verteilung der Endnoten");
-    expect(html).toContain("1: 1 · 2: 1 · 3: 1 · 4: 1 · 5: 1 · 6: 1");
+    expect(html).toContain("Verteilung der Endnoten (Anzahl × Note)");
+    expect(html).toContain("1 × 1 · 1 × 2 · 1 × 3 · 1 × 4 · 1 × 5 · 1 × 6");
+  });
+
+  it("reads the distribution as count × grade, with the zero counts, and as count × points for points", () => {
+    const grades = synthetic({ people: 5 });
+    grades.distribution = [{ mark: "1", count: 0 }, { mark: "2", count: 8 }, { mark: "3", count: 10 }];
+    expect(gradeOverviewHtml(grades, "de")).toContain("0 × 1 · 8 × 2 · 10 × 3");
+    const points = { ...synthetic({ people: 5, unit: "points" }), distribution: [{ mark: "12", count: 1 }, { mark: "11", count: 1 }, { mark: "9", count: 2 }] };
+    const html = gradeOverviewHtml(points, "de");
+    expect(html).toContain("Verteilung der Endnoten (Anzahl × Punkte)");
+    expect(html).toContain("1 × 12 P. · 1 × 11 P. · 2 × 9 P.");
+    const en = inLanguage("en", () => gradeOverviewHtml(points, "en"));
+    expect(en).toContain("Distribution of the final grades (count × points)");
+    expect(en).toContain("1 × 12 pts · 1 × 11 pts · 2 × 9 pts");
+    const enGrades = inLanguage("en", () => gradeOverviewHtml(grades, "en"));
+    expect(enGrades).toContain("(count × grade)");
+    expect(enGrades).toContain("0 × 1 · 8 × 2 · 10 × 3");
   });
 
   it("escapes every value", () => {

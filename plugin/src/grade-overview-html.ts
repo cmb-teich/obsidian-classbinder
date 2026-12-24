@@ -54,11 +54,11 @@ function foot(o: GradeOverview, layout: OverviewLayout, number: number, total: n
   const hasExcused = o.rows.some((r) => r.items.some((cells) => cells.includes(messages.plugin.detailExcused)));
   const legend = [t.legend, hasSet ? t.legendSet : "", hasExcused ? t.legendExcused : ""].filter(Boolean).join(" · ");
   const omitted = layout.omitted.length > 0 ? `\n<div class="line"><span>${e(t.itemsOmitted(layout.omitted.join(", ")))}</span></div>` : "";
-  const distribution = o.distribution.length > 0 ? o.distribution.map((d) => `${e(d.mark)}: ${d.count}`).join(" · ") : e(messages.plugin.empty);
+  const distribution = o.distribution.length > 0 ? o.distribution.map((d) => e(t.distributionEntry(o.unit, d.count, d.mark))).join(" · ") : e(messages.plugin.empty);
   return `<footer class="foot">
 <div class="line"><span>${e(legend)}</span>${total > 1 ? `<span class="pages">${e(t.page(number, total))}</span>` : ""}</div>${omitted}
 <div class="line"><strong>${e(t.averages(o.unit, o.courseAverage, o.finalAverage))}</strong></div>
-<div class="line"><span><span class="label">${e(t.distribution)}:</span> ${distribution}</span></div>
+<div class="line"><span><span class="label">${e(t.distribution(o.unit))}:</span> ${distribution}</span></div>
 </footer>`;
 }
 
