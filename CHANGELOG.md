@@ -2,7 +2,7 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org); a tag carries the plain version (`1.0.0`), as Obsidian expects.
 
-## 1.4.0 – 2026-12-24
+## 1.4.0 – 2026-12-25
 
 - New: **Grade overview as PDF** (printer icon of the grade table, command *Grade overview as PDF*): one A4 landscape sheet with everybody: single assessments by area with date, area averages with weight, participation, previous term (only where it counts), decimal grade and final grade (bold, a star marks a grade you set). The foot shows the average of the decimal grades (for points: the points average) next to the average of the final grades, and the distribution of the final grades (for points only the values that were given). Up to 30 people fit on one page; more people continue on further pages with the head repeated; with very many assessments the single assessments are left out before the font drops below 7.5 pt, starting in the areas with the least weight (the broader area first among equals), and the foot names the areas concerned; nothing is ever cut off. Names or codes can be chosen; works for points 0–15 in Q1/Q2 and for closed terms. No notes or remarks. On phones and tablets all PDF entries (grade overview, data sheet, conversation sheet) stay hidden from the ··· menu, as the PDF export needs the desktop.
 - New: **Statistics as a sheet**: one A4 landscape page with the same head as the grade overview: key figures (people, decimal grades or points average, final grades average), final grades, average per area, participation over time and the distribution of every assessment, all values written out, grey only, no names or codes; many assessments continue on a further page instead of shrinking the text below 7.5 pt.
