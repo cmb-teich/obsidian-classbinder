@@ -5,9 +5,6 @@ import { addDay, carriedPath, carryOver, foldersBelow, importedText, lastEntryDa
 import type { NoteListing } from "./notes-targets.js";
 import { today } from "./view-helpers.js";
 
-/** How long a freshly opened note may still move its cursor by itself (restoring the position of the last visit). */
-const SETTLE_MS = 80;
-
 /** A day opened by "+" that must disappear again if nothing was written into it. */
 interface Pending {
   path: string;
@@ -243,30 +240,24 @@ export class NotesService {
   }
 
   /**
-   * In a leaf that shows the note already, else in a new one beside the plugin view; the cursor goes to the line asked for, with focus,
-   * every time. A leaf that was just made restores its own cursor once it is loaded, so the position is set again a moment later.
+   * In a leaf that shows the note already, else in a new one beside the plugin view. The cursor goes to the line asked for, with focus:
+   * Obsidian's own open state (`eState`) sets it once the note is loaded, so no waiting for a timer is needed.
    */
   private async open(file: TFile, where: number | "latest"): Promise<void> {
+    const text = await this.app.vault.read(file);
+    const lines = text.split(/\r?\n/);
+    const line = Math.min(where === "latest" ? latestDayEnd(text) : where, lines.length - 1);
+    const position = { line, ch: lines[line]?.length ?? 0 };
     const leaf = this.leafOf(file) ?? this.app.workspace.getLeaf("split", "vertical");
-    await leaf.openFile(file);
+    await leaf.openFile(file, { eState: { line, cursor: { from: position, to: position }, focus: true } });
     this.app.workspace.setActiveLeaf(leaf, { focus: true });
     const view = leaf.view;
     if (!(view instanceof MarkdownView)) return;
-    const place = () => {
-      if (leaf.view !== view) return;
-      const { editor } = view;
-      // Only the cursor moves; the file is not changed.
-      const line = where === "latest" ? latestDayEnd(editor.getValue()) : where;
-      const position = { line, ch: editor.getLine(line).length };
-      editor.focus();
-      editor.setCursor(position);
-      editor.scrollIntoView({ from: position, to: position }, true);
-    };
-    place();
-    const win = view.containerEl.win;
-    await new Promise<void>((resolve) => win.requestAnimationFrame(() => resolve()));
-    place();
-    win.setTimeout(place, SETTLE_MS);
+    // The state above does the work; this only makes sure after a note that was open already.
+    const { editor } = view;
+    editor.focus();
+    editor.setCursor(position);
+    editor.scrollIntoView({ from: position, to: position }, true);
   }
 
   private leafOf(file: TFile): WorkspaceLeaf | null {
