@@ -1,7 +1,7 @@
 /** Notes in the vault: open (and create) a note for today, read the last dates, and clear an entry that stayed empty. */
 import { MarkdownView, TFile, TFolder, type App, type WorkspaceLeaf } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { addDay, carriedPath, carryOver, foldersBelow, importedText, isSubjectFile, lastEntryDate, latestDayEnd, removeEmptyDay, trashKindOf, weekdayOf, type TrashKind } from "./notes.js";
+import { addDay, carriedPath, carryOver, foldersBelow, importedText, lastEntryDate, latestDayEnd, removeEmptyDay, trashKindOf, weekdayOf, type TrashKind } from "./notes.js";
 import type { NoteListing } from "./notes-targets.js";
 import { today } from "./view-helpers.js";
 
@@ -30,32 +30,13 @@ export class NotesService {
 
   constructor(private readonly app: App, private readonly rootFolder: () => string = () => "") {}
 
-  /**
-   * The file of a note, if there is one. A subject note is also found under the name the subject had when it was written
-   * ("AX23 Mathe (M)" after the subject became "Mathematik"), so renaming a subject does not lose its note.
-   */
+  /** The file of a note, if there is one: under the names of the language in use or of another language. */
   private fileOf(listing: NoteListing): TFile | null {
     for (const path of [listing.path, ...listing.alternatives]) {
       const file = this.app.vault.getFileByPath(path);
       if (file) return file;
     }
-    if (listing.target.kind !== "subject") return null;
-    const { className, key } = listing.target;
-    for (const path of [listing.path, ...listing.alternatives]) {
-      const folder = this.app.vault.getFolderByPath(path.replace(/\/[^/]+$/, ""));
-      const found = folder?.children.find((c): c is TFile => c instanceof TFile && c.extension === "md" && isSubjectFile(c.basename, className, key));
-      if (found) return found;
-    }
     return null;
-  }
-
-  /** Gives a note found under an old subject name the file name of today, unless that name is taken. */
-  private async adopt(listing: NoteListing): Promise<TFile | null> {
-    const file = this.fileOf(listing);
-    if (file && file.path !== listing.path && listing.alternatives.every((p) => p !== file.path) && !this.app.vault.getFileByPath(listing.path)) {
-      await this.app.fileManager.renameFile(file, listing.path);
-    }
-    return file;
   }
 
   /** Opens the note with today's entry and puts the cursor into it; creates the file at the first entry. */
@@ -63,7 +44,7 @@ export class NotesService {
     await this.clearPending();
     const date = today();
     const weekday = weekdayOf(date, messages.format.locale);
-    const existing = await this.adopt(listing);
+    const existing = this.fileOf(listing);
     const file = existing ?? (await this.createFile(listing.path, ""));
     let line = 0;
     let created = false;
@@ -81,7 +62,7 @@ export class NotesService {
 
   /** Adds an old note to the file of a person, in a day of its own date; the file is made if needed. Nothing is opened. */
   async takeOver(listing: NoteListing, item: { date: string; intro: string; note: string }): Promise<void> {
-    const file = (await this.adopt(listing)) ?? (await this.createFile(listing.path, ""));
+    const file = this.fileOf(listing) ?? (await this.createFile(listing.path, ""));
     const weekday = weekdayOf(item.date, messages.format.locale);
     await this.app.vault.process(file, (text) => importedText(text, { date: item.date, weekday, intro: item.intro, note: item.note }));
   }
@@ -126,7 +107,7 @@ export class NotesService {
 
   /** Opens a note as it is, without adding anything. */
   async show(listing: NoteListing): Promise<boolean> {
-    const file = await this.adopt(listing);
+    const file = this.fileOf(listing);
     if (!file) return false;
     await this.open(file, "latest");
     return true;

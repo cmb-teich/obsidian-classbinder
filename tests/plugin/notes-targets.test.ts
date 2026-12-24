@@ -26,7 +26,7 @@ describe("note sections of a class", () => {
       ["Fahrt", "Classbinder/Notizen/2026-27/AX23/Fahrt.md"],
     ]);
     expect(sections.subjects.map((t) => t.title)).toEqual(["D", "M"]);
-    expect(sections.subjects[0]!.path).toBe("Classbinder/Notizen/2026-27/AX23/Fächer/AX23 D.md");
+    expect(sections.subjects[0]!.path).toBe("Classbinder/Notizen/2026-27/AX23/Fächer/AX23 (D).md");
   });
   it("sorts students by name, then by code for those without a name, and shows the name only while names are shown", () => {
     expect(noteSections(input).students.map((t) => t.title)).toEqual(["Anna Beispiel", "Zora Zeder", "QQ777"]);
@@ -64,7 +64,7 @@ describe("other languages", () => {
   it("knows the file names of the other language for the same note", () => {
     const sections = noteSections({ ...input, otherNames: [en] });
     expect(sections.general.alternatives).toEqual(["Classbinder/Notizen/2026-27/AX23/AX23 General.md"]);
-    expect(sections.subjects[0]!.alternatives).toEqual(["Classbinder/Notizen/2026-27/AX23/Subjects/AX23 D.md"]);
+    expect(sections.subjects[0]!.alternatives).toEqual(["Classbinder/Notizen/2026-27/AX23/Subjects/AX23 (D).md"]);
     expect(sections.students[0]!.alternatives[0]).toMatch(/\/Students\//);
   });
   it("has none when the names are the same", () => {
@@ -79,9 +79,9 @@ describe("subject names", () => {
     expect(noteSections({ ...named, subjectNames: new Map([["D", "Deutsch"]]) }).subjects.map((l) => l.title)).toEqual(["Deutsch (D)", "M"]);
     expect(noteSections(input).subjects.map((l) => l.title)).toEqual(["D", "M"]);
   });
-  it("names the file by class, name and code and finds the subject by class and code or by name", () => {
+  it("names the file by class and code and finds the subject by class and code or by name", () => {
     const { subjects } = noteSections(named);
-    expect(subjects[1]!.path).toBe("Classbinder/Notizen/2026-27/AX23/Fächer/AX23 Mathematik (M).md");
+    expect(subjects[1]!.path).toBe("Classbinder/Notizen/2026-27/AX23/Fächer/AX23 (M).md");
     expect(searchTargets(subjects, "AX23 M").map((l) => l.target.key)).toEqual(["M"]);
     expect(searchTargets(subjects, "mathe").map((l) => l.target.key)).toEqual(["M"]);
   });

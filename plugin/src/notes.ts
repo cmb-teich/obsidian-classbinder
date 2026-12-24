@@ -44,31 +44,23 @@ export interface PathOptions {
   className: string;
   kind: NoteKind;
   key?: string;
-  /** The subject's name, for the file name of a subject note. */
-  label?: string;
   names: FolderNames;
 }
 
 /**
- * The file name is the title Obsidian shows in the tab and finds in the quick switcher, so it says class and subject in full:
- * "AX23 Deutsch (D)", or "AX23 D" for a subject without a name.
+ * The file name is the title Obsidian shows in the tab and finds in the quick switcher: class and subject code, in the form of the
+ * day headings: "AX23 (D)". The code never changes with a subject's name, so renaming a subject cannot lose its note.
  */
-export const subjectFileName = (className: string, code: string, label?: string): string =>
-  safeFileName(label ? `${className} ${label} (${code})` : `${className} ${code}`);
-
-/** Whether a file name is a subject note of this class and code, whatever name the subject had when it was written. */
-export function isSubjectFile(basename: string, className: string, code: string): boolean {
-  return basename === `${className} ${code}` || (basename.startsWith(`${className} `) && basename.endsWith(` (${code})`));
-}
+export const subjectFileName = (className: string, code: string): string => safeFileName(`${className} (${code})`);
 
 /** The file of a note. The general note and the subject notes carry the class in their name, a person is only the code. */
-export function notePath({ root, year, className, kind, key = "", label, names }: PathOptions): string {
+export function notePath({ root, year, className, kind, key = "", names }: PathOptions): string {
   const folder = `${root.replace(/\/+$/, "")}/${year}/${className}`;
   switch (kind) {
     case "general":
       return `${folder}/${safeFileName(`${className} ${names.general}`)}.md`;
     case "subject":
-      return `${folder}/${names.subjects}/${subjectFileName(className, key, label)}.md`;
+      return `${folder}/${names.subjects}/${subjectFileName(className, key)}.md`;
     case "student":
       return `${folder}/${names.students}/${key}.md`;
     case "own":
