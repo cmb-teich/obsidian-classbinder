@@ -52,3 +52,31 @@ describe("plugin: archive button replaces the ··· menu of the grade table", (
     expect(view).not.toMatch(/menu\.addItem[^\n]*includeBetter/);
   });
 });
+
+describe("plugin: excused toggle in 'Grade lesson'", () => {
+  const view = readFileSync("plugin/src/view.ts", "utf8");
+  const css = readFileSync("plugin/styles.css", "utf8");
+  const lesson = view.slice(view.indexOf("rows.forEach((row, index) => {\n      const item = list.createDiv({ cls: \"classbinder-entry-row\", attr: { role: \"listitem\", tabindex"), view.indexOf("private lessonRemark("));
+  it("has a toggle button E instead of the ··· menu and the text badge", () => {
+    expect(lesson).toContain("classbinder-mark-excused");
+    expect(lesson).toContain('"aria-pressed"');
+    expect(lesson).not.toContain("new Menu()");
+    expect(lesson).not.toContain("classbinder-badge");
+    expect(lesson).not.toContain("more-horizontal");
+  });
+  it("still removes a grade by clicking it again and sets or lifts the excuse through setMark", () => {
+    expect(lesson).toContain("isChosen ? null : mark");
+    expect(lesson).toContain('current === "excused" ? null : "excused"');
+  });
+  it("names the toggle with the key in both languages", () => {
+    const t = messages.plugin;
+    expect(t.excusedToggle(false)).toBe("Entschuldigt (Taste E)");
+    expect(t.excusedToggle(true)).toBe("Entschuldigung zurücknehmen (Taste E)");
+    expect(inLanguage("en", () => t.excusedToggle(false))).toBe("Excused (key E)");
+    expect(inLanguage("en", () => t.excusedToggle(true))).toBe("Take back excuse (key E)");
+  });
+  it("styles it with an outline instead of a grey fill and with the accent when active", () => {
+    expect(css).toMatch(/\.classbinder-mark-excused \{[^}]*background: transparent/);
+    expect(css).toMatch(/\.classbinder-mark-excused\.is-active \{[^}]*--interactive-accent/);
+  });
+});

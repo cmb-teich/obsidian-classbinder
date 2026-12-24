@@ -420,6 +420,29 @@ th[aria-sort="descending"] .classbinder-column-name::after {
   gap: var(--size-2-2);
 }
 
+.classbinder-mark-radios {
+  display: flex;
+  gap: var(--size-2-2);
+}
+
+/* Excused: a switch, not a seventh grade. Outline only, set apart from the 6, accent fill when on. */
+.classbinder-view .classbinder-mark.classbinder-mark-excused {
+  margin-inline-start: var(--size-4-3);
+  background: transparent;
+  box-shadow: none;
+  border: var(--border-width) solid var(--background-modifier-border);
+}
+
+.classbinder-view .classbinder-mark.classbinder-mark-excused:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.classbinder-view .classbinder-mark.classbinder-mark-excused.is-active {
+  background-color: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
 .classbinder-mark {
   min-width: 2.25rem;
   justify-content: center;
@@ -430,11 +453,6 @@ th[aria-sort="descending"] .classbinder-column-name::after {
   flex: 1;
 }
 
-.classbinder-mark-state {
-  display: flex;
-  align-items: center;
-  gap: var(--size-2-2);
-}
 
 .classbinder-badge {
   padding: 0 var(--size-4-1);
@@ -871,7 +889,7 @@ th[aria-sort="descending"] .classbinder-column-name::after {
   }
 
   .classbinder-body.is-lesson .classbinder-entry-list {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 6rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 6rem);
   }
 
   .classbinder-body.is-lesson .classbinder-entry-row > .classbinder-name {
@@ -879,13 +897,8 @@ th[aria-sort="descending"] .classbinder-column-name::after {
     grid-row: 1;
   }
 
-  .classbinder-body.is-lesson .classbinder-mark-state {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
   .classbinder-body.is-lesson .classbinder-remark-cell {
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 1;
   }
 
@@ -895,9 +908,19 @@ th[aria-sort="descending"] .classbinder-column-name::after {
     padding-bottom: var(--size-2-2);
   }
 
-  .classbinder-body.is-lesson .classbinder-mark {
+  .classbinder-body.is-lesson .classbinder-mark-radios {
+    flex: 6;
+  }
+
+  .classbinder-body.is-lesson .classbinder-mark-radios .classbinder-mark {
     flex: 1;
     min-width: 0;
+  }
+
+  .classbinder-body.is-lesson .classbinder-mark-excused {
+    flex: 1;
+    min-width: 0;
+    margin-inline-start: var(--size-4-1);
   }
 }
 
@@ -935,14 +958,18 @@ body.is-mobile .classbinder-conversation button {
   align-self: stretch;
 }
 
-/* Place the average and the remark explicitly: when the list is narrow the average goes, the buttons stay. */
+/* Name, grade and excused buttons, average, remark. Placed explicitly: when the list is narrow the average goes, the buttons stay. */
+.classbinder-body.is-lesson .classbinder-entry-list {
+  grid-template-columns: minmax(5em, 14em) auto auto minmax(4.5rem, 1fr);
+}
+
 .classbinder-body.is-lesson .classbinder-previously {
-  grid-column: 4;
+  grid-column: 3;
   white-space: nowrap;
 }
 
 .classbinder-body.is-lesson .classbinder-remark-cell {
-  grid-column: 5;
+  grid-column: 4;
 }
 
 .classbinder-body.is-lesson {
@@ -955,7 +982,7 @@ body.is-mobile .classbinder-conversation button {
   }
 
   .classbinder-body.is-lesson .classbinder-entry-list {
-    grid-template-columns: minmax(4.5em, 10em) auto auto 0 minmax(4.5rem, 1fr);
+    grid-template-columns: minmax(4.5em, 10em) auto 0 minmax(4.5rem, 1fr);
   }
 }
 

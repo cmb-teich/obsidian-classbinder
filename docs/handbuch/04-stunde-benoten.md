@@ -14,7 +14,7 @@ Mit **Stunde benoten** gibst du am Ende einer Stunde jeder Schülerin und jedem 
 3. Prüfe oben das **Datum**. Es steht auf heute. Willst du eine frühere Stunde nachtragen oder ändern, wähle ihr Datum; die Noten dieses Tages werden geladen.
 4. Klicke in jeder Zeile auf die Note von 1 bis 6. Die gewählte Note ist farbig hinterlegt. Ein zweiter Klick auf dieselbe Note nimmt sie wieder weg.
 5. Für eine Bemerkung klicke rechts in der Zeile auf das Sprechblasen-Symbol, schreib den Text und drücke die Eingabetaste. Mit Esc brichst du ab.
-6. Fehlt jemand entschuldigt, klicke in der Zeile auf **···** und dann auf **Als entschuldigt markieren**.
+6. Fehlt jemand entschuldigt, klicke in der Zeile auf den Knopf **E** hinter der 6 (oder drücke E). Er ist ein Schalter: eingeschaltet ist er gefüllt, ein zweiter Klick nimmt die Entschuldigung zurück. Eine gesetzte Note nimmst du zurück, indem du sie noch einmal anklickst oder Entf drückst.
 7. Klicke oben rechts auf **Fertig**. Du bist wieder in der Notentabelle.
 
 ![Stunde benoten: je Zeile die Knöpfe 1 bis 6, der bisherige Schnitt und die Bemerkung](bilder/lesson.png)

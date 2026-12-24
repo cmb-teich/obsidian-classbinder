@@ -937,11 +937,8 @@ const de = {
     /** The Mac shows its own key names: ⌫ instead of Entf, Cmd instead of Strg. */
     lessonHelp: (isMac: boolean) =>
       `Ohne Note gilt „nicht bewertet“ · Ziffern 1–6 setzen die Note und springen weiter · ↑ ↓ wechseln · ${isMac ? "⌫" : "Entf"} löscht · E entschuldigt · B Bemerkung · ${isMac ? "Cmd" : "Strg"}+Z macht rückgängig`,
-    rowMenu: (name: string) => `Weitere Optionen für ${name}`,
-    markExcused: "Als entschuldigt markieren",
-    unmarkExcused: "Entschuldigung entfernen",
+    excusedToggle: (isExcused: boolean) => (isExcused ? "Entschuldigung zurücknehmen (Taste E)" : "Entschuldigt (Taste E)"),
     removeMark: "Note löschen",
-    excusedMark: "entschuldigt",
     lessonSaved: (what: string, name: string) => `${what} für ${name} gespeichert.`,
     lessonRemoved: (name: string) => `Eintrag für ${name} gelöscht.`,
     undo: "Rückgängig",

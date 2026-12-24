@@ -1710,13 +1710,14 @@ export class GradesView extends ItemView {
       const nameId = `classbinder-lesson-${row.studentId}`;
       item.createDiv({ cls: "classbinder-name", text: row.label, attr: { id: nameId } });
       // aria-labelledby, not aria-label: Obsidian would show an aria-label as a tooltip over the whole group.
-      const group = item.createDiv({ cls: "classbinder-mark-group", attr: { role: "radiogroup", "aria-labelledby": nameId } });
+      const group = item.createDiv({ cls: "classbinder-mark-group", attr: { role: "group", "aria-labelledby": nameId } });
+      const radios = group.createDiv({ cls: "classbinder-mark-radios", attr: { role: "radiogroup", "aria-labelledby": nameId } });
       const current = marks.get(row.studentId);
       // No entry means "not graded": the default for everyone, no button needed.
       const hasGrade = typeof current === "number";
       for (const mark of GRADES) {
         const isChosen = current === mark;
-        const button = group.createEl("button", {
+        const button = radios.createEl("button", {
           cls: "classbinder-mark",
           text: String(mark),
           attr: { type: "button", role: "radio", "aria-checked": String(isChosen), tabindex: index === this.focusIndex && (isChosen || (!hasGrade && mark === 1)) ? "0" : "-1" },
@@ -1736,19 +1737,18 @@ export class GradesView extends ItemView {
           sibling.focus();
         });
       }
-      const state = item.createDiv({ cls: "classbinder-mark-state" });
-      if (current === "excused") state.createSpan({ cls: "classbinder-badge", text: text.excusedMark });
-      const more = state.createEl("button", { cls: "clickable-icon classbinder-row-menu", attr: { type: "button", "aria-label": text.rowMenu(row.label), tabindex: "-1" } });
-      setIcon(more, "more-horizontal");
-      more.addEventListener("click", (event) => {
+      // Excused is a switch of its own, not a seventh grade: outlined, a little apart, filled like a chosen grade when on.
+      const isExcused = current === "excused";
+      const excused = group.createEl("button", {
+        cls: "classbinder-mark classbinder-mark-excused",
+        text: text.excused,
+        attr: { type: "button", "aria-pressed": String(isExcused), "aria-label": text.excusedToggle(isExcused), tabindex: "-1" },
+      });
+      setTooltip(excused, text.excusedToggle(isExcused));
+      if (isExcused) excused.addClass("is-active");
+      excused.addEventListener("click", () => {
         this.focusIndex = index;
-        const menu = new Menu();
-        menu.addItem((i) =>
-          i.setTitle(current === "excused" ? text.unmarkExcused : text.markExcused).setIcon("calendar-x")
-            .onClick(() => void this.setMark(row, lesson, current === "excused" ? null : "excused", false)),
-        );
-        if (current !== undefined) menu.addItem((i) => i.setTitle(text.removeMark).setIcon("eraser").onClick(() => void this.setMark(row, lesson, null, false)));
-        menu.showAtMouseEvent(event);
+        void this.setMark(row, lesson, current === "excused" ? null : "excused", false);
       });
       const cell = row.cells.get(category.id);
       item.createDiv({ cls: "classbinder-muted classbinder-previously", text: text.previously(cell?.text ?? text.empty) });

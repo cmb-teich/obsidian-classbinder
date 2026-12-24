@@ -915,11 +915,8 @@ export const en: Messages = {
     marksFor: (name: string) => `Participation of ${name}`,
     lessonHelp: (isMac: boolean) =>
       `No grade means "not graded" · 1–6 set the grade and move on · ↑ ↓ move between rows · ${isMac ? "⌫" : "Del"} deletes · E excused · B remark · ${isMac ? "Cmd" : "Ctrl"}+Z undo`,
-    rowMenu: (name: string) => `More options for ${name}`,
-    markExcused: "Mark as excused",
-    unmarkExcused: "Remove excuse",
+    excusedToggle: (isExcused: boolean) => (isExcused ? "Take back excuse (key E)" : "Excused (key E)"),
     removeMark: "Delete grade",
-    excusedMark: "excused",
     lessonSaved: (what: string, name: string) => `${what} saved for ${name}.`,
     lessonRemoved: (name: string) => `Entry for ${name} deleted.`,
     undo: "Undo",
