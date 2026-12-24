@@ -9,7 +9,7 @@ Gilt für `src/core/messages-en.ts`. Die deutsche Fassung (`src/core/messages.ts
 - **Mitgelieferte Bereichsnamen werden übersetzt angezeigt**: Schriftliche Leistung und Klausuren → Exams (SL → E, einzelne: „E 1“), Mitarbeit → Participation, Teilleistung 1/2 → Partial assessment 1/2 (T1 → PA1). Nur Anzeige (`categoryLabel`): Die Datenablage behält die deutschen Namen, nichts wird umgeschrieben. Hat jemand einen Bereich umbenannt, bleibt sein Name in jeder Sprache.
 - **Selbst benannte Dinge werden nicht übersetzt:** umbenannte Bereiche, Notenschlüssel („Anlage A“), Fächer, Klassen.
 - **NRW-Begriffe bleiben deutsch oder werden kurz erläutert:** „Anlage A (vocational school)“, „Programme (Bildungsgang)“. „Anlage“ wird nicht übersetzt.
-- **Benotungs-PDF:** Sprache wählbar in der Verwaltung unter „Drucken und PDF“ („Sprache der Benotung“); die Notenwörter bleiben deutsch.
+- **Benotungs-PDF:** Sprache wählbar in der Verwaltung unter „Druck“ („Sprache der Benotung“); die Notenwörter bleiben deutsch.
 - **Zahlen und Daten:** Deutsch 2,75 und 17.11.2026; Englisch 2.75 und 17/11/2026. Eingaben akzeptieren Komma und Punkt.
 - **Kommandozeile (`npm run grades`)** bleibt deutsch; sie schaltet die Sprache nie um.
 

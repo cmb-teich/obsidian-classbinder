@@ -88,7 +88,7 @@ The user interface is German or English, following Obsidian's language. Code, id
 ![Administration: grading keys with their frameworks and the assignment per framework](docs/assets/en/grading-keys.png)
 
 **Export**
-- Grade sheet per student (side panel, conversation view) or for the whole course (··· menu of the table, *Grade sheets as PDF …*) as PDF (A4), plain black and grey, without any extra program. What it shows besides name, final grade and category grades is chosen per export (single assessments, participation trend, calculation, remarks from lessons, course average); the default is set under *Administration › Printing and PDF*. Notes never go into the PDF. The sheet is printed in German or English (setting); grades in words stay German.
+- Grade sheet per student (side panel, conversation view) or for the whole course (··· menu of the table, *Grade sheets as PDF …*) as PDF (A4), plain black and grey, without any extra program. What it shows besides name, final grade and category grades is chosen per export (single assessments, participation trend, calculation, remarks from lessons, course average); the default is set under *Administration › Print*. Notes never go into the PDF. The sheet is printed in German or English (setting); grades in words stay German.
 - Title, school name, footer and signature lines can be set, with a preview. For more control, use your own Typst template ([`docs/typst-vorlage.md`](docs/typst-vorlage.md)).
 
 ![Grade sheet as PDF with final grade, category grades, participation trend and all assessments](docs/assets/en/sheet.png)
@@ -147,7 +147,7 @@ npm run test-vault
 2. Enable the plugin when asked; the view **Grades** (*Noten*) opens from the ribbon or the command *Classbinder: Open view*.
 3. Pick term, class and subject in the toolbar.
 4. *Grade lesson* (*Stunde benoten*) grades a lesson; *Add assessment* (*Leistung hinzufügen*) enters a class test or partial assessment, optionally with an addition such as "Presentation", shown as "Partial assessment 1 (Presentation)" in the table, talk view, statistics and PDF.
-5. *Administration* (top right, next to *Grades*) manages classes, students, subjects, weights and grading keys; folders, key file and PDF settings are under *Data and backup* and *Printing and PDF*.
+5. *Administration* (top right, next to *Grades*) manages classes, students, subjects, weights and grading keys; folders, key file and PDF settings are under *Data and backup* and *Print*.
 
 `npm run test-vault -- --reset` restores the invented data.
 
@@ -172,7 +172,7 @@ Notes for using several devices:
 
 ## Settings
 
-These settings are in the administration: data store folder and key file under *Data and backup*, everything about the PDF under *Printing and PDF*, the colour dot under *Subjects and grades*. (On Obsidian's own settings page Classbinder has only a button that leads there.)
+These settings are in the administration: data store folder and key file under *Data and backup*, everything about the PDF under *Print*, the colour dot under *Subjects and grades*. (On Obsidian's own settings page Classbinder has only a button that leads there.)
 
 | Setting | Default | Description |
 |---|---|---|

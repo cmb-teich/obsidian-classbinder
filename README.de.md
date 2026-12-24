@@ -88,7 +88,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 ![Verwaltung: Notenschlüssel mit ihren Anlagen und die Zuordnung je Anlage](docs/assets/grading-keys.png)
 
 **Export**
-- Benotung je Person (Seitenleiste, Gesprächsansicht) oder für den ganzen Kurs (Menü ··· der Tabelle, *Benotungen als PDF …*) als PDF (A4), schlicht in Schwarz und Grau, ohne Zusatzprogramm. Was außer Name, Endnote und Bereichsnoten draufsteht, wählst du je Export (Einzelleistungen, Verlauf der Mitarbeit, Rechenweg, Bemerkungen aus den Stunden, Kursschnitt); die Grundeinstellung steht unter *Verwaltung › Drucken und PDF*. Notizen kommen nie ins PDF. Das PDF gibt es auf Deutsch oder Englisch (Einstellung); die Noten in Worten bleiben deutsch.
+- Benotung je Person (Seitenleiste, Gesprächsansicht) oder für den ganzen Kurs (Menü ··· der Tabelle, *Benotungen als PDF …*) als PDF (A4), schlicht in Schwarz und Grau, ohne Zusatzprogramm. Was außer Name, Endnote und Bereichsnoten draufsteht, wählst du je Export (Einzelleistungen, Verlauf der Mitarbeit, Rechenweg, Bemerkungen aus den Stunden, Kursschnitt); die Grundeinstellung steht unter *Verwaltung › Druck*. Notizen kommen nie ins PDF. Das PDF gibt es auf Deutsch oder Englisch (Einstellung); die Noten in Worten bleiben deutsch.
 - Titel, Schulname, Fußzeile und Unterschriftszeilen sind einstellbar, mit Vorschau. Wer mehr will, nutzt eine eigene Typst-Vorlage ([`docs/typst-vorlage.md`](docs/typst-vorlage.md)).
 
 ![Benotung als PDF mit Endnote, Bereichsnoten, Verlauf der Mitarbeit und allen Leistungen](docs/assets/sheet.png)
@@ -147,7 +147,7 @@ npm run test-vault
 2. Das Plugin aktivieren, wenn gefragt; die Ansicht **Noten** öffnet sich über die Seitenleiste oder den Befehl *Classbinder: Ansicht öffnen*.
 3. Halbjahr, Klasse und Fach in der Kopfleiste wählen.
 4. *Stunde benoten* benotet eine Stunde; *Leistung hinzufügen* trägt eine Klassenarbeit oder Teilleistung ein, auf Wunsch mit Zusatz wie „Präsentation“: Er steht dann als „Teilleistung 1 (Präsentation)“ in Tabelle, Gespräch, Auswertung und PDF.
-5. *Verwaltung* (oben rechts neben *Noten*) verwaltet Klassen, Schülerinnen und Schüler, Fächer, Gewichte und Notenschlüssel; Ordner, Schlüsseldatei und PDF-Einstellungen stehen unter *Daten und Sicherung* und *Drucken und PDF*.
+5. *Verwaltung* (oben rechts neben *Noten*) verwaltet Klassen, Schülerinnen und Schüler, Fächer, Gewichte und Notenschlüssel; Ordner, Schlüsseldatei und PDF-Einstellungen stehen unter *Daten und Sicherung* und *Druck*.
 
 `npm run test-vault -- --reset` stellt die erfundenen Daten wieder her.
 
@@ -172,7 +172,7 @@ Hinweise für mehrere Geräte:
 
 ## Einstellungen
 
-Diese Einstellungen stehen in der Verwaltung: Ordner der Datenablage und Schlüsseldatei unter *Daten und Sicherung*, alles zum PDF unter *Drucken und PDF*, der Farbpunkt unter *Fächer und Noten*. (Auf Obsidians eigener Einstellungsseite hat Classbinder nur einen Knopf, der dorthin führt.)
+Diese Einstellungen stehen in der Verwaltung: Ordner der Datenablage und Schlüsseldatei unter *Daten und Sicherung*, alles zum PDF unter *Druck*, der Farbpunkt unter *Fächer und Noten*. (Auf Obsidians eigener Einstellungsseite hat Classbinder nur einen Knopf, der dorthin führt.)
 
 | Einstellung | Standard | Beschreibung |
 |---|---|---|

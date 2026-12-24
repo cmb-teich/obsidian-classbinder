@@ -53,11 +53,11 @@ Die Benotung ist ein schlichtes A4-Blatt mit Endnote, Begründung je Bereich, Ve
 
 **Für die ganze Klasse:** Wähle im Menü ··· oben rechts in der Notentabelle **Benotungen als PDF …**. Dann entsteht ein PDF je Person.
 
-Im Dialog wählst du unter **Inhalt der Benotung**, was hinein soll: Einzelleistungen, Verlauf der Mitarbeit, Rechenweg, Bemerkungen aus den Stunden und den Kursschnitt. Die Auswahl gilt nur für diesen Export; die Grundeinstellung steht unter **Verwaltung › Drucken und PDF**. Deine Notizen kommen nie ins PDF. Der Knopf **PDF erstellen** ist vorausgewählt; Namen im PDF siehst du im Dialog als Hinweis.
+Im Dialog wählst du unter **Inhalt der Benotung**, was hinein soll: Einzelleistungen, Verlauf der Mitarbeit, Rechenweg, Bemerkungen aus den Stunden und den Kursschnitt. Die Auswahl gilt nur für diesen Export; die Grundeinstellung steht unter **Verwaltung › Druck**. Deine Notizen kommen nie ins PDF. Der Knopf **PDF erstellen** ist vorausgewählt; Namen im PDF siehst du im Dialog als Hinweis.
 
-Die PDFs landen im Ordner **Classbinder/Ausdrucke**, darunter je Schuljahr und Klasse, z. B. `Classbinder/Ausdrucke/2026-27/AX23`. Den Ordner, deinen Namen unter der Unterschrift, Titel, Schulname und Fußzeile stellst du unter **Verwaltung › Drucken und PDF** ein.
+Die PDFs landen im Ordner **Classbinder/Ausdrucke**, darunter je Schuljahr und Klasse, z. B. `Classbinder/Ausdrucke/2026-27/AX23`. Den Ordner, deinen Namen unter der Unterschrift, Titel, Schulname und Fußzeile stellst du unter **Verwaltung › Druck** ein.
 
-![Verwaltung › Drucken und PDF: Ordner für PDFs, Name der Lehrkraft und Inhalt der Benotung](bilder/print.png)
+![Verwaltung › Druck: Ordner für PDFs, Name der Lehrkraft und Inhalt der Benotung](bilder/print.png)
 
 ## Stolperstellen
 
