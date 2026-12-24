@@ -65,6 +65,15 @@ export function renamedSubjectNote(path: string, oldCode: string, newCode: strin
   return [...parts, className, folder, `${subjectFileName(className, newCode)}.md`].join("/");
 }
 
+/** Where the note of a person lies after a change of class: same year and folder, class name in the folder and in the file name. Null for any other file. */
+export function movedStudentNote(path: string, code: string, fromClass: string, toClass: string, studentFolders: readonly string[]): string | null {
+  const parts = path.split("/");
+  const [file, folder, className] = [parts.pop(), parts.pop(), parts.pop()];
+  if (file === undefined || folder === undefined || className !== fromClass || !studentFolders.includes(folder)) return null;
+  if (file !== `${subjectFileName(fromClass, code)}.md`) return null;
+  return [...parts, toClass, folder, `${subjectFileName(toClass, code)}.md`].join("/");
+}
+
 /** The file of a note. All but an own note carry the class in their name, a person only with the code: "AX23 (GV390)". */
 export function notePath({ root, year, className, kind, key = "", names }: PathOptions): string {
   const folder = `${root.replace(/\/+$/, "")}/${year}/${className}`;

@@ -493,6 +493,8 @@ function moveForm(ctx: AdminContext, c: AdminClass, m: ClassMember): void {
         ],
         admin.moved(labelOf(ctx, m.studentId), target.name),
       );
+      const folders = Object.values(translations).flatMap((t) => (t ? [t.plugin.noteFiles.students] : []));
+      await new NotesService(ctx.app).moveStudentNotes(ctx.notesFolder, schoolYearOf(ctx.term), m.studentId, c.name, target.name, folders);
       return null;
     } catch (error) {
       if (error instanceof AdminError) return error.message;

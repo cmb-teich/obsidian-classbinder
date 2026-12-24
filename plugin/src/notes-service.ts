@@ -1,7 +1,7 @@
 /** Notes in the vault: open (and create) a note for today, read the last dates, and clear an entry that stayed empty. */
 import { MarkdownView, TFile, TFolder, type App, type WorkspaceLeaf } from "obsidian";
 import { messages } from "../../src/core/index.js";
-import { addDay, carriedPath, carryOver, foldersBelow, importedText, lastEntryDate, renamedSubjectNote, latestDayEnd, removeEmptyDay, trashKindOf, weekdayOf, type TrashKind } from "./notes.js";
+import { addDay, carriedPath, carryOver, foldersBelow, importedText, lastEntryDate, renamedSubjectNote, movedStudentNote, latestDayEnd, removeEmptyDay, trashKindOf, weekdayOf, type TrashKind } from "./notes.js";
 import type { NoteListing } from "./notes-targets.js";
 import { today } from "./view-helpers.js";
 
@@ -102,6 +102,26 @@ export class NotesService {
     for (const file of files) {
       const target = renamedSubjectNote(file.path, oldCode, newCode, subjectFolders);
       if (target !== null && !this.app.vault.getFileByPath(target)) await this.app.fileManager.renameFile(file, target);
+    }
+  }
+
+  /** A person changed the class: the note of the school year goes with them into the folder of the new class. A note already there is left alone. */
+  async moveStudentNotes(root: string, year: string, code: string, fromClass: string, toClass: string, studentFolders: readonly string[]): Promise<void> {
+    const folder = this.app.vault.getFolderByPath(`${root.replace(/\/+$/, "")}/${year}/${fromClass}`);
+    if (!folder) return;
+    const files: TFile[] = [];
+    const collect = (parent: TFolder): void => {
+      for (const child of parent.children) {
+        if (child instanceof TFolder) collect(child);
+        else if (child instanceof TFile && child.extension === "md") files.push(child);
+      }
+    };
+    collect(folder);
+    for (const file of files) {
+      const target = movedStudentNote(file.path, code, fromClass, toClass, studentFolders);
+      if (target === null || this.app.vault.getFileByPath(target)) continue;
+      await this.ensureFolder(target.slice(0, target.lastIndexOf("/")));
+      await this.app.fileManager.renameFile(file, target);
     }
   }
 

@@ -10,6 +10,7 @@ import {
   subjectFileName,
   importedText,
   lastEntryDate,
+  movedStudentNote,
   notePath,
   renamedSubjectNote,
   removeEmptyDay,
@@ -309,5 +310,18 @@ describe("foldersBelow", () => {
   it("names nothing for a file outside the notes folder", () => {
     expect(foldersBelow("Other/2026-27/x.md", "Notes")).toEqual([]);
     expect(foldersBelow("NotesExtra/2026-27/x.md", "Notes")).toEqual([]);
+  });
+});
+
+describe("movedStudentNote", () => {
+  const folders = ["Schüler", "Students"];
+  it("moves the note of a person into the new class, folder and file name", () => {
+    expect(movedStudentNote("N/2026-27/AX23/Schüler/AX23 (GV390).md", "GV390", "AX23", "BY25", folders)).toBe("N/2026-27/BY25/Schüler/BY25 (GV390).md");
+    expect(movedStudentNote("N/2026-27/AX23/Students/AX23 (GV390).md", "GV390", "AX23", "BY25", folders)).toBe("N/2026-27/BY25/Students/BY25 (GV390).md");
+  });
+  it("leaves other files alone", () => {
+    expect(movedStudentNote("N/2026-27/AX23/Schüler/AX23 (TE667).md", "GV390", "AX23", "BY25", folders)).toBeNull();
+    expect(movedStudentNote("N/2026-27/AX23/Fächer/AX23 (GV390).md", "GV390", "AX23", "BY25", folders)).toBeNull();
+    expect(movedStudentNote("N/2026-27/AX23/AX23 (GV390).md", "GV390", "AX23", "BY25", folders)).toBeNull();
   });
 });
