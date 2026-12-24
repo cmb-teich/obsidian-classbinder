@@ -87,7 +87,7 @@ export interface AdminShell {
   setTermClosed: (term: string, isClosed: boolean) => void;
 }
 
-const AREA_ICONS: Record<AdminArea, string> = { classes: "users", grades: "book-open", print: "printer", data: "database", about: "info" };
+const AREA_ICONS: Record<AdminArea, string> = { classes: "users", grades: "book-open", print: "printer", data: "database", backup: "archive-restore", about: "info" };
 
 /** The administration: the areas in a list on the left; each area is a page of groups, and a row can open a sub page. ctx is null without a data store. */
 export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminContext | null): void {
@@ -119,7 +119,7 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
         return renderClasses(main, shell, ctx!);
       case "grades":
         return renderGrades(main, shell, ctx!);
-      case "backups":
+      case "backup":
         return void renderBackups(main, ctx!);
       case "print":
         return renderPrint(main, shell);
@@ -238,7 +238,6 @@ function renderData(main: HTMLElement, shell: AdminShell, ctx: AdminContext | nu
   pageHead(main, admin.areas.data, admin.dataDescription);
   shell.panels.storage(group(main, admin.storageGroup));
   shell.panels.notesLocation(group(main, admin.notesGroup));
-  if (ctx) void renderBackupRows(group(main, admin.backupsGroup, { label: admin.backupNow, icon: "save", onClick: () => void backupNow(ctx) }), ctx);
   const reload = group(main, admin.reloadGroup);
   new Setting(reload).setName(admin.reloadRow).setDesc(admin.reloadDescription).addButton((b) => {
     styleButton(b.buttonEl, admin.reloadButton, "refresh-cw");
@@ -734,7 +733,6 @@ async function backupNow(ctx: AdminContext): Promise<void> {
   ctx.rerender();
 }
 
-const RECENT_BACKUPS = 3;
 
 /** One backup as a row with its restore button. */
 function backupRow(box: HTMLElement, ctx: AdminContext, snapshot: { name: string; fileCount: number }): void {
@@ -748,17 +746,9 @@ function backupRow(box: HTMLElement, ctx: AdminContext, snapshot: { name: string
 const sortedSnapshots = async (ctx: AdminContext) =>
   (await snapshotsOf(ctx.files, ctx.store.root)).filter((s) => s.name !== REMOVED_FOLDER).sort((a, b) => b.name.localeCompare(a.name));
 
-/** On the data page: the latest backups, and the way to all of them. */
-async function renderBackupRows(box: HTMLElement, ctx: AdminContext): Promise<void> {
-  const snapshots = await sortedSnapshots(ctx);
-  if (snapshots.length === 0) new Setting(box).setName(admin.lastBackup).setDesc(admin.noBackups);
-  for (const snapshot of snapshots.slice(0, RECENT_BACKUPS)) backupRow(box, ctx, snapshot);
-  navRow(box, { name: admin.allBackups, desc: admin.allBackupsDescription, value: admin.backupCount(snapshots.length), onOpen: () => showPage(ctx, "backups") });
-}
-
-/** The sub page: every backup, built like the group on the data page. */
+/** The page "Sicherung": every backup with its restore button; "Back up now" is the main action. */
 async function renderBackups(main: HTMLElement, ctx: AdminContext): Promise<void> {
-  pageHead(main, admin.backupsPage, admin.backupsDescription);
+  pageHead(main, admin.areas.backup, admin.backupsDescription);
   const box = group(main, admin.backupsGroup, { label: admin.backupNow, icon: "save", onClick: () => void backupNow(ctx) });
   const snapshots = await sortedSnapshots(ctx);
   if (snapshots.length === 0) new Setting(box).setName(admin.lastBackup).setDesc(admin.noBackups);
