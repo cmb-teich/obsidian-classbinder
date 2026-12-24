@@ -24,7 +24,10 @@ export interface ExportHost {
   readonly settings: PluginSettings;
   readonly store: StoreData | null;
   readonly data: CourseData | null;
+  /** The official names. */
   readonly names: ReadonlyMap<string, string>;
+  /** The names as shown on the screen, with nicknames in brackets. */
+  readonly nicknamedNames: ReadonlyMap<string, string>;
   readonly sortKeys: ReadonlyMap<string, string>;
   table(): Table | null;
   /** The term is closed (read only). */
@@ -68,7 +71,9 @@ export function openPrintDialog(host: ExportHost, initial: PrintWhat, studentId:
   const settings = host.settings;
   const hasNames = host.names.size > 0;
   const lists = text.participationList;
-  const peopleFor = (display: ListDisplay) => listPeople(table.rows, data.run.memberships, today(), host.names, host.sortKeys, display);
+  const namesFor = (useNicknames: boolean) => (useNicknames ? host.nicknamedNames : host.names);
+  const peopleFor = (display: ListDisplay, useNicknames = false) => listPeople(table.rows, data.run.memberships, today(), namesFor(useNicknames), host.sortKeys, display);
+  const hasNickname = table.rows.some((r) => host.nicknamedNames.get(r.studentId) !== host.names.get(r.studentId));
   if (initial === "overview" && table.rows.length === 0) return void new Notice(text.gradeOverview.empty);
   if (initial.startsWith("list") && peopleFor("ids").length === 0) return void new Notice(lists.empty);
   // The grade sheets have their own language (settings, PDF report); grade words stay German.
@@ -112,6 +117,16 @@ export function openPrintDialog(host: ExportHost, initial: PrintWhat, studentId:
       showWhen: { key: "what", value: WITH_DISPLAY },
     },
     {
+      key: "nicknames",
+      label: text.gradeOverview.nicknames,
+      description: text.gradeOverview.nicknamesDescription,
+      kind: "select",
+      value: "no",
+      options: [["no", text.admin.no], ["yes", text.admin.yes]],
+      // Only where names are printed and somebody has a nickname; the grade sheets never carry it.
+      visibleWhen: (value) => hasNickname && showsNames(value) && value("what") !== "sheets",
+    },
+    {
       key: "dates",
       label: lists.dates,
       description: lists.datesDescription,
@@ -140,9 +155,11 @@ export function openPrintDialog(host: ExportHost, initial: PrintWhat, studentId:
     const header = { className: course.className, subject: course.subject, term: course.term };
     if (WITH_TEACHER.includes(what) && teacherOf(v) === "") return text.pdf.teacherMissing;
     const display: ListDisplay = v.display === "ids" || !hasNames ? "ids" : "names";
+    // Off unless asked; never for the grade sheets, and only where names are printed at all.
+    const useNicknames = v.nicknames === "yes" && hasNickname && what !== "sheets" && (what === "list-key" || display === "names");
     if (what === "overview") {
       // Sorted as the grade table: by name, or by code while the names stay covered.
-      const shown = buildTable(store, data, host.names, display === "names", host.sortKeys);
+      const shown = buildTable(store, data, namesFor(useNicknames), display === "names", host.sortKeys);
       const sorted = { ...shown, rows: sortRows(shown.rows, { column: "name", ascending: true }) };
       const overview = buildGradeOverview(sorted, { ...header, teacher: teacherOf(v), exportDate: today(), display, closed: host.isClosed() });
       return { html: gradeOverviewHtml(overview, languageInUse()), landscape: true, fileName: gradeOverviewFileName(course.className, course.subject, course.term), written: text.gradeOverview.written };
@@ -165,7 +182,7 @@ export function openPrintDialog(host: ExportHost, initial: PrintWhat, studentId:
     const isKey = what === "list-key";
     if (isKey && !hasNames) return lists.noNamesForKey;
     const shownDisplay: ListDisplay = isKey ? "ids" : display;
-    const people = peopleFor(shownDisplay);
+    const people = peopleFor(shownDisplay, useNicknames);
     const html = isKey
       ? keyListHtml({ ...header, term: text.term(course.term), entries: people.map((p) => ({ studentId: p.studentId, name: p.name })) }, languageInUse())
       : participationListHtml(

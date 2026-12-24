@@ -83,7 +83,7 @@ Die Notenübersicht ist ein A4-Blatt im Querformat mit dem ganzen Kurs: je Perso
 
 ![Notenübersicht als PDF für den ganzen Kurs](../assets/overview.png)
 
-Klicke oben rechts in der Notentabelle auf das **Drucker-Symbol** (links neben dem Auge) und wähle **Notenübersicht**. Im Dialog stehen **Auf dem Blatt**: Namen oder Kürzel, und der Ordner zum Speichern. Sind die Namen gerade ausgeblendet, ist Kürzel vorausgewählt; mit Kürzeln steht kein Name auf dem Blatt.
+Klicke oben rechts in der Notentabelle auf das **Drucker-Symbol** (links neben dem Auge) und wähle **Notenübersicht**. Im Dialog stehen **Auf dem Blatt**: Namen oder Kürzel, und der Ordner zum Speichern. Sind die Namen gerade ausgeblendet, ist Kürzel vorausgewählt; mit Kürzeln steht kein Name auf dem Blatt. Hat jemand in der Klasse einen Spitznamen und werden Namen gedruckt, gibt es **Spitznamen anzeigen** (zunächst „Nein“); das gilt für Notenübersicht, Mitarbeitslisten und Kürzelliste. Die Benotungen tragen immer nur den offiziellen Namen.
 
 Bis zu 30 Personen passen auf eine Seite. Bei mehr Personen läuft die Tabelle auf weitere Seiten, der Kopf steht auf jeder. Sind es sehr viele Leistungen, lässt Classbinder zuerst die Einzelleistungen der Bereiche mit dem geringsten Gewicht weg (bei gleichem Gewicht zuerst im breiteren Bereich; die Schnitte bleiben) und nennt die betroffenen Bereiche in der Fußzeile; die Schrift wird nie kleiner als 7,5 pt. Notizen und Bemerkungen kommen nicht ins PDF. Auch Kurse mit Notenpunkten (Q1/Q2) und abgeschlossene Halbjahre lassen sich so drucken.
 

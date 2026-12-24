@@ -11,7 +11,7 @@ import { addCatalogSubject, changeCatalogSubject, removeCatalogSubject, setWeigh
 import type { FileAccess } from "./file-access.js";
 import { ConfirmModal, FormModal, type FormField } from "./form-modal.js";
 import { ImportModal } from "./import-modal.js";
-import { formatKeyFile, sortName, type Person } from "./key-file.js";
+import { cleanNickname, formatKeyFile, sortName, type Person } from "./key-file.js";
 import { applyImport, isEmail } from "./untis-import.js";
 import { nextTerm, termsOf } from "./grade-book.js";
 import type { PendingDialog } from "./next-step.js";
@@ -470,6 +470,7 @@ function renameForm(ctx: AdminContext, id: string): void {
     { key: "firstName", label: admin.firstNameLabel, kind: "text", value: ctx.people.get(id)?.firstName ?? "" },
     { key: "lastName", label: admin.lastNameLabel, kind: "text", value: ctx.people.get(id)?.lastName ?? "" },
     { key: "email", label: admin.emailLabel, description: admin.emailDescription, kind: "text", value: ctx.people.get(id)?.email ?? "" },
+    { key: "nickname", label: admin.nicknameLabel, description: admin.nicknameDescription, kind: "text", value: ctx.people.get(id)?.nickname ?? "" },
   ];
   new FormModal(ctx.app, admin.renameTitle(id), fields, text.saveChanges, async (v) => {
     const firstName = (v.firstName ?? "").trim();
@@ -480,7 +481,8 @@ function renameForm(ctx: AdminContext, id: string): void {
     const email = (v.email ?? "").trim();
     if (email !== "" && !isEmail(email)) return admin.emailInvalid;
     const people = new Map(ctx.people);
-    people.set(id, { lastName, firstName, ...(email === "" ? {} : { email }) });
+    const nickname = cleanNickname(v.nickname ?? "");
+    people.set(id, { lastName, firstName, ...(email === "" ? {} : { email }), ...(nickname === "" ? {} : { nickname }) });
     await ctx.write([{ path: ctx.keyFile, content: formatKeyFile(people) }], admin.renamed(id));
     return null;
   }).open();

@@ -3,16 +3,27 @@ import { STUDENT_ID_PATTERN } from "../../src/core/index.js";
 const ID_COLUMN = "studentId";
 const SEPARATOR = ";";
 const HEADER = "studentId;lastName;firstName;email";
+/** The column is added only while somebody has a nickname, so files without one stay as they are (and readable by older versions). */
+const HEADER_WITH_NICKNAME = `${HEADER};nickname`;
+export const NICKNAME_MAX = 30;
 
 /** One student in the key file (personal data, never in the store). */
 export interface Person {
   lastName: string;
   firstName: string;
   email?: string;
+  /** What the person likes to be called; shown in brackets behind the name where the user chooses. */
+  nickname?: string;
 }
+
+/** One line of at most NICKNAME_MAX characters: blanks and line breaks become single spaces, ";" (the separator) goes. */
+export const cleanNickname = (raw: string): string => raw.replace(/;/g, " ").replace(/\s+/g, " ").trim().slice(0, NICKNAME_MAX).trim();
 
 /** "Anna Lena Beispiel", as in class books and on data sheets. */
 export const displayName = (p: Pick<Person, "firstName" | "lastName">): string => `${p.firstName} ${p.lastName}`.trim();
+
+/** "Alexander Beispiel (Alex)": the one place that puts the nickname behind the name; sorting and the sheets use the official name. */
+export const shownName = (p: Pick<Person, "firstName" | "lastName" | "nickname">): string => (p.nickname ? `${displayName(p)} (${p.nickname})` : displayName(p));
 
 /** Key for sorting like the class book: last name first. */
 export const sortName = (p: Pick<Person, "firstName" | "lastName">): string => `${p.lastName} ${p.firstName}`.trim();
@@ -42,13 +53,18 @@ export function parseKeyFilePeople(content: string): Map<string, Person> {
     const name = isSplit ? { lastName: cells[1] ?? "", firstName: cells[2] ?? "" } : splitName(cells[1] ?? "");
     const email = (isSplit ? cells[3] : cells[2]) ?? "";
     if (displayName(name) === "") continue;
-    people.set(id, { ...name, ...(email === "" ? {} : { email }) });
+    const nickname = isSplit ? cleanNickname(cells[4] ?? "") : "";
+    people.set(id, { ...name, ...(email === "" ? {} : { email }), ...(nickname === "" ? {} : { nickname }) });
   }
   return people;
 }
 
-export const formatKeyFile = (people: ReadonlyMap<string, Person>): string =>
-  [HEADER, ...[...people].map(([id, p]) => [id, p.lastName, p.firstName, p.email ?? ""].join(SEPARATOR))].join("\n") + "\n";
+export function formatKeyFile(people: ReadonlyMap<string, Person>): string {
+  const nicknameOf = (p: Person) => cleanNickname(p.nickname ?? "");
+  const withNickname = [...people.values()].some((p) => nicknameOf(p) !== "");
+  const line = ([id, p]: [string, Person]) => [id, p.lastName, p.firstName, p.email ?? "", ...(withNickname ? [nicknameOf(p)] : [])].join(SEPARATOR);
+  return [withNickname ? HEADER_WITH_NICKNAME : HEADER, ...[...people].map(line)].join("\n") + "\n";
+}
 
 /** Shown names, "Vorname Nachname". */
 export const parseKeyFile = (content: string): Map<string, string> =>

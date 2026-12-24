@@ -65,7 +65,7 @@ import {
   termOfDate,
   type Mark,
 } from "./grade-book.js";
-import { displayName, parseKeyFilePeople, sortName, type Person } from "./key-file.js";
+import { displayName, parseKeyFilePeople, shownName, sortName, type Person } from "./key-file.js";
 import type ClassbinderPlugin from "./main.js";
 import { gradeTone } from "./grade-tone.js";
 import { newStoreFiles, storeState, type StoreState } from "./store-setup.js";
@@ -108,7 +108,10 @@ export class GradesView extends ItemView {
   private setupState: StoreState | null = null;
   private data: CourseData | null = null;
   private error: string | null = null;
+  /** What the screen shows: the name, with the nickname in brackets where there is one. Shown only while names are. */
   private names = new Map<string, string>();
+  /** The official names only, for the grade sheets and as the base of printed lists. */
+  private officialNames = new Map<string, string>();
   private people = new Map<string, Person>();
   private sortKeys = new Map<string, string>();
   private mode: Mode = { kind: "table" };
@@ -173,7 +176,8 @@ export class GradesView extends ItemView {
       await this.backUpOncePerDay();
       const keyContent = keyFile === "" ? null : await this.plugin.files.read(keyFile);
       this.people = keyContent === null ? new Map<string, Person>() : parseKeyFilePeople(keyContent);
-      this.names = new Map([...this.people].map(([id, p]) => [id, displayName(p)]));
+      this.names = new Map([...this.people].map(([id, p]) => [id, shownName(p)]));
+      this.officialNames = new Map([...this.people].map(([id, p]) => [id, displayName(p)]));
       this.sortKeys = new Map([...this.people].map(([id, p]) => [id, sortName(p)]));
       await this.loadSelectedCourse();
       if (this.mode.kind === "admin") this.adminClasses = await loadClasses(this.plugin.files, storeFolder, this.store.courses);
@@ -1636,7 +1640,8 @@ export class GradesView extends ItemView {
       // Replaced by getters below: the host always sees the store and course that are open now.
       store: this.store,
       data: this.data,
-      names: this.names,
+      names: this.officialNames,
+      nicknamedNames: this.names,
       sortKeys: this.sortKeys,
       table: () => this.table(),
       isClosed: () => this.isReadOnly,

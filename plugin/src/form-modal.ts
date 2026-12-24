@@ -24,6 +24,8 @@ export interface FormField {
   path?: { chooseTitle: string; clearTooltip: string };
   /** Shown only while another field (a select) has this value. */
   showWhen?: { key: string; value: string | readonly string[] };
+  /** Shown only while this is true for the current values (for conditions on more than one field). */
+  visibleWhen?: (value: (key: string) => string) => boolean;
 }
 
 /** A second main action next to the first, e.g. "Als PDF speichern" beside "Drucken …". */
@@ -67,6 +69,7 @@ export class FormModal extends Modal {
     contentEl.addClass("classbinder-modal");
     const error = createDiv({ cls: "classbinder-error-text", attr: { role: "alert" } });
     let first: HTMLElement | null = null;
+    const conditional: { el: HTMLElement; visible: (value: (key: string) => string) => boolean }[] = [];
     const dependent: { el: HTMLElement; when: { key: string; value: string | readonly string[] } }[] = [];
     const current = (key: string) => this.values[key] ?? this.fields.find((f) => f.key === key)?.value ?? "";
     const described: { setting: Setting; describe: (value: (key: string) => string) => string }[] = [];
@@ -78,10 +81,12 @@ export class FormModal extends Modal {
       if (this.more?.mainVisible && mainButton) mainButton.toggleClass("classbinder-hidden", !this.more.mainVisible(current));
       for (const d of described) d.setting.setDesc(d.describe(current));
       for (const d of dependent) d.el.toggleClass("classbinder-hidden", ![d.when.value].flat().includes(current(d.when.key)));
+      for (const d of conditional) d.el.toggleClass("classbinder-hidden", !d.visible(current));
     };
     for (const field of this.fields) {
       const setting = new Setting(contentEl).setName(field.label);
       if (field.showWhen) dependent.push({ el: setting.settingEl, when: field.showWhen });
+      if (field.visibleWhen) conditional.push({ el: setting.settingEl, visible: field.visibleWhen });
       if (typeof field.description === "function") described.push({ setting, describe: field.description });
       else if (field.description) setting.setDesc(field.description);
       if (field.kind === "checklist") {

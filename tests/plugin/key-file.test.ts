@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { displayName, formatKeyFile, parseKeyFile, parseKeyFileEmails, parseKeyFilePeople, sortName, splitName } from "../../plugin/src/key-file.js";
+import { NICKNAME_MAX, cleanNickname, displayName, formatKeyFile, shownName, parseKeyFile, parseKeyFileEmails, parseKeyFilePeople, sortName, splitName } from "../../plugin/src/key-file.js";
 
 describe("plugin: key file", () => {
   it("reads ID and name per line, with BOM, Windows line ends and blank lines (old two-column file)", () => {
@@ -37,5 +38,64 @@ describe("plugin: key file", () => {
     const ben = { firstName: "Ben", lastName: "Adler" };
     expect(displayName(anna)).toBe("Anna Zander");
     expect([anna, ben].sort((a, b) => sortName(a).localeCompare(sortName(b), "de")).map(displayName)).toEqual(["Ben Adler", "Anna Zander"]);
+  });
+
+  describe("nickname (optional)", () => {
+    const withNick = "studentId;lastName;firstName;email;nickname\nAB12;Beispiel;Alexander;;Alex\nCD34;Muster;Ben;;\n";
+
+    it("reads it from a fifth column and writes it back byte by byte", () => {
+      const people = parseKeyFilePeople(withNick);
+      expect(people.get("AB12")).toEqual({ lastName: "Beispiel", firstName: "Alexander", nickname: "Alex" });
+      expect(people.get("CD34")).toEqual({ lastName: "Muster", firstName: "Ben" });
+      expect(formatKeyFile(people)).toBe(withNick);
+    });
+
+    it("leaves files without nicknames exactly as they were: same four columns, same bytes", () => {
+      const file = "studentId;lastName;firstName;email\nAB12;Beispiel;Anna;a@example.org\n";
+      expect(formatKeyFile(parseKeyFilePeople(file))).toBe(file);
+    });
+
+    it("writes the fifth column only when somebody has a nickname, and never an empty one", () => {
+      const none = new Map([["AB12", { lastName: "A", firstName: "B", nickname: "  " }]]);
+      expect(formatKeyFile(none)).toBe("studentId;lastName;firstName;email\nAB12;A;B;\n");
+      expect(parseKeyFilePeople(formatKeyFile(none)).get("AB12")).toEqual({ lastName: "A", firstName: "B" });
+    });
+
+    it("trims, drops line breaks and semicolons and limits the length", () => {
+      expect(cleanNickname("  Alex \n Bee;  ")).toBe("Alex Bee");
+      expect(cleanNickname("x".repeat(NICKNAME_MAX + 20))).toHaveLength(NICKNAME_MAX);
+    });
+
+    it("shows 'Alexander Beispiel (Alex)' only through shownName; displayName and sorting stay official", () => {
+      const person = { firstName: "Alexander", lastName: "Beispiel", nickname: "Alex" };
+      expect(shownName(person)).toBe("Alexander Beispiel (Alex)");
+      expect(shownName({ firstName: "Ben", lastName: "Muster" })).toBe("Ben Muster");
+      expect(displayName(person)).toBe("Alexander Beispiel");
+      expect(sortName(person)).toBe("Beispiel Alexander");
+    });
+
+    it("keeps the nickname when the old name-only reader maps are built from it", () => {
+      expect(parseKeyFile(withNick).get("AB12")).toBe("Alexander Beispiel");
+    });
+  });
+});
+
+describe("plugin: nickname wiring", () => {
+  const read = (p: string) => readFileSync(p, "utf8");
+  it("is edited in the person form and cleaned before it is saved", () => {
+    const admin = read("plugin/src/admin-view.ts");
+    expect(admin).toContain('key: "nickname"');
+    expect(admin).toContain('cleanNickname(v.nickname ?? "")');
+  });
+  it("is shown on screen through shownName only, while exports keep the official names", () => {
+    const view = read("plugin/src/view.ts");
+    expect(view).toContain("[id, shownName(p)]");
+    expect(view).toContain("names: this.officialNames");
+    expect(read("plugin/src/view-export.ts")).toContain('what !== "sheets"');
+  });
+  it("is never written outside the key file", () => {
+    for (const file of ["plugin/src/data-sheet.ts", "plugin/src/notes-service.ts", "plugin/src/store.ts"]) {
+      expect(read(file)).not.toMatch(/nickname/i);
+    }
   });
 });

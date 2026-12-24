@@ -51,7 +51,7 @@ Klicke in der Liste der Schülerinnen und Schüler auf ··· neben dem Namen:
 
 - **Abgang eintragen:** Wähle den letzten Tag in der Klasse. Noten und Kürzel bleiben erhalten.
 - **In andere Klasse wechseln:** Das Kürzel bleibt gleich; in der alten Klasse endet die Zugehörigkeit am Tag vor dem Wechsel.
-- **Name und E-Mail ändern:** etwa nach einer Namensänderung. Die Noten bleiben beim Kürzel.
+- **Name, E-Mail und Spitzname ändern:** etwa nach einer Namensänderung. Die Noten bleiben beim Kürzel. Das Feld **Spitzname (optional)** ist für alle, die lieber so angesprochen werden: Er steht dann in Klammern hinter dem Namen („Alexander Beispiel (Alex)“), solange Namen angezeigt werden; mit dem Auge ausgeblendet verschwindet auch er. Sortiert wird weiter nach dem offiziellen Namen. Er steht nur in der Schlüsseldatei (höchstens 30 Zeichen).
 
 Eine Klasse, die du nicht mehr unterrichtest, kannst du über ··· neben dem Klassennamen auf ihrer Seite **archivieren**. Sie steht dann in der Klassenliste unter „Archiviert“, ihre Noten und Kürzel bleiben erhalten, und du kannst sie jederzeit wieder aktivieren.
 

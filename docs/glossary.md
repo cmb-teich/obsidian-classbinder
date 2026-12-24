@@ -9,7 +9,7 @@
 | Herkunft (der Einstellung) | origins |
 | Herkunft (eines Eintrags) | origin |
 | Kürzel | studentId |
-| Schlüsseldatei (Kürzel, Nachname, Vorname, E-Mail) | key file (`studentId;lastName;firstName;email`), `Person` |
+| Schlüsseldatei (Kürzel, Nachname, Vorname, E-Mail) | key file (`studentId;lastName;firstName;email[;nickname]`), `Person` |
 | Schülerimport aus Untis, Eintritt, Austritt | Untis import, `from`, `to` |
 | Nachtragen (einer Leistung) | late result (`addLateResult`) |
 | Klasse / Fach | className / subject |
