@@ -19,6 +19,14 @@ describe("core: languages", () => {
     expect(pickLanguage(null)).toBe("en");
   });
 
+  it("names the grade sheet files and the first-start text in the language of the interface", () => {
+    expect(translations.en!.plugin.dataSheet.fileSingular).toBe("Grade sheet");
+    expect(translations.en!.plugin.dataSheet.filePlural).toBe("Grade sheets");
+    expect(translations.de!.plugin.dataSheet.fileSingular).toBe("Benotung");
+    expect(translations.de!.plugin.setup.lines("X")[1]).toContain("Gewichtungen 50/20/20/10, Vornote zunächst nicht einbezogen");
+    expect(translations.en!.plugin.setup.lines("X")[1]).toContain("weights 50/20/20/10, previous grade not included at first");
+  });
+
   it("gives every translation the same keys and placeholders as German", () => {
     const german = shape(translations.de);
     for (const language of LANGUAGES) {

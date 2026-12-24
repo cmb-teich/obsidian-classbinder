@@ -742,8 +742,8 @@ export const en: Messages = {
       empty: "There are no people in this subject yet.",
     },
     dataSheet: {
-      fileSingular: "Benotung",
-      filePlural: "Benotungen",
+      fileSingular: "Grade sheet",
+      filePlural: "Grade sheets",
       title: "Grade sheet",
       name: "Name",
       className: "Class",
@@ -1126,7 +1126,7 @@ export const en: Messages = {
       title: "No data store yet",
       lines: (folder: string) => [
         `There is no data store in the folder "${folder}" yet.`,
-        "Creating it adds a folder with the defaults (weights 50/20/20/10, previous term 20 %). Then you create classes and subjects in the administration.",
+        "Creating it adds a folder with the defaults (weights 50/20/20/10, previous grade not included at first). Then you create classes and subjects in the administration.",
       ],
       create: "Create data store",
       otherFolder: "Choose another folder",

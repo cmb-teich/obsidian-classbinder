@@ -14,7 +14,7 @@ describe("plugin: printer and eye as single grey buttons", () => {
   const css = readFileSync("plugin/styles.css", "utf8");
   it("builds both as square buttons, not flat icons, and the eye shows hidden names as pressed", () => {
     expect(view).toContain('icon: "printer", square: true');
-    expect(view).toMatch(/icon: showNames \? "eye-off" : "eye",\s*square: true,\s*pressed: !showNames/);
+    expect(view).toMatch(/icon: showNames \? "eye-off" : "eye",\s*square: true,\s*tooltip: hasNames/);
   });
   it("styles the square button with theme variables only", () => {
     const rule = css.match(/\.classbinder-button\.classbinder-button-square \{[^}]*\}/)?.[0] ?? "";

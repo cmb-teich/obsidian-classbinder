@@ -922,7 +922,6 @@ export class GradesView extends ItemView {
       label: showNames ? text.hideNames : text.showNames,
       icon: showNames ? "eye-off" : "eye",
       square: true,
-      pressed: !showNames,
       tooltip: hasNames ? undefined : text.noKeyFile,
       onClick: () => this.toggleNames(),
     });

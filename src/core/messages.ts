@@ -826,7 +826,7 @@ const de = {
     gradeLesson: "Stunde benoten",
     addAssessment: "Leistung hinzufügen",
     hideNames: "Namen ausblenden",
-    showNames: "Namen zeigen",
+    showNames: "Namen einblenden",
     noKeyFile: "Ohne Schlüsseldatei stehen hier die Kürzel. Die Datei legst du in der Verwaltung unter „Datenablage“ fest.",
     more: "Weitere Aktionen",
     reload: "Daten neu laden",
@@ -1156,7 +1156,7 @@ const de = {
       title: "Noch keine Datenablage",
       lines: (folder: string) => [
         `Im Ordner „${folder}“ liegt noch keine Datenablage.`,
-        "Beim Anlegen entsteht ein Ordner mit der Grundeinstellung (Gewichtungen 50/20/20/10, Vorhalbjahr 20 %). Danach legst du in der Verwaltung Klassen und Fächer an.",
+        "Beim Anlegen entsteht ein Ordner mit der Grundeinstellung (Gewichtungen 50/20/20/10, Vornote zunächst nicht einbezogen). Danach legst du in der Verwaltung Klassen und Fächer an.",
       ],
       create: "Datenablage anlegen",
       otherFolder: "Anderen Ordner wählen",
