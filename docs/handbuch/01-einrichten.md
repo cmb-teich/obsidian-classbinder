@@ -7,17 +7,25 @@ Auf dieser Seite installierst du Classbinder in Obsidian, legst den Ordner für 
 Du brauchst:
 
 - [Obsidian](https://obsidian.md/download) (kostenlos herunterladen) auf deinem Computer (Windows, Mac oder Linux) und einen Vault, also einen Ordner, den Obsidian geöffnet hat.
-- Die drei Dateien des Plugins aus dem [neuesten Release](https://github.com/cmb-teich/obsidian-classbinder/releases/latest): `main.js`, `manifest.json` und `styles.css`.
+- Nur für die Installation von Hand: die drei Dateien des Plugins aus dem [neuesten Release](https://github.com/cmb-teich/obsidian-classbinder/releases/latest): `main.js`, `manifest.json` und `styles.css`.
 
 ## Plugin installieren
 
+**Über den Katalog (empfohlen):**
+
+1. Öffne in Obsidian die **Einstellungen** (Zahnrad unten links) und dort **Externe Erweiterungen**.
+2. Ist der **Eingeschränkte Modus** eingeschaltet, schalte ihn aus. Sonst lädt Obsidian keine Erweiterungen, die nicht von Obsidian selbst stammen.
+3. Klicke auf **Durchsuchen** und suche nach **Classbinder**.
+4. Klicke auf **Installieren** und danach auf **Aktivieren**.
+
+**Alternativ von Hand:**
+
 1. Lade die drei Dateien aus dem Release herunter (unter „Assets“ jeweils anklicken).
-2. Öffne in Obsidian die **Einstellungen** (Zahnrad unten links) und dort **Externe Erweiterungen**.
-3. Ist der **Eingeschränkte Modus** eingeschaltet, schalte ihn aus. Sonst lädt Obsidian keine Erweiterungen, die nicht von Obsidian selbst stammen.
-4. Klicke neben **Installierte Erweiterungen** auf das Ordner-Symbol. Es öffnet den Ordner, in dem Obsidian die Erweiterungen sucht.
-5. Lege dort einen Ordner mit dem Namen `classbinder` an und kopiere die drei Dateien hinein.
-6. Klicke in Obsidian neben **Installierte Erweiterungen** auf das Symbol zum Neuladen. In der Liste erscheint **Classbinder**.
-7. Schalte **Classbinder** mit dem Schalter rechts ein.
+2. Öffne in den **Einstellungen** den Bereich **Externe Erweiterungen** und schalte den **Eingeschränkten Modus** aus, falls er an ist.
+3. Klicke neben **Installierte Erweiterungen** auf das Ordner-Symbol. Es öffnet den Ordner, in dem Obsidian die Erweiterungen sucht.
+4. Lege dort einen Ordner mit dem Namen `classbinder` an und kopiere die drei Dateien hinein.
+5. Klicke in Obsidian neben **Installierte Erweiterungen** auf das Symbol zum Neuladen. In der Liste erscheint **Classbinder**.
+6. Schalte **Classbinder** mit dem Schalter rechts ein.
 
 Danach siehst du links in der schmalen Leiste ein Symbol mit Doktorhut: **Classbinder öffnen**.
 

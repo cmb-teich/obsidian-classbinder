@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](README.de.md)
 
-A local-first grade book for teachers at German vocational schools (Berufskolleg, NRW), built as an [Obsidian](https://obsidian.md) plugin with an exact grading core covered by automated tests. Other school types in North Rhine-Westphalia are planned after the first version ([roadmap](#roadmap)).
+A local-first grade book for teachers at German vocational schools (Berufskolleg, NRW), built as an [Obsidian](https://obsidian.md) plugin with an exact grading core covered by automated tests. Other school types are planned ([roadmap](#roadmap)).
 
 **New: [User manual](docs/handbuch/README.md)** (in German) – step by step from setup to the grade talk with students, with many screenshots. Read it right here on GitHub.
 
@@ -132,7 +132,9 @@ All arithmetic uses fractions with `BigInt` numerators and denominators, so resu
 
 ## Installation
 
-The plugin is not (yet) in the Obsidian community catalogue. To install it by hand:
+The easiest way is the Obsidian community catalogue: open *Settings → Community plugins → Browse*, search for **Classbinder**, then choose *Install* and *Enable*.
+
+To install it by hand instead:
 
 1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/cmb-teich/obsidian-classbinder/releases/latest).
 2. Put them into `<your vault>/.obsidian/plugins/classbinder/`.
@@ -275,10 +277,17 @@ docs/          data formats, privacy, glossary, guide for your own Typst templat
 
 ## Roadmap
 
-- Later idea: grade sheet as a mail draft with the PDF; the plugin never sends anything itself.
-- Other school types in North Rhine-Westphalia, after the first version for vocational schools (Berufskolleg), including customisable school terms. Feedback is welcome as a GitHub issue.
-- Weekly planner linked to the timetable.
-- Listing in the Obsidian community plugin catalogue.
+Planned, in this order and without fixed dates:
+
+1. **Other school types:** custom grading scales and categories with your own names and weights, plus templates. The Anlagen of the Berufskolleg will no longer be required.
+2. **Forming groups:** random groups that respect wishes and exclusions, printable table cards.
+3. **Weekly planner** linked to the timetable.
+4. **Further grading systems**, for example letter grades A to F.
+5. **Phone and tablet:** further polish after tests on real devices.
+
+Later idea: the grade sheet as a mail draft with the PDF. The plugin never sends anything itself.
+
+Feedback and wishes are welcome as a GitHub issue.
 
 ## Contributing
 

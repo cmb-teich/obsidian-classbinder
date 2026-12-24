@@ -2,7 +2,7 @@
 
 [English](README.md) · **Deutsch**
 
-Eine lokale Notenverwaltung für Lehrkräfte an Berufskollegs in NRW, gebaut als [Obsidian](https://obsidian.md)-Plugin mit einem exakt rechnenden Notenkern, den automatische Tests abdecken. Andere Schulformen in NRW sind nach der ersten Version geplant ([Ausblick](#ausblick)).
+Eine lokale Notenverwaltung für Lehrkräfte an Berufskollegs in NRW, gebaut als [Obsidian](https://obsidian.md)-Plugin mit einem exakt rechnenden Notenkern, den automatische Tests abdecken. Weitere Schulformen sind geplant ([Ausblick](#ausblick)).
 
 **Neu: [Handbuch](docs/handbuch/README.md)** – Schritt für Schritt von der Einrichtung bis zum Notengespräch, mit vielen Bildern. Du liest es direkt hier auf GitHub.
 
@@ -132,7 +132,9 @@ Alle Rechnungen nutzen Brüche mit `BigInt`-Zähler und -Nenner, so wird aus 2,4
 
 ## Installation
 
-Das Plugin steht (noch) nicht im Katalog der Obsidian-Community-Plugins. So installierst du es von Hand:
+Am einfachsten über den Katalog von Obsidian: Öffne *Einstellungen → Externe Erweiterungen* (in älteren Versionen *Community-Plugins*), klicke auf *Durchsuchen*, suche **Classbinder**, dann *Installieren* und *Aktivieren*.
+
+Alternativ von Hand:
 
 1. Lade `main.js`, `manifest.json` und `styles.css` aus dem [neuesten Release](https://github.com/cmb-teich/obsidian-classbinder/releases/latest).
 2. Lege sie in `<dein Vault>/.obsidian/plugins/classbinder/`.
@@ -275,10 +277,17 @@ docs/          Datenformate, Datenschutz, Glossar, Anleitung für eigene Typst-V
 
 ## Ausblick
 
-- Spätere Idee: Benotung als Mail-Entwurf mit PDF; das Plugin sendet nie selbst.
-- Weitere Schulformen in NRW, nach der ersten Version für das Berufskolleg, samt anpassbarer Schulbegriffe. Rückmeldungen dazu gern über GitHub Issues.
-- Wochenplaner mit Anbindung an den Stundenplan.
-- Aufnahme in den Katalog der Obsidian-Community-Plugins.
+Geplant, in dieser Reihenfolge und ohne feste Termine:
+
+1. **Weitere Schulformen:** eigene Notenskalen und Bewertungsbereiche mit frei wählbaren Namen und Gewichtungen, dazu Vorlagen. Die Anlagen des Berufskollegs sind dann keine Voraussetzung mehr.
+2. **Gruppen bilden:** Gruppen zufällig zusammenstellen, dabei Wünsche und Ausschlüsse beachten, Tischkarten drucken.
+3. **Wochenplaner** mit Anbindung an den Stundenplan.
+4. **Weitere Notensysteme**, zum Beispiel die Buchstabennoten A bis F.
+5. **Handy und Tablet:** weiterer Feinschliff nach Tests auf echten Geräten.
+
+Spätere Idee: die Benotung als E-Mail-Entwurf mit PDF. Das Plugin verschickt nie selbst etwas.
+
+Rückmeldungen und Wünsche sind als GitHub-Issue willkommen.
 
 ## Mitmachen
 
