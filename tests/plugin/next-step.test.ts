@@ -10,9 +10,18 @@ describe("the next step on an empty start", () => {
     expect(nextStep({ ...base, hasStore: false })).toEqual({ kind: "create-store" });
   });
 
-  it("asks for a class when there is none, archived classes do not count", () => {
-    expect(nextStep(base)).toEqual({ kind: "add-class" });
-    expect(nextStep({ ...base, classes: [klass("AX22", 5, true)] })).toEqual({ kind: "add-class" });
+  it("asks for the first subject while there is none and no class, then for a class", () => {
+    expect(nextStep(base)).toEqual({ kind: "add-catalog-subject" });
+    expect(nextStep({ ...base, catalogSize: 2 })).toEqual({ kind: "add-class" });
+  });
+
+  it("archived classes do not count as classes", () => {
+    expect(nextStep({ ...base, catalogSize: 1, classes: [klass("AX22", 5, true)] })).toEqual({ kind: "add-class" });
+    expect(nextStep({ ...base, classes: [klass("AX22", 5, true)] })).toEqual({ kind: "add-catalog-subject" });
+  });
+
+  it("lets a class be created before any subject; it then asks for the subject", () => {
+    expect(nextStep({ ...base, classes: [klass("AX23")] })).toEqual({ kind: "add-catalog-subject" });
   });
 
   it("asks for a subject in the catalogue when the class has no subject and the catalogue is empty", () => {
@@ -41,7 +50,7 @@ describe("the next step on an empty start", () => {
 describe("where a step leads", () => {
   it("opens the page of the step with its dialog, for exactly that class", () => {
     expect(adminTarget({ kind: "add-class" })).toEqual({ page: "classes", then: "add-class" });
-    expect(adminTarget({ kind: "add-catalog-subject" })).toEqual({ page: "grades", then: "add-catalog-subject" });
+    expect(adminTarget({ kind: "add-catalog-subject" })).toEqual({ page: "subjects", then: "add-catalog-subject" });
     expect(adminTarget({ kind: "assign-subject", className: "AX23" })).toEqual({ page: "class", className: "AX23", then: "assign-subject" });
     expect(adminTarget({ kind: "add-students", className: "AX23" })).toEqual({ page: "class", className: "AX23", then: "add-students" });
   });

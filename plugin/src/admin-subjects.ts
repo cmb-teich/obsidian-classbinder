@@ -29,7 +29,7 @@ export function renderSubjects(main: HTMLElement, ctx: AdminContext, c: AdminCla
   if (ctx.store.subjects.subjects.length === 0) {
     const hint = main.createDiv({ cls: "classbinder-admin-hint" });
     hint.createEl("p", { text: admin.catalogEmpty });
-    ctx.button(hint, { label: admin.toCatalog, icon: "book-open", onClick: () => showPage(ctx, "grades") });
+    ctx.button(hint, { label: admin.toCatalog, icon: "book-open", onClick: () => showPage(ctx, "subjects") });
     return;
   }
   if (courses.length === 0) {
@@ -179,7 +179,7 @@ export function showPage(ctx: AdminContext, page: AdminPage): void {
   ctx.rerender();
 }
 
-/** The subject list, directly on the page "Subjects and grades". */
+/** The subject list, directly on the page "Subjects". */
 export function renderSubjectGroup(main: HTMLElement, ctx: AdminContext): void {
   const box = group(main, admin.subjectsGroup, { label: admin.addCatalogSubject, icon: "plus", isPrimary: true, onClick: () => catalogForm(ctx, null) });
   const subjects = ctx.store.subjects.subjects;

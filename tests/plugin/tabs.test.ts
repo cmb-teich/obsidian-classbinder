@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { nextTab } from "../../plugin/src/tab-navigation.js";
-import { areaOfPage, areasFor, firstPageOf, pageWhenAvailable, parentPage } from "../../plugin/src/admin-areas.js";
+import { areaOfPage, areasFor, firstPageOf, openingPage, pageWhenAvailable, parentPage } from "../../plugin/src/admin-areas.js";
 
 describe("nextTab", () => {
   const ids = ["grades", "admin"];
@@ -24,13 +24,14 @@ describe("administration areas", () => {
     expect(areaOfPage("classes")).toBe("classes");
     expect(areaOfPage("class")).toBe("classes");
     expect(areaOfPage("grades")).toBe("grades");
+    expect(areaOfPage("subjects")).toBe("subjects");
     expect(areaOfPage("print")).toBe("print");
     expect(areaOfPage("data")).toBe("data");
     expect(areaOfPage("backup")).toBe("backup");
     expect(areaOfPage("about")).toBe("about");
   });
   it("opens each area on its top page", () => {
-    for (const area of ["classes", "grades", "print", "data", "backup", "about"] as const) expect(firstPageOf(area)).toBe(area);
+    for (const area of ["grades", "subjects", "classes", "print", "data", "backup", "about"] as const) expect(firstPageOf(area)).toBe(area);
   });
   it("leads back from a sub page to the top page of its area", () => {
     expect(parentPage("class")).toBe("classes");
@@ -38,14 +39,23 @@ describe("administration areas", () => {
     expect(parentPage("about")).toBeNull();
   });
   it("offers only the areas that work without a data store", () => {
-    expect(areasFor(true)).toEqual(["classes", "grades", "print", "data", "backup", "about"]);
+    expect(areasFor(true)).toEqual(["grades", "subjects", "classes", "print", "data", "backup", "about"]);
     expect(areasFor(false)).toEqual(["print", "data", "about"]);
   });
   it("falls back to the data page when the data store is missing", () => {
     expect(pageWhenAvailable("class", false)).toBe("data");
     expect(pageWhenAvailable("grades", false)).toBe("data");
+    expect(pageWhenAvailable("subjects", false)).toBe("data");
     expect(pageWhenAvailable("backup", false)).toBe("data");
     expect(pageWhenAvailable("print", false)).toBe("print");
     expect(pageWhenAvailable("class", true)).toBe("class");
+  });
+
+  it("opens on the classes once there are some, else on the next page that is needed", () => {
+    expect(openingPage("class", { classes: 2, subjects: 0 })).toBe("class");
+    expect(openingPage("class", { classes: 0, subjects: 3 })).toBe("class");
+    expect(openingPage("class", { classes: 0, subjects: 0 })).toBe("subjects");
+    // a page the user chose before stays
+    expect(openingPage("grades", { classes: 0, subjects: 0 })).toBe("grades");
   });
 });

@@ -18,11 +18,11 @@ export interface StartState {
   term: string;
 }
 
-/** Store, class, subject in the catalogue, subject for the class, students: the first step that is missing; null when none is. */
+/** Store, subject in the catalogue (nothing else works without one), class, subject for the class, subject for the class, students: the first step that is missing; null when none is. */
 export function nextStep(state: StartState): NextStep | null {
   if (!state.hasStore) return { kind: "create-store" };
   const classes = state.classes.filter((c) => !c.isArchived);
-  if (classes.length === 0) return { kind: "add-class" };
+  if (classes.length === 0) return state.catalogSize === 0 ? { kind: "add-catalog-subject" } : { kind: "add-class" };
   const hasSubject = (name: string) => state.courses.some((c) => c.className === name && c.term === state.term);
   const withoutSubject = classes.find((c) => !hasSubject(c.name));
   if (withoutSubject) return state.catalogSize === 0 ? { kind: "add-catalog-subject" } : { kind: "assign-subject", className: withoutSubject.name };
@@ -44,7 +44,7 @@ export function adminTarget(step: Exclude<NextStep, { kind: "create-store" }>): 
     case "add-class":
       return { page: "classes", then: "add-class" };
     case "add-catalog-subject":
-      return { page: "grades", then: "add-catalog-subject" };
+      return { page: "subjects", then: "add-catalog-subject" };
     case "assign-subject":
       return { page: "class", className: step.className, then: "assign-subject" };
     case "add-students":

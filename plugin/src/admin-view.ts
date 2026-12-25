@@ -74,7 +74,7 @@ export interface AdminShell {
   setTermClosed: (term: string, isClosed: boolean) => void;
 }
 
-const AREA_ICONS: Record<AdminArea, string> = { classes: "users", grades: "book-open", print: "printer", data: "database", backup: "archive-restore", about: "info" };
+const AREA_ICONS: Record<AdminArea, string> = { grades: "sliders-horizontal", subjects: "book-open", classes: "users", print: "printer", data: "database", backup: "archive-restore", about: "info" };
 
 /** The administration: the areas in a list on the left; each area is a page of groups, and a row can open a sub page. ctx is null without a data store. */
 export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminContext | null): void {
@@ -106,6 +106,8 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
         return renderClasses(main, shell, ctx!);
       case "grades":
         return renderGrades(main, shell, ctx!);
+      case "subjects":
+        return renderSubjectsPage(main, ctx!);
       case "backup":
         return void renderBackups(main, ctx!);
       case "print":
@@ -202,14 +204,20 @@ function renderClasses(main: HTMLElement, shell: AdminShell, ctx: AdminContext):
   }
 }
 
-// ── Subjects and grades (top page) ─────────────────────────────────────────
+// ── Grades: keys, weights, look (top page) ─────────────────────────────────
 
 function renderGrades(main: HTMLElement, shell: AdminShell, ctx: AdminContext): void {
   pageHead(main, admin.areas.grades, admin.gradesDescription);
-  renderSubjectGroup(main, ctx);
-  renderWeightGroups(main, ctx);
   renderKeyGroups(main, ctx);
+  renderWeightGroups(main, ctx);
   shell.panels.display(group(main, admin.lookGroup));
+}
+
+// ── Subjects (top page) ─────────────────────────────────────────────────────
+
+function renderSubjectsPage(main: HTMLElement, ctx: AdminContext): void {
+  pageHead(main, admin.areas.subjects, admin.subjectsDescription);
+  renderSubjectGroup(main, ctx);
 }
 
 // ── Printing, data, about ──────────────────────────────────────────────────

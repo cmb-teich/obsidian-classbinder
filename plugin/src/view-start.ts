@@ -1,4 +1,4 @@
-import type { AdminPage } from "./admin-areas.js";
+import { openingPage, type AdminPage } from "./admin-areas.js";
 import type { GradesView } from "./view.js";
 import { SettingsPanels } from "./settings-panels.js";
 import { adminTarget, nextStep, type NextStep, type StartState } from "./next-step.js";
@@ -17,6 +17,7 @@ export async function startAdmin(view: GradesView, page?: AdminPage): Promise<vo
   if (view.store) {
     view.adminClasses = await loadClasses(view.plugin.files, view.store.root, view.store.courses);
     view.adminState.className ??= view.data?.course.className ?? null;
+    if (!page) view.adminState.page = openingPage(view.adminState.page, { classes: view.adminClasses.length, subjects: view.store.subjects.subjects.length });
   }
   view.mode = { kind: "admin" };
   view.status = null;
