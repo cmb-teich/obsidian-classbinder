@@ -6,10 +6,10 @@ A local-first grade book for teachers at German vocational schools (Berufskolleg
 
 **New: [User manual](docs/handbuch/README.md)** (in German) – step by step from setup to the grade talk with students, with many screenshots. Read it right here on GitHub.
 
-[![CI](https://github.com/cmb-teich/obsidian-classbinder/actions/workflows/ci.yml/badge.svg)](https://github.com/cmb-teich/obsidian-classbinder/actions/workflows/ci.yml)
+[![CI](https://github.com/niklasteich/obsidian-classbinder/actions/workflows/ci.yml/badge.svg)](https://github.com/niklasteich/obsidian-classbinder/actions/workflows/ci.yml)
 ![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A5%201.8.7-7c3aed)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
-![Version](https://img.shields.io/github/v/release/cmb-teich/obsidian-classbinder)
+![Version](https://img.shields.io/github/v/release/niklasteich/obsidian-classbinder)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 > **Languages:** German and English. The plugin follows the language set in Obsidian (*Settings → General → Language*); there is nothing to configure.
@@ -136,14 +136,14 @@ The easiest way is the Obsidian community catalogue: open *Settings → Communit
 
 To install it by hand instead:
 
-1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/cmb-teich/obsidian-classbinder/releases/latest).
+1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/niklasteich/obsidian-classbinder/releases/latest).
 2. Put them into `<your vault>/.obsidian/plugins/classbinder/`.
 3. Enable **Classbinder** under *Settings → Community plugins*.
 
 Or build it from source:
 
 ```bash
-git clone https://github.com/cmb-teich/obsidian-classbinder.git
+git clone https://github.com/niklasteich/obsidian-classbinder.git
 cd obsidian-classbinder
 npm ci
 npm run build
@@ -293,7 +293,7 @@ Feedback and wishes are welcome as a GitHub issue.
 
 Classbinder grew out of everyday teaching and is developed with the help of AI. Every version is reviewed and approved by a human only.
 
-It is published to be useful to other teachers and to gather feedback. Suggestions and ideas are welcome, and if you find a bug, please report it, ideally as an [issue](https://github.com/cmb-teich/obsidian-classbinder/issues/new/choose). Issues and pull requests are not assessed or merged automatically. Every contribution is reviewed in person, so a reply may take a while.
+It is published to be useful to other teachers and to gather feedback. Suggestions and ideas are welcome, and if you find a bug, please report it, ideally as an [issue](https://github.com/niklasteich/obsidian-classbinder/issues/new/choose). Issues and pull requests are not assessed or merged automatically. Every contribution is reviewed in person, so a reply may take a while.
 
 **Please never post real student data in issues, screenshots or files.**
 
@@ -309,4 +309,4 @@ It is published to be useful to other teachers and to gather feedback. Suggestio
 
 [MIT](LICENSE). Bundled third-party software: [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). The section [Responsibility and liability](#responsibility-and-liability) applies in addition.
 
-Author: Niklas Teich ([@cmb-teich](https://github.com/cmb-teich)).
+Author: Niklas Teich ([@niklasteich](https://github.com/niklasteich)).

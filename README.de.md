@@ -6,10 +6,10 @@ Eine lokale Notenverwaltung für Lehrkräfte an Berufskollegs in NRW, gebaut als
 
 **Neu: [Handbuch](docs/handbuch/README.md)** – Schritt für Schritt von der Einrichtung bis zum Notengespräch, mit vielen Bildern. Du liest es direkt hier auf GitHub.
 
-[![CI](https://github.com/cmb-teich/obsidian-classbinder/actions/workflows/ci.yml/badge.svg)](https://github.com/cmb-teich/obsidian-classbinder/actions/workflows/ci.yml)
+[![CI](https://github.com/niklasteich/obsidian-classbinder/actions/workflows/ci.yml/badge.svg)](https://github.com/niklasteich/obsidian-classbinder/actions/workflows/ci.yml)
 ![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A5%201.8.7-7c3aed)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
-![Version](https://img.shields.io/github/v/release/cmb-teich/obsidian-classbinder)
+![Version](https://img.shields.io/github/v/release/niklasteich/obsidian-classbinder)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 > **Sprachen:** Deutsch und Englisch. Das Plugin folgt der Sprache, die in Obsidian eingestellt ist (*Einstellungen → Allgemein → Sprache*); einzustellen ist nichts.
@@ -136,14 +136,14 @@ Am einfachsten über den Katalog von Obsidian: Öffne *Einstellungen → Externe
 
 Alternativ von Hand:
 
-1. Lade `main.js`, `manifest.json` und `styles.css` aus dem [neuesten Release](https://github.com/cmb-teich/obsidian-classbinder/releases/latest).
+1. Lade `main.js`, `manifest.json` und `styles.css` aus dem [neuesten Release](https://github.com/niklasteich/obsidian-classbinder/releases/latest).
 2. Lege sie in `<dein Vault>/.obsidian/plugins/classbinder/`.
 3. Aktiviere **Classbinder** unter *Einstellungen → Externe Erweiterungen* (in älteren Obsidian-Versionen *Community-Plugins*).
 
 Oder baue es aus dem Quellcode:
 
 ```bash
-git clone https://github.com/cmb-teich/obsidian-classbinder.git
+git clone https://github.com/niklasteich/obsidian-classbinder.git
 cd obsidian-classbinder
 npm ci
 npm run build
@@ -293,7 +293,7 @@ Rückmeldungen und Wünsche sind als GitHub-Issue willkommen.
 
 Classbinder ist aus dem eigenen Schulalltag entstanden und wird mit Unterstützung von KI entwickelt. Abgenommen wird jede Version ausschließlich von einem Menschen.
 
-Die Veröffentlichung soll anderen Lehrkräften nützen und zugleich Rückmeldungen einholen. Anregungen und Ideen sind willkommen, und wer einen Fehler findet, meldet ihn bitte. Am besten geht beides als [Issue](https://github.com/cmb-teich/obsidian-classbinder/issues/new/choose). Issues und Pull Requests werden nicht automatisiert bewertet oder übernommen. Jeder Beitrag wird persönlich geprüft, daher kann eine Antwort etwas dauern.
+Die Veröffentlichung soll anderen Lehrkräften nützen und zugleich Rückmeldungen einholen. Anregungen und Ideen sind willkommen, und wer einen Fehler findet, meldet ihn bitte. Am besten geht beides als [Issue](https://github.com/niklasteich/obsidian-classbinder/issues/new/choose). Issues und Pull Requests werden nicht automatisiert bewertet oder übernommen. Jeder Beitrag wird persönlich geprüft, daher kann eine Antwort etwas dauern.
 
 **Bitte niemals echte Schülerdaten in Issues, Screenshots oder Dateien einstellen.**
 
@@ -309,4 +309,4 @@ Diese Fassung ist maßgeblich; die englische Fassung in [README.md](README.md#re
 
 [MIT](LICENSE). Mitgelieferte Fremdsoftware: [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). Zusätzlich gilt der Abschnitt [Verantwortung und Haftung](#verantwortung-und-haftung).
 
-Autor: Niklas Teich ([@cmb-teich](https://github.com/cmb-teich)).
+Autor: Niklas Teich ([@niklasteich](https://github.com/niklasteich)).

@@ -25,9 +25,9 @@ import { classPaths, coursePaths, REGISTER_PATH, SUBJECTS_PATH, type AdminClass,
 const text = messages.plugin;
 const admin = messages.plugin.admin;
 const TRACK_CHOICES = ["A", "A-AV", "B", "C", "D-EF", "D-Q"] as const;
-const MANUAL_URL = "https://github.com/cmb-teich/obsidian-classbinder/blob/main/docs/handbuch/README.md";
-const PRIVACY_URL = "https://github.com/cmb-teich/obsidian-classbinder/blob/main/docs/datenschutz.md";
-const ISSUES_URL = "https://github.com/cmb-teich/obsidian-classbinder/issues/new/choose";
+const MANUAL_URL = "https://github.com/niklasteich/obsidian-classbinder/blob/main/docs/handbuch/README.md";
+const PRIVACY_URL = "https://github.com/niklasteich/obsidian-classbinder/blob/main/docs/datenschutz.md";
+const ISSUES_URL = "https://github.com/niklasteich/obsidian-classbinder/issues/new/choose";
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 
 /** content null removes the file (undo writes it back). */

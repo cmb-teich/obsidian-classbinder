@@ -55,7 +55,7 @@ Ja, unter **Verwaltung › Fächer und Noten › Gewichtung** für alle Fächer 
 Im Ordner der Datenablage in deinem Vault, standardmäßig „Classbinder/Daten“. Es sind einfache Textdateien; du brauchst sie nicht zu öffnen.
 
 **Ich habe einen Fehler gefunden oder eine Idee.**
-Melde beides gern als [Issue auf GitHub](https://github.com/cmb-teich/obsidian-classbinder/issues/new/choose). Bitte nie echte Namen oder Noten in Meldungen oder Bildschirmfotos.
+Melde beides gern als [Issue auf GitHub](https://github.com/niklasteich/obsidian-classbinder/issues/new/choose). Bitte nie echte Namen oder Noten in Meldungen oder Bildschirmfotos.
 
 ---
 
