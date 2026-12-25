@@ -1,17 +1,13 @@
 import { Fraction } from "../math/fraction.js";
 import { HUNDRED, sum, weightedMean } from "../math/statistics.js";
-import { OVERALL_LEVEL } from "../schemas/common.js";
 import type { Entry, GradedEntry } from "../schemas/entries.js";
 import type { GradeKey } from "../schemas/grade-key.js";
 import type { Category } from "../schemas/profile.js";
-import { categoryHints, isGraded, toCategoryResults, type CategoryContext, type CategoryEvaluation, type EntryGrade } from "./category.js";
+import { categoryHints, isGraded, type CategoryContext, type CategoryEvaluation, type EntryGrade } from "./category.js";
 import { gradeOfEntry } from "./entry-grade.js";
-import { gradeForPercent, halfToBetterOf, labelOf } from "./grade-key.js";
-import { GRADE_SCALE, isBetter } from "./grade-scale.js";
-import { countExcluded, missingResultHints, pendingWorkHints, weightSumHints } from "./hints.js";
-import { previousShare, type PreviousTermResult, type Variant } from "./previous-term.js";
-import type { StudentInput, StudentResult } from "./types.js";
-import { sortHints, type Hint } from "../errors.js";
+import { gradeForPercent, halfToBetterOf } from "./grade-key.js";
+import { GRADE_SCALE } from "./grade-scale.js";
+import type { Way } from "./way.js";
 
 const BEST = 1;
 const WORST = 6;
@@ -80,64 +76,11 @@ function evaluate(category: Category, context: CategoryContext, key: GradeKey): 
   };
 }
 
-interface Total {
-  currentAverage: Fraction | null;
-  total: Fraction | null;
-  previousTerm: PreviousTermResult | null;
-  hints: Hint[];
-}
-
-function combine(evaluations: CategoryEvaluation[], input: StudentInput): Total {
-  const { profile, gradeKey } = input;
-  const counting = evaluations.flatMap((e) => (e.countingWeight && e.value ? [{ weight: e.countingWeight, value: e.value }] : []));
-  const currentAverage = weightedMean(counting);
-  const rule = profile.previousTerm;
-  const previousGrade = rule.isActive ? input.previousGrade : undefined;
-  const uncounted = (grade: number): PreviousTermResult => ({ grade, mode: rule.mode, share: Fraction.of(0), path: "excluded", variants: null });
-  if (!currentAverage) {
-    return { currentAverage, total: null, previousTerm: previousGrade === undefined ? null : uncounted(previousGrade), hints: missingResultHints(previousGrade !== undefined) };
-  }
-  if (previousGrade === undefined) return { currentAverage, total: currentAverage, previousTerm: null, hints: [] };
-
-  const share = previousShare(rule, sum(counting.map((c) => c.weight)));
-  const previousPercent = Fraction.of(percentOfGrade(Fraction.of(previousGrade), gradeKey));
-  const variant = (total: Fraction): Variant => ({ total, grade: gradeForPercent(total, gradeKey) });
-  const included = variant(share.times(previousPercent).plus(Fraction.of(1).minus(share).times(currentAverage)));
-  const excluded = variant(currentAverage);
-  const path = rule.isLenient && !isBetter(GRADE_SCALE, included.grade, excluded.grade) ? "excluded" : "included";
-  return {
-    currentAverage,
-    total: path === "included" ? included.total : excluded.total,
-    previousTerm: { grade: previousGrade, mode: rule.mode, share: share.times(HUNDRED), path, variants: rule.isLenient ? { included, excluded } : null },
-    hints: [],
-  };
-}
-
 /** The way of the IHK: exact percent all the way, the grade only at the end. */
-export function calculatePercentStudent(input: StudentInput): StudentResult {
-  const { profile, gradeKey, additionalGradeKeys = [], entries, manualGrades = [] } = input;
-  const evaluations = profile.categories.map((category) =>
-    evaluate(category, { entries, manualGrades, gradeKeys: { primary: gradeKey, additional: additionalGradeKeys }, allowsDecimalGrades: profile.allowsDecimalGrades }, gradeKey),
-  );
-  const { currentAverage, total, previousTerm, hints } = combine(evaluations, input);
-  const suggestedGrade = total ? gradeForPercent(total, gradeKey) : null;
-  const manualGrade = manualGrades.find((g) => g.level === OVERALL_LEVEL)?.grade ?? null;
-  const finalGrade = manualGrade ?? suggestedGrade;
-  return {
-    basis: "percent",
-    halfToBetter: halfToBetterOf(gradeKey),
-    categories: toCategoryResults(evaluations),
-    currentAverage,
-    previousTerm,
-    total,
-    totalDisplay: total?.toDecimal(2) ?? null,
-    decimalGrade: total?.truncate(1).toDecimal(1) ?? null,
-    suggestedGrade,
-    suggestedGradeLabel: labelOf(suggestedGrade, gradeKey),
-    manualGrade,
-    finalGrade,
-    finalGradeLabel: labelOf(finalGrade, gradeKey),
-    excludedCounts: countExcluded(entries),
-    hints: sortHints([...weightSumHints(profile.categories), ...evaluations.flatMap((e) => e.hints), ...pendingWorkHints(entries), ...hints]),
-  };
-}
+export const percentWay = (key: GradeKey): Way => ({
+  basis: "percent",
+  scale: GRADE_SCALE,
+  evaluate: (category, context) => evaluate(category, context, key),
+  previousValue: (grade) => Fraction.of(percentOfGrade(Fraction.of(grade), key)),
+  gradeOf: (total) => ({ grade: gradeForPercent(total, key), decimalGrade: total.truncate(1).toDecimal(1) }),
+});

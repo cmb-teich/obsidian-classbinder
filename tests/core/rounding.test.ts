@@ -53,7 +53,8 @@ describe("T-RUN rounding", () => {
 describe("a lenient previous term follows the switch “exactly x,5 counts to the better grade”", () => {
   // current 3, previous 2, half each: exactly 2,5. On: grade 2, which improves the 3, so it counts. Off: grade 3, no gain, so it does not.
   const input = (halfToBetter: boolean) => ({
-    currentAverage: f(3), countingWeight: f(100), previousGrade: 2, roundingRule: "truncateDecimal" as const, scale: GRADE_SCALE, halfToBetter,
+    currentAverage: f(3), countingWeight: f(100), previousGrade: 2, previousValue: f(2), scale: GRADE_SCALE,
+    gradeOf: (total: Fraction) => gradeFromAverage(total, "truncateDecimal", GRADE_SCALE, halfToBetter).grade,
     rule: { isActive: true, mode: "share" as const, value: 50, basis: "final" as const, isLenient: true },
   });
   it("on: the previous term counts", () => {
