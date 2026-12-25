@@ -17,4 +17,19 @@ describe("plugin: the final grade column", () => {
     expect(body).toContain("right: 0");
     expect(body).toContain("background-color");
   });
+
+  it("keeps the sticky cells opaque on hover and selection, so the grades under them do not shine through", () => {
+    for (const selector of [
+      ".classbinder-row:hover td.classbinder-final",
+      ".classbinder-row.is-selected td.classbinder-final",
+      ".classbinder-row:hover th.classbinder-name",
+      ".classbinder-row.is-selected th.classbinder-name",
+    ]) {
+      const at = css.indexOf(`${selector} {`);
+      expect(at, selector).toBeGreaterThan(-1);
+      const body = css.slice(at, css.indexOf("}", at));
+      expect(body, selector).toContain("background-image: linear-gradient");
+      expect(body, selector).not.toContain("background-color");
+    }
+  });
 });

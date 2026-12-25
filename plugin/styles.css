@@ -247,7 +247,7 @@
 }
 
 .classbinder-row:hover th.classbinder-name {
-  background-color: var(--background-modifier-hover);
+  background-image: linear-gradient(var(--background-modifier-hover), var(--background-modifier-hover));
 }
 
 .classbinder-column-weight {
@@ -842,8 +842,13 @@ th[aria-sort="descending"] .classbinder-column-name::after {
   overflow-wrap: normal;
 }
 
+/* The hover and selection colours are see-through: laid over the opaque page colour, so the grades scrolling under the column do not shine through. */
 .classbinder-row:hover td.classbinder-final {
-  background-color: var(--background-modifier-hover);
+  background-image: linear-gradient(var(--background-modifier-hover), var(--background-modifier-hover));
+}
+
+.classbinder-row.is-selected td.classbinder-final {
+  background-image: linear-gradient(var(--background-modifier-active-hover), var(--background-modifier-active-hover));
 }
 
 /* Phones: the lesson row has the name and the buttons on top, the six marks below over the full width. */
@@ -947,7 +952,7 @@ body.is-mobile .classbinder-conversation button {
 }
 
 .classbinder-row.is-selected th.classbinder-name {
-  background-color: var(--background-modifier-active-hover);
+  background-image: linear-gradient(var(--background-modifier-active-hover), var(--background-modifier-active-hover));
 }
 
 /* The list scrolls inside the view, so help line and status stay visible. */
