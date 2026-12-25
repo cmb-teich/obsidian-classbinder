@@ -729,7 +729,7 @@ export class GradesView extends ItemView {
       return section;
     };
     renderDistribution(card(text.finalsTitle), stats.finals, { mean: meanOf(finalGrades), scale: table.scale });
-    renderScale(card(text.categoriesTitle), stats.categories.map((c) => ({ label: c.name, value: c.mean })), undefined, table.scale);
+    renderScale(card(text.categoriesTitle), stats.categories.map((c) => ({ label: c.name, value: c.mean })), undefined, table.scale, table.basis === "percent");
     if (stats.participation.length > 0) {
       const first = stats.participation[0]!;
       const last = stats.participation[stats.participation.length - 1]!;

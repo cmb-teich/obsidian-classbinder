@@ -263,19 +263,26 @@ function line(sheet: StatsSheet, width: number, height: number): string {
 }
 
 const TRACK_MM = 38;
+/** Position on the track of the area bars: best to worst for grades and points, 0 to 100 % for percent. */
 function scaleX(sheet: StatsSheet, value: number): number {
-  return 1 + ((TRACK_MM - 2) * (value - sheet.best)) / (sheet.worst - sheet.best);
+  const { origin, end } = sheet.categoryAxis;
+  return 1 + ((TRACK_MM - 2) * (value - origin)) / (end - origin);
 }
 
 /** One area: its name, the mean on the scale, the value written out. */
 function categoryRow(sheet: StatsSheet, c: StatsSheet["categories"][number], heightMm: number): string {
+  const { origin, end } = sheet.categoryAxis;
   const track = c.mean === null
     ? ""
-    : `<line x1="${mm(scaleX(sheet, sheet.best))}" x2="${mm(scaleX(sheet, c.mean))}" y1="3" y2="3" stroke="${GRAY.bar}" stroke-width="0.6"/><circle cx="${mm(scaleX(sheet, c.mean))}" cy="3" r="1.3" fill="${GRAY.ink}"/>`;
-  return `<div class="crow" style="height:${mm(heightMm)}mm"><span class="cname">${e(c.name)}</span><svg viewBox="0 0 ${TRACK_MM} 6" width="${TRACK_MM}mm" height="6mm" role="img"><line x1="${mm(scaleX(sheet, sheet.best))}" x2="${mm(scaleX(sheet, sheet.worst))}" y1="3" y2="3" stroke="${GRAY.track}" stroke-width="0.6"/>${track}</svg><span class="cval">${e(c.text)}</span></div>`;
+    : `<line x1="${mm(scaleX(sheet, origin))}" x2="${mm(scaleX(sheet, c.mean))}" y1="3" y2="3" stroke="${GRAY.bar}" stroke-width="0.6"/><circle cx="${mm(scaleX(sheet, c.mean))}" cy="3" r="1.3" fill="${GRAY.ink}"/>`;
+  return `<div class="crow" style="height:${mm(heightMm)}mm"><span class="cname">${e(c.name)}</span><svg viewBox="0 0 ${TRACK_MM} 6" width="${TRACK_MM}mm" height="6mm" role="img"><line x1="${mm(scaleX(sheet, origin))}" x2="${mm(scaleX(sheet, end))}" y1="3" y2="3" stroke="${GRAY.track}" stroke-width="0.6"/>${track}</svg><span class="cval">${e(c.text)}</span></div>`;
 }
 
 function axis(sheet: StatsSheet): string {
+  if (sheet.categoryAxis.unit === "percent") {
+    const labels = sheet.categoryAxis.ticks.map((m) => text(scaleX(sheet, m), 5.4, `${m} %`, `text-anchor="middle" fill="${GRAY.mid}"`)).join("");
+    return `<svg class="axis" viewBox="0 0 ${TRACK_MM} ${AXIS_MM}" width="${TRACK_MM}mm" height="${AXIS_MM}mm" role="img">${labels}</svg>`;
+  }
   const step = sheet.unit === "points" ? 3 : 1;
   const ticks = sheet.marks.map(Number).filter((m) => (sheet.best - m) % step === 0);
   const labels = ticks.map((m) => text(scaleX(sheet, m), 5.4, String(m), `text-anchor="middle" fill="${GRAY.mid}"`)).join("");

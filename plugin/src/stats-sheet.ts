@@ -6,7 +6,7 @@
 import { messages } from "../../src/core/index.js";
 import { decimal } from "./charts.js";
 import { marksOf } from "./marks.js";
-import { buildStatistics } from "./statistics.js";
+import { buildStatistics, categoryAxis, type CategoryAxis } from "./statistics.js";
 import type { OverviewHeader } from "./grade-overview.js";
 import type { Table } from "./table-model.js";
 import { topicOfEntry, withTopic } from "./topic.js";
@@ -26,6 +26,8 @@ export interface StatsSheet {
   worst: number;
   people: number;
   decimalAverage: string;
+  /** The axis of the area bars: grades, points or percent. */
+  categoryAxis: CategoryAxis;
   /** What the average above is: grades, points or percent (IHK). */
   decimalUnit: "grade" | "points" | "percent";
   finalAverage: string;
@@ -58,11 +60,12 @@ export function buildStatsSheet(table: Table, lessonCategoryId: string | undefin
     people: table.rows.length,
     decimalAverage: table.averages.decimal,
     decimalUnit: table.basis === "percent" ? "percent" : table.scale.unit,
+    categoryAxis: categoryAxis(table.scale, table.basis === "percent"),
     finalAverage: table.averages.final,
     empty: stats.finals.every((n) => n === 0) && stats.assessments.length === 0 && stats.participation.length === 0,
     marks: marksOf(table.scale).map(String),
     finals: stats.finals,
-    categories: stats.categories.map((c) => ({ name: c.name, mean: c.mean, text: c.percent !== undefined && c.percent !== null ? `${decimal(Math.trunc(c.percent * 10) / 10)} %` : c.mean === null ? text.noValue : decimal(c.mean) })),
+    categories: stats.categories.map((c) => ({ name: c.name, mean: c.mean, text: c.mean === null ? text.noValue : c.isPercent ? `${decimal(Math.trunc(c.mean * 10) / 10)} %` : decimal(c.mean) })),
     participation: stats.participation.map((p) => ({ date: shortDate(p.date), mean: p.mean, text: decimal(p.mean) })),
     assessments: stats.assessments.map((a) => {
       const total = a.counts.reduce((x, y) => x + y, 0);

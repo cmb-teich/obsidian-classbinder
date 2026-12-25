@@ -8,8 +8,24 @@ export interface CategoryMean {
   id: string;
   name: string;
   mean: number | null;
-  /** Percent way: the mean of the area in percent; the grade scale of the chart does not fit it, so `mean` stays empty. */
-  percent?: number | null;
+  /** Percent way: `mean` is the mean of the area in percent (0 to 100, higher is better), not a grade. */
+  isPercent?: boolean;
+}
+
+/** The axis of the area chart: where the bar starts and ends, and the marks along it. */
+export interface CategoryAxis {
+  origin: number;
+  end: number;
+  unit: "grade" | "points" | "percent";
+  ticks: number[];
+}
+
+export const PERCENT_TICKS = [0, 25, 50, 75, 100];
+
+/** Grades and points run from the best to the worst mark; percent from 0 to 100 %, a higher value better and further right. */
+export function categoryAxis(scale: GradeScale, isPercent: boolean): CategoryAxis {
+  if (isPercent) return { origin: 0, end: 100, unit: "percent", ticks: PERCENT_TICKS };
+  return { origin: scale.best, end: scale.worst, unit: scale.unit, ticks: marksOf(scale) };
 }
 
 export interface LessonMean {
@@ -52,7 +68,7 @@ export function buildStatistics(table: Table, lessonCategoryId: string | undefin
   const categories = table.columns.map((c): CategoryMean => {
     const mean = average(results.filter((x) => x.categoryId === c.id && x.value !== null).map((x) => toNumber(x.value!)));
     const name = withTopic(c.name, c.topic);
-    return table.basis === "percent" ? { id: c.id, name, mean: null, percent: mean } : { id: c.id, name, mean };
+    return table.basis === "percent" ? { id: c.id, name, mean, isPercent: true } : { id: c.id, name, mean };
   });
 
   const byDate = new Map<string, number[]>();

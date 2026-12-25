@@ -4,6 +4,7 @@
  */
 import { GRADE_SCALE, messages, type GradeScale, shownDecimal } from "../../src/core/index.js";
 import { marksOf } from "./marks.js";
+import { categoryAxis } from "./statistics.js";
 
 const text = messages.plugin;
 const SVG = "http://www.w3.org/2000/svg";
@@ -117,10 +118,15 @@ export function fitLabel(label: string, labelWidth: number): string {
   return label.length <= fits ? label : `${label.slice(0, Math.max(1, fits - 1))}…`;
 }
 
-export function renderScale(parent: HTMLElement, items: readonly ScaleItem[], title?: string, scale: GradeScale = GRADE_SCALE): void {
-  const { best, worst } = scale;
+/** `isPercent`: the values are percent, drawn from 0 on the left to 100 on the right (higher is better). */
+export function renderScale(parent: HTMLElement, items: readonly ScaleItem[], title?: string, scale: GradeScale = GRADE_SCALE, isPercent = false): void {
+  const axis = categoryAxis(scale, isPercent);
+  const best = axis.origin;
+  const worst = axis.end;
+  const shown = (value: number) => (isPercent ? `${decimal(Math.trunc(value * 10) / 10)} %` : decimal(value));
+  const ticks = isPercent ? axis.ticks : marksOf(scale).filter((m) => isLabelled(scale, m));
   const figure = startFigure(parent, title);
-  const summary = items.map((i) => `${i.label}: ${i.value === null ? text.noValue : decimal(i.value)}`).join("; ");
+  const summary = items.map((i) => `${i.label}: ${i.value === null ? text.noValue : shown(i.value)}`).join("; ");
   const row = 28;
   const labelWidth = scaleLabelWidth(items.map((i) => i.label));
   const width = labelWidth + 290;
@@ -128,9 +134,9 @@ export function renderScale(parent: HTMLElement, items: readonly ScaleItem[], ti
   const height = items.length * row + 20;
   const svg = svgOf(figure, width, height, summary);
   const x = (grade: number) => labelWidth + ((width - labelWidth - right) * (grade - best)) / (worst - best);
-  for (const grade of marksOf(scale).filter((m) => isLabelled(scale, m))) {
+  for (const grade of ticks) {
     el(svg, "line", { x1: x(grade), x2: x(grade), y1: 4, y2: height - 18 }, "classbinder-chart-grid");
-    el(svg, "text", { x: x(grade), y: height - 4, "text-anchor": "middle" }, "classbinder-chart-label", String(grade));
+    el(svg, "text", { x: x(grade), y: height - 4, "text-anchor": "middle" }, "classbinder-chart-label", isPercent ? `${grade} %` : String(grade));
   }
   items.forEach((item, i) => {
     const y = i * row + row / 2 + 2;
@@ -138,12 +144,12 @@ export function renderScale(parent: HTMLElement, items: readonly ScaleItem[], ti
     el(svg, "line", { x1: x(best), x2: x(worst), y1: y, y2: y }, "classbinder-chart-track");
     if (item.value === null) return;
     const group = el(svg, "g", {}, "classbinder-chart-point");
-    tooltip(group, `${item.label}: ${decimal(item.value)}`);
+    tooltip(group, `${item.label}: ${shown(item.value)}`);
     el(group, "line", { x1: x(best), x2: x(item.value), y1: y, y2: y }, "classbinder-chart-stem");
     el(group, "circle", { cx: x(item.value), cy: y, r: 5 }, "classbinder-chart-dot is-accent");
-    el(group, "text", { x: width - 4, y: y + 4, "text-anchor": "end" }, "classbinder-chart-value", decimal(item.value));
+    el(group, "text", { x: width - 4, y: y + 4, "text-anchor": "end" }, "classbinder-chart-value", shown(item.value));
   });
-  valueTable(figure, [text.categoryColumn, text.meanColumn], items.map((i) => [i.label, i.value === null ? text.noValue : decimal(i.value)]));
+  valueTable(figure, [text.categoryColumn, text.meanColumn], items.map((i) => [i.label, i.value === null ? text.noValue : shown(i.value)]));
 }
 
 // ── Line over the lessons, grade 1 at the top (lessons are always graded 1 to 6) ──

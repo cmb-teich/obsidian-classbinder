@@ -33,6 +33,7 @@ function synthetic(o: { areas?: number; assessments?: number; lessons?: number; 
     asOf: "29.01.2027",
     unit: o.unit ?? "grade",
     decimalUnit: o.unit ?? "grade",
+    categoryAxis: { origin: o.unit === "points" ? 15 : 1, end: o.unit === "points" ? 0 : 6, unit: o.unit ?? "grade", ticks: [] },
     best: points ? 15 : 1,
     worst: points ? 0 : 6,
     people: 24,
@@ -363,11 +364,22 @@ async function percentTableOf(): Promise<Table> {
 }
 
 describe("plugin: evaluation sheet of a subject that calculates in percent", () => {
-  it("names the average as total, gives the areas as percent and leaves the grade-scale bars out", async () => {
+  it("names the average as total and draws the areas on an axis from 0 to 100 %, a higher value further right", async () => {
     const sheet = buildStatsSheet(await percentTableOf(), PARTICIPATION, header);
     expect(sheet.decimalUnit).toBe("percent");
     expect(sheet.decimalAverage).toMatch(/ %$/);
-    expect(sheet.categories.every((c) => c.mean === null && / %$/.test(c.text))).toBe(true);
-    expect(statsSheetHtml(sheet, "de")).toContain("Gesamt Ø");
+    expect(sheet.categories.every((c) => c.mean !== null && c.mean >= 0 && c.mean <= 100 && / %$/.test(c.text))).toBe(true);
+    expect(sheet.categoryAxis).toMatchObject({ origin: 0, end: 100, unit: "percent", ticks: [0, 25, 50, 75, 100] });
+    const html = statsSheetHtml(sheet, "de");
+    expect(html).toContain("Gesamt Ø");
+    expect(html).toContain("0 %");
+    expect(html).toContain("100 %");
+  });
+  it("draws a longer bar for a higher percent", () => {
+    const base = synthetic({ areas: 2 });
+    const sheet = { ...base, categoryAxis: { origin: 0, end: 100, unit: "percent" as const, ticks: [0, 50, 100] }, categories: [{ name: "A", mean: 90, text: "90 %" }, { name: "B", mean: 30, text: "30 %" }] };
+    const bars = [...statsSheetHtml(sheet, "de").matchAll(/<div class="crow"[^>]*>.*?<line[^>]*\/><line x1="([\d.]+)" x2="([\d.]+)"/g)].map((m) => Number(m[2]) - Number(m[1]));
+    expect(bars).toHaveLength(2);
+    expect(bars[0]).toBeGreaterThan(bars[1]!);
   });
 });
