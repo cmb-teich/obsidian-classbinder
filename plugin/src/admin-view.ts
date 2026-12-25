@@ -8,7 +8,7 @@ import { addStudents, AdminError, leaveClass, moveStudent, nameProblem, newCours
 import { BACKUP_FOLDER, REMOVED_FOLDER, restoreChanges, snapshotsOf, takeSnapshot } from "./backup.js";
 import { formatRange, parseRange, type Range } from "./assessment-plan.js";
 import { copyKey, coursesUsing, deleteProblem, exportKey, importKey, keyFromForm, keyUsage, newKey, keyPath, saveKey, setClassKey, type ChangeScope } from "./grade-keys.js";
-import { addCatalogSubject, changeCatalogSubject, removeCatalogSubject, setWeights } from "./catalog.js";
+import { addCatalogSubject, changeCatalogSubject, holdClosedTerms, removeCatalogSubject, setWeights } from "./catalog.js";
 import type { FileAccess } from "./file-access.js";
 import { ConfirmModal, FormModal, type FormField } from "./form-modal.js";
 import { ImportModal } from "./import-modal.js";
@@ -1023,8 +1023,10 @@ function weightsForm(ctx: AdminContext, course: Course | null): void {
         ...courseOnly,
         ...(previousIncluded === undefined ? {} : { previousIncluded }),
       });
+      // New defaults leave the grades of closed terms as they were.
+      const held = course ? next : holdClosedTerms(settings, next, ctx.store.courses.courses, ctx.closedTerms, ctx.store.gradeKeys);
       const status = course ? admin.courseWeightsSaved(course.subject, course.className) : admin.weightsSaved;
-      const changes: FileChange[] = [{ path: `${ctx.store.root}/settings.json`, content: json(next) }];
+      const changes: FileChange[] = [{ path: `${ctx.store.root}/settings.json`, content: json(held) }];
       if (course && v.gradeKeyId !== undefined && v.gradeKeyId !== course.gradeKeyId) {
         changes.push({ path: `${ctx.store.root}/courses.json`, content: json(setCourseKey(ctx.store.courses, course.id, v.gradeKeyId)) });
       }

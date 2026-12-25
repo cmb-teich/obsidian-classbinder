@@ -500,7 +500,7 @@ const de = {
       keyStepsOrder: "Die Grenzen müssen von der besten zur schlechtesten Stufe kleiner werden, die letzte ist 0 %.",
       keyScope: "Gilt für",
       keyScopeDescription: (count: number) =>
-        `${count === 1 ? "Ein Fach nutzt" : `${count} Fächer nutzen`} diesen Schlüssel schon. „Nur neue Fächer“: bestehende behalten die bisherige Fassung. „Alle“: ihre Noten werden neu berechnet.`,
+        `${count === 1 ? "Ein Fach nutzt" : `${count} Fächer nutzen`} diesen Schlüssel schon. „Nur neue Fächer“: bestehende behalten die bisherige Fassung. „Alle“: die Fächer offener Halbjahre rechnen neu; abgeschlossene Halbjahre bleiben unverändert.`,
       keyScopes: { newOnly: "Nur neue Fächer", all: "Alle Fächer, auch bestehende" },
       previousVersion: (name: string) => `${name} (bisherige Fassung)`,
       keySaved: (name: string) => `Notenschlüssel „${name}“ gespeichert.`,

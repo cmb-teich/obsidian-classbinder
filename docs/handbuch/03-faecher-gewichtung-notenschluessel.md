@@ -28,7 +28,7 @@ Unter **Verwaltung › Fächer und Noten › Gewichtung** steht die Grundeinstel
 - Dort stellst du auch ein, mit wie viel Prozent die **Vornote** aus dem 1. Halbjahr zählt und ob sie bei allen oder nur bei angehakten Personen einfließt.
 - Du kannst die Bereiche dort auch **umbenennen**, z. B. „Teilleistung 1“ in „Präsentation“. Der neue Name erscheint in Tabelle, Gespräch und PDF; die Noten bleiben erhalten.
 
-Änderungen gelten für das ganze laufende Halbjahr. Abgeschlossene Halbjahre bleiben, wie sie sind.
+Änderungen gelten für alle Fächer in offenen Halbjahren. Abgeschlossene Halbjahre bleiben, wie sie sind: Ihre Fächer behalten die bisherigen Werte (Gewichtungen, Vornote, Hinweis auf eine fehlende schriftliche Note), auch wenn du das Halbjahr wieder öffnest, bis du sie am Fach selbst änderst. Nur die Namen der Bereiche ziehen mit.
 
 ## Gewichtung für ein einzelnes Fach
 
@@ -58,7 +58,7 @@ Unter **Verwaltung › Fächer und Noten › Notenschlüssel** kannst du:
 - den Schlüssel einer Klasse oder eines einzelnen Fachs über **Bearbeiten** bzw. den Fach-Dialog festlegen,
 - Schlüssel als Datei **exportieren** und **importieren**, etwa um sie mit Kolleginnen und Kollegen zu teilen (nur am Computer).
 
-Beim Speichern fragt Classbinder, wofür die Änderung gilt: **Nur neue Fächer** lässt bestehende Fächer bei der bisherigen Fassung, **Alle Fächer, auch bestehende** rechnet ihre Noten neu.
+Beim Speichern fragt Classbinder, wofür die Änderung gilt: **Nur neue Fächer** lässt bestehende Fächer bei der bisherigen Fassung, **Alle Fächer, auch bestehende** rechnet alle Fächer in offenen Halbjahren neu. Abgeschlossene Halbjahre bleiben unverändert: ihre Fächer behalten die bisherige Fassung des Schlüssels.
 
 ## Stolperstellen
 

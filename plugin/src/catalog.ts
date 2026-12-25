@@ -1,4 +1,4 @@
-import { categoryLabel, messages, SUBJECT_CODE_MAX, type Category, type Courses, type ProfilePatch, type Settings, type SubjectCatalog } from "../../src/core/index.js";
+import { categoryLabel, messages, SUBJECT_CODE_MAX, type Category, type Course, type Courses, type GradeKey, resolveProfile, type ProfilePatch, type Settings, type SubjectCatalog } from "../../src/core/index.js";
 import { AdminError } from "./admin.js";
 import type { Range } from "./assessment-plan.js";
 
@@ -138,6 +138,53 @@ export function setWeights(settings: Settings, courseId: string | null, change: 
   const { [courseId]: current, ...rest } = settings.courses;
   const patch = patchCourse(current ?? {}, change);
   return { ...settings, courses: patch === undefined ? rest : { ...rest, [courseId]: patch } };
+}
+
+const CATEGORY_FIELDS = ["weight", "isActive", "isRequired"] as const;
+const PREVIOUS_FIELDS = ["isActive", "mode", "value", "basis", "isLenient"] as const;
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * A change of the defaults must not move the grades of a closed term. For every subject of a closed term the value
+ * that was in force before is written to the subject (weights, which areas count, the note on a missing written
+ * grade, every field of the previous-term rule, the rounding), unless the subject has its own. The values stay
+ * with the subject when the term is opened again, until they are changed at the subject. Names are labels and move.
+ */
+export function holdClosedTerms(before: Settings, after: Settings, courses: readonly Course[], closedTerms: readonly string[], keys: readonly GradeKey[]): Settings {
+  const held: Record<string, ProfilePatch> = {};
+  for (const course of courses) {
+    if (!closedTerms.includes(course.term)) continue;
+    const patch = after.courses[course.id] ?? {};
+    const categories = categoriesAsRecord(patch.categories);
+    for (const old of before.defaults.categories) {
+      const now = after.defaults.categories.find((c) => c.id === old.id);
+      if (now === undefined) continue;
+      for (const field of CATEGORY_FIELDS) {
+        const was = field === "isRequired" ? (old.isRequired ?? false) : old[field];
+        const is = field === "isRequired" ? (now.isRequired ?? false) : now[field];
+        if (same(was, is) || categories[old.id]?.[field] !== undefined) continue;
+        categories[old.id] = { ...categories[old.id], [field]: was };
+      }
+    }
+    const previousTerm: Record<string, unknown> = { ...patch.previousTerm };
+    for (const field of PREVIOUS_FIELDS) {
+      if (!same(before.defaults.previousTerm[field], after.defaults.previousTerm[field]) && previousTerm[field] === undefined) previousTerm[field] = before.defaults.previousTerm[field];
+    }
+    // The key of the subject brings its own rounding; only what is really in force is held.
+    const was = resolveProfile(before, course, "", keys).profile.rounding;
+    const rounding = same(was, resolveProfile(after, course, "", keys).profile.rounding) ? patch.rounding : { ...patch.rounding, ...was };
+    const decimals = same(before.defaults.allowsDecimalGrades, after.defaults.allowsDecimalGrades) ? patch.allowsDecimalGrades : (patch.allowsDecimalGrades ?? before.defaults.allowsDecimalGrades);
+    const { categories: _c, previousTerm: _p, rounding: _r, allowsDecimalGrades: _d, ...others } = patch;
+    const next: ProfilePatch = {
+      ...others,
+      ...(Object.keys(categories).length > 0 ? { categories } : {}),
+      ...(Object.keys(previousTerm).length > 0 ? { previousTerm } : {}),
+      ...(rounding === undefined ? {} : { rounding }),
+      ...(decimals === undefined ? {} : { allowsDecimalGrades: decimals }),
+    };
+    if (!same(next, patch) && Object.keys(next).length > 0) held[course.id] = next;
+  }
+  return Object.keys(held).length === 0 ? after : { ...after, courses: { ...after.courses, ...held } };
 }
 
 /** Only a subject no class has any more; otherwise the classes are named. */

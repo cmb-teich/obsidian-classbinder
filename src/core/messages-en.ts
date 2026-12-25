@@ -484,7 +484,7 @@ export const en: Messages = {
       keyStepsOrder: "The limits must get smaller from the best to the worst step; the last is 0 %.",
       keyScope: "Applies to",
       keyScopeDescription: (count: number) =>
-        `${count === 1 ? "One subject already uses" : `${count} subjects already use`} this key. "New subjects only": existing ones keep the previous version. "All": their grades are recalculated.`,
+        `${count === 1 ? "One subject already uses" : `${count} subjects already use`} this key. "New subjects only": existing ones keep the previous version. "All": subjects of open terms are recalculated; closed terms stay unchanged.`,
       keyScopes: { newOnly: "New subjects only", all: "All subjects, existing ones too" },
       previousVersion: (name: string) => `${name} (previous version)`,
       keySaved: (name: string) => `Grading key "${name}" saved.`,
