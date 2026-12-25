@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { viewSource } from "../support/view-source.js";
 import { describe, expect, it } from "vitest";
 import { NICKNAME_MAX, cleanNickname, displayName, formatKeyFile, shownName, parseKeyFile, parseKeyFileEmails, parseKeyFilePeople, sortName, splitName } from "../../plugin/src/key-file.js";
 
@@ -88,9 +89,9 @@ describe("plugin: nickname wiring", () => {
     expect(admin).toContain('cleanNickname(v.nickname ?? "")');
   });
   it("is shown on screen through shownName only, while exports keep the official names", () => {
-    const view = read("plugin/src/view.ts");
+    const view = viewSource();
     expect(view).toContain("[id, shownName(p)]");
-    expect(view).toContain("names: this.officialNames");
+    expect(view).toContain("names: view.officialNames");
     expect(read("plugin/src/view-export.ts")).toContain('what !== "sheets"');
   });
   it("is never written outside the key file", () => {

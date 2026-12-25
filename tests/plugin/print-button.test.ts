@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { viewSource } from "../support/view-source.js";
 import { describe, expect, it } from "vitest";
 import { inLanguage, messages } from "../../src/core/index.js";
 
@@ -10,7 +11,7 @@ describe("plugin: print button in the head bars", () => {
 });
 
 describe("plugin: printer and eye as single grey buttons", () => {
-  const view = readFileSync("plugin/src/view.ts", "utf8");
+  const view = viewSource();
   const css = readFileSync("plugin/styles.css", "utf8");
   it("builds both as square buttons, not flat icons, and the eye shows hidden names as pressed", () => {
     expect(view).toContain('icon: "printer", square: true');
@@ -22,14 +23,15 @@ describe("plugin: printer and eye as single grey buttons", () => {
     expect(rule).not.toMatch(/#[0-9a-f]{3,6}|rgb/i);
   });
   it("shows the printer in the person panel as a square icon next to the conversation view", () => {
-    expect(view).toContain('label: text.printDialog.iconLabel, icon: "printer", square: true, onClick: () => this.exportDataSheets');
+    expect(view).toContain('label: text.printDialog.iconLabel, icon: "printer", square: true, onClick: () => exportDataSheets');
   });
 });
 
 describe("plugin: archive button replaces the ··· menu of the grade table", () => {
-  const view = readFileSync("plugin/src/view.ts", "utf8");
+  const view = viewSource();
   const css = readFileSync("plugin/styles.css", "utf8");
-  const bar = view.slice(view.indexOf("private renderToolbar"), view.indexOf("private renderTable"));
+  const toolbar = readFileSync("plugin/src/view-toolbar.ts", "utf8");
+  const bar = toolbar.slice(toolbar.indexOf("export function renderToolbar"));
   it("has no ··· menu and no overflow class in the head bar", () => {
     expect(bar).not.toContain("new Menu()");
     expect(bar).not.toContain("more-horizontal");
@@ -37,7 +39,7 @@ describe("plugin: archive button replaces the ··· menu of the grade table", (
     expect(css).not.toContain("classbinder-overflow");
   });
   it("puts printer, eye and archive in this order as square buttons", () => {
-    const order = ["this.printButton(", "icon: showNames", 'isClosed ? "archive-restore" : "archive"'].map((s) => bar.indexOf(s));
+    const order = ["printButton(view, ", "icon: showNames", 'isClosed ? "archive-restore" : "archive"'].map((s) => bar.indexOf(s));
     expect(order.every((i) => i > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
@@ -54,9 +56,10 @@ describe("plugin: archive button replaces the ··· menu of the grade table", (
 });
 
 describe("plugin: excused toggle in 'Grade lesson'", () => {
-  const view = readFileSync("plugin/src/view.ts", "utf8");
+  const view = viewSource();
   const css = readFileSync("plugin/styles.css", "utf8");
-  const lesson = view.slice(view.indexOf("rows.forEach((row, index) => {\n      const item = list.createDiv({ cls: \"classbinder-entry-row\", attr: { role: \"listitem\", tabindex"), view.indexOf("private lessonRemark("));
+  const lessonSource = readFileSync("plugin/src/view-lesson.ts", "utf8");
+  const lesson = lessonSource.slice(lessonSource.indexOf("rows.forEach((row, index) => {"), lessonSource.indexOf("export function lessonRemark("));
   it("has a toggle button E instead of the ··· menu and the text badge", () => {
     expect(lesson).toContain("classbinder-mark-excused");
     // The letter, not the word: the same E as the key and the box on the printed list.
@@ -87,14 +90,14 @@ describe("plugin: excused toggle in 'Grade lesson'", () => {
 
 describe("plugin: printer and window buttons in conversation view and Grade lesson", () => {
   const conversation = readFileSync("plugin/src/conversation-view.ts", "utf8");
-  const view = readFileSync("plugin/src/view.ts", "utf8");
+  const view = viewSource();
   it("shows printer and own window as grey square icon buttons next to the note button", () => {
     expect(conversation).toContain('"printer", () => this.source()?.exportSheet(sheet.studentId), { square: true }');
     expect(conversation).toContain('"picture-in-picture-2"');
     expect(conversation).toMatch(/\}, \{ square: true \}\);/);
   });
   it("shows the printer in Grade lesson as a square icon button, with no Print / PDF text button anywhere", () => {
-    expect(view).toContain('icon: "printer", square: true, onClick: () => this.openPrint("list-lesson")');
+    expect(view).toContain('icon: "printer", square: true, onClick: () => openPrint(view, "list-lesson")');
     expect(conversation + view).not.toMatch(/c\.pdf|participationList\.lessonButton/);
   });
 });
