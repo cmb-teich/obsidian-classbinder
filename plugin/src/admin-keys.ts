@@ -59,7 +59,7 @@ const halfField = (field: string, description: string, on: boolean, when?: strin
   ...(when === undefined ? {} : { showWhen: { key: when, value: whenValue! } }),
 });
 
-function keyForm(ctx: AdminContext, key: GradeKey): void {
+export function keyForm(ctx: AdminContext, key: GradeKey): void {
   const { settings, gradeKeys } = ctx.store;
   const courses = ctx.store.courses.courses;
   const using = coursesUsing(settings, courses, key.id).length;
