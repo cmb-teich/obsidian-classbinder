@@ -379,7 +379,7 @@ const de = {
       termClosedToggle: (term: string) => `${term} abgeschlossen`,
       gradesDescription: "Notenschlüssel, Gewichtungen und wie die Endnoten aussehen.",
       subjectsDescription: "Alle Fächer, die es bei dir gibt: mit Kürzel und Name, bevor du sie einer Klasse zuweist.",
-      subjectsGroup: "Fächer",
+      subjectsGroup: "Fächerliste",
       lookGroup: "Darstellung",
       locationGroup: "Ablage",
       sheetGroup: "Auf dem Blatt",

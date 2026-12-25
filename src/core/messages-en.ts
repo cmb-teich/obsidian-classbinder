@@ -363,7 +363,7 @@ export const en: Messages = {
       termClosedToggle: (term: string) => `${term} closed`,
       gradesDescription: "Grading keys, weightings and how the final grades look.",
       subjectsDescription: "All the subjects you have: with code and name, before you assign them to a class.",
-      subjectsGroup: "Subjects",
+      subjectsGroup: "Subject list",
       lookGroup: "Appearance",
       locationGroup: "Storage",
       sheetGroup: "On the sheet",
