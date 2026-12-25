@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coursesSchema, settingsSchema, subjectCatalogSchema } from "../../src/core/index.js";
+import { coursesSchema, settingsSchema } from "../../src/core/index.js";
 import { AdminError } from "../../plugin/src/admin.js";
 import { CLASS_KEY, chosenKeyId, setCourseKey, setupClass, shownKeyChoice } from "../../plugin/src/class-setup.js";
 import { setWeights } from "../../plugin/src/catalog.js";
@@ -7,47 +7,28 @@ import { read } from "../support/fixtures.js";
 
 const courses = coursesSchema.parse(JSON.parse(read("fixtures/store/courses.json")));
 const settings = settingsSchema.parse(JSON.parse(read("fixtures/store/settings.json")));
-const catalog = subjectCatalogSchema.parse({ schema: 3, subjects: [{ code: "D" }, { code: "E" }, { code: "M" }] });
 
 describe("plugin: setting up a class with its subjects", () => {
-  const input = { className: "FX26", gradeKeyId: "ihk", term: "2026/27-1", subjects: ["D", "M"], newSubjects: "" };
+  const input = { className: "FX26", gradeKeyId: "ihk", term: "2026/27-1", subjects: ["D", "M"] };
 
   it("creates one subject per tick with the key of the class", () => {
-    const result = setupClass(courses, catalog, input);
+    const result = setupClass(courses, input);
     expect(result.created.map((c) => [c.id, c.subject, c.gradeKeyId, c.term])).toEqual([
       ["FX26-D", "D", "ihk", "2026/27-1"],
       ["FX26-M", "M", "ihk", "2026/27-1"],
     ]);
     expect(result.courses.courses).toHaveLength(courses.courses.length + 2);
     expect(coursesSchema.safeParse(result.courses).success).toBe(true);
-    expect(result.catalog).toEqual(catalog);
-  });
-
-  it("takes new subjects typed with commas into the subject list and creates them too", () => {
-    const result = setupClass(courses, catalog, { ...input, subjects: ["D"], newSubjects: "BWL, Politik ,, m" });
-    // "m" is the subject M, already there (any case): ticked, not added twice
-    expect(result.created.map((c) => c.subject)).toEqual(["D", "BWL", "Politik", "M"]);
-    expect(result.catalog.subjects.map((s) => s.code)).toEqual(["BWL", "D", "E", "M", "Politik"]);
-    expect(subjectCatalogSchema.safeParse(result.catalog).success).toBe(true);
-  });
-
-  it("gives a single new subject its name", () => {
-    const result = setupClass(courses, catalog, { ...input, subjects: [], newSubjects: "WL", newSubjectName: " Wirtschaftslehre " });
-    expect(result.catalog.subjects.find((s) => s.code === "WL")?.name).toBe("Wirtschaftslehre");
-    // a name with several codes cannot say which it belongs to: it is left out
-    const several = setupClass(courses, catalog, { ...input, subjects: [], newSubjects: "WL, PL", newSubjectName: "Wirtschaft" });
-    expect(several.catalog.subjects.find((s) => s.code === "WL")?.name).toBeUndefined();
   });
 
   it("works without any subject", () => {
-    const result = setupClass(courses, catalog, { ...input, subjects: [] });
+    const result = setupClass(courses, { ...input, subjects: [] });
     expect(result.created).toEqual([]);
     expect(result.courses).toEqual(courses);
   });
 
-  it("refuses a subject code that is too long and one subject twice", () => {
-    expect(() => setupClass(courses, catalog, { ...input, newSubjects: "ABCDEFGHIJKLMNOP" })).toThrow(AdminError);
-    expect(() => setupClass(courses, catalog, { ...input, subjects: ["D", "D"] })).toThrow(AdminError);
+  it("refuses one subject twice", () => {
+    expect(() => setupClass(courses, { ...input, subjects: ["D", "D"] })).toThrow(AdminError);
   });
 });
 

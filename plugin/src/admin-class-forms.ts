@@ -2,7 +2,7 @@ import type { FileChange } from "./changes.js";
 import type { AdminContext } from "./admin-view.js";
 import { AdminError, normalizeClassName } from "./admin.js";
 import { FormModal, type FormField } from "./form-modal.js";
-import { classPaths, coursePaths, SUBJECTS_PATH, type AdminClass } from "./store.js";
+import { classPaths, coursePaths, type AdminClass } from "./store.js";
 import { json } from "./view-helpers.js";
 import { keyLabel, type ClassInfo } from "../../src/core/index.js";
 import { scopeField } from "./admin-keys.js";
@@ -21,20 +21,28 @@ const DEFAULT_CLASS_KEY = "anlage-a";
 
 const withKey = (info: ClassInfo | null, v: Record<string, string>): ClassInfo => ({ ...(info ?? {}), gradeKeyId: v.gradeKeyId! });
 
-export function addClass(ctx: AdminContext): void {
-  const fields: FormField[] = [
-    { key: "name", label: admin.className, description: admin.classNameDescription, kind: "text", value: "", placeholder: "AX24" },
-    ...classFields(ctx, null),
+/** The subjects to tick, and under them where a missing one is made; without any subject only that hint. */
+function subjectFields(ctx: AdminContext): FormField[] {
+  const subjects = ctx.store.subjects.subjects;
+  if (subjects.length === 0) return [{ key: "subjectsHint", label: admin.classSubjects, description: admin.classNoSubjectsHint, kind: "note", value: "" }];
+  return [
     {
       key: "subjects",
       label: admin.classSubjects,
       description: admin.classSubjectsDescription,
       kind: "checklist",
       value: "",
-      options: ctx.store.subjects.subjects.map((s) => [s.code, s.name ? `${s.code} · ${s.name}` : s.code] as const),
+      options: subjects.map((s) => [s.code, s.name ? `${s.code} · ${s.name}` : s.code] as const),
     },
-    { key: "newSubjects", label: admin.classNewSubjects, description: admin.classNewSubjectsDescription, kind: "text", value: "" },
-    { key: "newSubjectName", label: admin.classNewSubjectName, description: admin.classNewSubjectNameDescription, kind: "text", value: "" },
+    { key: "subjectsHint", label: "", description: admin.classMissingSubjectHint, kind: "note", value: "" },
+  ];
+}
+
+export function addClass(ctx: AdminContext): void {
+  const fields: FormField[] = [
+    { key: "name", label: admin.className, description: admin.classNameDescription, kind: "text", value: "", placeholder: "AX24" },
+    ...classFields(ctx, null),
+    ...subjectFields(ctx),
   ];
   new FormModal(ctx.app, admin.addClass, fields, admin.create, async (v) => {
     const name = normalizeClassName(v.name ?? "");
@@ -43,13 +51,12 @@ export function addClass(ctx: AdminContext): void {
     const paths = classPaths(ctx.store.root, name);
     const info = withKey(null, v);
     try {
-      const setup = setupClass(ctx.store.courses, ctx.store.subjects, {
+      const setup = setupClass(ctx.store.courses, {
         className: name, gradeKeyId: info.gradeKeyId, term: ctx.term,
-        subjects: (v.subjects ?? "").split("\n").filter(Boolean), newSubjects: v.newSubjects ?? "", newSubjectName: v.newSubjectName ?? "",
+        subjects: (v.subjects ?? "").split("\n").filter(Boolean),
       });
       const changes: FileChange[] = [{ path: paths.info, content: json(info) }, { path: paths.members, content: json([]) }];
       if (setup.created.length > 0) changes.push({ path: `${ctx.store.root}/courses.json`, content: json(setup.courses) });
-      if (JSON.stringify(setup.catalog) !== JSON.stringify(ctx.store.subjects)) changes.push({ path: SUBJECTS_PATH(ctx.store.root), content: json(setup.catalog) });
       for (const course of setup.created) changes.push({ path: coursePaths(ctx.store.root, course.id).entries, content: json({ schema: 3, term: course.term, entries: [] }) });
       ctx.state.className = name;
       ctx.state.page = "class";

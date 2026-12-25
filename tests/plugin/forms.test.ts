@@ -42,13 +42,24 @@ beforeEach(() => {
 });
 
 describe("plugin: the forms of the administration build every field with its control", () => {
-  it("class: name, key, subjects, further subjects, in this order", async () => {
+  it("class: name, key, subjects, then the hint where a missing subject is made, in this order", async () => {
     addClass(await context());
     const rows = rowsOf(lastForm());
-    expect(rows.map((r) => r.label)).toEqual([admin.className, admin.classKey, admin.classSubjects, admin.classNewSubjects, admin.classNewSubjectName, ""]);
+    expect(rows.map((r) => r.label)).toEqual([admin.className, admin.classKey, admin.classSubjects, "", ""]);
+    expect(rows[3]!.description).toBe(admin.classMissingSubjectHint);
     expect(rows.slice(0, 2).map((r) => r.controls)).toEqual([["text"], ["select"]]);
     expect(rows[2]!.controls.every((c) => c === "checkbox")).toBe(true);
-    expect(rows[3]!.controls).toEqual(["text"]);
+    expect(rows[3]!.controls).toEqual([]);
+  });
+
+  it("class without any subject in the list: only the hint, no empty list of ticks", async () => {
+    const ctx = await context();
+    ctx.store.subjects.subjects.length = 0;
+    addClass(ctx);
+    const rows = rowsOf(lastForm());
+    expect(rows.map((r) => r.label)).toEqual([admin.className, admin.classKey, admin.classSubjects, ""]);
+    expect(rows[2]!.controls).toEqual([]);
+    expect(rows[2]!.description).toBe(admin.classNoSubjectsHint);
   });
 
   it("subject: key (like the class first), warning, written subject, planned counts", async () => {

@@ -10,8 +10,9 @@ export interface FormField {
   label: string;
   /** A function when the text depends on other fields (it gets a reader of their current values). */
   description?: string | ((value: (key: string) => string) => string);
+  /** "note": a line of text without a control (the description), e.g. a hint under a list. */
   /** "checklist": several of `options`; the value holds the chosen ones, one per line. */
-  kind: "text" | "textarea" | "date" | "select" | "checklist";
+  kind: "text" | "textarea" | "date" | "select" | "checklist" | "note";
   value: string;
   placeholder?: string;
   /** For "select": value and label. */
@@ -140,6 +141,7 @@ export class FormModal extends Modal {
   /** The control for one field; returns the element that takes the first focus, or null where none should (a path field would open its list). */
   private addControl(setting: Setting, field: FormField, error: HTMLElement, updateVisible: () => void): HTMLElement | null {
     if (field.kind === "checklist") return this.addChecklist(setting, field);
+    if (field.kind === "note") return null;
     if (field.kind === "select") return this.addSelect(setting, field, updateVisible);
     if (field.kind === "textarea") return this.addTextArea(setting, field, error);
     if (field.path) return this.addPathField(setting, field, error);
