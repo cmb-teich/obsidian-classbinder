@@ -445,6 +445,26 @@ th[aria-sort="descending"] .classbinder-column-name::after {
   color: var(--text-on-accent);
 }
 
+/* Excused: the six grade buttons are faded and struck through, but stay clickable (a click sets the grade and ends the excuse). */
+.classbinder-view .classbinder-entry-row.is-excused .classbinder-mark-radios .classbinder-mark {
+  position: relative;
+  opacity: 0.45;
+}
+
+.classbinder-view .classbinder-entry-row.is-excused .classbinder-mark-radios .classbinder-mark::after {
+  content: "";
+  position: absolute;
+  inset-inline: 15%;
+  top: 50%;
+  height: 2px;
+  background-color: var(--text-muted);
+  pointer-events: none;
+}
+
+.classbinder-view .classbinder-result:disabled {
+  opacity: 0.45;
+}
+
 .classbinder-mark {
   min-width: 2.25rem;
   justify-content: center;

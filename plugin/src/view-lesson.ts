@@ -75,6 +75,8 @@ function excusedButton(view: GradesView, group: HTMLElement, row: Row, lesson: L
 function lessonRow(view: GradesView, list: HTMLElement, row: Row, lesson: Lesson, marks: Map<string, Mark>, category: Category, remark: string, index: number): void {
   const item = list.createDiv({ cls: "classbinder-entry-row", attr: { role: "listitem", tabindex: "-1" } });
   if (index === view.focusIndex) item.addClass("is-focused");
+  // Excused: the grade buttons are struck through (CSS) but stay clickable; a click sets the grade and ends the excuse.
+  item.toggleClass("is-excused", marks.get(row.studentId) === "excused");
   const nameId = `classbinder-lesson-${row.studentId}`;
   item.createDiv({ cls: "classbinder-name", text: row.label, attr: { id: nameId } });
   // aria-labelledby, not aria-label: Obsidian would show an aria-label as a tooltip over the whole group.

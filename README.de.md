@@ -284,11 +284,12 @@ docs/          Datenformate, Datenschutz, Glossar, Anleitung für eigene Typst-V
 
 Geplant, in dieser Reihenfolge und ohne feste Termine:
 
-1. **Gruppen bilden:** Gruppen zufällig zusammenstellen, dabei Wünsche und Ausschlüsse beachten, Tischkarten drucken.
-2. **Wochenplaner** mit Anbindung an den Stundenplan.
-3. **Weitere Notensysteme**, zum Beispiel die Buchstabennoten A bis F.
-4. **Handy und Tablet:** weiterer Feinschliff nach Tests auf echten Geräten.
-5. **Weitere Schulformen:** freie Bereiche statt der vier festen, andere Skalen und eine Auswahl der Schulform beim ersten Start. Nach Bedarf, deshalb sind Rückmeldungen von Lehrkräften anderer Schulformen besonders willkommen.
+1. **Import von Leistungen:** Eine CSV-Datei mit Kürzel oder Name und Wert füllt die Tabelle im Dialog für neue Leistungen vor; gespeichert wird erst nach deiner Bestätigung, nicht zuordenbare Zeilen werden angezeigt und nie geraten.
+2. **Gruppen bilden:** Gruppen zufällig zusammenstellen, dabei Wünsche und Ausschlüsse beachten, Tischkarten drucken.
+3. **Wochenplaner** mit Anbindung an den Stundenplan.
+4. **Weitere Notensysteme**, zum Beispiel die Buchstabennoten A bis F.
+5. **Handy und Tablet:** weiterer Feinschliff nach Tests auf echten Geräten.
+6. **Weitere Schulformen:** freie Bereiche statt der vier festen, andere Skalen und eine Auswahl der Schulform beim ersten Start. Nach Bedarf, deshalb sind Rückmeldungen von Lehrkräften anderer Schulformen besonders willkommen.
 
 Spätere Idee: die Benotung als E-Mail-Entwurf mit PDF. Das Plugin verschickt nie selbst etwas.
 

@@ -88,6 +88,14 @@ describe("plugin: grading a lesson", () => {
     expect(entriesSchema.safeParse(changed).success).toBe(true);
   });
 
+  it("replaces excused by a grade clicked afterwards", () => {
+    const excused = setLessonMark(empty, { ...lesson, studentId: "KX482", mark: "excused" });
+    const graded = setLessonMark(excused, { ...lesson, studentId: "KX482", mark: 2 });
+    expect(graded.entries).toHaveLength(1);
+    expect(graded.entries[0]).toMatchObject({ id: "e001", value: 2 });
+    expect(graded.entries[0]).not.toHaveProperty("status");
+  });
+
   it("never touches the input and continues the entry numbers", () => {
     const start: Entries = { ...empty, entries: [{ id: "e041", studentId: "AB123", courseId: "AX23-D", categoryId: "written", scale: "percent", value: 70 }] };
     const next = setLessonMark(start, { ...lesson, studentId: "KX482", mark: 2 });

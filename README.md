@@ -284,11 +284,12 @@ docs/          data formats, privacy, glossary, guide for your own Typst templat
 
 Planned, in this order and without fixed dates:
 
-1. **Forming groups:** random groups that respect wishes and exclusions, printable table cards.
-2. **Weekly planner** linked to the timetable.
-3. **Further grading systems**, for example letter grades A to F.
-4. **Phone and tablet:** further polish after tests on real devices.
-5. **More school types:** free areas instead of the four fixed ones, other scales, and a first-start choice of the school type. On demand, so feedback from teachers at other school types is especially welcome.
+1. **Import of results:** a CSV file with abbreviation or name and value fills the table of the dialog for new results; nothing is saved before you confirm, and rows that match no student are shown, never guessed.
+2. **Forming groups:** random groups that respect wishes and exclusions, printable table cards.
+3. **Weekly planner** linked to the timetable.
+4. **Further grading systems**, for example letter grades A to F.
+5. **Phone and tablet:** further polish after tests on real devices.
+6. **More school types:** free areas instead of the four fixed ones, other scales, and a first-start choice of the school type. On demand, so feedback from teachers at other school types is especially welcome.
 
 Later idea: the grade sheet as a mail draft with the PDF. The plugin never sends anything itself.
 
