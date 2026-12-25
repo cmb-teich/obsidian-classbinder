@@ -695,6 +695,7 @@ export class GradesView extends ItemView {
       notesFolder: this.plugin.settings.notesFolder,
       // Without any course yet the admin offers the term of today (first start).
       term: this.currentTermName(),
+      closedTerms: this.plugin.settings.closedTerms,
       today: today(),
       state: this.adminState,
       shownDate: (iso) => asDate(iso).toLocaleDateString(messages.format.locale, { day: "2-digit", month: "2-digit", year: "numeric" }),

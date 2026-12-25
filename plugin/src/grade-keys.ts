@@ -89,16 +89,33 @@ export function keyUsage(settings: Settings, courses: readonly Course[], classes
 /**
  * Saves an edited key. With "newOnly" and subjects using it, the change becomes a new key that the classes take over
  * (so new subjects get it); the old version keeps its id for the existing subjects, which carry it themselves.
+ * With "all" the key changes in place, except for the subjects of closed terms: their grades were given with the old
+ * version, so they move to a copy of it (`previous`, `courses` are those subjects with their new key).
  */
-export function saveKey(settings: Settings, courses: readonly Course[], classes: readonly KeyedClass[], keys: readonly GradeKey[], edited: GradeKey, scope: ChangeScope) {
+export function saveKey(
+  settings: Settings,
+  courses: readonly Course[],
+  classes: readonly KeyedClass[],
+  keys: readonly GradeKey[],
+  edited: GradeKey,
+  scope: ChangeScope,
+  closedTerms: readonly string[] = [],
+) {
   const using = coursesUsing(settings, courses, edited.id);
-  if (scope === "all" || using.length === 0) return { key: edited, previous: null, classInfos: {} as Record<string, ClassInfo> };
+  const none = { classInfos: {} as Record<string, ClassInfo>, courses: [] as Course[] };
+  const old = keys.find((k) => k.id === edited.id);
+  if (using.length === 0 || old === undefined) return { key: edited, previous: null, ...none };
+  if (scope === "all") {
+    const closed = using.filter((c) => closedTerms.includes(c.term) && c.gradeKeyId === edited.id);
+    if (closed.length === 0) return { key: edited, previous: null, ...none };
+    const previous = { ...old, id: newKeyId(keys), name: admin.previousVersion(old.name) };
+    return { key: edited, previous, classInfos: none.classInfos, courses: closed.map((c) => ({ ...c, gradeKeyId: previous.id })) };
+  }
   const key = { ...edited, id: newKeyId(keys) };
-  const old = keys.find((k) => k.id === edited.id)!;
   // The old version keeps its id for the existing subjects; its name tells the two apart in the list.
   const previous = { ...old, name: admin.previousVersion(old.name) };
   const classInfos = Object.fromEntries(classesUsing(classes, edited.id).map((c) => [c.name, { ...c.info!, gradeKeyId: key.id }]));
-  return { key, previous, classInfos };
+  return { key, previous, classInfos, courses: [] as Course[] };
 }
 
 /**

@@ -57,6 +57,8 @@ export interface AdminContext {
   /** The folder of the notes (a setting of the plugin). */
   notesFolder: string;
   term: string;
+  /** Terms that are closed: their subjects keep the version of a grading key their grades were given with. */
+  closedTerms: readonly string[];
   today: string;
   state: AdminState;
   shownDate: (iso: string) => string;
@@ -1104,10 +1106,11 @@ function keyForm(ctx: AdminContext, key: GradeKey): void {
   new FormModal(ctx.app, admin.editKeyTitle(keyLabel(key.name)), fields, text.saveChanges, async (v) => {
     const edited = keyFromForm(key, v);
     if (typeof edited === "string") return edited;
-    const result = saveKey(settings, courses, ctx.classes, gradeKeys, edited, (v.scope ?? "all") as ChangeScope);
+    const result = saveKey(settings, courses, ctx.classes, gradeKeys, edited, (v.scope ?? "all") as ChangeScope, ctx.closedTerms);
     const changes: FileChange[] = [{ path: keyPath(ctx.store.root, result.key.id), content: keyJson(result.key) }];
     if (result.previous) changes.push({ path: keyPath(ctx.store.root, result.previous.id), content: keyJson(result.previous) });
     for (const [name, info] of Object.entries(result.classInfos)) changes.push({ path: classPaths(ctx.store.root, name).info, content: json(info) });
+    if (result.courses.length > 0) changes.push({ path: `${ctx.store.root}/courses.json`, content: json({ ...ctx.store.courses, courses: ctx.store.courses.courses.map((c) => result.courses.find((p) => p.id === c.id) ?? c) }) });
     await ctx.write(changes, admin.keySaved(result.key.name));
     return null;
   }).open();
