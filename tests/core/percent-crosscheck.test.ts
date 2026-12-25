@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { calculateStudent, type Entry, type GradeKey } from "../../src/core/index.js";
 import { gradeKey, profile, readJson } from "../support/fixtures.js";
+import { checkAll } from "../support/table.js";
 
 interface PercentCase {
   id: string;
@@ -18,7 +19,11 @@ describe("cross-check of the percent way (Python)", () => {
   const { cases } = readJson<{ cases: PercentCase[] }>("fixtures/crosscheck/percent.json");
   it("has the cases", () => expect(cases.length).toBeGreaterThanOrEqual(400));
 
-  it.each(cases.map((c) => [c.id, c] as const))("%s matches exactly", (_id, c) => {
+  it("matches the Python reference exactly in every case (both positions of the switch)", () => {
+    expect(checkAll(cases, (c) => c.id, check)).toEqual([]);
+  });
+
+  function check(c: PercentCase): void {
     const rules = profile();
     rules.gradeKeyId = "ihk";
     rules.allowsDecimalGrades = true;
@@ -31,5 +36,5 @@ describe("cross-check of the percent way (Python)", () => {
     const manualGrades = Object.entries(c.manual).map(([level, grade], i) => ({ id: `m${i}`, studentId: "S01", courseId: "AX23-D", level, grade }));
     const result = calculateStudent({ profile: rules, gradeKey: key, entries, previousGrade: c.previous ?? undefined, manualGrades: manualGrades as never });
     expect({ total: result.total?.toString() ?? null, grade: result.suggestedGrade }).toEqual(c.expected);
-  });
+  }
 });

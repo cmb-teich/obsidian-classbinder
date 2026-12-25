@@ -3,6 +3,7 @@ import { parse } from "yaml";
 import { calculateStudent, Fraction, gradeKeySchema, percentOfGrade, type Entry, type GradeKey } from "../../src/core/index.js";
 import { gradeKey, profile, read } from "../support/fixtures.js";
 import { graded } from "../support/grading.js";
+import { checkAll } from "../support/table.js";
 
 const ihk = gradeKey("ihk");
 const anlageA = gradeKey("anlage-a");
@@ -33,12 +34,14 @@ describe("percent path: note to percent from the bounds of the key", () => {
   it("has the 51 values of the IHK table", () => {
     expect(rows).toHaveLength(51);
   });
-  it.each(rows)("switch off (the default, as the IHK table): grade %s is %s %%", (note, expected) => {
-    expect(percentOfGrade(Fraction.fromNumber(note), off)).toBe(expected);
-    expect(percentOfGrade(Fraction.fromNumber(note), ihk)).toBe(expected);
+  it("switch off (the default): every grade gives the percent of the IHK table", () => {
+    expect(checkAll(rows, ([note]) => `grade ${note}`, ([note, expected]) => {
+      expect(percentOfGrade(Fraction.fromNumber(note), off)).toBe(expected);
+      expect(percentOfGrade(Fraction.fromNumber(note), ihk)).toBe(expected);
+    })).toEqual([]);
   });
-  it.each(rows)("switch on: grade %s is %s %%, a half goes to the lower bound of the better grade", (note, expected) => {
-    expect(percentOfGrade(Fraction.fromNumber(note), better)).toBe(halves.get(note) ?? expected);
+  it("switch on: the same, except that a half goes to the lower bound of the better grade", () => {
+    expect(checkAll(rows, ([note]) => `grade ${note}`, ([note, expected]) => expect(percentOfGrade(Fraction.fromNumber(note), better)).toBe(halves.get(note) ?? expected))).toEqual([]);
   });
   it("is off in the shipped key: the switch is not stored, 2,5 is 80 %; on it is 81 %", () => {
     expect(ihk.halfToBetter).not.toBe(true);
@@ -70,16 +73,20 @@ describe("percent path: worked examples (IHK, weights 50/20/20/10)", () => {
     ["9", [graded("assessment1", 2), percent("assessment1", 70)], {}, "77.5", 3],
     ["10", [], { manual: [{ level: "written", grade: 2.3 }] }, "82", 2],
   ];
-  it.each(cases)("example %s", (n, entries, options, total, grade) => {
-    const result = calc(entries, options);
-    expect(result.basis).toBe("percent");
-    expect(result.total?.toDecimal(2).replace(/\.?0+$/, "")).toBe(total);
-    expect(result.finalGrade).toBe(grade);
+  it("all ten examples give the worked total and grade (switch off)", () => {
+    expect(checkAll(cases, ([n]) => `example ${n}`, ([, entries, options, total, grade]) => {
+      const result = calc(entries, options);
+      expect(result.basis).toBe("percent");
+      expect(result.total?.toDecimal(2).replace(/\.?0+$/, "")).toBe(total);
+      expect(result.finalGrade).toBe(grade);
+    })).toEqual([]);
   });
-  it.each(cases)("example %s with the switch on", (n, entries, options, total, grade) => {
-    const result = calc(entries, { ...options, key: better });
-    expect(result.total?.toDecimal(2).replace(/\.?0+$/, "")).toBe(n === "5" ? "81" : total);
-    expect(result.finalGrade).toBe(n === "5" ? 2 : grade);
+  it("with the switch on only example 5 differs (81 % and a 2)", () => {
+    expect(checkAll(cases, ([n]) => `example ${n}`, ([n, entries, options, total, grade]) => {
+      const result = calc(entries, { ...options, key: better });
+      expect(result.total?.toDecimal(2).replace(/\.?0+$/, "")).toBe(n === "5" ? "81" : total);
+      expect(result.finalGrade).toBe(n === "5" ? 2 : grade);
+    })).toEqual([]);
   });
 
   it("example 5 with Anlage A (grades) gives a 2", () => {

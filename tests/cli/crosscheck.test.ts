@@ -1,3 +1,4 @@
+import { checkAll } from "../support/table.js";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -136,11 +137,16 @@ describe("T-GEG cross-check against the independent Python reference", () => {
     expect(new Set(fixture.datasets.map((d) => d.halfToBetter))).toEqual(new Set([true, false]));
   });
 
-  it.each(fixture.datasets.map((d) => [d.seed, d] as const))("dataset seed %i matches exactly", (_, dataset) => {
-    const result = calculate(dataset);
-    expect(result.stderr).toBe("");
-    expect(result.code).toBe(EXIT.ok);
-    expect(result.students.map(comparable)).toEqual(dataset.expected);
-    expect(hintCodes(result.hints)).toEqual(dataset.expectedCourseHints);
+  it("every dataset matches the Python reference exactly (grades, totals, weights, hints, origins)", () => {
+    const failures = checkAll(fixture.datasets, (d) => `dataset seed ${d.seed}`, (dataset) => {
+      const result = calculate(dataset);
+      expect(result.stderr).toBe("");
+      expect(result.code).toBe(EXIT.ok);
+      const students = result.students.map(comparable);
+      const wrong = students.findIndex((s, i) => JSON.stringify(s) !== JSON.stringify(dataset.expected[i]));
+      if (wrong >= 0 || students.length !== dataset.expected.length) throw new Error(`student ${dataset.expected[wrong]?.studentId ?? "count"}: ${JSON.stringify(students[wrong])} instead of ${JSON.stringify(dataset.expected[wrong])}`);
+      expect(hintCodes(result.hints)).toEqual(dataset.expectedCourseHints);
+    });
+    expect(failures).toEqual([]);
   });
 });
