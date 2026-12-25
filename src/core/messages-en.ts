@@ -261,6 +261,7 @@ export const en: Messages = {
       classNewSubjects: "Another subject",
       classNewSubjectsDescription: "A subject missing from the list? Enter its code, separate several with commas. They join the subject list.",
       sameAsClass: "as class",
+      sameAsClassNamed: (name: string) => `as class (${name})`,
       subjectKey: "Grading key",
       subjectKeyDescription: "The default is the key of the class. Another key applies to this subject only; its grades are calculated again.",
       writtenRequired: "Hint when the written grade is missing",

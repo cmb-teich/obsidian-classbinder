@@ -44,3 +44,12 @@ export function setCourseKey(courses: Courses, courseId: string, gradeKeyId: str
   if (!courses.courses.some((c) => c.id === courseId)) throw new AdminError(text.courseUnknown(courseId));
   return { ...courses, courses: courses.courses.map((c) => (c.id === courseId ? { ...c, gradeKeyId } : c)) };
 }
+
+/** The choice that stands for "the key of the class" in the key list of a subject. */
+export const CLASS_KEY = "@class";
+
+/** What the key list of a subject shows as chosen: the class key counts as "like the class". */
+export const shownKeyChoice = (courseKeyId: string, classKeyId: string | undefined) => (classKeyId !== undefined && courseKeyId === classKeyId ? CLASS_KEY : courseKeyId);
+
+/** The key a saved choice stands for. */
+export const chosenKeyId = (choice: string, classKeyId: string | undefined) => (choice === CLASS_KEY && classKeyId !== undefined ? classKeyId : choice);

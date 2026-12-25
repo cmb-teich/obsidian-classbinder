@@ -278,6 +278,7 @@ const de = {
       classNewSubjects: "Weiteres Fach",
       classNewSubjectsDescription: "Fehlt ein Fach in der Liste? Kürzel eintragen, mehrere mit Komma trennen. Sie kommen in die Fächerliste.",
       sameAsClass: "wie Klasse",
+      sameAsClassNamed: (name: string) => `wie Klasse (${name})`,
       subjectKey: "Notenschlüssel",
       subjectKeyDescription: "Standard ist der Schlüssel der Klasse. Ein anderer Schlüssel gilt nur für dieses Fach; seine Noten werden neu berechnet.",
       writtenRequired: "Hinweis, wenn die schriftliche Note fehlt",

@@ -9,7 +9,7 @@ import { formatRange, parseRange, type Range } from "./assessment-plan.js";
 import { group, navRow } from "./admin-rows.js";
 import { holdClosedTerms, setWeights } from "./catalog.js";
 import { json } from "./view-helpers.js";
-import { setCourseKey } from "./class-setup.js";
+import { CLASS_KEY, chosenKeyId, setCourseKey, shownKeyChoice } from "./class-setup.js";
 import { text, admin } from "./admin-shared.js";
 
 function hasWeightPatch(patch: ProfilePatch): boolean {
@@ -78,8 +78,18 @@ const weightField = (course: Course | null, key: string, label: string, standard
 /** The fields only a course has: its key, whether written work is required, whether it is a written subject. */
 function courseOnlyFields(ctx: AdminContext, course: Course, patch: ProfilePatch | undefined): FormField[] {
   const writtenDefault = ctx.store.settings.defaults.categories.find((c) => c.id === "written")?.isRequired ?? false;
+  const classKeyId = ctx.classes.find((c) => c.name === course.className)?.info?.gradeKeyId;
+  const classKey = ctx.store.gradeKeys.find((k) => k.id === classKeyId);
+  const keys = ctx.store.gradeKeys.map((k) => [k.id, keyLabel(k.name)] as const);
   return [
-    { key: "gradeKeyId", label: admin.subjectKey, description: admin.subjectKeyDescription, kind: "select", value: course.gradeKeyId, options: ctx.store.gradeKeys.map((k) => [k.id, keyLabel(k.name)] as const) },
+    {
+      key: "gradeKeyId",
+      label: admin.subjectKey,
+      description: admin.subjectKeyDescription,
+      kind: "select",
+      value: shownKeyChoice(course.gradeKeyId, classKey?.id),
+      options: classKey ? [[CLASS_KEY, admin.sameAsClassNamed(keyLabel(classKey.name))] as const, ...keys] : keys,
+    },
     {
       key: "writtenRequired",
       label: admin.writtenRequired,
@@ -188,8 +198,9 @@ async function saveWeights(ctx: AdminContext, course: Course | null, v: Record<s
     const held = course ? next : holdClosedTerms(settings, next, ctx.store.courses.courses, ctx.closedTerms, ctx.store.gradeKeys);
     const status = course ? admin.courseWeightsSaved(course.subject, course.className) : admin.weightsSaved;
     const changes: FileChange[] = [{ path: `${ctx.store.root}/settings.json`, content: json(held) }];
-    if (course && v.gradeKeyId !== undefined && v.gradeKeyId !== course.gradeKeyId) {
-      changes.push({ path: `${ctx.store.root}/courses.json`, content: json(setCourseKey(ctx.store.courses, course.id, v.gradeKeyId)) });
+    const keyId = course && v.gradeKeyId !== undefined ? chosenKeyId(v.gradeKeyId, ctx.classes.find((c) => c.name === course.className)?.info?.gradeKeyId) : undefined;
+    if (course && keyId !== undefined && keyId !== course.gradeKeyId) {
+      changes.push({ path: `${ctx.store.root}/courses.json`, content: json(setCourseKey(ctx.store.courses, course.id, keyId)) });
     }
     await ctx.write(changes, status);
     return null;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { coursesSchema, settingsSchema, subjectCatalogSchema } from "../../src/core/index.js";
 import { AdminError } from "../../plugin/src/admin.js";
-import { setCourseKey, setupClass } from "../../plugin/src/class-setup.js";
+import { CLASS_KEY, chosenKeyId, setCourseKey, setupClass, shownKeyChoice } from "../../plugin/src/class-setup.js";
 import { setWeights } from "../../plugin/src/catalog.js";
 import { read } from "../support/fixtures.js";
 
@@ -60,5 +60,16 @@ describe("plugin: the written grade of a subject", () => {
     const back = setWeights(on, "AX23-D", { categories: {}, previousShare: null, writtenRequired: null });
     expect(back.courses["AX23-D"]).toBeUndefined();
     expect(settingsSchema.safeParse(on).success).toBe(true);
+  });
+});
+
+describe("plugin: the key list of a subject", () => {
+  it("shows the key of the class as 'like the class' and saves it as that key", () => {
+    expect(shownKeyChoice("anlage-a", "anlage-a")).toBe(CLASS_KEY);
+    expect(shownKeyChoice("ihk", "anlage-a")).toBe("ihk");
+    expect(shownKeyChoice("ihk", undefined)).toBe("ihk");
+    expect(chosenKeyId(CLASS_KEY, "anlage-a")).toBe("anlage-a");
+    expect(chosenKeyId("ihk", "anlage-a")).toBe("ihk");
+    expect(chosenKeyId(CLASS_KEY, undefined)).toBe(CLASS_KEY);
   });
 });
