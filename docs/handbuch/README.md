@@ -1,6 +1,6 @@
 # Handbuch zu Classbinder
 
-Dieses Handbuch erklärt Schritt für Schritt, wie du mit Classbinder Noten führst. Es richtet sich an Lehrkräfte; Vorwissen über Technik brauchst du nicht. Classbinder ist eine Erweiterung (Plugin) für [Obsidian](https://obsidian.md), ein kostenloses Programm für Notizen auf dem eigenen Rechner. Du brauchst also zuerst Obsidian; wie du Classbinder dort einrichtest, steht im ersten Kapitel. Alle Bilder stammen aus einem Übungs-Vault mit erfundenen Namen („Testperson 01“ usw.).
+Dieses Handbuch erklärt Schritt für Schritt, wie du mit Classbinder Noten führst. Es richtet sich an Lehrkräfte; Vorwissen über Technik brauchst du nicht. Classbinder ist eine Erweiterung (Plugin) für [Obsidian](https://obsidian.md), ein kostenloses Programm für Notizen auf dem eigenen Rechner. Du brauchst also zuerst Obsidian; wie du Classbinder dort einrichtest, steht im ersten Kapitel. **Classbinder ist für Berufskollegs in NRW eingerichtet und dort sofort nutzbar. Notenschlüssel, Gewichtungen und die Namen der Bereiche lassen sich frei anpassen, sodass auch andere berufliche Schulen und Schulformen damit arbeiten können.** Fest sind vier Bereiche je Fach, Halbjahre sowie Noten 1–6 oder Punkte 0–15. Alle Bilder stammen aus einem Übungs-Vault mit erfundenen Namen („Testperson 01“ usw.).
 
 ## Was Classbinder kann
 

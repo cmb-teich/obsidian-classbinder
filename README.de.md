@@ -2,7 +2,9 @@
 
 [English](README.md) · **Deutsch**
 
-Eine lokale Notenverwaltung für Lehrkräfte an Berufskollegs in NRW, gebaut als [Obsidian](https://obsidian.md)-Plugin mit einem exakt rechnenden Notenkern, den automatische Tests abdecken. Weitere Schulformen sind geplant ([Ausblick](#ausblick)).
+Eine lokale Notenverwaltung für Lehrkräfte, gebaut als [Obsidian](https://obsidian.md)-Plugin mit einem exakt rechnenden Notenkern, den automatische Tests abdecken.
+
+**Classbinder ist für Berufskollegs in NRW eingerichtet und dort sofort nutzbar. Notenschlüssel, Gewichtungen und die Namen der Bereiche lassen sich frei anpassen, sodass auch andere berufliche Schulen und Schulformen damit arbeiten können.** Fest sind vier Bereiche je Fach (Schriftliches, zwei Teilleistungen, Mitarbeit), Halbjahre sowie Noten 1–6 oder Punkte 0–15. Alles andere, vom Notenschlüssel über die Gewichtungen bis zu den Namen, stellst du selbst ein; ein Schlüssel kann sogar in Prozent rechnen (wie der IHK-Schlüssel) und die Note erst am Ende geben. Weitere Schulformen sind geplant ([Ausblick](#ausblick)).
 
 **Neu: [Handbuch](docs/handbuch/README.md)** – Schritt für Schritt von der Einrichtung bis zum Notengespräch, mit vielen Bildern. Du liest es direkt hier auf GitHub.
 
@@ -78,7 +80,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 - Notizen sind nicht in den Sicherungen von Classbinder: Sichere den Ordner mit dem Vault. Schreibe in Notizen zu Personen nur das Kürzel, keine Namen.
 
 **Planung**
-- Geplante Zahl der Leistungen je Bereich, vorgeschlagen aus den Wochenstunden nach einer mitgelieferten Vorgabe, je Fach änderbar (eine Zahl oder ein Bereich wie 2–3).
+- Geplante Zahl der Leistungen je Bereich, je Fach selbst festgelegt (eine Zahl oder ein Bereich wie 2–3); bleibt sie leer, zeigt die Tabelle die gehaltene Zahl ohne „von“.
 - Geplante, noch nicht geschriebene Leistungen erscheinen als offene Spalten und lassen sich direkt füllen.
 
 **Überblick und Auswertung**
@@ -90,13 +92,13 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 **Verwaltung**
 - Klassen, Schülerinnen und Schüler, Fächer und Gewichtungen direkt in Obsidian; Grundeinstellung und Abweichungen je Fach. Bereiche lassen sich umbenennen, für alle Fächer oder nur für eines (*Verwaltung › Fächer und Noten › Gewichtung*).
 - Ordner und Dateien (Datenablage, Schlüsseldatei, PDF-Ordner) trägst du in ein Feld mit Vorschlagsliste ein oder wählst sie mit *Auswählen …*. *Daten neu laden* liest Änderungen ein, die außerhalb von Classbinder an den Dateien passiert sind.
-- Änderbare Notenschlüssel: anlegen, kopieren, bearbeiten (Note ab … Prozent, Bezeichnung) und löschen, und festlegen, welchen Schlüssel jede Anlage nutzt; einen Schlüssel als Datei exportieren und anderswo importieren, um ihn weiterzugeben. Beispielschlüssel für jede Anlage sind dabei, es muss also nichts eingerichtet werden. Ändert sich ein Schlüssel, der schon genutzt wird, behalten bestehende Fächer wahlweise die alte Fassung oder werden neu berechnet.
+- Änderbare Notenschlüssel: anlegen, kopieren, bearbeiten (Note ab … Prozent, Bezeichnung) und löschen, und den Schlüssel jeder Klasse festlegen, für ein einzelnes Fach auch einen abweichenden; einen Schlüssel als Datei exportieren und anderswo importieren, um ihn weiterzugeben. Schlüssel für die Anlagen A, B/C und AV, D (EF), D (Q1/Q2, Punkte) und für die IHK (Prozent) sind dabei, es muss also nichts eingerichtet werden. Ein Schlüssel kann mit Noten oder in Prozent rechnen (die Note kommt erst am Ende, wie bei der IHK); bei Prozent wählst du, ob genau x,5 zur besseren oder zur schlechteren Note gehört. Ändert sich ein Schlüssel, der schon genutzt wird, behalten bestehende Fächer wahlweise die alte Fassung oder werden neu berechnet.
 - Import der Schülerinnen und Schüler aus einer CSV-Datei (z. B. der Untis-Bericht „Schüler*innen im Unterricht“), mit Vorschau, bevor etwas geschrieben wird.
 - Nächstes Halbjahr: Fächer anlegen und Endnoten als Vornoten übernehmen.
 - Pseudonyme Kürzel mit Prüfziffer, nur einmal vergeben und nie wiederverwendet.
 - Erster Start: Ist der Datenordner leer, bietet die Ansicht an, eine neue Datenablage mit sinnvollen Grundeinstellungen anzulegen.
 
-![Verwaltung: Notenschlüssel mit ihren Anlagen und die Zuordnung je Anlage](docs/assets/grading-keys.png)
+![Verwaltung: Notenschlüssel mit dem, womit sie rechnen, und wer sie nutzt](docs/assets/grading-keys.png)
 
 **Export**
 - **Notenübersicht** (Drucker-Symbol, dann *Notenübersicht*): ein A4-Blatt quer für den ganzen Kurs. Je Person die Einzelleistungen je Bereich mit Datum, der Bereichsschnitt mit Gewichtung, Mitarbeit, die Vornote (nur wo sie zählt), die Dezimalnote und die Endnote fett; ein Stern kennzeichnet eine selbst gesetzte Endnote. Die Fußzeile zeigt den Schnitt der Dezimalnoten neben dem Schnitt der Endnoten und die Verteilung der Endnoten, gelesen als Anzahl × Note (bei Punkten Anzahl × Punkte). Bis zu 30 Personen passen auf eine Seite; mehr laufen mit wiederholtem Kopf auf weitere Seiten. Namen oder Kürzel, wie im Dialog gewählt; auch für Notenpunkte (Q1/Q2). Keine Notizen, keine Bemerkungen.
@@ -126,7 +128,9 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 4. **Vorhalbjahr (wahlweise).** Entweder als Anteil (z. B. 20 %) oder als zusätzliche Gewichtung; eine wohlwollende Variante nimmt das bessere der beiden Ergebnisse.
 5. **Rundung.** Keine Zwischenrundung. Der letzte Schritt folgt der Regel des Kurses (Standard: auf eine Nachkommastelle abschneiden, dann die Notenstufen der Schule; in der Qualifikationsphase der gymnasialen Oberstufe: Punkte 15–0, halbe Punkte zugunsten der Schülerin oder des Schülers).
 
-Unterstützte Anlagen der APO-BK: **A**, **A-AV**, **B**, **C**, **D (EF)** und **D (Q1/Q2, Punkte 0–15)**, jede mit eigener Vorlage für Bereiche, Gewichtungen, Notenschlüssel und Rundung. Den Notenschlüssel jeder Anlage änderst du unter *Verwaltung › Fächer und Noten › Notenschlüssel*.
+Jede Klasse hat einen **Notenschlüssel**, ein einzelnes Fach darf einen anderen nutzen. Mitgeliefert sind die Schlüssel des Berufskollegs in NRW (APO-BK): **Anlage A**, **Anlage B/C und AV**, **Anlage D (EF)**, **Anlage D (Q1/Q2) (Punkte 0–15)** und **IHK (Prozent)**. Schlüssel kopierst, änderst oder legst du unter *Verwaltung › Fächer und Noten › Notenschlüssel* an; Gewichtungen und Bereichsnamen stellst du je Fach ein.
+
+Ein Schlüssel, der in Prozent rechnet (IHK), arbeitet anders: Die Noten eines Bereichs werden gemittelt, auf eine Stelle gekürzt und über den Schlüssel in Prozent verwandelt; Bereiche und Gesamtwert stehen dann in Prozent, eine Mitarbeitsnote liest sich „2,0 (85 %)“, und erst der letzte Schritt ergibt die Note.
 
 Alle Rechnungen nutzen Brüche mit `BigInt`-Zähler und -Nenner, so wird aus 2,45 nie 2,4499999. Regeln, Grenzfälle und von Hand gerechnete Referenzfälle prüfen die Tests in [`tests/core/`](tests/core/) und die unabhängige Gegenrechnung [`scripts/crosscheck.py`](scripts/crosscheck.py).
 
@@ -215,7 +219,8 @@ Die Einstellungen zur Notenberechnung liegen in der Datenablage und werden in de
 | Ebene | Was sich einstellen lässt |
 |---|---|
 | Grundeinstellung | Gewichtungen der Bereiche (Standard 50 / 20 / 20 / 10), Anteil und Art des Vorhalbjahrs, geplante Leistungen. |
-| Fach in einer Klasse | Abweichende Gewichtungen, Wochenstunden, schriftliches Fach ja/nein, geplante Zahl der Leistungen (Zahl oder Bereich). |
+| Klasse | Notenschlüssel (und Bildungsgang, optional). |
+| Fach in einer Klasse | Notenschlüssel, falls er von der Klasse abweicht, abweichende Gewichtungen, schriftliches Fach ja/nein, Hinweis bei fehlender schriftlicher Note, geplante Zahl der Leistungen (Zahl oder Bereich). |
 | Schülerin oder Schüler | Vornote einbeziehen oder nicht; Dezimalnoten erlaubt. |
 
 ## Datenablage und Datenschutz
@@ -279,11 +284,11 @@ docs/          Datenformate, Datenschutz, Glossar, Anleitung für eigene Typst-V
 
 Geplant, in dieser Reihenfolge und ohne feste Termine:
 
-1. **Weitere Schulformen:** eigene Notenskalen und Bewertungsbereiche mit frei wählbaren Namen und Gewichtungen, dazu Vorlagen. Die Anlagen des Berufskollegs sind dann keine Voraussetzung mehr.
-2. **Gruppen bilden:** Gruppen zufällig zusammenstellen, dabei Wünsche und Ausschlüsse beachten, Tischkarten drucken.
-3. **Wochenplaner** mit Anbindung an den Stundenplan.
-4. **Weitere Notensysteme**, zum Beispiel die Buchstabennoten A bis F.
-5. **Handy und Tablet:** weiterer Feinschliff nach Tests auf echten Geräten.
+1. **Gruppen bilden:** Gruppen zufällig zusammenstellen, dabei Wünsche und Ausschlüsse beachten, Tischkarten drucken.
+2. **Wochenplaner** mit Anbindung an den Stundenplan.
+3. **Weitere Notensysteme**, zum Beispiel die Buchstabennoten A bis F.
+4. **Handy und Tablet:** weiterer Feinschliff nach Tests auf echten Geräten.
+5. **Weitere Schulformen:** freie Bereiche statt der vier festen, andere Skalen und eine Auswahl der Schulform beim ersten Start. Nach Bedarf, deshalb sind Rückmeldungen von Lehrkräften anderer Schulformen besonders willkommen.
 
 Spätere Idee: die Benotung als E-Mail-Entwurf mit PDF. Das Plugin verschickt nie selbst etwas.
 

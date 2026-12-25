@@ -34,7 +34,7 @@ Gilt für `src/core/messages-en.ts`. Die deutsche Fassung (`src/core/messages.ts
 | Kursschnitt | course average |
 | Schnitt / Mittel | average / mean |
 | Notenschlüssel | grading key |
-| Anlage | Anlage |
+| Anlage (Notenschlüssel der Klasse) | Anlage (grading key of the class) |
 | Bildungsgang | programme (Bildungsgang) |
 | Kürzel | code |
 | Schlüsseldatei | key file |

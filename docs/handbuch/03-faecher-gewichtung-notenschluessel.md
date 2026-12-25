@@ -16,7 +16,7 @@ Jedes Fach legst du einmal an und weist es dann den Klassen zu.
 
 ![Seite der Klasse AX23: Fächer mit Halbjahr und Gewichtung](bilder/admin-class.png)
 
-Wie gerechnet wird, folgt aus der **Anlage** der Klasse (Seite 2). Ein Fach nimmst du mit dem Papierkorb wieder aus der Klasse; die Daten landen dabei in einer Sicherung, und **Rückgängig** holt sie sofort zurück.
+Wie gerechnet wird, folgt aus dem **Notenschlüssel** der Klasse (Seite 2). Hat ein Fach einen anderen Schlüssel, steht er in der Spalte **Notenschlüssel**; sonst steht dort „wie Klasse“. Ein Fach nimmst du mit dem Papierkorb wieder aus der Klasse; die Daten landen dabei in einer Sicherung, und **Rückgängig** holt sie sofort zurück.
 
 ## Gewichtung für alle Fächer
 
@@ -34,32 +34,33 @@ Unter **Verwaltung › Fächer und Noten › Gewichtung** steht die Grundeinstel
 
 Weicht ein Fach ab, klicke auf der Seite der Klasse in der Liste **Fächer** in der Spalte **Gewichtung** auf **Grundeinstellung**. Im Dialog **Gewichtung und Anzahl**:
 
+- **Notenschlüssel:** Nur ändern, wenn das Fach anders bewertet wird als der Rest der Klasse, etwa ein Fach nach IHK-Schlüssel in einer Klasse mit Anlage B/C.
 - **Gewichtungen und Vornote:** Leer lassen heißt „wie Grundeinstellung“. Trage nur ein, was abweicht.
 - **Namen der Bereiche:** gelten nur für dieses Fach in dieser Klasse.
-- **Unterrichtsstunden pro Woche:** Daraus schlägt Classbinder vor, wie viele Klassenarbeiten und Teilleistungen geplant sind.
 - **Schriftliches Fach:** Bei „Nein“ zählt die schriftliche Leistung nicht, und die übrigen Bereiche werden hochgerechnet.
-- **Geplant:** wie viele Leistungen je Bereich, als Zahl (z. B. 2) oder Spanne (z. B. 2–3). So viele Spalten legt die Tabelle an.
+- **Hinweis, wenn die schriftliche Note fehlt:** Bei „Ein“ meldet Classbinder, dass die schriftliche Note noch fehlt.
+- **Geplant:** wie viele Leistungen je Bereich, als Zahl (z. B. 2) oder Spanne (z. B. 2–3). So viele Spalten legt die Tabelle an. Bleibt das Feld leer, zeigt die Tabelle nur, wie viele gehalten wurden.
 
 Danach steht in der Spalte **Eigene Gewichtung**, und unter **Gewichtung** findest du das Fach in der Liste **Fächer mit eigener Gewichtung**.
 
 ## Notenschlüssel
 
-Der Notenschlüssel legt fest, ab wie viel Prozent welche Note gilt. Mitgeliefert sind Schlüssel für die Anlagen; jede Anlage hat einen zugeordneten Schlüssel.
+Der Notenschlüssel legt fest, ab wie viel Prozent welche Note gilt. Mitgeliefert sind die Schlüssel „Anlage A“, „Anlage B/C und AV“, „Anlage D (EF)“, „Anlage D (Q1/Q2) (Punkte)“ und „IHK (Prozent)“. Die Liste zeigt je Schlüssel, womit er rechnet (Noten oder Prozent) und wer ihn nutzt.
 
-![Verwaltung: Notenschlüssel mit ihren Anlagen und die Zuordnung je Anlage](../assets/grading-keys.png)
+![Verwaltung: Notenschlüssel mit dem, womit sie rechnen, und wer sie nutzt](../assets/grading-keys.png)
 
 Unter **Verwaltung › Fächer und Noten › Notenschlüssel** kannst du:
 
 - einen Schlüssel **bearbeiten**: Grenzen und Bezeichnungen der Noten ändern,
 - einen Schlüssel **kopieren**, z. B. um eine eigene Fassung neben der mitgelieferten zu haben,
-- mit **Zuordnung ändern** festlegen, welche Anlage welchen Schlüssel nutzt,
+- einen **eigenen Schlüssel** anlegen, auch für andere Schulformen, und ihm mit **Rechnen mit** sagen, ob er mit Noten oder in Prozent rechnet (bei Prozent kommt die Note erst am Ende, wie bei der IHK; dann wählst du auch, ob genau x,5 zur besseren oder zur schlechteren Note gehört),
+- den Schlüssel einer Klasse oder eines einzelnen Fachs über **Bearbeiten** bzw. den Fach-Dialog festlegen,
 - Schlüssel als Datei **exportieren** und **importieren**, etwa um sie mit Kolleginnen und Kollegen zu teilen (nur am Computer).
 
 Beim Speichern fragt Classbinder, wofür die Änderung gilt: **Nur neue Fächer** lässt bestehende Fächer bei der bisherigen Fassung, **Alle Fächer, auch bestehende** rechnet ihre Noten neu.
 
 ## Stolperstellen
 
-- **Kein Fach zuweisbar.** Der Klasse fehlen Bildungsgang und Anlage. Lege sie auf der Seite der Klasse über ··· neben dem Klassennamen → **Bearbeiten** fest.
 - **Ein Fach lässt sich nicht löschen.** Es ist noch einer Klasse zugewiesen. Nimm es dort zuerst heraus.
 - **Mitgelieferte Schlüssel** lassen sich ändern, aber nicht löschen.
 

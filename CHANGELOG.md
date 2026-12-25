@@ -2,6 +2,15 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org); a tag carries the plain version (`1.0.0`), as Obsidian expects.
 
+## Unreleased (1.5, not published)
+
+- New: **grading key per class and per subject** instead of the Anlage. A class has one key, a single subject may use another. Included keys: Anlage A, Anlage B/C and AV, Anlage D (EF), Anlage D (Q1/Q2) (points) and IHK (percent). The administration lists each key with what it calculates with and who uses it; the assignment of Anlagen to keys is gone.
+- New: **calculating in percent** (IHK): a key can calculate in percent and give the grade only at the end. Grades of an area are averaged, cut to one decimal and turned into percent; table, side panel, conversation view, data sheet, grade overview, statistics sheet and the derivation show areas and total in percent ("2,0 (85 %)"). A setting of the key decides whether exactly x,5 goes to the better or to the worse grade.
+- New: creating a class takes the key and the subjects (tick, or add a new one); the subject dialog has the key and the hint for a missing written grade.
+- Changed: the **data format is now schema 3**. Opening a 1.4 data store migrates it after a full, checked backup in `.backups/vor-1-5`; grades do not change (a test calculates every combination before and after). Newer data is refused.
+- Removed: lessons per week. The planned number of assessments is set per subject; the migration keeps the numbers that were suggested until now.
+- Docs: readme, manual and description say that Classbinder is set up for vocational schools in NRW and can be adapted to other schools; the roadmap puts other school types last, on demand.
+
 ## 1.4.1 – 2026-12-25
 
 - Changed: the links in the plugin and in the documentation point to the new GitHub address `github.com/niklasteich/obsidian-classbinder`. The old address keeps forwarding. Nothing else changed.

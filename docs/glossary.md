@@ -13,7 +13,7 @@
 | Schülerimport aus Untis, Eintritt, Austritt | Untis import, `from`, `to` |
 | Nachtragen (einer Leistung) | late result (`addLateResult`) |
 | Klasse / Fach | className / subject |
-| Bildungsgang / Anlage | program / track |
+| Bildungsgang (optional) | program |
 | Zeitraum | term |
 | Notenschlüssel / Stufe / „ab“ | gradeKey / step / minPercent |
 | gesetzte Note / Ebene | manualGrade / level |
@@ -33,7 +33,9 @@
 | gesetzt · berechnet (basis) | final · calculated |
 | dezimal_abschneiden · halb_besser · kaufmaennisch · besser · schlechter | truncateDecimal · halfToBetter · commercial · alwaysBetter · alwaysWorse |
 | grundeinstellung · kurs · schueler (Herkunft) | default · course · student |
-| anlage-a · anlage-b · anlage-c · anlage-d-ef (Profil) | track-a · track-b · track-c · track-d-ef |
+| Anlage A · B/C und AV · D (EF) · D (Q1/Q2) (Punkte) · IHK (Prozent) (Notenschlüssel) | anlage-a · anlage-b-c · anlage-d-ef · anlage-d-q · ihk |
+| Rechnen mit Noten / in Prozent | calc: marks / percent |
+| x,5 zur besseren / schlechteren Note | percentHalf: better / worse |
 
 ## Dateien
 | Begriff | Code |

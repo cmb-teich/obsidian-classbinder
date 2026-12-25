@@ -3,7 +3,7 @@
   "name": "Classbinder",
   "version": "1.4.1",
   "minAppVersion": "1.8.7",
-  "description": "Grade book for teachers: record, calculate and explain grades per class and subject, with exact arithmetic and pseudonymous student codes.",
+  "description": "Keep a grade book for vocational schools in NRW, ready to use, and adapt it to other schools with your own grading keys, weightings and area names. Calculates and explains every grade exactly; students appear only as codes.",
   "author": "Niklas Teich",
   "isDesktopOnly": false,
   "authorUrl": "https://github.com/niklasteich"

@@ -1,4 +1,4 @@
-# Datenformate (Schema-Version 2)
+# Datenformate (Schema-Version 3)
 
 Alle Dateien sind JSON. Maßgeblich sind die zod-Schemas in `src/core/schemas/` (Eingaben) und `src/core/report/json-report.ts` (Ausgabe); diese Seite beschreibt sie für Menschen. Unbekannte Felder sind überall ein Fehler (Schutz vor Tippfehlern). Zuordnung deutscher Begriffe: `docs/glossary.md`.
 
@@ -6,16 +6,16 @@ Gemeinsame Regeln:
 - **Kürzel** (`studentId`) passen zum Muster `^[A-Z]{1,2}[0-9]{2,4}$` (z. B. `S01`, `AB123`), sonst Fehler `E01`. Keine Namen, keine Initialen.
 - **Ganze Note** = ganze Zahl 1 bis 6. **Datum** = `JJJJ-MM-TT`.
 - **IDs** (`id`, `courseId`, `categoryId`, `term` …) sind nicht leere Texte. `overall` ist als Kategorie-ID reserviert.
-- Dateien mit Hülle tragen `"schema": 2`; die drei Listen (gesetzte Noten, Vorhalbjahr, Zugehörigkeit) sind reine Listen ohne Hülle.
+- Dateien mit Hülle tragen `"schema": 3`; die drei Listen (gesetzte Noten, Vorhalbjahr, Zugehörigkeit) sind reine Listen ohne Hülle.
 
 ## Eingaben im Datenordner (`--data`)
 
 | Datei | Pflicht | Inhalt |
 |---|---|---|
 | `settings.json` | ja | Grundeinstellung und Patches je Kurs und Schüler |
-| `courses.json` | ja | Kurse mit Bildungsgang und Anlage |
-| `classes/<Klasse>/class.json` | nein | `{"program", "track", "isArchived"?}`: Bildungsgang und Anlage der Klasse, damit neue Fächer das passende Profil bekommen |
-| `subjects.json` | nein | `{"schema": 2, "subjects": [{"code", "name"?}]}`: Fächerliste; Klassen wählen Fächer daraus. `code` steht als `subject` im Kurs; ändert sich das Kürzel, ändert die Verwaltung `subject` in allen Kursen, die Kurs-ID bleibt. Fehlt die Datei, entsteht die Liste aus den Kursen. |
+| `courses.json` | ja | Kurse mit Notenschlüssel (`gradeKeyId`) und optional Bildungsgang |
+| `classes/<Klasse>/class.json` | nein | `{"gradeKeyId", "program"?, "isArchived"?}`: Notenschlüssel der Klasse (neue Fächer übernehmen ihn) und optional der Bildungsgang |
+| `subjects.json` | nein | `{"schema": 3, "subjects": [{"code", "name"?}]}`: Fächerliste; Klassen wählen Fächer daraus. `code` steht als `subject` im Kurs; ändert sich das Kürzel, ändert die Verwaltung `subject` in allen Kursen, die Kurs-ID bleibt. Fehlt die Datei, entsteht die Liste aus den Kursen. |
 | `student-ids.json` | nein | Register aller je vergebenen Kürzel: `[{"studentId", "issuedOn"}]`, jedes Kürzel einmal, keine Namen |
 | `entries.json` | ja | Einträge (Leistungen) |
 | `manual-grades.json` | nein | gesetzte Noten |
@@ -27,7 +27,7 @@ Gemeinsame Regeln:
 
 ### `settings.json`
 ```json
-{"schema": 2, "defaults": { …Profil… }, "courses": {"<Kurs-ID>": { …Patch… }}, "students": {"<Kurs-ID>": {"<Kürzel>": { …Patch… }}}}
+{"schema": 3, "defaults": { …Profil… }, "courses": {"<Kurs-ID>": { …Patch… }}, "students": {"<Kurs-ID>": {"<Kürzel>": { …Patch… }}}}
 ```
 `courses` und `students` dürfen fehlen.
 
@@ -37,7 +37,7 @@ Gemeinsame Regeln:
 |---|---|---|
 | `schema` | `2` | |
 | `name` | Text | nicht leer |
-| `gradeKeyId` | ID | wird von der Anlage des Kurses gesetzt |
+| `gradeKeyId` | ID | Notenschlüssel; im Kurs-Patch oder am Kurs selbst gesetzt (Klasse oder Fach), nicht in der Grundeinstellung nötig |
 | `allowsDecimalGrades` | ja/nein | erlaubt Noten wie 2,3 in Einträgen mit `scale: grade` und 10,5 bei `mark`; Grundeinstellung ja |
 | `categories` | Liste von Kategorien | mindestens eine, IDs eindeutig |
 | `previousTerm` | Objekt | siehe unten |
@@ -45,7 +45,7 @@ Gemeinsame Regeln:
 
 **Kategorie:** `id`, `name`, `weight` (≥ 0), `scale` (`grade` · `percent` · `points`, Standardskala), `aggregation` (nur `mean`), `isActive` (ja/nein), `isRequired` (optional, ja/nein; ohne Note → `W07`), `plannedCount` (optional, ganze Zahl ab 1: geplante Anzahl im Halbjahr, nur Anzeige „1 von 2“ im Plugin; die Rechnung beachtet es nicht), `plannedMax` (optional, obere Grenze einer Spanne wie „2–3“, nur Anzeige).
 
-**Profil, zusätzlich:** `hoursPerWeek` (optional, Zahl > 0 bis 40: Unterrichtsstunden pro Woche des Fachs in der Klasse; das Plugin schlägt daraus die geplante Anzahl je Kategorie nach dem Leistungskonzept vor, `plugin/src/assessment-plan.ts`; die Rechnung beachtet es nicht). „Schriftliches Fach: Nein“ ist `categories.written.isActive: false` im Kurs.
+**Profil:** „Schriftliches Fach: Nein“ ist `categories.written.isActive: false` im Kurs; „Hinweis bei fehlender schriftlicher Note“ ist `categories.written.isRequired`. Wochenstunden gibt es seit 1.5 nicht mehr; die geplante Zahl je Bereich (`plannedCount`, `plannedMax`) stellt man je Fach selbst ein.
 
 **Vorhalbjahr** (`previousTerm`): `isActive` (ja/nein), `mode` (`share` = Anteil in % der Gesamtnote, 0 bis 100 · `weight` = weitere Kategorie mit dieser Gewichtung, ≥ 0), `value`, `basis` (`final` = gesetzte, sonst berechnete Note · `calculated` = nur berechnete), `isLenient` (optional, Standard nein; zählt nur, wenn es die Note verbessert).
 
@@ -53,13 +53,13 @@ Gemeinsame Regeln:
 
 ### `courses.json`
 ```json
-{"schema": 2, "courses": [{"id": "AX23-D", "className": "AX23", "subject": "D", "program": "AV", "track": "A-AV", "term": "2026/27-1", "profileId": "av"}]}
+{"schema": 3, "courses": [{"id": "AX23-D", "className": "AX23", "subject": "D", "program": "AV", "term": "2026/27-1", "gradeKeyId": "anlage-b-c"}]}
 ```
-`track` ist `A`, `A-AV`, `B`, `C`, `D-EF` oder `D-Q`. Zuordnung Anlage → Profil/Schlüssel: A → `track-a`/`anlage-a` · A-AV → `av`/`anlage-b-c` · B → `track-b`/`anlage-b-c` · C → `track-c`/`anlage-b-c` · D-EF → `track-d-ef`/`anlage-b-c`. Passt `profileId` nicht zur Anlage: Fehler `E06`. Kurs-IDs eindeutig.
+`gradeKeyId` ist die ID eines Notenschlüssels (mitgeliefert: `anlage-a`, `anlage-b-c`, `anlage-d-ef`, `anlage-d-q`, `ihk`); `program` ist optional. Fehlt der Schlüssel: Fehler `E05`. Kurs-IDs eindeutig.
 
 ### `entries.json`
 ```json
-{"schema": 2, "term": "2026/27-1", "entries": [
+{"schema": 3, "term": "2026/27-1", "entries": [
   {"id": "e001", "studentId": "S01", "courseId": "AX23-D", "categoryId": "written", "scale": "percent", "value": 74}]}
 ```
 
@@ -93,12 +93,12 @@ Kein Freitextfeld für Bemerkungen.
 `[{"studentId", "from", "to"?}]` – Schülerliste der Klasse, gleiche Regeln wie oben, ohne `courseId`. Gilt für jeden Kurs der Klasse ohne eigene `memberships.json` (`docs/data-storage.md`).
 
 ### Notenschlüssel (`fixtures/grade-keys/*.json`, sonst `--grade-keys`)
-`{"schema": 2, "id", "name", "type": "percentSteps", "steps": [{"grade": 1, "minPercent": 90}, …], "labels": {"1": "sehr gut", …}}` – genau die Noten 1 bis 6 in Reihenfolge, Grenzen streng fallend, letzte 0; Grenze „ab, einschließlich“, nicht gerundet. Ungültig → `E05`.
+`{"schema": 3, "id", "name", "type": "percentSteps", "calc"?, "percentHalf"?, "rounding"?, "writtenName"?, "steps": [{"grade": 1, "minPercent": 90}, …], "labels": {"1": "sehr gut", …}}` – genau die Noten 1 bis 6 in Reihenfolge, Grenzen streng fallend, letzte 0; Grenze „ab, einschließlich“, nicht gerundet. Ungültig → `E05`. Weitere Felder: `rounding` und `writtenName` (was ein Fach mit diesem Schlüssel nutzt, wenn es nichts Eigenes einstellt, z. B. Q1/Q2: `halfToBetter`, „Klausuren“); `calc` (`marks` = Rechnen mit Noten, Standard · `percent` = Rechnen in Prozent, die Note erst am Ende, nur bei Noten 1 bis 6, wie der IHK-Schlüssel); `percentHalf` (nur bei `percent`: `better` = genau x,5 gehört zur besseren Note, Standard · `worse` = zur schlechteren, wie die IHK-Tabelle). Beim Rechnen in Prozent werden Noten eines Bereichs gemittelt, auf eine Stelle gekürzt und über den Schlüssel in Prozent verwandelt; Bereiche und Gesamtwert sind dann Prozent (`basis: "percent"` im Ergebnis), `decimalGrade` bleibt die Gesamtprozent auf eine Stelle gekürzt.
 
 ## Ausgabe `result.json`
 
 ```json
-{"schema": 2, "courseId": "AX23-D", "term": "2026/27-1", "hints": [ … ], "students": [ … ]}
+{"schema": 3, "courseId": "AX23-D", "term": "2026/27-1", "hints": [ … ], "students": [ … ]}
 ```
 Exakte Werte stehen als `{"exact": "13/5", "decimal": "2.60"}` (Bruch und zwei Stellen nur zur Anzeige). Schüler sind nach Kürzel sortiert; gleiche Eingabe gibt byteweise gleiche Ausgabe.
 
@@ -135,6 +135,20 @@ Exakte Werte stehen als `{"exact": "13/5", "decimal": "2.60"}` (Bruch und zwei S
 | `E01` | Kürzel passt nicht zum Muster |
 | `E03` | doppelte Eintrags-ID |
 | `E05` | Notenschlüssel fehlt oder ist ungültig |
-| `E06` | Kurs fehlt oder Anlage passt nicht zum Profil |
+| `E06` | Kurs fehlt |
 
 Fehler stoppen den Lauf vor jeder Berechnung (Exit-Code 1, Meldung mit Datei, Eintrag und Feld, keine Ausgabedatei). Hinweise stehen im Ergebnis (Exit-Code 0).
+
+## Umstellung von 1.4 (Schema 2) auf 1.5 (Schema 3)
+
+Beim ersten Öffnen mit 1.5 stellt das Plugin eine Datenablage mit Schema 2 selbst um, nachdem es alles geprüft und eine vollständige Sicherung in `.backups/vor-1-5` angelegt hat (bei Wiederholung `vor-1-5-2` usw.). Zuletzt wird `settings.json` geschrieben; eine unterbrochene Umstellung setzt beim nächsten Öffnen aus der Sicherung fort. Eine neuere Fassung der Dateien (Schema über 3) wird nicht angefasst.
+
+| Vorher (Schema 2) | Nachher (Schema 3) |
+|---|---|
+| Kurs: `track`, `profileId` | Kurs: `gradeKeyId` |
+| Klasse: `track` | Klasse: `gradeKeyId` |
+| `settings.json`: `trackGradeKeys` (Schlüssel je Anlage) | entfällt; der Schlüssel steht an Klasse und Kurs |
+| Profil: `hoursPerWeek` | entfällt; die daraus vorgeschlagene geplante Zahl wird einmal als `plannedCount`/`plannedMax` je Fach festgeschrieben |
+| Profile je Anlage (`track-a` …) | entfallen; was sie anders machten (Gewichtungen, schriftliches Fach, Rundung, Name „Klausuren“) steht als Patch im Kurs bzw. im Schlüssel |
+
+Die Noten ändern sich dabei nicht; ein Test rechnet jede Kombination vor und nach der Umstellung und vergleicht.

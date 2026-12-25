@@ -41,6 +41,10 @@ Testperson 03 aus dem Übungs-Vault hat diese Noten:
 
 Classbinder rechnet intern mit exakten Brüchen und rundet erst bei der Anzeige. Deshalb kann eine Rechnung mit gerundeten Zwischenwerten in der letzten Stelle abweichen; maßgeblich ist der Wert in Classbinder.
 
+## Fächer mit Prozentrechnung (IHK)
+
+Rechnet der Notenschlüssel in Prozent (z. B. „IHK (Prozent)“), bleibt die Note bis zum Schluss ein Prozentwert. Noten eines Bereichs werden gemittelt, auf eine Stelle gekürzt und über den Schlüssel in Prozent verwandelt; die Tabelle zeigt dann „2,0 (85 %)“. Bereiche und Gesamtwert stehen in Prozent, und erst der Gesamtwert ergibt die Note. Ob genau x,5 zur besseren oder zur schlechteren Note gehört, stellst du im Schlüssel ein.
+
 ## Fächer mit Notenpunkten
 
 In Klassen der Anlage D in der Qualifikationsphase (Q1/Q2) gelten Notenpunkte von 15 bis 0. Die Regeln oben bleiben gleich, mit drei Unterschieden:

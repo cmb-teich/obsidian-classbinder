@@ -8,13 +8,12 @@ Bevor du Noten einträgst, legst du deine Klassen an und füllst sie mit Namen. 
 
 1. Öffne die **Verwaltung** und klicke bei **Klassen** auf **Klasse anlegen**.
 2. Trage den **Klassennamen** ein, wie er im Stundenplan steht, z. B. „AX24“.
-3. Trage den **Bildungsgang** als Kurzform ein, z. B. „AV“ oder „FISI“.
-4. Wähle die **Anlage**. Sie bestimmt, wie gerechnet wird, z. B. ob Noten oder Notenpunkte gelten.
-5. Klicke auf **Anlegen**.
+3. Wähle den **Notenschlüssel** der Klasse. Er bestimmt, wie gerechnet wird, z. B. ob Noten, Notenpunkte oder Prozent gelten. Vorgabe ist „Anlage A“; mitgeliefert sind außerdem „Anlage B/C und AV“, „Anlage D (EF)“, „Anlage D (Q1/Q2) (Punkte)“ und „IHK (Prozent)“.
+4. Hake die **Fächer** an, die die Klasse hat. Fehlt eins, trage es bei **Weiteres Fach** ein (mehrere mit Komma getrennt); es kommt dabei auch in die Fächerliste.
+5. Auf Wunsch trägst du den **Bildungsgang** als Kurzform ein, z. B. „AV“ oder „FISI“.
+6. Klicke auf **Anlegen**.
 
-![Dialog „Klasse anlegen“ mit Klasse, Bildungsgang und Anlage](bilder/class-new.png)
-
-Die Fächer der Klasse legst du danach auf der Seite der Klasse fest; das beschreibt Seite 3.
+Weitere Fächer fügst du später auf der Seite der Klasse hinzu; das beschreibt Seite 3.
 
 ## Namen von Hand eintragen
 

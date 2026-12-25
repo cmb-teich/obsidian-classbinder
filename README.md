@@ -2,7 +2,9 @@
 
 **English** · [Deutsch](README.de.md)
 
-A local-first grade book for teachers at German vocational schools (Berufskolleg, NRW), built as an [Obsidian](https://obsidian.md) plugin with an exact grading core covered by automated tests. Other school types are planned ([roadmap](#roadmap)).
+A local-first grade book for teachers, built as an [Obsidian](https://obsidian.md) plugin with an exact grading core covered by automated tests.
+
+**Classbinder is set up for vocational schools (Berufskollegs) in North Rhine-Westphalia and works there straight away. Grading keys, weightings and the names of the areas can be changed freely, so that other vocational schools and school types can work with it as well.** What stays fixed: four areas per subject (written work, two partial assessments, participation), half-years, and grades 1–6 or points 0–15. Everything else, from the grading key to the weights and the names, is yours to set; a key can even calculate in percent (such as the IHK key) and give the grade only at the end. More school types are planned ([roadmap](#roadmap)).
 
 **New: [User manual](docs/handbuch/README.md)** (in German) – step by step from setup to the grade talk with students, with many screenshots. Read it right here on GitHub.
 
@@ -78,7 +80,7 @@ The user interface is German or English, following Obsidian's language. Code, id
 - Notes are not part of Classbinder's backups: back the folder up with your vault. Write only the code, no names, in notes about people.
 
 **Planning**
-- Planned number of assessments per category, suggested from the lessons per week according to a bundled default, overridable per subject (single number or range such as 2–3).
+- Planned number of assessments per category, set per subject (single number or range such as 2–3); left empty, the table shows the number held without "of".
 - Planned but not yet written assessments appear as open columns that can be filled directly.
 
 **Overview and analysis**
@@ -90,13 +92,13 @@ The user interface is German or English, following Obsidian's language. Code, id
 **Administration**
 - Classes, students, subjects and weights inside Obsidian; default settings and per-subject deviations. Categories can be renamed, for all subjects or for a single one (*Administration › Subjects and grades › Weighting*).
 - Folders and files (data store, key file, PDF folder) are typed into a field with a list of suggestions or chosen with *Choose …*. *Reload data* picks up changes made to the files outside Classbinder.
-- Editable grading keys: create, copy, edit (grade from … percent, label) and delete keys, and choose which key each grading framework uses; export a key as a file and import it elsewhere to share it. Example keys for every framework are included, so nothing needs to be set up. When a key already in use changes, existing subjects either keep the previous version or are recalculated, as you choose.
+- Editable grading keys: create, copy, edit (grade from … percent, label) and delete keys, and choose the key of each class, and for a single subject if it differs; export a key as a file and import it elsewhere to share it. Keys are included for the Anlagen A, B/C and AV, D (EF), D (Q1/Q2, points) and for the IHK (percent), so nothing needs to be set up. A key can calculate with grades or in percent (the grade comes only at the end, as with the IHK); for percent you choose whether exactly x.5 rounds to the better or to the worse grade. When a key already in use changes, existing subjects either keep the previous version or are recalculated, as you choose.
 - Student import from CSV (e.g. the Untis report "Schüler*innen im Unterricht"), with a preview before anything is written.
 - Next term: create subjects and carry over final grades as previous-term grades.
 - Pseudonymous student IDs with a check digit, issued once and never reused.
 - First start: if the data folder is empty, the view offers to create a new data store with sensible defaults.
 
-![Administration: grading keys with their frameworks and the assignment per framework](docs/assets/en/grading-keys.png)
+![Administration: grading keys with what they calculate with and who uses them](docs/assets/en/grading-keys.png)
 
 **Export**
 - **Grade overview** (printer icon, then *Grade overview*): one A4 landscape sheet for the whole course. Per person the single assessments by area with date, the area averages with their weight, participation, the previous term (only where it counts), the decimal grade and the final grade in bold; a star marks a final grade you set. The foot shows the average of the decimal grades next to the average of the final grades, and the distribution of the final grades, read as count × grade (count × points for points). Up to 30 people fit on one page; more continue on further pages with the head repeated. Names or codes, as chosen in the dialog; works for points (Q1/Q2). No notes or remarks.
@@ -126,7 +128,9 @@ The user interface is German or English, following Obsidian's language. Code, id
 4. **Previous term (optional).** Either as a share (e.g. 20 %) or as an extra weight; a lenient mode takes the better of both results.
 5. **Rounding.** No intermediate rounding. The final step follows the rule set for the course (default: truncate to one decimal, then the school's grade bands; for the upper secondary Q phase: points 15–0, half points rounded in the student's favour).
 
-Supported grading frameworks (APO-BK appendices): **A**, **A-AV**, **B**, **C**, **D (EF)** and **D (Q1/Q2, points 0–15)**, each with its own template for categories, weights, grading key and rounding. The grading key of each framework can be changed in *Administration › Subjects and grades › Grading keys*.
+Every class has a **grading key**, and a single subject may use another one. Included are the keys of the NRW vocational school (APO-BK): **Anlage A**, **Anlage B/C and AV**, **Anlage D (EF)**, **Anlage D (Q1/Q2) (points 0–15)**, and **IHK (percent)**. You can copy, change or add keys in *Administration › Subjects and grades › Grading keys*; weightings and area names are set per subject.
+
+A key that calculates in percent (IHK) works differently: the grades of an area are averaged, cut to one decimal and turned into percent through the key; the areas and the total are then shown in percent, a participation grade reads "2,0 (85 %)", and only the final step gives the grade.
 
 All arithmetic uses fractions with `BigInt` numerators and denominators, so results such as 2.45 never turn into 2.4499999. Rules, edge cases and hand-calculated reference cases are checked by the tests in [`tests/core/`](tests/core/) and the independent cross-check [`scripts/crosscheck.py`](scripts/crosscheck.py).
 
@@ -215,7 +219,8 @@ Grading settings live in the data store and are edited in the administration:
 | Level | What can be set |
 |---|---|
 | Default | Category weights (default 50 / 20 / 20 / 10), previous-term share and mode, planned assessments. |
-| Subject in a class | Deviating weights, lessons per week, subject with exams yes/no, planned number of assessments (number or range). |
+| Class | Grading key (and the program, optional). |
+| Subject in a class | Grading key if it differs from the class, deviating weights, subject with exams yes/no, hint when the written grade is missing, planned number of assessments (number or range). |
 | Student | Previous-term grade included or not; decimal grades allowed. |
 
 ## Data storage and privacy
@@ -279,11 +284,11 @@ docs/          data formats, privacy, glossary, guide for your own Typst templat
 
 Planned, in this order and without fixed dates:
 
-1. **Other school types:** custom grading scales and categories with your own names and weights, plus templates. The Anlagen of the Berufskolleg will no longer be required.
-2. **Forming groups:** random groups that respect wishes and exclusions, printable table cards.
-3. **Weekly planner** linked to the timetable.
-4. **Further grading systems**, for example letter grades A to F.
-5. **Phone and tablet:** further polish after tests on real devices.
+1. **Forming groups:** random groups that respect wishes and exclusions, printable table cards.
+2. **Weekly planner** linked to the timetable.
+3. **Further grading systems**, for example letter grades A to F.
+4. **Phone and tablet:** further polish after tests on real devices.
+5. **More school types:** free areas instead of the four fixed ones, other scales, and a first-start choice of the school type. On demand, so feedback from teachers at other school types is especially welcome.
 
 Later idea: the grade sheet as a mail draft with the PDF. The plugin never sends anything itself.
 
