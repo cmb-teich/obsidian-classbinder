@@ -443,7 +443,7 @@ const de = {
       notUsed: "noch keine Klasse",
       assignSubject: "Fach zuweisen",
       assignSubjectTitle: (name: string) => `Fach zuweisen · ${name}`,
-      assignSubjectDescription: "Profil und Notenschlüssel folgen aus der Anlage der Klasse.",
+      assignSubjectDescription: "Der Notenschlüssel folgt dem Schlüssel der Klasse; ein anderer lässt sich danach beim Fach einstellen.",
       subjectAssigned: (subject: string, term: string) => `Fach ${subject} für ${term} zugewiesen.`,
       noSubjectsYet: "Dieser Klasse ist noch kein Fach zugewiesen.",
       catalogEmpty: "Die Fächerliste ist noch leer. Lege die Fächer zuerst einmal an.",

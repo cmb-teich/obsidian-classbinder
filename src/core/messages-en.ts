@@ -427,7 +427,7 @@ export const en: Messages = {
       notUsed: "no class yet",
       assignSubject: "Assign subject",
       assignSubjectTitle: (name: string) => `Assign subject · ${name}`,
-      assignSubjectDescription: "Profile and grading key follow from the class's Anlage.",
+      assignSubjectDescription: "The grading key follows the class's key; you can set another one for the subject afterwards.",
       subjectAssigned: (subject: string, term: string) => `Subject ${subject} assigned for ${term}.`,
       noSubjectsYet: "No subject is assigned to this class yet.",
       catalogEmpty: "The subject list is still empty. Create the subjects once first.",
