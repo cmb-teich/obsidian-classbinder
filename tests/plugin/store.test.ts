@@ -10,7 +10,17 @@ describe("plugin: reading the data store", () => {
   it("reads courses, settings and the shipped grade keys", async () => {
     const store = await loadStore(vault(), ROOT);
     expect(store.courses.courses.map((c) => c.id)).toEqual(["AX23-D", "AX23-E", "BY25-M", "CZ24-IF", "AX23-D-26-27-2"]);
-    expect(store.gradeKeys.map((k) => k.id).sort()).toEqual(["anlage-a", "anlage-b-c", "anlage-d-q"]);
+    expect(store.gradeKeys.map((k) => k.id).sort()).toEqual(["anlage-a", "anlage-b-c", "anlage-d-ef", "anlage-d-q", "ihk"]);
+  });
+
+  it("ships the keys of all Anlagen and the IHK key: D-EF has the limits of B/C, IHK counts in percent, Q1/Q2 brings its rounding", async () => {
+    const { gradeKeys } = await loadStore(vault(), ROOT);
+    const by = (id: string) => gradeKeys.find((k) => k.id === id)!;
+    expect(by("anlage-d-ef").steps).toEqual(by("anlage-b-c").steps);
+    expect(by("ihk")).toMatchObject({ type: "percentSteps", calc: "percent" });
+    expect(by("ihk").steps.map((s) => s.minPercent)).toEqual([92, 81, 67, 50, 30, 0]);
+    expect(by("anlage-a").steps.map((s) => s.minPercent)).toEqual([92, 81, 67, 50, 30, 0]);
+    expect(by("anlage-d-q")).toMatchObject({ type: "pointSteps", rounding: "halfToBetter", writtenName: "Klausuren" });
   });
 
   it("reads stores written before the grade keys were renamed (cmb-… → anlage-…)", async () => {
@@ -21,7 +31,7 @@ describe("plugin: reading the data store", () => {
     const store = await loadStore(files, ROOT);
     expect(store.settings.defaults.gradeKeyId).toBe("anlage-b-c");
     expect(store.gradeKeys.map((k) => [k.id, k.name])).toContainEqual(["anlage-a", "Anlage A (eigene)"]);
-    expect(store.gradeKeys).toHaveLength(3);
+    expect(store.gradeKeys).toHaveLength(5);
     const course = await loadCourse(files, store, "BY25-M");
     expect(course.result.students).toHaveLength(20);
   });

@@ -8,6 +8,8 @@ export interface CategoryMean {
   id: string;
   name: string;
   mean: number | null;
+  /** Percent way: the mean of the area in percent; the grade scale of the chart does not fit it, so `mean` stays empty. */
+  percent?: number | null;
 }
 
 export interface LessonMean {
@@ -47,11 +49,11 @@ const bucket = (scale: GradeScale, value: number) => {
 
 export function buildStatistics(table: Table, lessonCategoryId: string | undefined): Statistics {
   const results = table.rows.flatMap((r) => r.student.categories);
-  const categories = table.columns.map((c) => ({
-    id: c.id,
-    name: withTopic(c.name, c.topic),
-    mean: average(results.filter((x) => x.categoryId === c.id && x.value !== null).map((x) => toNumber(x.value!))),
-  }));
+  const categories = table.columns.map((c): CategoryMean => {
+    const mean = average(results.filter((x) => x.categoryId === c.id && x.value !== null).map((x) => toNumber(x.value!)));
+    const name = withTopic(c.name, c.topic);
+    return table.basis === "percent" ? { id: c.id, name, mean: null, percent: mean } : { id: c.id, name, mean };
+  });
 
   const byDate = new Map<string, number[]>();
   const byAssessment = new Map<string, AssessmentSpread>();

@@ -3,7 +3,7 @@ import { calculateCourse, classInfoSchema, coursesSchema, entriesSchema, manualG
 import { migrateToV3, type StoreV2 } from "../../src/core/migrate/v3.js";
 import { legacyCalculate } from "../support/legacy-v2.js";
 
-import { dataFor, ownKey, ownReplacingDQ, shippedKeys, storeV2 as store, TRACK_OF, v2Course, type Json } from "../support/store-v2.js";
+import { dataFor, v2Defaults, ownKey, ownReplacingDQ, shippedKeys, storeV2 as store, TRACK_OF, v2Course, type Json } from "../support/store-v2.js";
 
 /** The results before (1.4 logic on the old data) and after (the real code on the migrated data) for every course. */
 function compare(input: StoreV2) {
@@ -26,6 +26,7 @@ function compare(input: StoreV2) {
   return { migrated, courses, settings, out };
 }
 
+const defaultsOf = () => ({ ...v2Defaults });
 const withoutProfile = (students: Json[]) => students.map(({ profile: _p, origins: _o, ...rest }) => rest);
 const profileCore = (p: Json) => ({
   gradeKeyId: p.gradeKeyId, rounding: p.rounding, previousTerm: p.previousTerm, allowsDecimalGrades: p.allowsDecimalGrades,
@@ -111,6 +112,13 @@ describe("migration 1.4 → 1.5: the new data form", () => {
     expect(cats.assessment2).toMatchObject({ plannedCount: 1 });
     // Anlage D Q: two Klausuren.
     expect((settings.courses["CZ24-IF"]?.categories as Json).written).toMatchObject({ plannedCount: 2 });
+  });
+
+  it("drops the lessons per week (they only fed the suggestions)", () => {
+    expect(JSON.stringify(settings)).not.toContain("hoursPerWeek");
+    const withDefault = compare(store(["A-AV"], { settings: { defaults: { ...defaultsOf(), hoursPerWeek: 4 } } }));
+    expect(JSON.stringify(withDefault.settings)).not.toContain("hoursPerWeek");
+    expect((withDefault.settings.courses["AX23-D"]?.categories as Json).written).toMatchObject({ plannedCount: 2, plannedMax: 3 });
   });
 
   it("keeps a number the teacher set and never invents one for a subject without hours", () => {

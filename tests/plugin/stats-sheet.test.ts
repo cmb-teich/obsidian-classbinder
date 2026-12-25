@@ -32,6 +32,7 @@ function synthetic(o: { areas?: number; assessments?: number; lessons?: number; 
     teacher: "Lehrkraft Beispiel",
     asOf: "29.01.2027",
     unit: o.unit ?? "grade",
+    decimalUnit: o.unit ?? "grade",
     best: points ? 15 : 1,
     worst: points ? 0 : 6,
     people: 24,
@@ -351,5 +352,22 @@ describe("plugin: evaluation sheet, spacing and use of the page", () => {
     expect(a[0]!).toBeCloseTo(2 * b[0]!, 1);
     expect(a[1]!).toBeCloseTo(b[0]!, 1);
     expect(b[1]!).toBeCloseTo(a[1]! / 2, 1);
+  });
+});
+
+async function percentTableOf(): Promise<Table> {
+  const files = MemoryFiles.fromFolder("fixtures/store", ROOT);
+  const store = await loadStore(files, ROOT);
+  const own = { ...store, courses: { ...store.courses, courses: store.courses.courses.map((c) => (c.id === "AX23-D" ? { ...c, gradeKeyId: "ihk" } : c)) } };
+  return buildTable(own, await loadCourse(files, own, "AX23-D"), new Map(), true);
+}
+
+describe("plugin: evaluation sheet of a subject that calculates in percent", () => {
+  it("names the average as total, gives the areas as percent and leaves the grade-scale bars out", async () => {
+    const sheet = buildStatsSheet(await percentTableOf(), PARTICIPATION, header);
+    expect(sheet.decimalUnit).toBe("percent");
+    expect(sheet.decimalAverage).toMatch(/ %$/);
+    expect(sheet.categories.every((c) => c.mean === null && / %$/.test(c.text))).toBe(true);
+    expect(statsSheetHtml(sheet, "de")).toContain("Gesamt Ø");
   });
 });

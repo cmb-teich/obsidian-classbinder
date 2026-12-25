@@ -49,6 +49,7 @@ function synthetic(o: { people: number; items?: number[]; weights?: number[]; na
     asOf: "29.01.2027",
     display: "names",
     unit: o.unit ?? "grade",
+    decimalUnit: o.unit ?? "grade",
     areas,
     previous: o.previous ? { weight: "20 %" } : null,
     rows,
@@ -388,5 +389,23 @@ describe("plugin: grade overview, file name", () => {
   it("names class, subject and term, without characters a file cannot have", () => {
     expect(gradeOverviewFileName("AX23", "D", "2026/27-1")).toBe("Notenübersicht AX23 D 2026-27-1.pdf");
     expect(gradeOverviewFileName("A/X", "D:E", "2026/27-1")).toBe("Notenübersicht A-X D-E 2026-27-1.pdf");
+  });
+});
+
+async function percentTableOf(): Promise<Table> {
+  const files = MemoryFiles.fromFolder("fixtures/store", ROOT);
+  const store = await loadStore(files, ROOT);
+  const own = { ...store, courses: { ...store.courses, courses: store.courses.courses.map((c) => (c.id === "AX23-D" ? { ...c, gradeKeyId: "ihk" } : c)) } };
+  return buildTable(own, await loadCourse(files, own, "AX23-D"), new Map(), true);
+}
+
+describe("plugin: grade overview of a subject that calculates in percent", () => {
+  it("heads the total column as percent and shows percent values and the averages in percent", async () => {
+    const overview = buildGradeOverview(await percentTableOf(), header);
+    expect(overview.decimalUnit).toBe("percent");
+    expect(overview.rows.find((r) => r.decimal !== "–")!.decimal).toMatch(/ %$/);
+    expect(overview.courseAverage).toMatch(/ %$/);
+    const html = gradeOverviewHtml(overview, "de");
+    expect(html).toContain("Gesamt in Prozent");
   });
 });

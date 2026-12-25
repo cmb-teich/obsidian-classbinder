@@ -36,6 +36,18 @@ const parsePercent = (value: string) => {
   return /^\d+(\.\d+)?$/.test(trimmed) ? Number(trimmed) : null;
 };
 
+/**
+ * How a key with grades 1–6 calculates: "calc" is "marks" (grades are averaged) or "percent" (areas are percent, the grade comes at the end);
+ * "half" says where exactly x,5 goes when a grade is turned into percent. Without those fields nothing changes; marks and "better" are not stored.
+ */
+function withCalculation(base: GradeKey, values: Record<string, string>): Record<string, unknown> {
+  const { calc: _calc, percentHalf: _half, ...plain } = base as GradeKey & { calc?: string; percentHalf?: string };
+  if (base.type !== "percentSteps" || values.calc === undefined) return base;
+  const half = values.half ?? base.percentHalf ?? "better";
+  if (values.calc !== "percent") return plain;
+  return { ...plain, calc: "percent", ...(half === "worse" ? { percentHalf: "worse" } : {}) };
+}
+
 /** Form fields: "name", "step:<grade>" (from … percent) and "label:<grade>". Returns the key or a message. */
 export function keyFromForm(base: GradeKey, values: Record<string, string>): GradeKey | string {
   const name = (values.name ?? base.name).trim();
@@ -47,7 +59,7 @@ export function keyFromForm(base: GradeKey, values: Record<string, string>): Gra
     steps.push({ grade: step.grade, minPercent });
   }
   const labels = Object.fromEntries(Object.entries(base.labels).map(([grade, label]) => [grade, (values[`label:${grade}`] ?? label).trim()]));
-  const parsed = gradeKeySchema.safeParse({ ...base, name, steps, labels });
+  const parsed = gradeKeySchema.safeParse({ ...withCalculation(base, values), name, steps, labels });
   return parsed.success ? parsed.data : admin.keyStepsOrder;
 }
 

@@ -59,11 +59,12 @@ interface Area extends Fields {
 }
 interface Patch extends Fields {
   gradeKeyId?: string;
+  hoursPerWeek?: number;
   rounding?: { gradeFromAverage?: string };
   categories?: Record<string, Area> | Area[];
 }
 interface OldSettings extends Fields {
-  defaults: { schema: number; categories: Area[]; rounding: { gradeFromAverage: string } };
+  defaults: { schema: number; categories: Area[]; rounding: { gradeFromAverage: string }; hoursPerWeek?: number };
   courses?: Record<string, Patch>;
   students?: Record<string, unknown>;
   trackGradeKeys?: Record<string, string>;
@@ -132,11 +133,19 @@ export function migrateToV3(input: StoreV2): StoreV3 {
     }
   }
 
-  // The numbers 1.4 suggested become the subject's own numbers (own numbers stay).
+  // Lessons per week only fed the suggested numbers; they go, and the numbers become the subject's own (own numbers stay).
+  const hoursOf = new Map<string, number | undefined>();
+  const defaultHours = settings.defaults.hoursPerWeek;
+  delete settings.defaults.hoursPerWeek;
+  for (const course of migratedCourses) {
+    const patch = patches[course.id]!;
+    hoursOf.set(course.id, patch.hoursPerWeek ?? defaultHours);
+    delete patch.hoursPerWeek;
+  }
   for (const course of migratedCourses) {
     const track = tracks.get(course.id)!;
     const { profile } = resolveProfile(settings as unknown as Settings, course as unknown as Course, "", input.gradeKeys);
-    const plan = legacyPlannedOf(profile, { track, term: course.term }, PARTICIPATION);
+    const plan = legacyPlannedOf({ ...profile, hoursPerWeek: hoursOf.get(course.id) }, { track, term: course.term }, PARTICIPATION);
     const categories = categoryObject(patches[course.id]!);
     for (const category of profile.categories) {
       const range = plan[category.id];

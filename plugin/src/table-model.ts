@@ -4,12 +4,14 @@ import {
   formatDecimalString,
   formatFraction,
   formatNumber,
+  formatPercent,
   formatSetGrade,
   isBetter,
   messages,
   resolveProfile,
   type GradeScale,
   type CourseResult,
+  type CategoryResult,
   type CourseStudentResult,
   type Entry,
   type Hint,
@@ -98,15 +100,34 @@ export interface Table {
   distribution: number[];
   /** Grades or points (Anlage D, Q1/Q2). */
   scale: GradeScale;
+  /** "percent": the areas and the total are percent, the grade comes at the end (IHK). */
+  basis: "grades" | "percent";
 }
 
 const toNumber = (value: Fraction) => Number(value.toDecimal(6));
 
+/**
+ * What an area shows. With grades: its mean (a set grade as set). In the percent way: its percent, and where it comes from
+ * grades alone or was set the grade with the percent, "2,0 (85 %)".
+ */
+export function areaShown(basis: CourseStudentResult["basis"], result: CategoryResult | undefined): string {
+  if (!result?.value) return text.empty;
+  if (basis === "grades") return result.isManual ? formatSetGrade(result.value) : formatFraction(result.value);
+  if (result.isManual && result.setGrade) return `${formatSetGrade(result.setGrade)} (${formatPercent(result.value)})`;
+  const onlyGrades = result.gradeMean && result.entries.every((e) => !e.percent);
+  return onlyGrades ? `${formatDecimalString(result.gradeMean!.toDecimal(1))} (${formatPercent(result.value)})` : formatPercent(result.value);
+}
+
 function cellOf(student: CourseStudentResult, categoryId: string): Cell {
   const result = student.categories.find((c) => c.categoryId === categoryId);
   if (!result?.value) return { text: text.empty, isManual: false, sortValue: null };
-  const shown = result.isManual ? formatSetGrade(result.value) : formatFraction(result.value);
-  return { text: shown, isManual: result.isManual, sortValue: toNumber(result.value) };
+  return { text: areaShown(student.basis, result), isManual: result.isManual, sortValue: toNumber(result.value) };
+}
+
+/** The total of a student: the decimal grade, or in the percent way the percent. */
+export function totalShown(student: CourseStudentResult): string {
+  if (student.total === null || student.decimalGrade === null) return text.empty;
+  return student.basis === "percent" ? formatPercent(student.total) : formatDecimalString(student.decimalGrade);
 }
 
 /** The previous term of a student: shown always, counted where ticked; with the suggested grade it gives and the one without. */
@@ -177,7 +198,7 @@ export function buildTable(
     sortKey: (showNames && (sortKeys.get(student.studentId) ?? names.get(student.studentId))) || student.studentId,
     cells: new Map(columns.map((c) => [c.id, cellOf(student, c.id)])),
     previousTerm: previousTermOf(student, withAll, withNone, scale),
-    decimal: student.decimalGrade === null ? text.empty : formatDecimalString(student.decimalGrade),
+    decimal: totalShown(student),
     decimalValue: student.total === null ? null : toNumber(student.total),
     final: { grade: student.finalGrade, isManual: student.manualGrade !== null, suggested: student.suggestedGrade },
     hints: student.hints,
@@ -185,7 +206,8 @@ export function buildTable(
     details: detailCells(student, columns, courseEntries),
     student,
   }));
-  return { columns, previousTerm, rows, averages: averagesOf(rows, columns), distribution: distributionOf(rows, scale), scale };
+  const basis = rows.some((r) => r.student.basis === "percent") ? "percent" : "grades";
+  return { columns, previousTerm, rows, averages: averagesOf(rows, columns, basis), distribution: distributionOf(rows, scale), scale, basis };
 }
 
 /** One assessment is all entries of a category on one date (entries without a date stand alone), oldest first. */
@@ -236,18 +258,19 @@ function detailCells(student: CourseStudentResult, columns: readonly Column[], e
   return cells;
 }
 
-/** Exact mean, shown with two places; a dash when nobody has a value. */
-function mean(values: readonly Fraction[]): string {
+/** Exact mean, shown with two places (or as percent); a dash when nobody has a value. */
+function mean(values: readonly Fraction[], basis: Table["basis"] = "grades"): string {
   if (values.length === 0) return text.empty;
   const sum = values.reduce((a, b) => a.plus(b), Fraction.of(0));
-  return formatFraction(sum.dividedBy(Fraction.of(values.length)));
+  const exact = sum.dividedBy(Fraction.of(values.length));
+  return basis === "percent" ? formatPercent(exact) : formatFraction(exact);
 }
 
-function averagesOf(rows: readonly Row[], columns: readonly Column[]): Averages {
+function averagesOf(rows: readonly Row[], columns: readonly Column[], basis: Table["basis"]): Averages {
   const present = <T>(values: (T | null | undefined)[]) => values.filter((v): v is T => v !== null && v !== undefined);
   return {
-    cells: new Map(columns.map((c) => [c.id, mean(present(rows.map((r) => r.student.categories.find((x) => x.categoryId === c.id)?.value)))])),
-    decimal: mean(present(rows.map((r) => r.student.total))),
+    cells: new Map(columns.map((c) => [c.id, mean(present(rows.map((r) => r.student.categories.find((x) => x.categoryId === c.id)?.value)), basis)])),
+    decimal: mean(present(rows.map((r) => r.student.total)), basis),
     final: mean(present(rows.map((r) => r.final.grade)).map((g) => Fraction.of(g))),
   };
 }

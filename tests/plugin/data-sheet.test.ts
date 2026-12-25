@@ -156,3 +156,27 @@ describe("plugin: Benotung of a Q1 course in points", () => {
     expect([sheet.unit, sheet.final.decimalLabel, sheet.note]).toEqual(["grade", "Dezimalnote", null]);
   });
 });
+
+describe("plugin: data sheet of a subject that calculates in percent", () => {
+  async function percentSheet(studentId: string) {
+    const files = MemoryFiles.fromFolder("fixtures/store", ROOT);
+    const store = await loadStore(files, ROOT);
+    const own = { ...store, courses: { ...store.courses, courses: store.courses.courses.map((c) => (c.id === "AX23-D" ? { ...c, gradeKeyId: "ihk" } : c)) } };
+    const data = await loadCourse(files, own, "AX23-D");
+    const table = buildTable(own, data, new Map(), true);
+    const row = table.rows.find((r) => r.studentId === studentId)!;
+    return { sheet: buildDataSheet(own, data, row, options), table };
+  }
+
+  it("shows the areas and the total in percent, labels them so and keeps the final grade a grade", async () => {
+    const { sheet, table } = await percentSheet("GV390");
+    expect(sheet.final.decimalLabel).toBe("Gesamt in Prozent");
+    expect(sheet.final.decimal).toMatch(/ %$/);
+    expect(sheet.categories.find((c) => c.id === "participation")!.mean).toMatch(/^\d,\d \(\d{1,3}(,\d)? %\)$/);
+    expect(sheet.lines[0]!.label).toBe("Gewichteter Schnitt aller Bereiche in Prozent");
+    expect(sheet.lines[0]!.value).toMatch(/ %$/);
+    expect(sheet.lines.find((l) => l.label === "Gesamt in Prozent → Vorschlag")?.value).toMatch(/ % → \d$/);
+    expect(table.basis).toBe("percent");
+    expect(sheet.steps.some((s) => s.includes("in Prozent"))).toBe(true);
+  });
+});

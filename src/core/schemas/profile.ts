@@ -3,7 +3,6 @@ import { messages } from "../messages.js";
 import { hasUniqueIds, id, OVERALL_LEVEL, scale, schemaVersion } from "./common.js";
 
 /** More would be a whole timetable; guards against typing errors. */
-export const MAX_HOURS_PER_WEEK = 40;
 
 export const categorySchema = z.strictObject({
   id: id.refine((value) => value !== OVERALL_LEVEL, messages.validation.reservedCategory),
@@ -37,7 +36,6 @@ export const profileSchema = z.strictObject({
   gradeKeyId: id,
   allowsDecimalGrades: z.boolean(),
   /** Lessons per week of the subject in the class; the plugin suggests the planned numbers from it. Not used in the calculation. */
-  hoursPerWeek: z.number().positive().max(MAX_HOURS_PER_WEEK).optional(),
   // Without any category no entry could count, and every entry would look misplaced.
   categories: z
     .array(categorySchema)
@@ -53,7 +51,6 @@ export const profilePatchSchema = z.strictObject({
   name: z.string().min(1).optional(),
   gradeKeyId: id.optional(),
   allowsDecimalGrades: z.boolean().optional(),
-  hoursPerWeek: z.number().positive().max(MAX_HOURS_PER_WEEK).optional(),
   // By ID, either as an object (see docs/schema.md) or as a list.
   categories: z
     .union([

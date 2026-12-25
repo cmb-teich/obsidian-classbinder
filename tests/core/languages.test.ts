@@ -78,10 +78,12 @@ describe("core: languages", () => {
 
   it("shows the shipped grading key names in the language in use, own names as typed", () => {
     useLanguage("en");
-    expect(keyLabel("Anlage B/C (auch AV und D-EF)")).toBe("Anlage B/C (incl. AV and D-EF)");
+    expect(keyLabel("Anlage B/C und AV")).toBe("Anlage B/C and AV");
+    expect(keyLabel("Anlage D (Q1/Q2) (Punkte)")).toBe("Anlage D (Q1/Q2) (points)");
+    expect(keyLabel("IHK (Prozent)")).toBe("IHK (percent)");
     expect(keyLabel("Anlage A")).toBe("Anlage A");
     expect(keyLabel("Mein Schlüssel")).toBe("Mein Schlüssel");
     useLanguage("de");
-    expect(keyLabel("Anlage B/C (incl. AV and D-EF)")).toBe("Anlage B/C (auch AV und D-EF)");
+    expect(keyLabel("Anlage B/C and AV")).toBe("Anlage B/C und AV");
   });
 });

@@ -30,6 +30,8 @@ export interface CategoryResult {
   isManual: boolean;
   /** Percent path only: mean of the grade entries, truncated to one decimal (the number shown as "2,0 (85 %)"). */
   gradeMean?: Fraction | null;
+  /** Percent path only: the grade the teacher set for the area. */
+  setGrade?: Fraction | null;
   /** Share in the current average in percent, after renormalisation. */
   effectiveWeight: Fraction | null;
 }

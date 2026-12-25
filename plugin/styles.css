@@ -2059,6 +2059,7 @@ tr.classbinder-row-link:hover {
     grid-template-areas:
       "subject menu"
       "term menu"
+      "key menu"
       "weights weights";
     align-items: center;
     padding: var(--size-4-2) var(--size-4-3);
@@ -2083,6 +2084,11 @@ tr.classbinder-row-link:hover {
 
   .classbinder-subjects-table .classbinder-term-cell {
     grid-area: term;
+    color: var(--text-muted);
+  }
+
+  .classbinder-subjects-table .classbinder-key-cell {
+    grid-area: key;
     color: var(--text-muted);
   }
 

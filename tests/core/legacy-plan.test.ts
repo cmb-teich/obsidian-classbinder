@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { distribute, legacyPlannedOf, suggestedPlan } from "../../src/core/migrate/legacy-plan.js";
+import { distribute, legacyPlannedOf, suggestedPlan, type LegacyProfile } from "../../src/core/migrate/legacy-plan.js";
 import { profileSchema, type Profile } from "../../src/core/index.js";
 import { read } from "../support/fixtures.js";
 
@@ -57,7 +57,7 @@ describe("migration: spreading other assessments over the categories", () => {
 });
 
 describe("migration: the planned numbers 1.4 showed", () => {
-  const withHours = (patch: Partial<Profile>, categories: Record<string, object> = {}): Profile => ({
+  const withHours = (patch: { hoursPerWeek?: number }, categories: Record<string, object> = {}): LegacyProfile => ({
     ...defaults,
     ...patch,
     categories: defaults.categories.map((c) => ({ ...c, ...(categories[c.id] ?? {}) })),

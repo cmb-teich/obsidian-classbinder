@@ -4,7 +4,7 @@ import type { Course, GradeKey, Profile } from "../../src/core/index.js";
 export const read = (path: string): string => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 export const readJson = <T = unknown>(path: string): T => JSON.parse(read(path)) as T;
 
-export const gradeKey = (id: "anlage-a" | "anlage-b-c" | "anlage-d-q" | "ihk"): GradeKey => readJson<GradeKey>(`fixtures/grade-keys/${id}.json`);
+export const gradeKey = (id: "anlage-a" | "anlage-b-c" | "anlage-d-ef" | "anlage-d-q" | "ihk"): GradeKey => readJson<GradeKey>(`fixtures/grade-keys/${id}.json`);
 
 export const TERM = "2026/27-1";
 

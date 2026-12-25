@@ -6,7 +6,9 @@ import type { z } from "zod";
 import { upgradeKeyIds } from "./legacy-ids.js";
 import anlageA from "../../fixtures/grade-keys/anlage-a.json" with { type: "json" };
 import anlageBC from "../../fixtures/grade-keys/anlage-b-c.json" with { type: "json" };
+import anlageDEF from "../../fixtures/grade-keys/anlage-d-ef.json" with { type: "json" };
 import anlageDQ from "../../fixtures/grade-keys/anlage-d-q.json" with { type: "json" };
+import ihk from "../../fixtures/grade-keys/ihk.json" with { type: "json" };
 import { GRADE_KEY_FOLDER, mergeGradeKeys } from "./grade-keys.js";
 import { catalogOf } from "./catalog.js";
 import {
@@ -49,7 +51,7 @@ import {
 } from "../../src/core/index.js";
 import type { FileAccess } from "./file-access.js";
 
-export const SHIPPED_GRADE_KEYS = [anlageA, anlageBC, anlageDQ] as GradeKey[];
+export const SHIPPED_GRADE_KEYS = [anlageA, anlageBC, anlageDEF, anlageDQ, ihk] as GradeKey[];
 
 /** A problem with the data, worded for the teacher; the view shows it instead of the table. */
 export class StoreError extends Error {}

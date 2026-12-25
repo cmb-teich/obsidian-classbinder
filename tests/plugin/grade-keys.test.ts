@@ -38,6 +38,20 @@ describe("plugin: editable grading keys", () => {
     expect(typeof keyFromForm(shipped[1]!, { ...values, name: " " })).toBe("string");
   });
 
+  it("reads how the key calculates: grades or percent, and which way exactly x,5 goes (only for keys with grades 1–6)", () => {
+    const values = { name: "IHK-artig", "step:1": "92", "step:2": "81", "step:3": "67", "step:4": "50", "step:5": "30", "step:6": "0" };
+    const marks = keyFromForm(shipped[0]!, { ...values, calc: "marks", half: "worse" }) as GradeKey;
+    expect(marks).not.toHaveProperty("calc");
+    expect(marks).not.toHaveProperty("percentHalf");
+    const better = keyFromForm(shipped[0]!, { ...values, calc: "percent", half: "better" }) as GradeKey;
+    expect(better).toMatchObject({ calc: "percent" });
+    expect(better).not.toHaveProperty("percentHalf");
+    expect(keyFromForm(shipped[0]!, { ...values, calc: "percent", half: "worse" })).toMatchObject({ calc: "percent", percentHalf: "worse" });
+    // without the fields in the form (a key with points) nothing changes
+    const points = { schema: 3, id: "p", name: "P", type: "pointSteps", steps: Array.from({ length: 16 }, (_, i) => ({ points: 15 - i, minPercent: 100 - i * 6 })), labels: {} } as unknown as GradeKey;
+    expect(keyFromForm(points, { name: "P2", calc: "percent" })).not.toHaveProperty("calc");
+  });
+
   it("copies a key under a new id", () => {
     const copy = copyKey(shipped[0]!, keys, "Kopie");
     expect(copy.id).toBe("key-1");
@@ -88,9 +102,9 @@ describe("plugin: grading keys in the data store", () => {
     const { loadStore } = await import("../../plugin/src/store.js");
     const files = new MemoryFiles();
     for (const { path, content } of newStoreFiles("noten")) await files.write(path, content);
-    expect((await loadStore(files, "noten")).gradeKeys.map((k) => k.name)).toEqual(["Anlage A", "Anlage B/C (auch AV und D-EF)", "Anlage D (Q1/Q2)"]);
+    expect((await loadStore(files, "noten")).gradeKeys.map((k) => k.name)).toEqual(["Anlage A", "Anlage B/C und AV", "Anlage D (EF)", "Anlage D (Q1/Q2) (Punkte)", "IHK (Prozent)"]);
     await files.write("noten/grade-keys/key-1.json", JSON.stringify(percentKey("key-1", "Eigener")));
-    expect((await loadStore(files, "noten")).gradeKeys.map((k) => k.id)).toEqual(["anlage-a", "anlage-b-c", "anlage-d-q", "key-1"]);
+    expect((await loadStore(files, "noten")).gradeKeys.map((k) => k.id)).toEqual(["anlage-a", "anlage-b-c", "anlage-d-ef", "anlage-d-q", "ihk", "key-1"]);
   });
 });
 

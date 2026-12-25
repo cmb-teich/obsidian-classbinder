@@ -294,7 +294,7 @@ function head(sheet: StatsSheet): string {
 function kpis(sheet: StatsSheet): string {
   const t = messages.plugin.statsSheet;
   const item = (label: string, value: string) => `<div class="kpi"><span class="label">${e(label)}</span><span class="num">${e(value)}</span></div>`;
-  return `<div class="kpis">${item(t.people, String(sheet.people))}${item(t.decimalAverage[sheet.unit], sheet.decimalAverage)}${item(t.finalAverage, sheet.finalAverage)}</div>`;
+  return `<div class="kpis">${item(t.people, String(sheet.people))}${item(t.decimalAverage[sheet.decimalUnit], sheet.decimalAverage)}${item(t.finalAverage, sheet.finalAverage)}</div>`;
 }
 
 function topRow(sheet: StatsSheet, layout: StatsLayout): string {

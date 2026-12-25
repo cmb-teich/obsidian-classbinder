@@ -53,6 +53,8 @@ export interface GradeOverview {
   asOf: string;
   display: "names" | "ids";
   unit: "grade" | "points";
+  /** What the column before the final grade is: grades, points or percent (IHK). */
+  decimalUnit: "grade" | "points" | "percent";
   areas: OverviewArea[];
   /** Null when nobody has a previous grade counted: no column. */
   previous: { weight: string } | null;
@@ -113,6 +115,7 @@ export function buildGradeOverview(table: Table, header: OverviewHeader): GradeO
     asOf: messages.format.date(header.exportDate),
     display: header.display,
     unit: table.scale.unit,
+    decimalUnit: table.basis === "percent" ? "percent" : table.scale.unit,
     areas,
     previous: table.previousTerm && table.rows.some((r) => r.previousTerm?.counts) ? { weight: table.previousTerm.weight } : null,
     rows,

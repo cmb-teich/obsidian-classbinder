@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "id": "anlage-b-c",
-  "name": "Anlage B/C (auch AV und D-EF)",
+  "name": "Anlage B/C und AV",
   "type": "percentSteps",
   "steps": [
     {

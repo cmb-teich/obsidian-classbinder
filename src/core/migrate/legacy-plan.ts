@@ -4,6 +4,9 @@
  */
 import type { Profile } from "../schemas/profile.js";
 
+/** A profile of 1.4, which still had the lessons per week. */
+export type LegacyProfile = Profile & { hoursPerWeek?: number | undefined };
+
 export type LegacyTrack = "A" | "A-AV" | "B" | "C" | "D-EF" | "D-Q";
 
 export interface Range {
@@ -105,7 +108,7 @@ const own = (c: Profile["categories"][number]): Range | null =>
   c.plannedCount === undefined ? null : r(c.plannedCount, Math.max(c.plannedCount, c.plannedMax ?? c.plannedCount));
 
 /** Planned range per category of the course: own numbers win, otherwise the suggestion; lesson grades have none. */
-export function legacyPlannedOf(profile: Profile, course: { track: LegacyTrack; term: string }, lessonCategoryId: string): Record<string, Range | null> {
+export function legacyPlannedOf(profile: LegacyProfile, course: { track: LegacyTrack; term: string }, lessonCategoryId: string): Record<string, Range | null> {
   const written = profile.categories.find((c) => c.id === WRITTEN);
   const plan = suggestedPlan({ track: course.track, term: course.term, hoursPerWeek: profile.hoursPerWeek ?? null, isWritten: written?.isActive ?? false });
   const others = profile.categories.filter((c) => c.id !== WRITTEN && c.id !== lessonCategoryId && c.isActive).map((c) => c.id);

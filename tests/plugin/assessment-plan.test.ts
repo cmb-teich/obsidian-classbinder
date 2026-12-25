@@ -17,8 +17,8 @@ describe("plugin: planned number per category", () => {
     expect(plan).toEqual({ written: range(2), participation: null, assessment1: null, assessment2: range(1, 2) });
   });
 
-  it("suggests nothing, whatever the hours per week", () => {
-    expect(plannedOf({ ...withNumbers(), hoursPerWeek: 4 }, "participation")).toEqual({ written: null, participation: null, assessment1: null, assessment2: null });
+  it("suggests nothing where no number is set", () => {
+    expect(plannedOf(withNumbers(), "participation")).toEqual({ written: null, participation: null, assessment1: null, assessment2: null });
   });
 
   it("an inactive category has no plan", () => {

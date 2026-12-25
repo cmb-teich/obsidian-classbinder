@@ -3,11 +3,11 @@
  * Pure, so that the page (Typst) only lays out and the content is tested here.
  */
 import { categoryTopic, topicOfEntry, withTopic } from "./topic.js";
-import { categoryLabel, explainStudent, formatDecimalString, formatFraction, formatNumber, formatSetGrade, messages, type Entry, type Fraction, shownDecimal } from "../../src/core/index.js";
+import { categoryLabel, explainStudent, formatFraction, formatNumber, formatPercent, messages, type Entry, type Fraction, shownDecimal } from "../../src/core/index.js";
 import { PARTICIPATION } from "./grade-book.js";
 import { courseScale } from "./marks.js";
 import type { CourseData, StoreData } from "./store.js";
-import { participationTrend, type Row } from "./table-model.js";
+import { areaShown, participationTrend, totalShown, type Row } from "./table-model.js";
 
 const text = messages.plugin;
 const sheetText = messages.plugin.dataSheet;
@@ -117,7 +117,7 @@ export function buildDataSheet(store: StoreData, data: CourseData, row: Row, opt
   const activeWeight = student.profile.categories.filter((c) => c.isActive).reduce((sum, c) => sum + c.weight, 0);
   const categories = student.profile.categories.map((category) => {
     const result = student.categories.find((c) => c.categoryId === category.id);
-    const mean = !result?.value ? text.empty : result.isManual ? formatSetGrade(result.value) : formatFraction(result.value);
+    const mean = areaShown(student.basis, result);
     // One assessment with an addition names the whole area; with several each item keeps its own.
     const topic = category.id === PARTICIPATION ? null : categoryTopic(data.entries.entries.filter((e) => e.courseId === course.id && e.categoryId === category.id));
     const items = entries
@@ -126,13 +126,15 @@ export function buildDataSheet(store: StoreData, data: CourseData, row: Row, opt
     const weight = activeWeight > 0 ? `${shownDecimal(String(Math.round((category.weight / activeWeight) * 1000) / 10))} %` : text.empty;
     return { id: category.id, name: withTopic(categoryLabel(category.name), topic), mean, weight, counts: Boolean(result?.effectiveWeight), share: result?.effectiveWeight ? percent(result.effectiveWeight) : text.categoryNotCounted, items };
   });
-  const lines: DataSheet["lines"] = [{ label: text.lineMean, value: student.currentAverage ? formatFraction(student.currentAverage) : text.empty }];
+  const isPercent = student.basis === "percent";
+  const shownTotal = (f: Fraction) => (isPercent ? formatPercent(f) : formatFraction(f));
+  const lines: DataSheet["lines"] = [{ label: isPercent ? text.lineMeanPercent : text.lineMean, value: student.currentAverage ? shownTotal(student.currentAverage) : text.empty }];
   if (student.previousTerm && student.previousTerm.path === "included" && student.total) {
-    lines.push({ label: text.linePrevious(student.previousTerm.grade, percent(student.previousTerm.share)), value: formatFraction(student.total) });
+    lines.push({ label: text.linePrevious(student.previousTerm.grade, percent(student.previousTerm.share)), value: shownTotal(student.total) });
   } else if (row.previousTerm) {
     lines.push({ label: text.linePreviousNotIncluded(row.previousTerm.grade), value: text.empty });
   }
-  lines.push({ label: text.lineDecimal[unit], value: student.decimalGrade === null ? text.empty : `${formatDecimalString(student.decimalGrade)} → ${student.suggestedGrade ?? text.empty}` });
+  lines.push({ label: text.lineDecimal[isPercent ? "percent" : unit], value: student.decimalGrade === null ? text.empty : `${totalShown(student)} → ${student.suggestedGrade ?? text.empty}` });
   if (contents.courseAverage && options.courseAverage) lines.push({ label: text.average, value: options.courseAverage });
   if (!contents.calculation) lines.splice(0, lines.length, ...lines.filter((l) => l.label === text.average));
   lines.push({ label: text.lineFinal, value: student.finalGrade === null ? text.empty : student.manualGrade !== null ? text.finalSet(student.finalGrade) : String(student.finalGrade) });
@@ -152,7 +154,7 @@ export function buildDataSheet(store: StoreData, data: CourseData, row: Row, opt
       label: student.finalGradeLabel ?? "",
       isManual: row.final.isManual,
       decimal: row.decimal,
-      decimalLabel: text.decimalLabel[unit],
+      decimalLabel: text.decimalLabel[isPercent ? "percent" : unit],
       suggested: row.final.suggested === null ? text.empty : String(row.final.suggested),
     },
     unit,

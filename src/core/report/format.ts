@@ -17,5 +17,8 @@ export const formatDecimalString = (value: string): string => shownDecimal(value
 /** Shares in percent without needless zeros: 50 → "50", 200/3 → "66,67". */
 export const formatShare = (value: Fraction): string => shownDecimal(value.toDecimal(DISPLAY_PLACES).replace(/\.?0+$/, ""));
 
+/** A percent cut to one place, like the decimal grade: 81,3 % or 85 %. */
+export const formatPercent = (value: Fraction): string => `${shownDecimal(value.truncate(1).toDecimal(1).replace(/\.0$/, ""))} %`;
+
 /** A set grade as entered: 2,3 or 2 (at most one decimal, see the schema of manual grades). */
 export const formatSetGrade = (value: Fraction): string => shownDecimal(value.toDecimal(1).replace(/\.0$/, ""));

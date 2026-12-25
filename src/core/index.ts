@@ -25,7 +25,7 @@ export { categoryLabel, inLanguage, keyLabel, languageInUse, LANGUAGES, messages
 export { explainStudent } from "./report/explain-student.js";
 export { buildJsonReport, jsonReportSchema, renderJsonReport, type JsonReport } from "./report/json-report.js";
 export { renderMarkdownReport } from "./report/markdown-report.js";
-export { formatDecimalString, formatFraction, formatNumber, formatSetGrade, formatShare } from "./report/format.js";
+export { formatDecimalString, formatFraction, formatNumber, formatPercent, formatSetGrade, formatShare } from "./report/format.js";
 export * from "./schemas/common.js";
 export * from "./schemas/courses.js";
 export * from "./schemas/entries.js";

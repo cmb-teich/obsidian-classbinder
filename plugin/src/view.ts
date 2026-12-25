@@ -2,9 +2,8 @@ import { getIconIds, ItemView, Notice, Platform, setIcon, setTooltip, type Works
 import {
   explainStudent,
   Fraction,
-  formatDecimalString,
   formatFraction,
-  formatSetGrade,
+  formatPercent,
   formatNumber,
   remarksSchema,
   manualGradesSchema,
@@ -74,7 +73,7 @@ import { loadClasses, loadCourse, loadStore, StoreError, type AdminClass, type C
 import { decimal, renderDistribution, renderLine, renderScale } from "./charts.js";
 import { courseScale, inputScalesOf, marksOf, previewOf as resultPreview, rangeOf, resultOf } from "./marks.js";
 import { buildStatistics } from "./statistics.js";
-import { buildTable, detailLabel, participationTrend, sortRows, type Column, type Detail, type Row, type Sort, type Table } from "./table-model.js";
+import { areaShown, buildTable, detailLabel, participationTrend, sortRows, totalShown, type Column, type Detail, type Row, type Sort, type Table } from "./table-model.js";
 
 export const VIEW_TYPE = "classbinder-grades";
 const PANEL_ID = "classbinder-panel";
@@ -977,7 +976,7 @@ export class GradesView extends ItemView {
       const th = this.headerCell(head, null, text.columns.previousTerm, table.previousTerm.weight, true);
       if (!this.isReadOnly) this.includeBetterButton(th, table);
     }
-    this.headerCell(head, "decimal", text.columns.decimal[table.scale.unit], null, true);
+    this.headerCell(head, "decimal", text.columns.decimal[table.basis === "percent" ? "percent" : table.scale.unit], null, true);
     this.headerCell(head, "final", text.columns.final, null, true);
 
     const tbody = el.createEl("tbody");
@@ -1459,7 +1458,7 @@ export class GradesView extends ItemView {
       const body = table.createEl("tbody");
       const tr = body.createEl("tr");
       tr.createEl("th", { text: withTopic(category.name, this.table()?.columns.find((c) => c.id === category.id)?.topic ?? null), attr: { scope: "row" } });
-      const mean = tr.createEl("td", { cls: "classbinder-number", text: !result?.value ? text.empty : result.isManual ? formatSetGrade(result.value) : formatFraction(result.value) });
+      const mean = tr.createEl("td", { cls: "classbinder-number", text: areaShown(student.basis, result) });
       if (result?.isManual) this.manualMark(mean, text.manualCategoryTitle);
       const share = result?.effectiveWeight;
       tr.createEl("td", { cls: "classbinder-number", text: share ? percent(share) : text.categoryNotCounted });
@@ -1473,13 +1472,15 @@ export class GradesView extends ItemView {
       lines.createEl("dt", { text: term });
       lines.createEl("dd", { text: value });
     };
-    line(text.lineMean, student.currentAverage ? formatFraction(student.currentAverage) : text.empty);
+    const isPercent = student.basis === "percent";
+    const shownTotal = (f: Fraction) => (isPercent ? formatPercent(f) : formatFraction(f));
+    line(isPercent ? text.lineMeanPercent : text.lineMean, student.currentAverage ? shownTotal(student.currentAverage) : text.empty);
     if (student.previousTerm && student.previousTerm.path === "included" && student.total) {
-      line(text.linePrevious(student.previousTerm.grade, percent(student.previousTerm.share)), formatFraction(student.total));
+      line(text.linePrevious(student.previousTerm.grade, percent(student.previousTerm.share)), shownTotal(student.total));
     } else if (row.previousTerm) {
       line(text.linePreviousNotIncluded(row.previousTerm.grade), text.empty);
     }
-    line(text.lineDecimal[unit], student.decimalGrade === null ? text.empty : `${formatDecimalString(student.decimalGrade)} → ${student.suggestedGrade ?? text.empty}`);
+    line(text.lineDecimal[isPercent ? "percent" : unit], student.decimalGrade === null ? text.empty : `${totalShown(student)} → ${student.suggestedGrade ?? text.empty}`);
     line(text.lineFinal, student.finalGrade === null ? text.empty : student.manualGrade !== null ? text.finalSet(student.finalGrade) : String(student.finalGrade));
     const details = panel.createEl("details", { cls: "classbinder-chart-table" });
     details.createEl("summary", { text: text.derivationAsText });

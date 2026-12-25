@@ -32,7 +32,7 @@ export function courseRun(s: Scenario): CourseRun {
     manualGrades: manualGradesSchema.parse(s.manualGrades ?? []),
     previousGrades: previousGradesSchema.parse(s.previousGrades ?? []),
     memberships: membershipsSchema.parse(s.memberships ?? []),
-    gradeKeys: [gradeKey("anlage-a"), gradeKey("anlage-b-c")],
+    gradeKeys: [gradeKey("anlage-a"), gradeKey("anlage-b-c"), gradeKey("ihk")],
   };
 }
 export const first = (s: Scenario) => calculateCourse(courseRun(s)).students[0]!;

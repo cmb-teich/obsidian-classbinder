@@ -1,9 +1,10 @@
+import type { Fraction } from "../math/fraction.js";
 import type { CourseStudentResult } from "../course/calculate-course.js";
 import type { EntryGrade } from "../grading/category.js";
 import type { CategoryResult } from "../grading/types.js";
 import { categoryLabel, messages } from "../messages.js";
 import type { Category } from "../schemas/profile.js";
-import { formatDecimalString, formatFraction, formatNumber, formatSetGrade, formatShare } from "./format.js";
+import { formatDecimalString, formatFraction, formatNumber, formatPercent, formatSetGrade, formatShare } from "./format.js";
 
 const steps = messages.steps;
 
@@ -18,6 +19,33 @@ function describeEntry({ entry, grade }: EntryGrade): string {
         : gradeText;
   const weight = entry.weight ?? 1;
   return weight === 1 ? input : steps.weightedEntry(input, formatNumber(weight));
+}
+
+/** An entry in the percent way: a percent as it is, points with their percent, a grade as it is. */
+function describePercentEntry({ entry, grade, percent }: EntryGrade): string {
+  const input =
+    entry.scale === "points" && percent ? steps.percentEntryPoints(formatNumber(entry.value), formatNumber(entry.max), formatPercent(percent))
+    : entry.scale === "percent" ? `${formatNumber(entry.value)} %`
+    : grade.denominator === 1n ? grade.toString() : formatFraction(grade);
+  const weight = entry.weight ?? 1;
+  return weight === 1 ? input : steps.weightedEntry(input, formatNumber(weight));
+}
+
+function describePercentCategory(category: Category, result: CategoryResult): string {
+  const { name, weight } = category;
+  if (!category.isActive) return steps.inactiveCategory(name);
+  if (weight === 0) return steps.zeroWeightCategory(name);
+  if (!result.value || !result.effectiveWeight) return steps.emptyCategory(name);
+  const share = formatShare(result.effectiveWeight);
+  if (result.isManual && result.setGrade) {
+    const calculated = result.calculatedValue ? formatPercent(result.calculatedValue) : steps.nothing;
+    return steps.percentManualArea(name, formatSetGrade(result.setGrade), formatPercent(result.value), calculated, formatNumber(weight), share);
+  }
+  const entries = result.entries.map(describePercentEntry).join(", ");
+  const fromGradesOnly = result.gradeMean && result.entries.every((e) => !e.percent);
+  return fromGradesOnly
+    ? steps.percentAreaGrades(name, entries, formatDecimalString(result.gradeMean!.toDecimal(1)), formatPercent(result.value), formatNumber(weight), share)
+    : steps.percentAreaPercent(name, entries, formatPercent(result.value), formatNumber(weight), share);
 }
 
 function describeCategory(category: Category, result: CategoryResult): string {
@@ -35,37 +63,40 @@ function describeCategory(category: Category, result: CategoryResult): string {
 }
 
 function categorySteps(student: CourseStudentResult): string[] {
-  return student.profile.categories.map((category) =>
-    describeCategory(category, student.categories.find((c) => c.categoryId === category.id)!),
-  );
+  const describe = student.basis === "percent" ? describePercentCategory : describeCategory;
+  return student.profile.categories.map((category) => describe(category, student.categories.find((c) => c.categoryId === category.id)!));
 }
 
-function previousTermStep({ profile, previousTerm, total }: CourseStudentResult): string {
+function previousTermStep({ profile, previousTerm, total, basis }: CourseStudentResult): string {
+  const shown = (value: Fraction) => (basis === "percent" ? formatPercent(value) : formatFraction(value));
   if (!profile.previousTerm.isActive) return steps.previousTermInactive();
   if (previousTerm && !total) return steps.previousTermWithoutCurrentWork(previousTerm.grade);
   if (!previousTerm || !total) return steps.previousTermMissing();
   const { variants } = previousTerm;
   if (variants) {
     return steps.previousTermLenient(
-      formatFraction(variants.included.total),
+      shown(variants.included.total),
       variants.included.grade,
-      formatFraction(variants.excluded.total),
+      shown(variants.excluded.total),
       variants.excluded.grade,
       previousTerm.path === "included",
     );
   }
-  return steps.previousTermIncluded(previousTerm.grade, formatShare(previousTerm.share), formatFraction(total));
+  return steps.previousTermIncluded(previousTerm.grade, formatShare(previousTerm.share), shown(total));
 }
 
 function totalSteps(student: CourseStudentResult): string[] {
   if (!student.currentAverage) return [steps.noAverage(), ...(student.previousTerm ? [previousTermStep(student)] : [])];
-  const average = steps.currentAverage(formatFraction(student.currentAverage), student.currentAverage.toString());
+  const average = student.basis === "percent"
+    ? steps.percentCurrent(formatPercent(student.currentAverage), student.currentAverage.toString())
+    : steps.currentAverage(formatFraction(student.currentAverage), student.currentAverage.toString());
   return [average, previousTermStep(student)];
 }
 
 function roundingStep(student: CourseStudentResult): string[] {
   const { suggestedGrade, suggestedGradeLabel, decimalGrade } = student;
   if (suggestedGrade === null || decimalGrade === null) return [];
+  if (student.basis === "percent") return [steps.percentToGrade(formatPercent(student.total!), suggestedGrade, suggestedGradeLabel!)];
   const rule = student.profile.rounding.gradeFromAverage;
   return rule === "truncateDecimal"
     ? [steps.truncatedDecimal(formatDecimalString(decimalGrade), suggestedGrade, suggestedGradeLabel!)]

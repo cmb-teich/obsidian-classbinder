@@ -77,6 +77,7 @@ function evaluate(category: Category, context: CategoryContext, key: GradeKey): 
     countingWeight: counts ? Fraction.fromNumber(category.weight) : null,
     hints: categoryHints(category, own.length > 0 || manual !== undefined, value !== null),
     gradeMean,
+    setGrade: manual ? Fraction.fromNumber(manual.grade) : null,
   };
 }
 

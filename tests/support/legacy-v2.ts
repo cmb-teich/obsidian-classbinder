@@ -54,6 +54,7 @@ export function legacyProfile(settings: Json, course: Json, studentId: string): 
   if (template.rounding) profile.rounding.gradeFromAverage = template.rounding;
   for (const patch of [settings.courses?.[course.id], settings.students?.[course.id]?.[studentId]]) if (patch) applyPatch(profile, copy(patch));
   for (const category of profile.categories) category.name = categoryLabel(category.name);
+  delete profile.hoursPerWeek; // only fed the suggested planned numbers
   return profileSchema.parse({ ...profile, schema: 3 });
 }
 

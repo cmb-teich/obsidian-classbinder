@@ -26,7 +26,7 @@ function headRows(o: GradeOverview, layout: OverviewLayout): string {
     .join("");
   const nameHead = o.display === "ids" ? t.code : t.name;
   const previous = o.previous ? `<th rowspan="2" class="prev gs">${e(messages.plugin.columns.previousTerm)}<span class="d">${e(o.previous.weight)}</span></th>` : "";
-  return `<tr class="groups"><th rowspan="2" class="nr">${e(t.number)}</th><th rowspan="2" class="name">${e(nameHead)}</th>${groups}${previous}<th rowspan="2" class="dec gs">${e(messages.plugin.decimalLabel[o.unit])}</th><th rowspan="2" class="final gs">${e(messages.plugin.columns.final)}</th></tr>
+  return `<tr class="groups"><th rowspan="2" class="nr">${e(t.number)}</th><th rowspan="2" class="name">${e(nameHead)}</th>${groups}${previous}<th rowspan="2" class="dec gs">${e(messages.plugin.decimalLabel[o.decimalUnit])}</th><th rowspan="2" class="final gs">${e(messages.plugin.columns.final)}</th></tr>
 <tr class="subs">${subs}</tr>`;
 }
 
@@ -57,7 +57,7 @@ function foot(o: GradeOverview, layout: OverviewLayout, number: number, total: n
   const distribution = o.distribution.length > 0 ? o.distribution.map((d) => e(t.distributionEntry(o.unit, d.count, d.mark))).join(" · ") : e(messages.plugin.empty);
   return `<footer class="foot">
 <div class="line"><span>${e(legend)}</span>${total > 1 ? `<span class="pages">${e(t.page(number, total))}</span>` : ""}</div>${omitted}
-<div class="line"><strong>${e(t.averages(o.unit, o.courseAverage, o.finalAverage))}</strong></div>
+<div class="line"><strong>${e(t.averages(o.decimalUnit, o.courseAverage, o.finalAverage))}</strong></div>
 <div class="line"><span><span class="label">${e(t.distribution(o.unit))}:</span> ${distribution}</span></div>
 </footer>`;
 }

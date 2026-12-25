@@ -104,17 +104,12 @@ describe("plugin catalog: weights", () => {
     expect(settingsSchema.safeParse(ranged).success).toBe(true);
   });
 
-  it("stores the lessons per week and whether the subject has written work, per course", () => {
-    const set = setWeights(settings, "AX23-D", { categories: {}, previousShare: null, hoursPerWeek: 4, isWritten: false });
-    expect(set.courses["AX23-D"]).toEqual({ hoursPerWeek: 4, categories: { written: { isActive: false } } });
+  it("stores whether the subject has written work, per course", () => {
+    const set = setWeights(settings, "AX23-D", { categories: {}, previousShare: null, isWritten: false });
+    expect(set.courses["AX23-D"]).toEqual({ categories: { written: { isActive: false } } });
     expect(settingsSchema.safeParse(set).success).toBe(true);
-    const back = setWeights(set, "AX23-D", { categories: {}, previousShare: null, hoursPerWeek: null, isWritten: null });
+    const back = setWeights(set, "AX23-D", { categories: {}, previousShare: null, isWritten: null });
     expect(back.courses["AX23-D"]).toBeUndefined();
-  });
-
-  it("refuses lessons per week that are not a positive number", () => {
-    expect(() => setWeights(settings, "AX23-D", { categories: {}, previousShare: null, hoursPerWeek: 0 })).toThrow(AdminError);
-    expect(() => setWeights(settings, "AX23-D", { categories: {}, previousShare: null, hoursPerWeek: 41 })).toThrow(AdminError);
   });
 
   it("refuses a planned number that is not a whole number from 1", () => {

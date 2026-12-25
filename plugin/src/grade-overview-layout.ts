@@ -140,7 +140,7 @@ function measure(o: GradeOverview, font: number, shown: readonly boolean[]): Mea
   const nameHead = o.display === "ids" ? t.code : t.name;
   const name = Math.min(NAME_NEED_CAP_MM, width(Math.max(chars(nameHead), longest(people.map((r) => r.name))), font, TEXT_EM) / WRAP_ROOM + CELL_PAD_MM);
   const previous = o.previous ? Math.max(w(chars(messages.plugin.columns.previousTerm)), width(chars(o.previous.weight), smallDate)) + CELL_PAD_MM : 0;
-  const decimalHead = messages.plugin.decimalLabel[o.unit];
+  const decimalHead = messages.plugin.decimalLabel[o.decimalUnit];
   const decimal = Math.max(w(longestWord(decimalHead)), w(longest(people.map((r) => r.decimal)))) + CELL_PAD_MM;
   const final = Math.max(w(chars(messages.plugin.columns.final)), w(longest(people.map((r) => r.final.text + (r.final.manual ? "*" : "")))) * 1.15) + CELL_PAD_MM;
   const columns = { nr, name, areas, previous, decimal, final };

@@ -1,4 +1,4 @@
-import { categoryLabel, MAX_HOURS_PER_WEEK, messages, SUBJECT_CODE_MAX, type Category, type Courses, type ProfilePatch, type Settings, type SubjectCatalog } from "../../src/core/index.js";
+import { categoryLabel, messages, SUBJECT_CODE_MAX, type Category, type Courses, type ProfilePatch, type Settings, type SubjectCatalog } from "../../src/core/index.js";
 import { AdminError } from "./admin.js";
 import type { Range } from "./assessment-plan.js";
 
@@ -50,8 +50,8 @@ export interface WeightChange {
   previousShare: number | null;
   /** Planned number of assessments per category (shown as "1 von 2"), a number or a range "2–3"; null removes it. */
   planned?: Record<string, number | Range | null>;
-  /** Course only: lessons per week, from which the plugin suggests the planned numbers; null removes it. */
-  hoursPerWeek?: number | null;
+  /** Course only: the written grade is expected (a hint appears while it is missing); null follows the defaults. */
+  writtenRequired?: boolean | null;
   /** Course only: subject with written work; false switches the written category off, null follows the defaults. */
   isWritten?: boolean | null;
   /** Own name of an area, e.g. "Projektarbeit"; null keeps the default (course) or the name as it is. */
@@ -73,8 +73,6 @@ function check(settings: Settings, change: WeightChange): void {
     const { min, max } = asRange(planned);
     if (!Number.isInteger(min) || !Number.isInteger(max) || min < 1 || max < min) throw new AdminError(text.plannedInvalid(name));
   }
-  const hours = change.hoursPerWeek;
-  if (hours !== undefined && hours !== null && !(hours > 0 && hours <= MAX_HOURS_PER_WEEK)) throw new AdminError(text.hoursInvalid);
   if (change.previousShare !== null && (change.previousShare < 0 || change.previousShare > MAX_SHARE)) throw new AdminError(text.shareRange);
 }
 
@@ -106,14 +104,13 @@ function patchCourse(patch: ProfilePatch, change: WeightChange): ProfilePatch | 
   for (const [id, weight] of Object.entries(change.categories)) setFields(id, ["weight"], weight === null ? {} : { weight });
   for (const [id, planned] of Object.entries(change.planned ?? {})) setFields(id, ["plannedCount", "plannedMax"], plannedFields(planned));
   for (const [id, name] of Object.entries(change.names ?? {})) setFields(id, ["name"], name === null ? {} : { name });
+  if (change.writtenRequired !== undefined) setFields(WRITTEN, ["isRequired"], change.writtenRequired === null ? {} : { isRequired: change.writtenRequired });
   if (change.isWritten !== undefined) setFields(WRITTEN, ["isActive"], change.isWritten === false ? { isActive: false } : {});
   const { value: _oldShare, ...previousRest } = patch.previousTerm ?? {};
   const previousTerm = change.previousShare === null ? previousRest : { ...previousRest, value: change.previousShare };
-  const { categories: _c, previousTerm: _p, hoursPerWeek: oldHours, ...others } = patch;
-  const hoursPerWeek = change.hoursPerWeek === undefined ? oldHours : (change.hoursPerWeek ?? undefined);
+  const { categories: _c, previousTerm: _p, ...others } = patch;
   const result: ProfilePatch = {
     ...others,
-    ...(hoursPerWeek === undefined ? {} : { hoursPerWeek }),
     ...(Object.keys(categories).length > 0 ? { categories } : {}),
     ...(Object.keys(previousTerm).length > 0 ? { previousTerm } : {}),
   };

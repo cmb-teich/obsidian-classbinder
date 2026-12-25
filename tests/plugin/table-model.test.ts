@@ -75,11 +75,10 @@ describe("plugin: table of a course", () => {
     expect(shortName("Klausuren")).toBe("K");
   });
 
-  it("shows the planned numbers the teacher set, and suggests none from the lessons per week", async () => {
+  it("shows the planned numbers the teacher set and suggests none", async () => {
     const files = MemoryFiles.fromFolder("fixtures/store", ROOT);
     const store = await loadStore(files, ROOT);
-    const hoursOnly = { ...store, settings: { ...store.settings, courses: { ...store.settings.courses, "AX23-D": { hoursPerWeek: 4 } } } };
-    const none = buildTable(hoursOnly, await loadCourse(files, hoursOnly, "AX23-D"), new Map(), true);
+    const none = buildTable(store, await loadCourse(files, store, "AX23-D"), new Map(), true);
     expect(none.columns.find((c) => c.id === "written")!.planned).toBeNull();
     const own = { ...store, settings: { ...store.settings, courses: { ...store.settings.courses, "AX23-D": { categories: { written: { plannedCount: 2, plannedMax: 3 }, assessment1: { plannedCount: 1, plannedMax: 2 } } } } } };
     const t = buildTable(own, await loadCourse(files, own, "AX23-D"), new Map(), true);
@@ -186,5 +185,37 @@ describe("plugin: table of a Q1 course in points (Anlage D)", () => {
     const fifteen = t.rows.filter((r) => r.final.grade === 15).length;
     expect(t.distribution[0]).toBe(fifteen);
     expect(t.rows.every((r) => r.final.grade === null || (r.final.grade >= 0 && r.final.grade <= 15))).toBe(true);
+  });
+});
+
+describe("plugin: table of a course that calculates in percent (IHK)", () => {
+  async function percentTable(keyId = "ihk") {
+    const files = MemoryFiles.fromFolder("fixtures/store", ROOT);
+    const store = await loadStore(files, ROOT);
+    const courses = { ...store.courses, courses: store.courses.courses.map((c) => (c.id === "AX23-D" ? { ...c, gradeKeyId: keyId } : c)) };
+    const own = { ...store, courses };
+    return buildTable(own, await loadCourse(files, own, "AX23-D"), new Map(), true);
+  }
+
+  it("shows the areas in percent, the grade-based ones as grade and percent, the total in percent and the final grade as a grade", async () => {
+    const t = await percentTable();
+    expect(t.basis).toBe("percent");
+    const row = t.rows.find((r) => r.cells.get("written")!.sortValue !== null && r.cells.get("participation")!.sortValue !== null)!;
+    expect(row.cells.get("written")!.text).toMatch(/^\d{1,3}(,\d)? %$/);
+    expect(row.cells.get("participation")!.text).toMatch(/^\d,\d \(\d{1,3} %\)$/);
+    expect(row.decimal).toMatch(/^\d{1,3}(,\d)? %$/);
+    expect(Number.isInteger(row.final.grade)).toBe(true);
+    expect(row.cells.get("participation")!.sortValue).toBeGreaterThan(0);
+    expect(t.averages.decimal).toMatch(/ %$/);
+    expect(t.averages.cells.get("written")).toMatch(/ %$/);
+    expect(t.averages.final).toMatch(/^\d,\d\d$/);
+  });
+
+  it("is unchanged for a key that calculates with grades", async () => {
+    const t = await percentTable("anlage-b-c");
+    expect(t.basis).toBe("grades");
+    const row = t.rows.find((r) => r.cells.get("participation")!.sortValue !== null)!;
+    expect(row.cells.get("participation")!.text).toMatch(/^\d,\d\d$/);
+    expect(row.decimal).not.toContain("%");
   });
 });

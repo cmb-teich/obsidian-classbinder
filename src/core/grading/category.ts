@@ -29,6 +29,8 @@ export interface CategoryEvaluation {
   hints: Hint[];
   /** Percent path only, see CategoryResult. */
   gradeMean?: Fraction | null;
+  /** Percent path only: the grade the teacher set for the area, which then counts as its percent. */
+  setGrade?: Fraction | null;
 }
 
 export interface CategoryContext {

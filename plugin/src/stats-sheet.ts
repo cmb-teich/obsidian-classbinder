@@ -26,6 +26,8 @@ export interface StatsSheet {
   worst: number;
   people: number;
   decimalAverage: string;
+  /** What the average above is: grades, points or percent (IHK). */
+  decimalUnit: "grade" | "points" | "percent";
   finalAverage: string;
   /** No grade at all: no charts. */
   empty: boolean;
@@ -55,11 +57,12 @@ export function buildStatsSheet(table: Table, lessonCategoryId: string | undefin
     worst: table.scale.worst,
     people: table.rows.length,
     decimalAverage: table.averages.decimal,
+    decimalUnit: table.basis === "percent" ? "percent" : table.scale.unit,
     finalAverage: table.averages.final,
     empty: stats.finals.every((n) => n === 0) && stats.assessments.length === 0 && stats.participation.length === 0,
     marks: marksOf(table.scale).map(String),
     finals: stats.finals,
-    categories: stats.categories.map((c) => ({ name: c.name, mean: c.mean, text: c.mean === null ? text.noValue : decimal(c.mean) })),
+    categories: stats.categories.map((c) => ({ name: c.name, mean: c.mean, text: c.percent !== undefined && c.percent !== null ? `${decimal(Math.trunc(c.percent * 10) / 10)} %` : c.mean === null ? text.noValue : decimal(c.mean) })),
     participation: stats.participation.map((p) => ({ date: shortDate(p.date), mean: p.mean, text: decimal(p.mean) })),
     assessments: stats.assessments.map((a) => {
       const total = a.counts.reduce((x, y) => x + y, 0);
