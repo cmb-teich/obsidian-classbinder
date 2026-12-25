@@ -1,12 +1,12 @@
 /** The section "Verwaltung": classes, their students and subjects. Changes go through the view's write (undo). */
 import { Menu, Notice, Setting, setIcon, type App } from "obsidian";
-import { categoryLabel, createStudentIds, keyLabel, messages, resolveProfile, TRACKS, type GradeKey, takenStudentIds, type ClassInfo, type ClassMember, type Course, type CourseResult, type ProfilePatch, type SubjectCatalog, shownDecimal, translations } from "../../src/core/index.js";
+import { categoryLabel, createStudentIds, keyLabel, messages, type GradeKey, takenStudentIds, type ClassInfo, type ClassMember, type Course, type CourseResult, type ProfilePatch, type SubjectCatalog, shownDecimal, translations } from "../../src/core/index.js";
 import { PARTICIPATION } from "./grade-book.js";
 import { carriesPreviousGrades, nextTermChoices, nextTermCourses, previousGradesOf } from "./next-term.js";
 import { addStudents, AdminError, leaveClass, moveStudent, nameProblem, newCourse, normalizeClassName, removeCourse } from "./admin.js";
 import { BACKUP_FOLDER, REMOVED_FOLDER, restoreChanges, snapshotsOf, takeSnapshot } from "./backup.js";
-import { formatRange, parseRange, plannedOf, type Range } from "./assessment-plan.js";
-import { assignKeys, copyKey, coursesUsing, deleteProblem, exportKey, importKey, keyFromForm, newKey, keyPath, keyUsedBy, saveKey, type ChangeScope, type Track } from "./grade-keys.js";
+import { formatRange, parseRange, type Range } from "./assessment-plan.js";
+import { copyKey, coursesUsing, deleteProblem, exportKey, importKey, keyFromForm, keyUsage, newKey, keyPath, saveKey, setClassKey, type ChangeScope } from "./grade-keys.js";
 import { addCatalogSubject, changeCatalogSubject, removeCatalogSubject, setWeights } from "./catalog.js";
 import type { FileAccess } from "./file-access.js";
 import { ConfirmModal, FormModal, type FormField } from "./form-modal.js";
@@ -20,11 +20,10 @@ import { actionButton, backBar, group, groupNote, navRow, pageHead, styleButton 
 import type { SettingsPanels } from "./settings-panels.js";
 import { schoolYearOf } from "./notes.js";
 import { NotesService } from "./notes-service.js";
-import { classPaths, coursePaths, REGISTER_PATH, SUBJECTS_PATH, type AdminClass, type StoreData } from "./store.js";
+import { classPaths, coursePaths, REGISTER_PATH, SHIPPED_GRADE_KEYS, SUBJECTS_PATH, type AdminClass, type StoreData } from "./store.js";
 
 const text = messages.plugin;
 const admin = messages.plugin.admin;
-const TRACK_CHOICES = ["A", "A-AV", "B", "C", "D-EF", "D-Q"] as const;
 const MANUAL_URL = "https://github.com/niklasteich/obsidian-classbinder/blob/main/docs/handbuch/README.md";
 const PRIVACY_URL = "https://github.com/niklasteich/obsidian-classbinder/blob/main/docs/datenschutz.md";
 const ISSUES_URL = "https://github.com/niklasteich/obsidian-classbinder/issues/new/choose";
@@ -72,7 +71,6 @@ export interface AdminContext {
   ) => HTMLButtonElement;
 }
 
-const trackOptions = TRACK_CHOICES.map((t) => [t, admin.tracks[t]] as const);
 
 /** What every page of the administration needs, also without a data store. */
 export interface AdminShell {
@@ -261,25 +259,33 @@ function renderAbout(main: HTMLElement, shell: AdminShell): void {
 
 // ── Classes ────────────────────────────────────────────────────────────────
 
-function classFields(info: ClassInfo | null): FormField[] {
+/** The key of the class is the default of its subjects; the programme is only a label. */
+function classFields(ctx: AdminContext, info: ClassInfo | null): FormField[] {
   return [
+    { key: "gradeKeyId", label: admin.classKey, description: admin.classKeyDescription, kind: "select", value: info?.gradeKeyId ?? DEFAULT_CLASS_KEY, options: ctx.store.gradeKeys.map((k) => [k.id, keyLabel(k.name)] as const) },
     { key: "program", label: admin.program, description: admin.programDescription, kind: "text", value: info?.program ?? "" },
-    { key: "track", label: admin.track, kind: "select", value: info?.track ?? "A-AV", options: trackOptions },
   ];
 }
+
+const DEFAULT_CLASS_KEY = "anlage-a";
+
+const withProgram = (info: ClassInfo | null, v: Record<string, string>): ClassInfo => {
+  const { program: _old, ...rest } = info ?? { gradeKeyId: "" };
+  const program = (v.program ?? "").trim();
+  return { ...rest, gradeKeyId: v.gradeKeyId!, ...(program === "" ? {} : { program }) };
+};
 
 function addClass(ctx: AdminContext): void {
   const fields: FormField[] = [
     { key: "name", label: admin.className, description: admin.classNameDescription, kind: "text", value: "", placeholder: "AX24" },
-    ...classFields(null),
+    ...classFields(ctx, null),
   ];
   new FormModal(ctx.app, admin.addClass, fields, admin.create, async (v) => {
     const name = normalizeClassName(v.name ?? "");
     if (!name) return admin.classNameInvalid;
     if (ctx.classes.some((c) => c.name === name)) return admin.classExists(name);
-    if ((v.program ?? "").trim() === "") return admin.programEmpty;
     const paths = classPaths(ctx.store.root, name);
-    const info: ClassInfo = { program: v.program!.trim(), track: v.track as ClassInfo["track"] };
+    const info = withProgram(null, v);
     ctx.state.className = name;
     ctx.state.page = "class";
     ctx.state.tab = "students";
@@ -289,10 +295,17 @@ function addClass(ctx: AdminContext): void {
 }
 
 function editClass(ctx: AdminContext, c: AdminClass): void {
-  new FormModal(ctx.app, admin.editClass(c.name), classFields(c.info), text.saveChanges, async (v) => {
-    if ((v.program ?? "").trim() === "") return admin.programEmpty;
-    const info: ClassInfo = { ...c.info, program: v.program!.trim(), track: v.track as ClassInfo["track"] };
-    await ctx.write([{ path: classPaths(ctx.store.root, c.name).info, content: json(info) }], admin.classSaved(c.name));
+  const fields = classFields(ctx, c.info);
+  const open = c.info !== null && ctx.store.courses.courses.some((x) => x.className === c.name && x.term === ctx.term);
+  // Another key for the class: new subjects take it; the subjects of the open term only if asked.
+  if (open) fields.push({ ...scopeField(admin.classKeyScopeDescription), description: admin.classKeyScopeDescription });
+  new FormModal(ctx.app, admin.editClass(c.name), fields, text.saveChanges, async (v) => {
+    const info = withProgram(c.info, v);
+    const changed = c.info !== null && c.info.gradeKeyId !== info.gradeKeyId;
+    const result = changed ? setClassKey(info, ctx.store.courses, c.name, ctx.term, info.gradeKeyId, (v.scope ?? "newOnly") as ChangeScope) : { info, courses: ctx.store.courses };
+    const changes: FileChange[] = [{ path: classPaths(ctx.store.root, c.name).info, content: json(result.info) }];
+    if (result.courses !== ctx.store.courses) changes.push({ path: `${ctx.store.root}/courses.json`, content: json(result.courses) });
+    await ctx.write(changes, admin.classSaved(c.name));
     return null;
   }).open();
 }
@@ -308,7 +321,7 @@ function renderClass(main: HTMLElement, ctx: AdminContext, c: AdminClass): void 
   const head = main.createDiv({ cls: "classbinder-admin-head" });
   const title = head.createDiv();
   title.createEl("h3", { text: c.name });
-  title.createDiv({ cls: "classbinder-muted", text: c.info ? `${c.info.program} · ${admin.tracks[c.info.track] ?? c.info.track}${c.info.isArchived ? ` · ${admin.archivedMark}` : ""}` : admin.needsClassInfo });
+  title.createDiv({ cls: "classbinder-muted", text: c.info ? [c.info.program, keyName(ctx, c.info.gradeKeyId), c.info.isArchived ? admin.archivedMark : null].filter(Boolean).join(" · ") : admin.needsClassInfo });
   ctx.button(head, {
     label: admin.classMenu(c.name),
     icon: "more-horizontal",
@@ -608,12 +621,12 @@ function assignSubjectForm(ctx: AdminContext, c: AdminClass): void {
   ];
   new FormModal(ctx.app, admin.assignSubjectTitle(c.name), fields, admin.assignSubject, async (v) => {
     try {
-      const { courses, course } = newCourse(ctx.store.courses, { className: c.name, subject: v.subject ?? "", program: info.program, track: info.track, term: v.term! });
+      const { courses, course } = newCourse(ctx.store.courses, { className: c.name, subject: v.subject ?? "", program: info.program, gradeKeyId: info.gradeKeyId, term: v.term! });
       const paths = coursePaths(ctx.store.root, course.id);
       await ctx.write(
         [
           { path: `${ctx.store.root}/courses.json`, content: json(courses) },
-          { path: paths.entries, content: json({ schema: 2, term: course.term, entries: [] }) },
+          { path: paths.entries, content: json({ schema: 3, term: course.term, entries: [] }) },
         ],
         admin.subjectAssigned(course.subject, text.term(course.term)),
       );
@@ -672,7 +685,7 @@ function subjectsForNextTerm(ctx: AdminContext, c: AdminClass, term: string): vo
       }
       for (const { from, to } of transfer.created) {
         const paths = coursePaths(ctx.store.root, to.id);
-        changes.push({ path: paths.entries, content: json({ schema: 2, term: to.term, entries: [] }) });
+        changes.push({ path: paths.entries, content: json({ schema: 3, term: to.term, entries: [] }) });
         if (withGrades && from) changes.push({ path: paths.previousGrades, content: json(previousGradesOf(await ctx.courseResult(from.id))) });
       }
       const created = transfer.created.map((x) => x.to.subject).join(", ");
@@ -869,13 +882,6 @@ const writtenIsActive = (patch: ProfilePatch) => {
   return own?.isActive !== false;
 };
 
-/** The suggestion alone, as if no own numbers were set: shown next to each field. */
-function suggestionsFor(settings: AdminContext["store"]["settings"], course: Course): Record<string, Range | null> {
-  const { profile } = resolveProfile(settings, course, "");
-  const withoutOwn = { ...profile, categories: profile.categories.map(({ plannedCount: _c, plannedMax: _m, ...c }) => c) };
-  return plannedOf(withoutOwn, course, PARTICIPATION);
-}
-
 /** Defaults (course null) or one course; a course field left empty follows the defaults. */
 function weightsForm(ctx: AdminContext, course: Course | null): void {
   const settings = ctx.store.settings;
@@ -901,7 +907,6 @@ function weightsForm(ctx: AdminContext, course: Course | null): void {
   };
   // Planned numbers only per course (they follow its hours); not for lesson grades, which are many.
   const countable = course ? defaults.categories.filter((c) => c.id !== PARTICIPATION) : [];
-  const suggestion = course ? suggestionsFor(settings, course) : {};
   const courseFields: FormField[] = course
     ? [
         { key: "hours", label: admin.hoursLabel, description: admin.hoursDescription, kind: "text", inputMode: "decimal", check: (value: string) => (parsedWeight(value) === "invalid" ? admin.hoursInvalid : null), value: patch?.hoursPerWeek === undefined ? "" : shownNumber(patch.hoursPerWeek) },
@@ -939,16 +944,13 @@ function weightsForm(ctx: AdminContext, course: Course | null): void {
       : [{ key: "previousIncluded", label: admin.previousIncluded, description: admin.previousIncludedDescription, kind: "select" as const, value: defaults.previousTerm.isActive ? "yes" : "no", options: [["no", admin.previousIncludedNo], ["yes", admin.previousIncludedYes]] as const }]),
     ...courseFields,
     ...countable.map((c): FormField => {
-      const suggested = suggestion[c.id];
-      const shown = suggested ? formatRange(suggested) : null;
       return {
         key: `planned:${c.id}`,
         label: admin.plannedLabel(categoryLabel(c.name)),
-        description: admin.plannedDescription(shown, course?.track === "C" && c.id !== "written" ? "parts" : "concept"),
+        description: admin.plannedDescription,
         kind: "text",
         check: (value) => (parseRange(value) === "invalid" ? admin.plannedCheck : null),
         value: ownPlanned(c.id),
-        ...(suggested ? { placeholder: formatRange(suggested) } : {}),
       };
     }),
   ];
@@ -998,7 +1000,7 @@ function weightsForm(ctx: AdminContext, course: Course | null): void {
   }).open();
 }
 
-/** The grading keys as rows with their actions, and which key each track uses. */
+/** The grading keys as rows with their actions and who uses them. */
 function renderKeyGroups(main: HTMLElement, ctx: AdminContext): void {
   const { settings, gradeKeys } = ctx.store;
   const box = group(main, admin.keysPage, [
@@ -1006,27 +1008,21 @@ function renderKeyGroups(main: HTMLElement, ctx: AdminContext): void {
     { label: admin.importKeys, icon: "file-input", onClick: () => void importGradeKey(ctx) },
   ]);
   for (const key of gradeKeys) {
-    const tracks = keyUsedBy(settings, key.id);
+    const usage = keyUsage(settings, ctx.store.courses.courses, ctx.classes, key.id);
+    const users = [...usage.classes, ...usage.subjects];
     const label = keyLabel(key.name);
     new Setting(box)
       .setName(label)
-      .setDesc(`${admin.keyKinds[key.type]} · ${tracks.length === 0 ? admin.keyUnused : tracks.map((t) => admin.tracks[t]).join(", ")}`)
+      .setDesc(`${admin.keyKinds[key.type]} · ${users.length === 0 ? admin.keyUnused : users.join(", ")}`)
       .addExtraButton((b) => b.setIcon("pencil").setTooltip(admin.editKey(label)).onClick(() => keyForm(ctx, key)))
       .addExtraButton((b) => b.setIcon("copy").setTooltip(admin.copyKey(label)).onClick(() => void copyGradeKey(ctx, key)))
       .addExtraButton((b) => b.setIcon("download").setTooltip(admin.exportKey(label)).onClick(() => void exportGradeKey(ctx, key)))
       .addExtraButton((b) => b.setIcon("trash-2").setTooltip(admin.deleteKey(label)).onClick(() => void deleteGradeKey(ctx, key)));
   }
-  const assigned = group(main, admin.assignmentHeading, { label: admin.editAssignment, icon: "pencil", onClick: () => assignmentForm(ctx) });
-  for (const track of TRACK_CHOICES) {
-    const row = new Setting(assigned).setName(admin.tracks[track]);
-    row.controlEl.createSpan({ text: keyName(ctx, keyOf(ctx, track)) });
-  }
 }
 
-const keyOf = (ctx: AdminContext, track: Track) => ctx.store.settings.trackGradeKeys?.[track] ?? TRACKS[track]!.gradeKeyId;
 const keyName = (ctx: AdminContext, id: string) => keyLabel(ctx.store.gradeKeys.find((k) => k.id === id)?.name ?? id);
 const keyJson = (key: GradeKey) => JSON.stringify(key, null, 2) + "\n";
-const settingsChange = (ctx: AdminContext, next: AdminContext["store"]["settings"]): FileChange => ({ path: `${ctx.store.root}/settings.json`, content: JSON.stringify(next, null, 2) + "\n" });
 
 const scopeField = (description: string): FormField => ({
   key: "scope",
@@ -1055,33 +1051,17 @@ function keyForm(ctx: AdminContext, key: GradeKey): void {
   new FormModal(ctx.app, admin.editKeyTitle(keyLabel(key.name)), fields, text.saveChanges, async (v) => {
     const edited = keyFromForm(key, v);
     if (typeof edited === "string") return edited;
-    const result = saveKey(settings, courses, gradeKeys, edited, (v.scope ?? "all") as ChangeScope);
+    const result = saveKey(settings, courses, ctx.classes, gradeKeys, edited, (v.scope ?? "all") as ChangeScope);
     const changes: FileChange[] = [{ path: keyPath(ctx.store.root, result.key.id), content: keyJson(result.key) }];
     if (result.previous) changes.push({ path: keyPath(ctx.store.root, result.previous.id), content: keyJson(result.previous) });
-    if (result.settings !== settings) changes.push(settingsChange(ctx, result.settings));
+    for (const [name, info] of Object.entries(result.classInfos)) changes.push({ path: classPaths(ctx.store.root, name).info, content: json(info) });
     await ctx.write(changes, admin.keySaved(result.key.name));
     return null;
   }).open();
 }
 
-function assignmentForm(ctx: AdminContext): void {
-  const { settings, gradeKeys } = ctx.store;
-  const courses = ctx.store.courses.courses;
-  const fields: FormField[] = TRACK_CHOICES.map((track) => {
-    const type = track === "D-Q" ? "pointSteps" : "percentSteps";
-    return { key: track, label: admin.tracks[track], ...(type === "pointSteps" ? { description: admin.pointKeysOnly } : {}), kind: "select", value: keyOf(ctx, track), options: gradeKeys.filter((k) => k.type === type).map((k) => [k.id, keyLabel(k.name)] as const) };
-  });
-  if (courses.length > 0) fields.push(scopeField(admin.assignmentScopeDescription));
-  new FormModal(ctx.app, admin.assignmentTitle, fields, text.saveChanges, async (v) => {
-    const assignment = Object.fromEntries(TRACK_CHOICES.map((t) => [t, v[t] ?? keyOf(ctx, t)])) as Partial<Record<Track, string>>;
-    const next = assignKeys(settings, courses, assignment, (v.scope ?? "all") as ChangeScope);
-    await ctx.write([settingsChange(ctx, next)], admin.assignmentSaved);
-    return null;
-  }).open();
-}
-
 async function deleteGradeKey(ctx: AdminContext, key: GradeKey): Promise<void> {
-  const problem = deleteProblem(ctx.store.settings, ctx.store.courses.courses, key);
+  const problem = deleteProblem(ctx.store.settings, ctx.store.courses.courses, ctx.classes, key, SHIPPED_GRADE_KEYS.map((k) => k.id));
   if (problem) return void new Notice(problem);
   await ctx.write([{ path: keyPath(ctx.store.root, key.id), content: null }], admin.keyDeleted(keyLabel(key.name)));
 }

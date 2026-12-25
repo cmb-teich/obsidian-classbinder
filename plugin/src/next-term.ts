@@ -17,7 +17,7 @@ const byName = (a: string, b: string) => a.localeCompare(b, "de");
 /**
  * The subjects of the class for the next term. Without `subjects`: every subject of `term` that is not there yet.
  * With `subjects` (after the change of term a subject may go or a new one come): exactly these;
- * one the class had in `term` is taken over with its own settings, any other is new with the track of the class (`info`).
+ * one the class had in `term` is taken over with its own settings, any other is new with the grading key of the class (`info`).
  */
 export function nextTermCourses(
   courses: Courses,
@@ -25,7 +25,7 @@ export function nextTermCourses(
   className: string,
   term: string,
   subjects?: readonly string[],
-  info?: { program: string; track: Course["track"] },
+  info?: { program?: string | undefined; gradeKeyId: string },
 ): TermTransfer {
   const target = nextTerm(term);
   if (target === null) throw new AdminError(text.nextTermUnknown(term));
@@ -52,7 +52,7 @@ export function nextTermCourses(
     } else {
       const base = info ?? source[0];
       if (!base) throw new AdminError(text.nextTermNoSubjects(className));
-      const added = newCourse(next, { className, subject, program: base.program, track: base.track, term: target });
+      const added = newCourse(next, { className, subject, program: base.program, gradeKeyId: base.gradeKeyId, term: target });
       next = added.courses;
       created.push({ from: null, to: added.course });
     }

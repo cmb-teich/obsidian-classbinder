@@ -24,7 +24,7 @@ export function catalogOf(catalog: SubjectCatalog | null, courses: Courses): Sub
   for (const course of courses.courses) {
     if (!subjects.some((s) => sameCode(s.code, course.subject))) subjects.push({ code: course.subject });
   }
-  return { schema: 2, subjects: sorted(subjects) };
+  return { schema: 3, subjects: sorted(subjects) };
 }
 
 export function addCatalogSubject(catalog: SubjectCatalog, code: string, name: string): SubjectCatalog {

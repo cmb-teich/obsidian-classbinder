@@ -127,7 +127,7 @@ describe("T-EIN input errors name file, entry and field", () => {
     ["unknown category", changeEntry("e003", { categoryId: "homework" }), "Eintrag e003, Feld categoryId"],
     ["wrong schema version", (f: object) => ({ ...f, schema: 1 }), "Feld schema"],
     ["empty file", () => "", "ist leer"],
-    ["invalid JSON", () => "{ schema: 2", "kein gültiges JSON"],
+    ["invalid JSON", () => "{ schema: 3", "kein gültiges JSON"],
   ])("%s", (_name, change, location) => {
     const data = dataWith(change);
     const r = cli("check", "--data", data, ...COURSE);

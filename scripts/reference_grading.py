@@ -12,16 +12,20 @@ POINTS_MIN, POINTS_MAX = 0, 15
 COUNTED_STATUS = "graded"
 EXCLUDED_STATUSES = ("notGraded", "excused", "pending")
 
-# the track sets the key and whether "written" is required.
-TRACKS = {
-    "A": {"profileId": "track-a", "gradeKeyId": "anlage-a", "writtenRequired": True},
-    "A-AV": {"profileId": "av", "gradeKeyId": "anlage-b-c", "writtenRequired": False},
-    "B": {"profileId": "track-b", "gradeKeyId": "anlage-b-c", "writtenRequired": True},
-    "C": {"profileId": "track-c", "gradeKeyId": "anlage-b-c", "writtenRequired": True},
-    "D-EF": {"profileId": "track-d-ef", "gradeKeyId": "anlage-b-c", "writtenRequired": True},
-    # Q1/Q2 in points, written work named "Klausuren", rounding halfToBetter.
-    "D-Q": {"profileId": "track-d-q", "gradeKeyId": "anlage-d-q", "writtenRequired": True,
-            "writtenName": "Klausuren", "rounding": "halfToBetter"},
+# The six Anlagen of the vocational college as they are set up in a new store: which key a subject has and whether
+# the written note is expected. The data of a subject carries only the key (gradeKeyId); "writtenRequired" is
+# a setting of the defaults or of the subject. Used to invent datasets, not to resolve them.
+ANLAGEN = {
+    "A": {"gradeKeyId": "anlage-a", "writtenRequired": True},
+    "A-AV": {"gradeKeyId": "anlage-b-c", "writtenRequired": False},
+    "B": {"gradeKeyId": "anlage-b-c", "writtenRequired": True},
+    "C": {"gradeKeyId": "anlage-b-c", "writtenRequired": True},
+    "D-EF": {"gradeKeyId": "anlage-b-c", "writtenRequired": True},
+    "D-Q": {"gradeKeyId": "anlage-d-q", "writtenRequired": True},
+}
+# What a key brings along unless the settings of the subject say otherwise.
+KEY_SETTINGS = {
+    "anlage-d-q": {"rounding": "halfToBetter", "writtenName": "Klausuren"},
 }
 
 # inclusive lower bounds, best grade first.
@@ -124,22 +128,19 @@ def apply_patch(profile, origins, patch, level):
 
 
 def resolve_profile(settings, course, student_id):
-    """Default (with the track's key and duty) + course patch + student patch, with origins."""
+    """Default (with the key of the course and what it brings along) + course patch + student patch, with origins."""
     defaults = copy.deepcopy(settings["defaults"])
     defaults.pop("schema", None)
-    track = TRACKS[course["track"]]
-    defaults["gradeKeyId"] = track["gradeKeyId"]
+    key = KEY_SETTINGS.get(course["gradeKeyId"], {})
+    defaults["gradeKeyId"] = course["gradeKeyId"]
     profile = {k: v for k, v in defaults.items() if k != "categories"}
     profile["categories"] = {}
     origins = {}
     apply_patch(profile, origins, {k: v for k, v in defaults.items()}, "default")
-    if "written" in profile["categories"]:
-        profile["categories"]["written"]["isRequired"] = track["writtenRequired"]
-        origins["categories.written.isRequired"] = "default"
-        if "writtenName" in track:
-            profile["categories"]["written"]["name"] = track["writtenName"]
-    if "rounding" in track:
-        profile["rounding"]["gradeFromAverage"] = track["rounding"]
+    if "written" in profile["categories"] and "writtenName" in key:
+        profile["categories"]["written"]["name"] = key["writtenName"]
+    if "rounding" in key:
+        profile["rounding"]["gradeFromAverage"] = key["rounding"]
     apply_patch(profile, origins, settings.get("courses", {}).get(course["id"], {}), "course")
     student_patch = settings.get("students", {}).get(course["id"], {}).get(student_id, {})
     apply_patch(profile, origins, student_patch, "student")

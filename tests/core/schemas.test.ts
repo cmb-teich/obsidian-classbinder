@@ -13,7 +13,7 @@ import {
 import { avCourse, gradeKey, profile } from "../support/fixtures.js";
 
 const entry = { id: "e001", studentId: "S01", courseId: "AX23-D", categoryId: "written", scale: "percent", value: 74 };
-const file = (...entries: object[]) => ({ schema: 2, term: "2026/27-1", entries });
+const file = (...entries: object[]) => ({ schema: 3, term: "2026/27-1", entries });
 const accepts = (schema: { safeParse(x: unknown): { success: boolean } }, x: unknown) => schema.safeParse(x).success;
 
 describe("profile and settings", () => {
@@ -43,7 +43,7 @@ describe("profile and settings", () => {
   });
   it("accepts patches per course and student and catches typos", () => {
     const settings = {
-      schema: 2,
+      schema: 3,
       defaults: profile(),
       courses: { "AX23-D": { categories: [{ id: "assessment2", weight: 0, isActive: false }] } },
       students: { "AX23-D": { S07: { previousTerm: { isActive: false } } } },
@@ -57,7 +57,7 @@ describe("profile and settings", () => {
 });
 
 describe("courses", () => {
-  const courses = (...list: object[]) => ({ schema: 2, courses: list });
+  const courses = (...list: object[]) => ({ schema: 3, courses: list });
   it("accepts a course", () => expect(accepts(coursesSchema, courses(avCourse))).toBe(true));
   it("rejects duplicate IDs and unknown tracks", () => {
     expect(accepts(coursesSchema, courses(avCourse, avCourse))).toBe(false);

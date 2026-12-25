@@ -53,9 +53,6 @@ const de = {
     markInGradeCourse: (entryId: string) =>
       `Eintrag ${entryId}: Notenpunkte (0 bis 15) gibt es nur in Kursen mit Punkten (Q1/Q2); der Kurs rechnet in Noten 1 bis 6.`,
     decimalGradeNotAllowed: (entryId: string) => `Eintrag ${entryId}, Feld value: Das Profil erlaubt nur ganze Noten.`,
-    unsupportedTrack: (courseId: string, track: string) => `Kurs ${courseId}: Die Anlage ${track} wird noch nicht unterstützt.`,
-    wrongProfile: (courseId: string, track: string, expected: string, actual: string) =>
-      `Kurs ${courseId}: Zur Anlage ${track} gehört das Profil "${expected}", nicht "${actual}".`,
     invalidSettings: (courseId: string, studentId: string, field: string) =>
       `Kurs ${courseId}, ${studentId}, Feld ${field}: Die zusammengeführten Einstellungen sind ungültig.`,
     unknownCourse: (courseId: string) => `Den Kurs "${courseId}" gibt es in der Kursdatei nicht.`,
@@ -190,6 +187,14 @@ const de = {
       failed: (reason: string) => `Die tägliche Sicherung der Datenablage hat nicht geklappt: ${reason}`,
       unknownSnapshot: (name: string) => `Die Sicherung „${name}“ gibt es nicht oder sie ist leer.`,
     },
+    migration: {
+      backupFailed: (reason: string) => `Die Daten wurden nicht auf Version 1.5 umgestellt, weil die Sicherung davor nicht geklappt hat. Es wurde nichts verändert. ${reason}`,
+      unreadable: (path: string, reason: string) => `Die Daten wurden nicht auf Version 1.5 umgestellt, weil die Datei ${path} nicht gelesen werden konnte. Es wurde nichts verändert. ${reason}`,
+      newerStore: "Diese Daten wurden mit einer neueren Version von Classbinder angelegt. Bitte das Plugin aktualisieren.",
+      noBackupToContinue: "Die Umstellung auf Version 1.5 wurde unterbrochen, und die Sicherung davor fehlt. Bitte eine Sicherung aus dem Ordner .backups zurückspielen.",
+      failedWriting: (path: string, backup: string, reason: string) => `Die Umstellung auf Version 1.5 wurde bei ${path} unterbrochen: ${reason} Beim nächsten Öffnen läuft sie weiter. Die Sicherung davor liegt in .backups/${backup}.`,
+      done: (backup: string) => `Die Daten wurden auf Version 1.5 umgestellt. Die Sicherung davor liegt in .backups/${backup}. Alle Geräte, auf denen diese Daten genutzt werden, brauchen jetzt Version 1.5.`,
+    },
     admin: {
       nameEmpty: "Bitte einen Namen eintragen.",
       nameSeparator: "Der Name darf kein Semikolon und keinen Zeilenumbruch enthalten.",
@@ -227,13 +232,7 @@ const de = {
       nextTermNoSubjects: (name: string) => `Die Klasse ${name} hat in diesem Halbjahr keine Fächer.`,
       nextTermDone: (name: string) => `Alle Fächer der Klasse ${name} gibt es im nächsten Halbjahr schon.`,
       plannedLabel: (name: string) => `Geplant: ${name}`,
-      plannedDescription: (suggestion: string | null, basis: "concept" | "parts") =>
-        `Anzahl als Zahl (z. B. 2) oder Spanne (z. B. 2–3); so viele Spalten legt die Tabelle an. ` +
-        (suggestion === null
-          ? "Leer = keine geplanten Spalten. Mit den Unterrichtsstunden pro Woche schlägt die Mappe eine Anzahl vor."
-          : basis === "parts"
-            ? `Leer = Vorschlag ${suggestion} (zwei Teilleistungen je schriftlicher Leistung, verteilt).`
-            : `Leer = Vorschlag nach Leistungskonzept: ${suggestion}.`),
+      plannedDescription: "Anzahl als Zahl (z. B. 2) oder Spanne (z. B. 2–3); so viele Spalten legt die Tabelle an. Leer = keine geplanten Spalten. Jedes Fach wird anders oft unterrichtet, darum trägst du die Zahl selbst ein.",
       plannedCheck: "Bitte eine ganze Zahl ab 1 (z. B. 2) oder eine Spanne (z. B. 2–3) eintragen.",
       plannedInvalid: (name: string) => `Geplante Anzahl für „${name}“: bitte eine ganze Zahl ab 1 oder eine Spanne wie 2–3 eintragen, oder das Feld leer lassen.`,
       hoursLabel: "Unterrichtsstunden pro Woche",
@@ -248,7 +247,6 @@ const de = {
       subjectInUse: (code: string, classes: string) =>
         `„${code}“ lässt sich nicht löschen: Die Klassen ${classes} haben das Fach noch. Nimm es dort zuerst unter „Fächer“ der Klasse heraus.`,
       subjectTwice: (subject: string) => `Das Fach „${subject}“ gibt es in dieser Klasse und diesem Halbjahr schon.`,
-      trackUnsupported: (track: string) => `Für Anlage ${track} gibt es noch kein Profil.`,
       title: "Verwaltung",
       open: "Verwaltung",
       classesHeading: "Klassen",
@@ -262,17 +260,10 @@ const de = {
       classNameInvalid: "Bitte einen Klassennamen aus Buchstaben und Ziffern eintragen, z. B. AX24.",
       classExists: (name: string) => `Die Klasse ${name} gibt es schon.`,
       program: "Bildungsgang",
-      programDescription: "Kurzform, z. B. AV, BFS oder FISI.",
-      programEmpty: "Bitte den Bildungsgang eintragen.",
-      track: "Anlage",
-      tracks: {
-        A: "Anlage A (Berufsschule)",
-        "A-AV": "Anlage A (Ausbildungsvorbereitung)",
-        B: "Anlage B",
-        C: "Anlage C",
-        "D-EF": "Anlage D (Einführungsphase)",
-        "D-Q": "Anlage D (Qualifikationsphase, Punkte)",
-      },
+      programDescription: "Kurzform, z. B. AV, BFS oder FISI. Darf leer bleiben.",
+      classKey: "Notenschlüssel",
+      classKeyDescription: "Neue Fächer der Klasse nutzen diesen Schlüssel; ein einzelnes Fach kann einen anderen haben.",
+      classKeyScopeDescription: "„Nur neue Fächer“: bestehende Fächer behalten ihren Schlüssel. „Alle Fächer“ stellt auch die Fächer des offenen Halbjahrs um, ihre Noten werden neu berechnet. Abgeschlossene Halbjahre bleiben, wie sie sind.",
       classCreated: (name: string) => `Klasse ${name} angelegt.`,
       editClass: (name: string) => `Klasse ${name} bearbeiten`,
       editClassShort: "Bearbeiten",
@@ -295,7 +286,6 @@ const de = {
         to: "Bis",
         subject: "Fach",
         term: "Halbjahr",
-        track: "Anlage",
         code: "Kürzel",
         subjectName: "Name",
         usedIn: "In Klassen",
@@ -458,15 +448,15 @@ const de = {
       noSubjectsYet: "Dieser Klasse ist noch kein Fach zugewiesen.",
       catalogEmpty: "Die Fächerliste ist noch leer. Lege die Fächer zuerst einmal an.",
       toCatalog: "Zur Fächerliste",
-      noTrackHint: "Bildungsgang und Anlage fehlen noch; ohne sie lässt sich kein Fach zuweisen.",
-      setTrack: "Bildungsgang festlegen",
+      noTrackHint: "Der Notenschlüssel der Klasse fehlt noch; ohne ihn lässt sich kein Fach zuweisen.",
+      setTrack: "Notenschlüssel festlegen",
       keysPage: "Notenschlüssel",
       keysDescription:
-        "Welche Note ab wie viel Prozent gilt. Mitgeliefert sind Beispielschlüssel je Anlage; du kannst sie ändern, kopieren und den Anlagen zuordnen.",
+        "Welche Note ab wie viel Prozent gilt. Mitgeliefert sind die Schlüssel der Anlagen; du kannst sie ändern und kopieren. Jede Klasse hat einen Schlüssel, ein einzelnes Fach kann einen anderen haben.",
       keysCaption: "Notenschlüssel",
       keyColumns: { name: "Name", kind: "Art", usedBy: "Verwendet für" },
       keyKinds: { percentSteps: "Noten 1–6", pointSteps: "Punkte 15–0" },
-      keyUnused: "keine Anlage",
+      keyUnused: "nicht verwendet",
       editKey: (name: string) => `${name} bearbeiten`,
       copyKey: (name: string) => `${name} kopieren`,
       deleteKey: (name: string) => `${name} löschen`,
@@ -486,11 +476,6 @@ const de = {
       keySaved: (name: string) => `Notenschlüssel „${name}“ gespeichert.`,
       keyCopied: (name: string) => `Notenschlüssel „${name}“ angelegt.`,
       keyDeleted: (name: string) => `Notenschlüssel „${name}“ gelöscht.`,
-      assignmentHeading: "Zuordnung von Anlage zu Notenschlüssel",
-      editAssignment: "Zuordnung ändern",
-      assignmentTitle: "Notenschlüssel je Anlage",
-      assignmentScopeDescription: "Betrifft nur Anlagen, deren Schlüssel du änderst. „Nur neue Fächer“: bestehende behalten ihren Schlüssel. „Alle“: ihre Noten werden neu berechnet.",
-      assignmentSaved: "Zuordnung gespeichert.",
       addKey: "Neuer Notenschlüssel",
       importKeys: "Importieren",
       importKeyTitle: "Notenschlüssel importieren",
@@ -508,8 +493,7 @@ const de = {
       keyKind: "Art",
       keyKindDescription: "Die Stufen werden vom ersten Schlüssel dieser Art übernommen; du passt sie im nächsten Schritt an.",
       keyShipped: (name: string) => `„${name}“ ist mitgeliefert und lässt sich nicht löschen, nur ändern.`,
-      keyInUse: (name: string) => `„${name}“ wird noch von einer Anlage oder einem Fach verwendet und lässt sich nicht löschen.`,
-      pointKeysOnly: "Hier passen nur Schlüssel mit Punkten 15–0. Für einen eigenen kopiere „Anlage D (Q1/Q2)“.",
+      keyInUse: (name: string) => `„${name}“ wird noch von einer Klasse oder einem Fach verwendet und lässt sich nicht löschen.`,
       weightsPage: "Gewichtung",
       weightsDescription:
         "Grundeinstellung für alle Fächer. Eine eigene Gewichtung für ein Fach stellst du in der Klasse ein. Änderungen gelten für das ganze offene Halbjahr; abgeschlossene bleiben, wie sie sind.",

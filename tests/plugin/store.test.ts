@@ -67,18 +67,18 @@ describe("plugin: reading the data store", () => {
 
   it("lists every class with its info and members, also a new class without courses", async () => {
     const files = vault();
-    files.files.set(`${ROOT}/classes/AX24/class.json`, '{"program":"AV","track":"A-AV"}');
+    files.files.set(`${ROOT}/classes/AX24/class.json`, '{"program":"AV","gradeKeyId":"anlage-b-c"}');
     files.files.set(`${ROOT}/classes/AX24/members.json`, "[]");
     const store = await loadStore(files, ROOT);
     const classes = await loadClasses(files, ROOT, store.courses);
-    expect(classes.map((c) => [c.name, c.info?.track ?? null, c.members.length])).toEqual([
-      ["AX23", "A-AV", 24], ["AX24", "A-AV", 0], ["BY25", "C", 20], ["CZ24", "D-Q", 16],
+    expect(classes.map((c) => [c.name, c.info?.gradeKeyId ?? null, c.members.length])).toEqual([
+      ["AX23", "anlage-b-c", 24], ["AX24", "anlage-b-c", 0], ["BY25", "anlage-b-c", 20], ["CZ24", "anlage-d-q", 16],
     ]);
   });
 
   it("names the file and the field when a file is broken", async () => {
     const files = vault();
-    files.files.set(`${ROOT}/courses/AX23-D/entries.json`, '{"schema":2,"term":"2026/27-1","entries":[{"id":"x"}]}');
+    files.files.set(`${ROOT}/courses/AX23-D/entries.json`, '{"schema":3,"term":"2026/27-1","entries":[{"id":"x"}]}');
     const store = await loadStore(files, ROOT);
     const error = await loadCourse(files, store, "AX23-D").catch((e: unknown) => e);
     expect(error).toBeInstanceOf(StoreError);

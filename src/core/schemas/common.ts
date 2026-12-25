@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { messages } from "../messages.js";
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 export const BEST_GRADE = 1;
 export const WORST_GRADE = 6;
 /** Bounds over both systems (grades 1 to 6, points 15 to 0); the grade key of the course narrows them during calculation. */

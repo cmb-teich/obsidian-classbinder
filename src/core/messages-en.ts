@@ -44,9 +44,6 @@ export const en: Messages = {
     markInGradeCourse: (entryId: string) =>
       `Entry ${entryId}: points (0 to 15) exist only in courses with points (Q1/Q2); this course uses grades 1 to 6.`,
     decimalGradeNotAllowed: (entryId: string) => `Entry ${entryId}, field value: the profile allows whole grades only.`,
-    unsupportedTrack: (courseId: string, track: string) => `Course ${courseId}: Anlage ${track} is not supported yet.`,
-    wrongProfile: (courseId: string, track: string, expected: string, actual: string) =>
-      `Course ${courseId}: Anlage ${track} needs the profile "${expected}", not "${actual}".`,
     invalidSettings: (courseId: string, studentId: string, field: string) =>
       `Course ${courseId}, ${studentId}, field ${field}: the merged settings are invalid.`,
     unknownCourse: (courseId: string) => `There is no course "${courseId}" in the course file.`,
@@ -173,6 +170,14 @@ export const en: Messages = {
       failed: (reason: string) => `The daily backup of the data store did not work: ${reason}`,
       unknownSnapshot: (name: string) => `The backup "${name}" does not exist or is empty.`,
     },
+    migration: {
+      backupFailed: (reason: string) => `The data was not converted to version 1.5 because the backup before it did not work. Nothing was changed. ${reason}`,
+      unreadable: (path: string, reason: string) => `The data was not converted to version 1.5 because the file ${path} could not be read. Nothing was changed. ${reason}`,
+      newerStore: "This data was created with a newer version of Classbinder. Please update the plugin.",
+      noBackupToContinue: "The conversion to version 1.5 was interrupted and the backup before it is missing. Please restore a backup from the .backups folder.",
+      failedWriting: (path: string, backup: string, reason: string) => `The conversion to version 1.5 stopped at ${path}: ${reason} It continues the next time you open it. The backup before it is in .backups/${backup}.`,
+      done: (backup: string) => `The data was converted to version 1.5. The backup before it is in .backups/${backup}. Every device that uses this data now needs version 1.5.`,
+    },
     admin: {
       nameEmpty: "Please enter a name.",
       nameSeparator: "The name must not contain a semicolon or a line break.",
@@ -210,13 +215,7 @@ export const en: Messages = {
       nextTermNoSubjects: (name: string) => `The class ${name} has no subjects in this term.`,
       nextTermDone: (name: string) => `All subjects of class ${name} already exist in the next term.`,
       plannedLabel: (name: string) => `Planned: ${name}`,
-      plannedDescription: (suggestion: string | null, basis: "concept" | "parts") =>
-        `Number (e.g. 2) or range (e.g. 2–3); the table creates that many columns. ` +
-        (suggestion === null
-          ? "Empty = no planned columns. With the lessons per week the app suggests a number."
-          : basis === "parts"
-            ? `Empty = suggestion ${suggestion} (two partial assessments per exam, spread out).`
-            : `Empty = suggestion from the school's grading policy: ${suggestion}.`),
+      plannedDescription: "Number (e.g. 2) or range (e.g. 2–3); the table creates that many columns. Empty = no planned columns. Every subject is taught at a different pace, so you enter the number yourself.",
       plannedCheck: "Please enter a whole number from 1 (e.g. 2) or a range (e.g. 2–3).",
       plannedInvalid: (name: string) => `Planned number for "${name}": please enter a whole number from 1 or a range like 2–3, or leave the field empty.`,
       hoursLabel: "Lessons per week",
@@ -231,7 +230,6 @@ export const en: Messages = {
       subjectInUse: (code: string, classes: string) =>
         `"${code}" cannot be deleted: the classes ${classes} still have this subject. Remove it there under the class's "Subjects" first.`,
       subjectTwice: (subject: string) => `The subject "${subject}" already exists in this class and term.`,
-      trackUnsupported: (track: string) => `There is no profile for Anlage ${track} yet.`,
       title: "Administration",
       open: "Administration",
       classesHeading: "Classes",
@@ -245,17 +243,10 @@ export const en: Messages = {
       classNameInvalid: "Please enter a class name of letters and digits, e.g. AX24.",
       classExists: (name: string) => `The class ${name} already exists.`,
       program: "Programme (Bildungsgang)",
-      programDescription: "Short form, e.g. AV, BFS or FISI.",
-      programEmpty: "Please enter the programme.",
-      track: "Anlage",
-      tracks: {
-        A: "Anlage A (vocational school)",
-        "A-AV": "Anlage A (pre-vocational)",
-        B: "Anlage B",
-        C: "Anlage C",
-        "D-EF": "Anlage D (introductory phase)",
-        "D-Q": "Anlage D (qualification phase, points)",
-      },
+      programDescription: "Short form, e.g. AV, BFS or FISI. May stay empty.",
+      classKey: "Grading key",
+      classKeyDescription: "New subjects of the class use this key; a single subject can have another one.",
+      classKeyScopeDescription: "\"New subjects only\": existing subjects keep their key. \"All subjects\" also switches the subjects of the open term; their grades are calculated again. Closed terms stay as they are.",
       classCreated: (name: string) => `Class ${name} created.`,
       editClass: (name: string) => `Edit class ${name}`,
       editClassShort: "Edit",
@@ -278,7 +269,6 @@ export const en: Messages = {
         to: "Until",
         subject: "Subject",
         term: "Term",
-        track: "Anlage",
         code: "Code",
         subjectName: "Name",
         usedIn: "In classes",
@@ -442,15 +432,15 @@ export const en: Messages = {
       noSubjectsYet: "No subject is assigned to this class yet.",
       catalogEmpty: "The subject list is still empty. Create the subjects once first.",
       toCatalog: "To the subject list",
-      noTrackHint: "Programme and Anlage are still missing; without them no subject can be assigned.",
-      setTrack: "Set programme",
+      noTrackHint: "The grading key of the class is still missing; without it no subject can be assigned.",
+      setTrack: "Set grading key",
       keysPage: "Grading keys",
       keysDescription:
-        "Which grade applies from which percentage. Example keys per Anlage are included; you can change and copy them and assign them to the Anlagen.",
+        "Which grade applies from which percentage. The keys of the Anlagen are included; you can change and copy them. Every class has one key, a single subject can have another.",
       keysCaption: "Grading keys",
       keyColumns: { name: "Name", kind: "Kind", usedBy: "Used for" },
       keyKinds: { percentSteps: "Grades 1–6", pointSteps: "Points 15–0" },
-      keyUnused: "no Anlage",
+      keyUnused: "not used",
       editKey: (name: string) => `Edit ${name}`,
       copyKey: (name: string) => `Copy ${name}`,
       deleteKey: (name: string) => `Delete ${name}`,
@@ -470,11 +460,6 @@ export const en: Messages = {
       keySaved: (name: string) => `Grading key "${name}" saved.`,
       keyCopied: (name: string) => `Grading key "${name}" created.`,
       keyDeleted: (name: string) => `Grading key "${name}" deleted.`,
-      assignmentHeading: "Grading key for each Anlage",
-      editAssignment: "Change assignment",
-      assignmentTitle: "Grading key per Anlage",
-      assignmentScopeDescription: "Affects only Anlagen whose key you change. \"New subjects only\": existing ones keep their key. \"All\": their grades are recalculated.",
-      assignmentSaved: "Assignment saved.",
       addKey: "New grading key",
       importKeys: "Import",
       importKeyTitle: "Import grading key",
@@ -492,8 +477,7 @@ export const en: Messages = {
       keyKind: "Kind",
       keyKindDescription: "The steps are taken from the first key of this kind; you adjust them in the next step.",
       keyShipped: (name: string) => `"${name}" is included with the plugin and cannot be deleted, only changed.`,
-      keyInUse: (name: string) => `"${name}" is still used by an Anlage or a subject and cannot be deleted.`,
-      pointKeysOnly: "Only keys with points 15–0 fit here. For your own, copy \"Anlage D (Q1/Q2)\".",
+      keyInUse: (name: string) => `"${name}" is still used by a class or a subject and cannot be deleted.`,
       weightsPage: "Weighting",
       weightsDescription:
         "Default for all subjects. A subject's own weighting is set in the class. Changes apply to the whole open term; closed terms stay as they are.",

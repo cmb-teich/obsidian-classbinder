@@ -136,10 +136,10 @@ export function buildTable(
   showNames: boolean,
   sortKeys: ReadonlyMap<string, string> = new Map(),
 ): Table {
-  const { profile } = resolveProfile(store.settings, data.course, "");
+  const { profile } = resolveProfile(store.settings, data.course, "", store.gradeKeys);
   const scale = courseScale(store, data);
   const courseEntries = data.entries.entries.filter((e) => e.courseId === data.course.id);
-  const plans = plannedOf(profile, data.course, PARTICIPATION);
+  const plans = plannedOf(profile, PARTICIPATION);
   // Participation stands last, right before the grade, set apart by lines.
   const ordered = [...profile.categories.filter((c) => c.id !== PARTICIPATION), ...profile.categories.filter((c) => c.id === PARTICIPATION)];
   const columns = ordered.map((c): Column => {

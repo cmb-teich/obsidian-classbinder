@@ -31,6 +31,7 @@ import { renderNotesPage } from "./notes-view.js";
 import { selectField } from "./select-field.js";
 import { renderTabs } from "./tabs.js";
 import { dailySnapshot } from "./backup.js";
+import { migrateStoreIfNeeded } from "./migrate-store.js";
 import { entryShort, type DataSheet } from "./data-sheet.js";
 import { conversationData, type ConversationData } from "./conversation.js";
 import { CONVERSATION_VIEW } from "./conversation-view.js";
@@ -172,6 +173,9 @@ export class GradesView extends ItemView {
         this.error = null;
         return this.render();
       }
+      // Data of version 1.4 is converted first (with a complete backup); the notice appears once.
+      const migration = await migrateStoreIfNeeded(this.plugin.files, storeFolder);
+      if (migration.migrated) new Notice(text.migration.done(migration.backup!), 0);
       this.store = await loadStore(this.plugin.files, storeFolder);
       await this.backUpOncePerDay();
       const keyContent = keyFile === "" ? null : await this.plugin.files.read(keyFile);
@@ -474,7 +478,7 @@ export class GradesView extends ItemView {
   startAssessment(preselected?: string, studentId?: string, slotLabel?: string): void {
     if (!this.data || !this.store) return;
     if (this.isReadOnly) return void new Notice(text.termClosedNotice);
-    const { profile } = resolveProfile(this.store.settings, this.data.course, "");
+    const { profile } = resolveProfile(this.store.settings, this.data.course, "", this.store.gradeKeys);
     const lessonId = this.lessonCategory()?.id;
     const categories = profile.categories.filter((c) => c.isActive && c.id !== lessonId);
     if (categories.length === 0) {
@@ -528,7 +532,7 @@ export class GradesView extends ItemView {
 
   private lessonCategory(): Category | undefined {
     if (!this.data || !this.store) return undefined;
-    const { categories } = resolveProfile(this.store.settings, this.data.course, "").profile;
+    const { categories } = resolveProfile(this.store.settings, this.data.course, "", this.store.gradeKeys).profile;
     const gradeCategories = categories.filter((c) => c.scale === "grade" && c.isActive);
     return gradeCategories.find((c) => c.id === PARTICIPATION) ?? gradeCategories[0];
   }
@@ -1066,7 +1070,7 @@ export class GradesView extends ItemView {
   }
 
   private previousShare(): string {
-    return resolveProfile(this.store!.settings, this.data!.course, "").profile.previousTerm.value.toLocaleString(messages.format.locale);
+    return resolveProfile(this.store!.settings, this.data!.course, "", this.store!.gradeKeys).profile.previousTerm.value.toLocaleString(messages.format.locale);
   }
 
   private async setPreviousIncluded(row: Row, included: boolean): Promise<void> {

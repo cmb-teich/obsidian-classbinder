@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "id": "anlage-a",
   "name": "Anlage A",
   "type": "percentSteps",

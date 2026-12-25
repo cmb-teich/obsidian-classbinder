@@ -11,7 +11,7 @@ import {
 import { avCourse, gradeKey, profile, TERM } from "./fixtures.js";
 
 export const COURSE = avCourse.id;
-export const other = { id: "BY25-M", className: "BY25", subject: "M", program: "BFS", track: "C", term: TERM, profileId: "track-c" };
+export const other = { id: "BY25-M", className: "BY25", subject: "M", program: "BFS", term: TERM, gradeKeyId: "anlage-b-c" };
 
 export interface Scenario {
   entries?: object[];
@@ -26,9 +26,9 @@ export function courseRun(s: Scenario): CourseRun {
   return {
     courseId: s.courseId ?? COURSE,
     term: TERM,
-    settings: settingsSchema.parse({ schema: 2, defaults: profile(), courses: s.patch ? { [COURSE]: s.patch } : {} }),
-    courses: coursesSchema.parse({ schema: 2, courses: [avCourse, other] }),
-    entries: entriesSchema.parse({ schema: 2, term: TERM, entries: s.entries ?? [] }),
+    settings: settingsSchema.parse({ schema: 3, defaults: profile(), courses: s.patch ? { [COURSE]: s.patch } : {} }),
+    courses: coursesSchema.parse({ schema: 3, courses: [avCourse, other] }),
+    entries: entriesSchema.parse({ schema: 3, term: TERM, entries: s.entries ?? [] }),
     manualGrades: manualGradesSchema.parse(s.manualGrades ?? []),
     previousGrades: previousGradesSchema.parse(s.previousGrades ?? []),
     memberships: membershipsSchema.parse(s.memberships ?? []),

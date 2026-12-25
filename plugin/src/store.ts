@@ -49,7 +49,7 @@ import {
 } from "../../src/core/index.js";
 import type { FileAccess } from "./file-access.js";
 
-const SHIPPED_GRADE_KEYS = [anlageA, anlageBC, anlageDQ] as GradeKey[];
+export const SHIPPED_GRADE_KEYS = [anlageA, anlageBC, anlageDQ] as GradeKey[];
 
 /** A problem with the data, worded for the teacher; the view shows it instead of the table. */
 export class StoreError extends Error {}

@@ -5,14 +5,14 @@ for one course. Python's random.Random(seed) is reproducible across runs and pla
 """
 import random
 
-from reference_grading import ROUNDING_RULES, TRACKS
+from reference_grading import ANLAGEN, ROUNDING_RULES
 
 TERM = "2026/27-1"
 OTHER_TERM = "2025/26-2"
 COURSE_BY_TRACK = {"A": ("DW21", "AE"), "A-AV": ("AX23", "D"), "B": ("EV21", "IT"), "C": ("BY25", "M"), "D-EF": ("CZ21", "IF"),
                    "D-Q": ("CZ24", "IF")}
 POINT_TRACKS = {"D-Q"}
-OTHER_COURSE = {"id": "XY61-ZZ", "className": "XY61", "subject": "ZZ", "program": "AV", "track": "A-AV", "term": TERM, "profileId": "av"}
+OTHER_COURSE = {"id": "XY61-ZZ", "className": "XY61", "subject": "ZZ", "program": "AV", "term": TERM, "gradeKeyId": "anlage-b-c"}
 CATEGORY_IDS = ("written", "participation", "assessment1", "assessment2")
 CATEGORY_NAMES = {"written": "Schriftliche Leistung", "participation": "Mitarbeit", "assessment1": "Teilleistung 1", "assessment2": "Teilleistung 2"}
 STANDARD_WEIGHTS = {"written": 50, "participation": 20, "assessment1": 20, "assessment2": 10}
@@ -46,7 +46,7 @@ def default_profile(rng):
         for cid in CATEGORY_IDS
     ]
     categories[0]["isRequired"] = False
-    return {"schema": 2, "name": "Profil", "gradeKeyId": "anlage-b-c", "allowsDecimalGrades": chance(rng, 0.15),
+    return {"schema": 3, "name": "Profil", "gradeKeyId": "anlage-b-c", "allowsDecimalGrades": chance(rng, 0.15),
             "categories": categories, "previousTerm": previous_term_settings(rng),
             "rounding": {"gradeFromAverage": rng.choice(sorted(ROUNDING_RULES))}}
 
@@ -164,11 +164,13 @@ def previous_grade(rng, student_id, points):
 
 def dataset(seed):
     rng = random.Random(seed)
-    track = rng.choice(sorted(TRACKS))
+    track = rng.choice(sorted(ANLAGEN))
     class_name, subject = COURSE_BY_TRACK[track]
     course = {"id": f"{class_name}-{subject}", "className": class_name, "subject": subject, "program": class_name[:-2],
-              "track": track, "term": TERM, "profileId": TRACKS[track]["profileId"]}
+              "term": TERM, "gradeKeyId": ANLAGEN[track]["gradeKeyId"]}
     defaults = default_profile(rng)
+    # A new store sets the duty to grade the written area in the defaults; a subject may change it in its own settings.
+    next(c for c in defaults["categories"] if c["id"] == "written")["isRequired"] = ANLAGEN[track]["writtenRequired"]
     patch = course_patch(rng)
     category_ids = list(CATEGORY_IDS) + (["project"] if "project" in str(patch) else [])
     students = [f"S{n:02d}" for n in range(1, rng.randint(8, 12) + 1)]
@@ -183,15 +185,15 @@ def dataset(seed):
     for number, entry in enumerate(entries, 1):
         entry["id"] = f"e{number:03d}"
 
-    settings = {"schema": 2, "defaults": defaults,
+    settings = {"schema": 3, "defaults": defaults,
                 "courses": {course["id"]: patch} if patch else {},
                 "students": {course["id"]: student_patches} if student_patches else {}}
     return {
         "seed": seed,
         "course": course,
         "settings": settings,
-        "courses": {"schema": 2, "courses": [course, OTHER_COURSE]},
-        "entries": {"schema": 2, "term": TERM, "entries": [{"id": e.pop("id"), **e} for e in entries]},
+        "courses": {"schema": 3, "courses": [course, OTHER_COURSE]},
+        "entries": {"schema": 3, "term": TERM, "entries": [{"id": e.pop("id"), **e} for e in entries]},
         "manualGrades": manual,
         "previousGrades": previous,
     }

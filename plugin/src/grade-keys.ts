@@ -1,18 +1,16 @@
 /**
- * Editable grading keys: the shipped keys, own keys in the data store, and which track uses which key.
+ * Editable grading keys: the shipped keys, own keys in the data store, and which classes and subjects use which key.
  * A change can leave existing courses on the old version, so that no grade changes unnoticed.
  */
-import { gradeKeySchema, keyLabel, messages, resolveProfile, TRACKS, type Course, type GradeKey, type Settings } from "../../src/core/index.js";
+import { gradeKeySchema, keyLabel, messages, resolveProfile, type ClassInfo, type Course, type Courses, type GradeKey, type Settings } from "../../src/core/index.js";
 
 const admin = messages.plugin.admin;
 
-export type Track = Course["track"];
 /** "all": existing courses follow the change; "newOnly": they keep the key they use now. */
 export type ChangeScope = "all" | "newOnly";
 
 export const GRADE_KEY_FOLDER = "grade-keys";
 const ID_PREFIX = "key-";
-const ALL_TRACKS = Object.keys(TRACKS) as Track[];
 
 export const keyPath = (root: string, id: string) => `${root}/${GRADE_KEY_FOLDER}/${id}.json`;
 
@@ -53,55 +51,55 @@ export function keyFromForm(base: GradeKey, values: Record<string, string>): Gra
   return parsed.success ? parsed.data : admin.keyStepsOrder;
 }
 
-const keyOfTrack = (settings: Settings, track: Track) => settings.trackGradeKeys?.[track] ?? TRACKS[track]!.gradeKeyId;
+/** A class as the administration holds it. */
+export interface KeyedClass {
+  name: string;
+  info: ClassInfo | null;
+}
 
-export const keyUsedBy = (settings: Settings, keyId: string): Track[] => ALL_TRACKS.filter((t) => keyOfTrack(settings, t) === keyId);
+export const classesUsing = (classes: readonly KeyedClass[], keyId: string): KeyedClass[] => classes.filter((c) => c.info?.gradeKeyId === keyId);
 
 export const coursesUsing = (settings: Settings, courses: readonly Course[], keyId: string): Course[] =>
   courses.filter((c) => resolveProfile(settings, c, "").profile.gradeKeyId === keyId);
 
-/** Gives each course the key it uses now as its own, unless it already has its own key. */
-function pin(settings: Settings, courses: readonly Course[]): Settings {
-  const patches = { ...settings.courses };
-  for (const course of courses) {
-    if (patches[course.id]?.gradeKeyId !== undefined) continue;
-    patches[course.id] = { ...patches[course.id], gradeKeyId: resolveProfile(settings, course, "").profile.gradeKeyId };
-  }
-  return { ...settings, courses: patches };
+/** Who uses a key: the classes with it as their key, and the subjects with it in classes that have another key. */
+export function keyUsage(settings: Settings, courses: readonly Course[], classes: readonly KeyedClass[], keyId: string) {
+  const own = classesUsing(classes, keyId).map((c) => c.name);
+  const classKey = new Map(classes.map((c) => [c.name, c.info?.gradeKeyId]));
+  const subjects = coursesUsing(settings, courses, keyId).filter((c) => classKey.get(c.className) !== keyId);
+  return { classes: own, subjects: [...new Set(subjects.map((c) => `${c.className} ${c.subject}`))] };
 }
 
-/** Writes the track assignment, leaving out tracks that follow their template. */
-function withAssignment(settings: Settings, assignment: Partial<Record<Track, string>>): Settings {
-  const merged = { ...settings.trackGradeKeys, ...assignment };
-  const own = Object.fromEntries(Object.entries(merged).filter(([track, id]) => id !== TRACKS[track as Track]?.gradeKeyId));
-  return { ...settings, trackGradeKeys: own };
-}
-
-/** Saves an edited key. With "newOnly" and courses using it, the change becomes a new key for the tracks. */
-export function saveKey(settings: Settings, courses: readonly Course[], keys: readonly GradeKey[], edited: GradeKey, scope: ChangeScope) {
+/**
+ * Saves an edited key. With "newOnly" and subjects using it, the change becomes a new key that the classes take over
+ * (so new subjects get it); the old version keeps its id for the existing subjects, which carry it themselves.
+ */
+export function saveKey(settings: Settings, courses: readonly Course[], classes: readonly KeyedClass[], keys: readonly GradeKey[], edited: GradeKey, scope: ChangeScope) {
   const using = coursesUsing(settings, courses, edited.id);
-  if (scope === "all" || using.length === 0) return { key: edited, previous: null, settings };
+  if (scope === "all" || using.length === 0) return { key: edited, previous: null, classInfos: {} as Record<string, ClassInfo> };
   const key = { ...edited, id: newKeyId(keys) };
   const old = keys.find((k) => k.id === edited.id)!;
-  // The old version keeps its id for the existing courses; its name tells the two apart in the list.
+  // The old version keeps its id for the existing subjects; its name tells the two apart in the list.
   const previous = { ...old, name: admin.previousVersion(old.name) };
-  const tracks = keyUsedBy(settings, edited.id);
-  const pinned = pin(settings, using);
-  return { key, previous, settings: withAssignment(pinned, Object.fromEntries(tracks.map((t) => [t, key.id]))) };
+  const classInfos = Object.fromEntries(classesUsing(classes, edited.id).map((c) => [c.name, { ...c.info!, gradeKeyId: key.id }]));
+  return { key, previous, classInfos };
 }
 
-/** Changes which key each track uses; with "newOnly" the courses of a changed track keep their key. */
-export function assignKeys(settings: Settings, courses: readonly Course[], assignment: Partial<Record<Track, string>>, scope: ChangeScope): Settings {
-  const changed = ALL_TRACKS.filter((t) => assignment[t] !== undefined && assignment[t] !== keyOfTrack(settings, t));
-  const affected = courses.filter((c) => changed.includes(c.track));
-  const base = scope === "newOnly" ? pin(settings, affected) : settings;
-  return withAssignment(base, assignment);
+/**
+ * Changes the key of a class. New subjects take it; with "all" the subjects the class has in `term` take it too
+ * (a closed term keeps its key, its grades have been given with it).
+ */
+export function setClassKey(info: ClassInfo, courses: Courses, className: string, term: string, keyId: string, scope: ChangeScope): { info: ClassInfo; courses: Courses } {
+  const next = { ...info, gradeKeyId: keyId };
+  if (scope === "newOnly") return { info: next, courses };
+  const change = (c: Course) => (c.className === className && c.term === term ? { ...c, gradeKeyId: keyId } : c);
+  return { info: next, courses: { ...courses, courses: courses.courses.map(change) } };
 }
 
-/** Why a key cannot be deleted, or null: shipped keys back the track templates; used keys hold grades. */
-export function deleteProblem(settings: Settings, courses: readonly Course[], key: GradeKey): string | null {
-  if (Object.values(TRACKS).some((t) => t.gradeKeyId === key.id)) return admin.keyShipped(keyLabel(key.name));
-  if (keyUsedBy(settings, key.id).length > 0 || coursesUsing(settings, courses, key.id).length > 0) return admin.keyInUse(keyLabel(key.name));
+/** Why a key cannot be deleted, or null: shipped keys stay; used keys hold grades. */
+export function deleteProblem(settings: Settings, courses: readonly Course[], classes: readonly KeyedClass[], key: GradeKey, shippedIds: readonly string[]): string | null {
+  if (shippedIds.includes(key.id)) return admin.keyShipped(keyLabel(key.name));
+  if (classesUsing(classes, key.id).length > 0 || coursesUsing(settings, courses, key.id).length > 0) return admin.keyInUse(keyLabel(key.name));
   return null;
 }
 

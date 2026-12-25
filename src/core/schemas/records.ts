@@ -117,10 +117,10 @@ export const studentIdRegisterSchema = z
 
 export type StudentIdRegister = z.infer<typeof studentIdRegisterSchema>;
 
-/** classes/<Klasse>/class.json: program and track of a class, so new subjects get the right profile; archived classes stay readable. */
+/** classes/<Klasse>/class.json: the grading key of a class (new subjects take it) and an optional programme; archived classes stay readable. */
 export const classInfoSchema = z.strictObject({
-  program: id,
-  track: z.enum(["A", "A-AV", "B", "C", "D-EF", "D-Q"]),
+  gradeKeyId: id,
+  program: id.optional(),
   isArchived: z.boolean().optional(),
 });
 

@@ -60,7 +60,7 @@ describe("T-STA status and empty values", () => {
       ]);
     });
     it("knows the term per entry in the schema too", () => {
-      expect(entriesSchema.safeParse({ schema: 2, ...file }).success).toBe(true);
+      expect(entriesSchema.safeParse({ schema: 3, ...file }).success).toBe(true);
     });
   });
 });

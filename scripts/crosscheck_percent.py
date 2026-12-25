@@ -62,7 +62,7 @@ def main():
     check_table()
     cases = [random_case(FIRST_SEED + i) for i in range(CASES)]
     assert sum(c["expected"]["grade"] is not None for c in cases) > CASES // 2
-    TARGET.write_text(json.dumps({"schema": 2, "cases": cases}, indent=None) + "\n", encoding="utf-8")
+    TARGET.write_text(json.dumps({"schema": 3, "cases": cases}, indent=None) + "\n", encoding="utf-8")
     print(f"IHK table ok; {CASES} percent cases -> {TARGET}")
 
 

@@ -78,9 +78,9 @@ const category = (id: string, name: string, weight: number, scale: string) =>
   ({ id, name, weight, scale, aggregation: "mean", isActive: true });
 
 export const settings = {
-  schema: 2,
+  schema: 3,
   defaults: {
-    schema: 2,
+    schema: 3,
     name: "AV-Standard",
     gradeKeyId: "anlage-b-c",
     // Tests and presentations are not whole grades; lessons stay whole in the view.
@@ -99,9 +99,9 @@ export const settings = {
 };
 
 const courses = {
-  schema: 2,
+  schema: 3,
   courses: [
-    { id: COURSE_ID, className: "AX23", subject: "D", program: "AV", track: "A-AV", term: TERM, profileId: "av" },
+    { id: COURSE_ID, className: "AX23", subject: "D", program: "AV", term: TERM, gradeKeyId: "anlage-b-c" },
   ],
 };
 
@@ -120,7 +120,7 @@ export function generate(seed = SEED): Record<string, string> {
   return {
     "settings.json": json(settings),
     "courses.json": json(courses),
-    "entries.json": json({ schema: 2, term: TERM, entries: createEntries(mulberry32(seed)) }),
+    "entries.json": json({ schema: 3, term: TERM, entries: createEntries(mulberry32(seed)) }),
     "manual-grades.json": json(manualGrades),
     // Own random stream, so that the entries stay the same as before.
     "previous-grades.json": json(createPreviousGrades(mulberry32(seed + 1))),

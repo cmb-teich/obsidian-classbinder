@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { resolveProfile, settingsSchema } from "../../src/core/index.js";
-import { avCourse, profile } from "../support/fixtures.js";
+import { resolveProfile, settingsSchema, type GradeKey } from "../../src/core/index.js";
+import { avCourse, gradeKey, profile } from "../support/fixtures.js";
 
 const settingsWith = (course: object = {}, student: object = {}) =>
   settingsSchema.parse({
-    schema: 2,
+    schema: 3,
     defaults: profile(),
     courses: { "AX23-D": course },
     students: { "AX23-D": { S07: student } },
@@ -53,36 +53,33 @@ describe("T-HIE hierarchy", () => {
   it("rejects an unknown field in a patch", () => expect(() => settingsWith({ weight: 1 })).toThrow());
 });
 
-describe("T-KUR the track determines grade key and duty", () => {
-  const settings = settingsWith();
-  it.each([
-    ["A", "track-a", "anlage-a", true],
-    ["A-AV", "av", "anlage-b-c", false],
-    ["B", "track-b", "anlage-b-c", true],
-    ["C", "track-c", "anlage-b-c", true],
-    ["D-EF", "track-d-ef", "anlage-b-c", true],
-  ] as const)("track %s", (track, profileId, gradeKeyId, isRequired) => {
-    const r = resolveProfile(settings, { ...avCourse, track, profileId }, "S01");
-    expect([r.profile.gradeKeyId, r.profile.categories[0]!.isRequired]).toEqual([gradeKeyId, isRequired]);
-  });
-  it("lets the course patch override the grade key", () => {
-    const r = resolveProfile(settingsWith({ gradeKeyId: "anlage-a" }), avCourse, "S01");
-    expect(r.profile.gradeKeyId).toBe("anlage-a");
-  });
-  it("reports E06 if track and profile do not match or the track is missing", () => {
-    expect(() => resolveProfile(settings, { ...avCourse, track: "C" }, "S01")).toThrow(/E06/);
-    expect(() => resolveProfile(settings, { ...avCourse, track: "D-Q" }, "S01")).toThrow(/E06/);
-  });
-});
+describe("T-KUR the course carries its grade key", () => {
+  const key = (id: string, extra: object = {}) => ({ ...gradeKey("anlage-b-c"), id, ...extra }) as GradeKey;
+  const keys = [gradeKey("anlage-a"), gradeKey("anlage-b-c"), gradeKey("anlage-d-q")];
 
-describe("grade key per track", () => {
-  it("follows the track template unless the settings assign another key", () => {
-    expect(resolveProfile(settingsWith(), avCourse, "S01").profile.gradeKeyId).toBe("anlage-b-c");
-    const assigned = settingsSchema.parse({ ...settingsWith(), trackGradeKeys: { "A-AV": "own-key" } });
-    expect(resolveProfile(assigned, avCourse, "S01").profile.gradeKeyId).toBe("own-key");
+  it.each(["anlage-a", "anlage-b-c", "anlage-d-q"])("takes the key %s from the course", (gradeKeyId) => {
+    const r = resolveProfile(settingsWith(), { ...avCourse, gradeKeyId }, "S01", keys);
+    expect(r.profile.gradeKeyId).toBe(gradeKeyId);
+    expect(r.origins.gradeKeyId).toBe("default");
   });
-  it("lets a course keep its own key against the assignment", () => {
-    const settings = settingsSchema.parse({ ...settingsWith({ gradeKeyId: "anlage-b-c" }), trackGradeKeys: { "A-AV": "own-key" } });
-    expect(resolveProfile(settings, avCourse, "S01").profile.gradeKeyId).toBe("anlage-b-c");
+  it("lets the student patch name another key", () => {
+    const r = resolveProfile(settingsWith({}, { gradeKeyId: "anlage-a" }), avCourse, "S07", keys);
+    expect([r.profile.gradeKeyId, r.origins.gradeKeyId]).toEqual(["anlage-a", "student"]);
+  });
+  it("takes rounding and the name of the written area from the key unless a patch says otherwise", () => {
+    const own = [key("own", { rounding: "halfToBetter", writtenName: "Klausuren" })];
+    const course = { ...avCourse, gradeKeyId: "own" };
+    const plain = resolveProfile(settingsWith(), course, "S01", own).profile;
+    expect([plain.rounding.gradeFromAverage, plain.categories[0]!.name]).toEqual(["halfToBetter", "Klausuren"]);
+    const patched = resolveProfile(settingsWith({ rounding: { gradeFromAverage: "commercial" }, categories: { written: { name: "Arbeiten" } } }), course, "S01", own).profile;
+    expect([patched.rounding.gradeFromAverage, patched.categories[0]!.name]).toEqual(["commercial", "Arbeiten"]);
+  });
+  it("leaves the defaults alone for a key without such settings", () => {
+    const r = resolveProfile(settingsWith(), avCourse, "S01", keys).profile;
+    expect([r.rounding.gradeFromAverage, r.categories[0]!.name, r.categories[0]!.isRequired]).toEqual(["truncateDecimal", "Schriftliche Leistung", false]);
+  });
+  it("takes the duty to grade the written area from the settings of the course", () => {
+    const r = resolveProfile(settingsWith({ categories: { written: { isRequired: true } } }), avCourse, "S01", keys);
+    expect(r.profile.categories[0]!.isRequired).toBe(true);
   });
 });

@@ -1,9 +1,9 @@
 import { GradingError } from "../errors.js";
 import { categoryLabel, messages } from "../messages.js";
+import type { GradeKey } from "../schemas/grade-key.js";
 import type { Course } from "../schemas/courses.js";
 import { profileSchema, type Category, type Profile, type ProfilePatch } from "../schemas/profile.js";
 import type { Settings } from "../schemas/settings.js";
-import { TRACKS, WRITTEN_CATEGORY_ID, type TrackTemplate } from "./tracks.js";
 
 export type Level = "default" | "course" | "student";
 /** For each path, e.g. "categories.assessment2.weight", the level its value comes from. */
@@ -14,26 +14,20 @@ export interface ResolvedProfile {
   origins: Origins;
 }
 
-function templateFor(course: Course): TrackTemplate {
-  const template = TRACKS[course.track];
-  if (!template) throw new GradingError("E06", messages.errors.unsupportedTrack(course.id, course.track), "courses");
-  if (course.profileId !== template.profileId) {
-    const message = messages.errors.wrongProfile(course.id, course.track, template.profileId, course.profileId);
-    throw new GradingError("E06", message, "courses");
-  }
-  return template;
-}
-
 /** Deep copy of plain JSON data (structuredClone is not part of the language itself). */
 const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
-function applyTemplate(defaults: Profile, template: TrackTemplate, gradeKeyId: string | undefined): Profile {
+/** The written area: its name and duty depend on the key and the subject, see resolveProfile. */
+const WRITTEN_CATEGORY_ID = "written";
+
+/** Defaults of the course: its key, and what that key brings along (rounding, name of the written area). */
+function applyKey(defaults: Profile, gradeKeyId: string, keys: readonly GradeKey[]): Profile {
   const profile = copy(defaults);
-  profile.gradeKeyId = gradeKeyId ?? template.gradeKeyId;
+  profile.gradeKeyId = gradeKeyId;
+  const key = keys.find((k) => k.id === gradeKeyId);
+  if (key?.rounding) profile.rounding.gradeFromAverage = key.rounding;
   const written = profile.categories.find((c) => c.id === WRITTEN_CATEGORY_ID);
-  if (written) written.isRequired = template.isWrittenWorkRequired;
-  if (written && template.writtenName) written.name = template.writtenName;
-  if (template.rounding) profile.rounding.gradeFromAverage = template.rounding;
+  if (written && key?.writtenName) written.name = key.writtenName;
   return profile;
 }
 
@@ -83,9 +77,12 @@ function validated(profile: Profile, courseId: string, studentId: string): Profi
   throw new GradingError("E00", messages.errors.invalidSettings(courseId, studentId, field), "settings");
 }
 
-/** effective = defaults (with the template of the track) ⊕ course patch ⊕ student patch */
-export function resolveProfile(settings: Settings, course: Course, studentId: string): ResolvedProfile {
-  const profile = applyTemplate(settings.defaults, templateFor(course), settings.trackGradeKeys?.[course.track]);
+/**
+ * effective = defaults (with the key of the course) ⊕ course patch ⊕ student patch.
+ * `keys`: the grading keys; without them the key brings no rounding or name along.
+ */
+export function resolveProfile(settings: Settings, course: Course, studentId: string, keys: readonly GradeKey[] = []): ResolvedProfile {
+  const profile = applyKey(settings.defaults, course.gradeKeyId, keys);
   const resolved = { profile, origins: defaultOrigins(profile) };
   const patches: [Level, ProfilePatch | undefined][] = [
     ["course", settings.courses[course.id]],

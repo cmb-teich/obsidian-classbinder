@@ -24,7 +24,7 @@ FIRST_SEED = 1000
 MIN_STUDENT_CASES = 500
 
 STANDARD_PROFILE = {
-    "schema": 2, "name": "AV-Standard", "gradeKeyId": "anlage-b-c", "allowsDecimalGrades": False,
+    "schema": 3, "name": "AV-Standard", "gradeKeyId": "anlage-b-c", "allowsDecimalGrades": False,
     "categories": [
         {"id": "written", "name": "Schriftliche Leistung", "weight": 50, "scale": "percent", "aggregation": "mean", "isActive": True, "isRequired": False},
         {"id": "participation", "name": "Mitarbeit", "weight": 20, "scale": "grade", "aggregation": "mean", "isActive": True},
@@ -34,7 +34,7 @@ STANDARD_PROFILE = {
     "previousTerm": {"isActive": True, "mode": "share", "value": 20, "basis": "final", "isLenient": False},
     "rounding": {"gradeFromAverage": "truncateDecimal"},
 }
-AV_COURSE = {"id": "AX23-D", "className": "AX23", "subject": "D", "program": "AV", "track": "A-AV", "term": "2026/27-1", "profileId": "av"}
+AV_COURSE = {"id": "AX23-D", "className": "AX23", "subject": "D", "program": "AV", "term": "2026/27-1", "gradeKeyId": "anlage-b-c"}
 
 
 def appendix_entries(written, participation, assessment1, assessment2, written_scale="percent"):
@@ -46,15 +46,15 @@ def appendix_entries(written, participation, assessment1, assessment2, written_s
             for i, (c, s, v) in enumerate(raw, 1)]
 
 
-Q_COURSE = {"id": "AX23-D", "className": "CZ24", "subject": "IF", "program": "BG", "track": "D-Q", "term": "2026/27-1", "profileId": "track-d-q"}
+Q_COURSE = {"id": "AX23-D", "className": "CZ24", "subject": "IF", "program": "BG", "term": "2026/27-1", "gradeKeyId": "anlage-d-q"}
 
 
 def appendix_data(entries, previous=None, mode="share", value=20, lenient=False, course=AV_COURSE):
     profile = json.loads(json.dumps(STANDARD_PROFILE))
     profile["previousTerm"].update({"mode": mode, "value": value, "isLenient": lenient})
     previous_grades = [] if previous is None else [{"studentId": "S01", "suggested": previous}]
-    return {"course": course, "settings": {"schema": 2, "defaults": profile, "courses": {}, "students": {}},
-            "entries": {"schema": 2, "term": "2026/27-1", "entries": entries},
+    return {"course": course, "settings": {"schema": 3, "defaults": profile, "courses": {}, "students": {}},
+            "entries": {"schema": 3, "term": "2026/27-1", "entries": entries},
             "manualGrades": [], "previousGrades": previous_grades}
 
 
@@ -124,11 +124,11 @@ def main():
     parser.add_argument("--datasets", type=int, default=DEFAULT_DATASETS)
     count = parser.parse_args().datasets
     check_appendix_a()
-    write_json(TARGET / "start.json", {"schema": 2, "cases": start_cases()})
+    write_json(TARGET / "start.json", {"schema": 3, "cases": start_cases()})
     datasets = random_datasets(count)
     cases = sum(len(d["expected"]) for d in datasets)
     assert cases >= MIN_STUDENT_CASES, f"only {cases} student cases, need {MIN_STUDENT_CASES}"
-    write_json(TARGET / "random.json", {"schema": 2, "firstSeed": FIRST_SEED, "datasets": datasets}, indent=None)
+    write_json(TARGET / "random.json", {"schema": 3, "firstSeed": FIRST_SEED, "datasets": datasets}, indent=None)
     print(f"Hand-calculated cases ok; {count} datasets, {cases} student cases -> {TARGET / 'random.json'}")
 
 

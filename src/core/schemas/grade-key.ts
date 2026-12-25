@@ -20,7 +20,9 @@ const labelsFor = (best: number, worst: number) => {
   return z.strictObject(Object.fromEntries(values.map((v) => [v, z.string()])));
 };
 
-const common = { schema: schemaVersion, id, name: z.string().min(1) };
+const rounding = z.enum(["truncateDecimal", "halfToBetter", "commercial", "alwaysBetter", "alwaysWorse"]);
+/** `rounding` and `writtenName`: what a subject with this key uses unless its own settings say otherwise (Q1/Q2: x,5 to the better point, "Klausuren"). */
+const common = { schema: schemaVersion, id, name: z.string().min(1), rounding: rounding.optional(), writtenName: z.string().min(1).optional() };
 
 /** "percentSteps": grades 1 to 6; "pointSteps": points 15 to 0 (Anlage D, Q1/Q2). */
 export const gradeKeySchema = z.discriminatedUnion("type", [

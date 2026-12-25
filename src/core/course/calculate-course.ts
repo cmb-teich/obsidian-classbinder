@@ -75,7 +75,7 @@ export function calculateCourse(run: CourseRun): CourseResult {
   ].sort();
 
   const calculate = (studentId: string): CourseStudentResult => {
-    const { profile, origins } = resolveProfile(settings, course, studentId);
+    const { profile, origins } = resolveProfile(settings, course, studentId, gradeKeys);
     const gradeKey = gradeKeys.find((key) => key.id === profile.gradeKeyId);
     if (!gradeKey) throw new GradingError("E05", messages.errors.missingGradeKey(profile.gradeKeyId), "gradeKeys");
     const entries = selection.byStudent.get(studentId) ?? [];

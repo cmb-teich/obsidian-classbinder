@@ -22,14 +22,14 @@ describe("dummy data store (N2)", () => {
     for (const [path, content] of Object.entries(files)) expect(read(`fixtures/store/${path}`)).toBe(content);
   });
 
-  it("has courses of different tracks and classes, each with its own folder", () => {
+  it("has courses of different grading keys and classes, each with its own folder", () => {
     const { courses } = coursesSchema.parse(json("courses.json"));
-    expect(courses.map((c) => [c.id, c.className, c.subject, c.track])).toEqual([
-      ["AX23-D", "AX23", "D", "A-AV"],
-      ["AX23-E", "AX23", "E", "A-AV"],
-      ["BY25-M", "BY25", "M", "C"],
-      ["CZ24-IF", "CZ24", "IF", "D-Q"],
-      ["AX23-D-26-27-2", "AX23", "D", "A-AV"],
+    expect(courses.map((c) => [c.id, c.className, c.subject, c.gradeKeyId])).toEqual([
+      ["AX23-D", "AX23", "D", "anlage-b-c"],
+      ["AX23-E", "AX23", "E", "anlage-b-c"],
+      ["BY25-M", "BY25", "M", "anlage-b-c"],
+      ["CZ24-IF", "CZ24", "IF", "anlage-d-q"],
+      ["AX23-D-26-27-2", "AX23", "D", "anlage-b-c"],
     ]);
     expect(() => settingsSchema.parse(json("settings.json"))).not.toThrow();
     for (const { id } of courses) {

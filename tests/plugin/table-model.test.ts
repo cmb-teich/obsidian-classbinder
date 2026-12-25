@@ -75,11 +75,14 @@ describe("plugin: table of a course", () => {
     expect(shortName("Klausuren")).toBe("K");
   });
 
-  it("suggests the planned numbers from the lessons per week of the course", async () => {
+  it("shows the planned numbers the teacher set, and suggests none from the lessons per week", async () => {
     const files = MemoryFiles.fromFolder("fixtures/store", ROOT);
     const store = await loadStore(files, ROOT);
-    const withHours = { ...store, settings: { ...store.settings, courses: { ...store.settings.courses, "AX23-D": { hoursPerWeek: 4 } } } };
-    const t = buildTable(withHours, await loadCourse(files, withHours, "AX23-D"), new Map(), true);
+    const hoursOnly = { ...store, settings: { ...store.settings, courses: { ...store.settings.courses, "AX23-D": { hoursPerWeek: 4 } } } };
+    const none = buildTable(hoursOnly, await loadCourse(files, hoursOnly, "AX23-D"), new Map(), true);
+    expect(none.columns.find((c) => c.id === "written")!.planned).toBeNull();
+    const own = { ...store, settings: { ...store.settings, courses: { ...store.settings.courses, "AX23-D": { categories: { written: { plannedCount: 2, plannedMax: 3 }, assessment1: { plannedCount: 1, plannedMax: 2 } } } } } };
+    const t = buildTable(own, await loadCourse(files, own, "AX23-D"), new Map(), true);
     expect(t.columns.find((c) => c.id === "written")).toMatchObject({ planned: { min: 2, max: 3 }, progress: "2 von 2–3" });
     expect(t.columns.find((c) => c.id === "assessment1")!.planned).toEqual({ min: 1, max: 2 });
   });

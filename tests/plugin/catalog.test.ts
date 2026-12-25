@@ -6,7 +6,7 @@ import { read } from "../support/fixtures.js";
 
 const courses = coursesSchema.parse(JSON.parse(read("fixtures/store/courses.json")));
 const settings = settingsSchema.parse(JSON.parse(read("fixtures/store/settings.json")));
-const empty = { schema: 2 as const, subjects: [] };
+const empty = { schema: 3 as const, subjects: [] };
 
 describe("plugin catalog: subjects", () => {
   it("takes the subjects of existing courses into the list when there is no catalog yet", () => {
@@ -16,7 +16,7 @@ describe("plugin catalog: subjects", () => {
   });
 
   it("keeps names from the catalog and adds codes only courses know", () => {
-    const catalog = catalogOf({ schema: 2, subjects: [{ code: "D", name: "Deutsch" }, { code: "BI" }] }, courses);
+    const catalog = catalogOf({ schema: 3, subjects: [{ code: "D", name: "Deutsch" }, { code: "BI" }] }, courses);
     expect(catalog.subjects).toEqual([{ code: "BI" }, { code: "D", name: "Deutsch" }, { code: "E" }, { code: "IF" }, { code: "M" }]);
   });
 
@@ -29,7 +29,7 @@ describe("plugin catalog: subjects", () => {
   it("refuses an empty code, a code that is too long and a code that exists in other case", () => {
     expect(() => addCatalogSubject(empty, "  ", "")).toThrow(AdminError);
     expect(() => addCatalogSubject(empty, "X".repeat(13), "")).toThrow(AdminError);
-    expect(() => addCatalogSubject({ schema: 2, subjects: [{ code: "IF" }] }, "if", "")).toThrow(AdminError);
+    expect(() => addCatalogSubject({ schema: 3, subjects: [{ code: "IF" }] }, "if", "")).toThrow(AdminError);
   });
 
   it("changes code and name and carries the new code into every course, keeping course IDs", () => {

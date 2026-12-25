@@ -75,13 +75,13 @@ describe("plugin admin: classes and subjects", () => {
     expect(courseIdFor(courses, "BY25", "Mathe", "2026/27-1")).toBe("BY25-MATHE");
   });
 
-  it("adds a subject with the profile of its track and refuses the same subject twice in a term", () => {
-    const { courses: next, course } = newCourse(courses, { className: "AX23", subject: "Deutsch", program: "AV", track: "A-AV", term: "2026/27-1" });
-    expect(course).toEqual({ id: "AX23-DEUTSCH", className: "AX23", subject: "Deutsch", program: "AV", track: "A-AV", term: "2026/27-1", profileId: "av" });
+  it("adds a subject with its grading key and refuses the same subject twice in a term", () => {
+    const { courses: next, course } = newCourse(courses, { className: "AX23", subject: "Deutsch", program: "AV", gradeKeyId: "anlage-b-c", term: "2026/27-1" });
+    expect(course).toEqual({ id: "AX23-DEUTSCH", className: "AX23", subject: "Deutsch", program: "AV", term: "2026/27-1", gradeKeyId: "anlage-b-c" });
     expect(next.courses).toHaveLength(courses.courses.length + 1);
     expect(coursesSchema.safeParse(next).success).toBe(true);
-    expect(() => newCourse(next, { className: "AX23", subject: "Deutsch", program: "AV", track: "A-AV", term: "2026/27-1" })).toThrow();
-    expect(newCourse(courses, { className: "CZ24", subject: "Physik", program: "BG", track: "D-Q", term: "2026/27-1" }).course.profileId).toBe("track-d-q");
+    expect(() => newCourse(next, { className: "AX23", subject: "Deutsch", program: "AV", gradeKeyId: "anlage-b-c", term: "2026/27-1" })).toThrow();
+    expect(newCourse(courses, { className: "CZ24", subject: "Physik", gradeKeyId: "anlage-d-q", term: "2026/27-1" }).course).toEqual({ id: "CZ24-PHYSIK", className: "CZ24", subject: "Physik", term: "2026/27-1", gradeKeyId: "anlage-d-q" });
   });
 });
 

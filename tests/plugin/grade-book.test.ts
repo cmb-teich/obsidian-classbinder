@@ -25,7 +25,7 @@ import {
 import { read } from "../support/fixtures.js";
 
 const courses = coursesSchema.parse(JSON.parse(read("fixtures/store/courses.json")));
-const empty: Entries = { schema: 2, term: "2026/27-1", entries: [] };
+const empty: Entries = { schema: 3, term: "2026/27-1", entries: [] };
 const lesson = { courseId: "AX23-D", categoryId: "participation", date: "2026-12-15" };
 
 describe("plugin: the term of a day", () => {

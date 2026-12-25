@@ -8,7 +8,7 @@ export type StoreState = "store" | "partial" | "none";
 
 const COURSES = "courses.json";
 const SETTINGS = "settings.json";
-const SCHEMA = 2;
+const SCHEMA = 3;
 
 export async function storeState(files: FileAccess, root: string): Promise<StoreState> {
   const has = await Promise.all([COURSES, SETTINGS].map(async (f) => (await files.read(`${root}/${f}`)) !== null));
@@ -29,7 +29,7 @@ const DEFAULT_SETTINGS = {
     gradeKeyId: "anlage-b-c",
     allowsDecimalGrades: true,
     categories: [
-      { ...category("written", "Schriftliche Leistung", 50, "percent"), isRequired: false },
+      { ...category("written", "Schriftliche Leistung", 50, "percent"), isRequired: true },
       category("participation", "Mitarbeit", 20, "grade"),
       category("assessment1", "Teilleistung 1", 20, "grade"),
       category("assessment2", "Teilleistung 2", 10, "grade"),

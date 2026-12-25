@@ -33,4 +33,4 @@ export * from "./schemas/grade-key.js";
 export * from "./schemas/profile.js";
 export * from "./schemas/records.js";
 export * from "./schemas/settings.js";
-export { TRACKS, type TrackTemplate } from "./course/tracks.js";
+export { migrateToV3, type StoreV2, type StoreV3 } from "./migrate/v3.js";

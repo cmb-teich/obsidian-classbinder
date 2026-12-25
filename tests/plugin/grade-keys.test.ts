@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { settingsSchema, type Course, type GradeKey } from "../../src/core/index.js";
-import { assignKeys, copyKey, coursesUsing, deleteProblem, exportKey, importKey, keyFromForm, newKey, keyUsedBy, mergeGradeKeys, saveKey } from "../../plugin/src/grade-keys.js";
+import { settingsSchema, type Course, type Courses, type GradeKey } from "../../src/core/index.js";
+import { classesUsing, copyKey, coursesUsing, deleteProblem, exportKey, importKey, keyFromForm, keyUsage, newKey, mergeGradeKeys, saveKey, setClassKey } from "../../plugin/src/grade-keys.js";
 import { profile } from "../support/fixtures.js";
 
 const percentKey = (id: string, name: string, bounds = [90, 75, 60, 45, 20, 0]): GradeKey => ({
-  schema: 2,
+  schema: 3,
   id,
   name,
   type: "percentSteps",
@@ -12,9 +12,13 @@ const percentKey = (id: string, name: string, bounds = [90, 75, 60, 45, 20, 0]):
   labels: { 1: "sehr gut", 2: "gut", 3: "befriedigend", 4: "ausreichend", 5: "mangelhaft", 6: "ungenügend" },
 });
 const shipped = [percentKey("anlage-a", "Anlage A", [92, 81, 67, 50, 30, 0]), percentKey("anlage-b-c", "Anlage B/C")];
-const course = (id: string, track: Course["track"], profileId: string): Course => ({ id, className: id, subject: "D", program: "X", track, term: "2026-1", profileId });
-const courses = [course("AX23-D", "A-AV", "av"), course("DW21-IT", "A", "track-a")];
-const settings = settingsSchema.parse({ schema: 2, defaults: profile() });
+const course = (id: string, className: string, gradeKeyId: string, term = "2026-1"): Course => ({ id, className, subject: "D", program: "X", term, gradeKeyId });
+const courses = [course("AX23-D", "AX23", "anlage-b-c"), course("DW21-IT", "DW21", "anlage-a"), course("DW21-M", "DW21", "anlage-b-c")];
+const classes = [
+  { name: "AX23", info: { gradeKeyId: "anlage-b-c", program: "X" } },
+  { name: "DW21", info: { gradeKeyId: "anlage-a", program: "X" } },
+];
+const settings = settingsSchema.parse({ schema: 3, defaults: profile() });
 const keys = [...shipped];
 
 describe("plugin: editable grading keys", () => {
@@ -41,36 +45,39 @@ describe("plugin: editable grading keys", () => {
     expect(copyKey(shipped[0]!, [...keys, copy], "Kopie 2").id).toBe("key-2");
   });
 
-  it("knows which tracks and courses use a key", () => {
-    expect(keyUsedBy(settings, "anlage-b-c")).toEqual(["A-AV", "B", "C", "D-EF"]);
+  it("knows which classes and subjects use a key", () => {
+    expect(classesUsing(classes, "anlage-b-c").map((c) => c.name)).toEqual(["AX23"]);
     expect(coursesUsing(settings, courses, "anlage-a").map((c) => c.id)).toEqual(["DW21-IT"]);
+    // DW21 has the key Anlage A; its subject M deviates and is named on its own
+    expect(keyUsage(settings, courses, classes, "anlage-b-c")).toEqual({ classes: ["AX23"], subjects: ["DW21 D"] });
+    expect(keyUsage(settings, courses, classes, "anlage-a")).toEqual({ classes: ["DW21"], subjects: [] });
   });
 
   it("changes a used key for all courses in place", () => {
     const edited = { ...shipped[0]!, name: "Anlage A neu" };
-    const result = saveKey(settings, courses, keys, edited, "all");
+    const result = saveKey(settings, courses, classes, keys, edited, "all");
     expect(result.key).toEqual(edited);
-    expect(result.settings).toEqual(settings);
+    expect(result.classInfos).toEqual({});
     expect(result.previous).toBeNull();
   });
 
   it("keeps the old version for existing courses when only new courses shall use the change", () => {
     const edited = { ...shipped[0]!, name: "Anlage A neu" };
-    const { key, previous, settings: next } = saveKey(settings, courses, keys, edited, "newOnly");
+    const { key, previous, classInfos } = saveKey(settings, courses, classes, keys, edited, "newOnly");
     expect(key.id).toBe("key-1");
     expect(previous).toMatchObject({ id: "anlage-a", name: "Anlage A (bisherige Fassung)", steps: shipped[0]!.steps });
-    expect(next.trackGradeKeys).toEqual({ A: "key-1" });
-    expect(next.courses["DW21-IT"]?.gradeKeyId).toBe("anlage-a");
-    expect(next.courses["AX23-D"]).toBeUndefined();
+    // new subjects of the class get the new key; the existing ones carry the old id themselves
+    expect(classInfos).toEqual({ DW21: { gradeKeyId: "key-1", program: "X" } });
   });
 
-  it("assigns keys to tracks and pins existing courses on request", () => {
-    const all = assignKeys(settings, courses, { "A-AV": "anlage-a" }, "all");
-    expect(all.trackGradeKeys).toEqual({ "A-AV": "anlage-a" });
-    expect(all.courses["AX23-D"]).toBeUndefined();
-    const newOnly = assignKeys(settings, courses, { "A-AV": "anlage-a" }, "newOnly");
-    expect(newOnly.courses["AX23-D"]?.gradeKeyId).toBe("anlage-b-c");
-    expect(assignKeys(all, courses, { "A-AV": "anlage-b-c" }, "all").trackGradeKeys).toEqual({});
+  it("changes the key of a class for new subjects only, or for the subjects of the open term too", () => {
+    const all: Courses = { schema: 3, courses: [course("DW21-IT", "DW21", "anlage-a", "2026-2"), course("DW21-IT-1", "DW21", "anlage-a", "2026-1")] };
+    const info = { gradeKeyId: "anlage-a", program: "X" };
+    const newOnly = setClassKey(info, all, "DW21", "2026-2", "anlage-b-c", "newOnly");
+    expect(newOnly.info).toEqual({ gradeKeyId: "anlage-b-c", program: "X" });
+    expect(newOnly.courses).toEqual(all);
+    const everything = setClassKey(info, all, "DW21", "2026-2", "anlage-b-c", "all");
+    expect(everything.courses.courses.map((c) => [c.id, c.gradeKeyId])).toEqual([["DW21-IT", "anlage-b-c"], ["DW21-IT-1", "anlage-a"]]);
   });
 });
 
@@ -93,11 +100,13 @@ describe("plugin: new and deleted grading keys", () => {
     expect([key.id, key.name, key.steps]).toEqual(["key-1", "Neu", shipped[0]!.steps]);
   });
   it("refuses to delete shipped or used keys", () => {
-    expect(deleteProblem(settings, courses, shipped[0]!)).toContain("mitgeliefert");
+    const shippedIds = ["anlage-a", "anlage-b-c"];
+    expect(deleteProblem(settings, courses, classes, shipped[0]!, shippedIds)).toContain("mitgeliefert");
     const own = percentKey("key-1", "Eigen");
-    const assigned = assignKeys(settings, courses, { B: "key-1" }, "all");
-    expect(deleteProblem(assigned, courses, own)).toContain("verwendet");
-    expect(deleteProblem(settings, courses, own)).toBeNull();
+    const usedByClass = [{ name: "EV21", info: { gradeKeyId: "key-1" } }];
+    expect(deleteProblem(settings, courses, usedByClass, own, shippedIds)).toContain("verwendet");
+    expect(deleteProblem(settings, [course("EV21-M", "EV21", "key-1")], [], own, shippedIds)).toContain("verwendet");
+    expect(deleteProblem(settings, courses, classes, own, shippedIds)).toBeNull();
   });
 });
 

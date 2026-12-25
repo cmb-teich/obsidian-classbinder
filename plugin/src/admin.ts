@@ -2,7 +2,6 @@
 import {
   createStudentIds,
   messages,
-  TRACKS,
   type ClassMember,
   type Course,
   type Courses,
@@ -92,22 +91,21 @@ export function courseIdFor(courses: Courses, className: string, subject: string
 export interface NewCourse {
   className: string;
   subject: string;
-  program: string;
-  track: Course["track"];
+  program?: string | undefined;
+  /** The grading key of the subject; the class key unless the subject has another. */
+  gradeKeyId: string;
   term: string;
 }
 
-/** A subject of a class in one term, with the profile of its track. */
+/** A subject of a class in one term, with its grading key. */
 export function newCourse(courses: Courses, input: NewCourse): { courses: Courses; course: Course } {
   const subject = input.subject.trim();
   if (subject === "") throw new AdminError(text.subjectEmpty);
-  const template = TRACKS[input.track];
-  if (!template) throw new AdminError(text.trackUnsupported(input.track));
   const twice = courses.courses.some((c) => c.className === input.className && c.term === input.term && c.subject === subject);
   if (twice) throw new AdminError(text.subjectTwice(subject));
   const id = courseIdFor(courses, input.className, subject, input.term);
   if (courses.courses.some((c) => c.id === id)) throw new AdminError(text.subjectTwice(subject));
-  const course: Course = { id, className: input.className, subject, program: input.program, track: input.track, term: input.term, profileId: template.profileId };
+  const course: Course = { id, className: input.className, subject, ...(input.program === undefined ? {} : { program: input.program }), term: input.term, gradeKeyId: input.gradeKeyId };
   return { courses: { ...courses, courses: [...courses.courses, course] }, course };
 }
 

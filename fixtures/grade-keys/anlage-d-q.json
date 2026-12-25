@@ -1,7 +1,9 @@
 {
-  "schema": 2,
+  "schema": 3,
   "id": "anlage-d-q",
   "name": "Anlage D (Q1/Q2)",
+  "rounding": "halfToBetter",
+  "writtenName": "Klausuren",
   "type": "pointSteps",
   "steps": [
     {

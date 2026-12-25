@@ -9,12 +9,12 @@ export const gradeKey = (id: "anlage-a" | "anlage-b-c" | "anlage-d-q" | "ihk"): 
 export const TERM = "2026/27-1";
 
 export const avCourse: Course = {
-  id: "AX23-D", className: "AX23", subject: "D", program: "AV", track: "A-AV", term: TERM, profileId: "av",
+  id: "AX23-D", className: "AX23", subject: "D", program: "AV", term: TERM, gradeKeyId: "anlage-b-c",
 };
 
 /** Default profile: weights 50/20/20/10, previous term 20 %. */
 export const profile = (): Profile => ({
-  schema: 2,
+  schema: 3,
   name: "AV-Standard",
   gradeKeyId: "anlage-b-c",
   allowsDecimalGrades: false,

@@ -42,7 +42,7 @@ export const isCategoryMark = (scale: GradeScale, value: number) =>
 
 /** Grade system of the course (the key of its profile); grades if the key is missing. */
 export function courseScale(store: StoreData, data: CourseData): GradeScale {
-  const { profile } = resolveProfile(store.settings, data.course, "");
+  const { profile } = resolveProfile(store.settings, data.course, "", store.gradeKeys);
   const key = store.gradeKeys.find((k) => k.id === profile.gradeKeyId);
   return key ? scaleOf(key) : GRADE_SCALE;
 }

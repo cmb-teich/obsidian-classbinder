@@ -18,28 +18,28 @@ const KEY_FILE_HEADER = "studentId;name";
 
 /** Classes with their size; each subject of a class shares the class list. */
 const CLASSES = [
-  { name: "AX23", size: 24, program: "AV", track: "A-AV" },
-  { name: "BY25", size: 20, program: "BFS", track: "C" },
+  { name: "AX23", size: 24, program: "AV", gradeKeyId: "anlage-b-c" },
+  { name: "BY25", size: 20, program: "BFS", gradeKeyId: "anlage-b-c" },
   // Q1 of the vocational grammar school: points 15 to 0 (Anlage D).
-  { name: "CZ24", size: 16, program: "BG", track: "D-Q" },
+  { name: "CZ24", size: 16, program: "BG", gradeKeyId: "anlage-d-q" },
 ] as const;
 
 /** `group` takes a part of the class (support course) and gives the course its own memberships.json. */
 const COURSES = [
-  { id: "AX23-D", className: "AX23", subject: "D", program: "AV", track: "A-AV", term: TERM, profileId: "av" },
-  { id: "AX23-E", className: "AX23", subject: "E", program: "AV", track: "A-AV", term: TERM, profileId: "av", group: [2, 9] },
-  { id: "BY25-M", className: "BY25", subject: "M", program: "BFS", track: "C", term: TERM, profileId: "track-c" },
-  { id: "CZ24-IF", className: "CZ24", subject: "IF", program: "BG", track: "D-Q", term: TERM, profileId: "track-d-q" },
+  { id: "AX23-D", className: "AX23", subject: "D", program: "AV", term: TERM, gradeKeyId: "anlage-b-c" },
+  { id: "AX23-E", className: "AX23", subject: "E", program: "AV", term: TERM, gradeKeyId: "anlage-b-c", group: [2, 9] },
+  { id: "BY25-M", className: "BY25", subject: "M", program: "BFS", term: TERM, gradeKeyId: "anlage-b-c" },
+  { id: "CZ24-IF", className: "CZ24", subject: "IF", program: "BG", term: TERM, gradeKeyId: "anlage-d-q" },
 ] as const;
 
 /** The next term, created but still empty, so that the term choice has something to show. */
 const NEXT_TERM = "2026/27-2";
-const NEXT_COURSE = { id: "AX23-D-26-27-2", className: "AX23", subject: "D", program: "AV", track: "A-AV", term: NEXT_TERM, profileId: "av" };
+const NEXT_COURSE = { id: "AX23-D-26-27-2", className: "AX23", subject: "D", program: "AV", term: NEXT_TERM, gradeKeyId: "anlage-b-c" };
 
 function emptyCourseFiles(course: typeof NEXT_COURSE): Record<string, string> {
   const folder = `courses/${course.id}`;
   return {
-    [`${folder}/entries.json`]: json({ schema: 2, term: course.term, entries: [] }),
+    [`${folder}/entries.json`]: json({ schema: 3, term: course.term, entries: [] }),
     [`${folder}/manual-grades.json`]: json([]),
     [`${folder}/previous-grades.json`]: json([]),
   };
@@ -49,7 +49,7 @@ type DummyCourse = (typeof COURSES)[number];
 
 /** The subject list; SA has no class yet, to show an unused subject. */
 const SUBJECTS = {
-  schema: 2,
+  schema: 3,
   subjects: [
     { code: "IF", name: "Informatik" },
     { code: "E", name: "Englisch" },
@@ -82,8 +82,8 @@ function classFiles(className: string, studentIds: string[]): Record<string, str
   const members = studentIds.map((studentId, i) => ({
     studentId, from: isLate(className, i, studentIds.length) ? LATE_START : TERM_START,
   }));
-  const { program, track } = CLASSES.find((c) => c.name === className)!;
-  return { [`classes/${className}/members.json`]: json(members), [`classes/${className}/class.json`]: json({ program, track }) };
+  const { program, gradeKeyId } = CLASSES.find((c) => c.name === className)!;
+  return { [`classes/${className}/members.json`]: json(members), [`classes/${className}/class.json`]: json({ gradeKeyId, program }) };
 }
 
 const LESSONS = 7;
@@ -144,7 +144,7 @@ function courseFiles(course: DummyCourse, classIds: string[], index: number, lan
     ? { [`${folder}/memberships.json`]: json(students.map((studentId) => ({ studentId, courseId: course.id, from: TERM_START }))) }
     : {};
   return {
-    [`${folder}/entries.json`]: json({ schema: 2, term: TERM, entries: withTopics(createEntries(mulberry32(SEED + 1 + index), graded, course.id, scheduleOf(index)), language) }),
+    [`${folder}/entries.json`]: json({ schema: 3, term: TERM, entries: withTopics(createEntries(mulberry32(SEED + 1 + index), graded, course.id, scheduleOf(index)), language) }),
     [`${folder}/manual-grades.json`]: json(manual),
     [`${folder}/previous-grades.json`]: json(isFirst ? createPreviousGrades(mulberry32(SEED + 10), students) : []),
     ...(isFirst ? { [`${folder}/remarks.json`]: json(dummyRemarks(course.id, students, language)) } : {}),
@@ -157,15 +157,22 @@ export function generateStore(language: DummyLanguage = "de"): { files: Record<s
   const [first] = COURSES;
   // the previous term is shown but only counts for the students he ticks.
   const ids = students.get(first.className)!;
+  // The written note is not required by default (the pre-vocational class AX23 does not need it); the other subjects say so.
+  const writtenRequired = { categories: { written: { isRequired: true } } };
+  const defaults = {
+    ...dummySettings.defaults,
+    previousTerm: { ...dummySettings.defaults.previousTerm, isActive: false },
+  };
   const settings = {
     ...dummySettings,
-    defaults: { ...dummySettings.defaults, previousTerm: { ...dummySettings.defaults.previousTerm, isActive: false } },
+    defaults,
+    courses: { "BY25-M": writtenRequired, "CZ24-IF": writtenRequired },
     students: { [first.id]: Object.fromEntries([ids[2]!, ids[6]!].map((id) => [id, { previousTerm: { isActive: true } }])) },
   };
   const files: Record<string, string> = {
     "settings.json": json(settings),
     "student-ids.json": json([...students.values()].flat().map((studentId) => ({ studentId, issuedOn: TERM_START }))),
-    "courses.json": json({ schema: 2, courses: [...COURSES.map(withoutGroup), NEXT_COURSE] }),
+    "courses.json": json({ schema: 3, courses: [...COURSES.map(withoutGroup), NEXT_COURSE] }),
     "subjects.json": json({ ...SUBJECTS, subjects: SUBJECTS.subjects.map((s) => ({ ...s, name: FREE_TEXTS[language].subjects[s.code] ?? s.name })) }),
     ...Object.assign({}, ...[...students].map(([className, ids]) => classFiles(className, ids))),
     ...Object.assign({}, ...COURSES.map((course, i) => courseFiles(course, students.get(course.className)!, i, language))),
