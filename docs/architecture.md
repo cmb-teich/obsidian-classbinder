@@ -1,31 +1,31 @@
-# Architecture
+# Aufbau des Codes
 
-Three layers; dependencies point inwards only.
+Drei Schichten; Abhängigkeiten zeigen nur nach innen.
 
-| Layer | Folder | Knows |
+| Schicht | Ordner | Aufgabe |
 |---|---|---|
-| Core | `src/core` | Pure functions: exact arithmetic (`math`), data forms (`schemas`), grading (`grading`), courses (`course`), reports (`report`), migration of the data form (`migrate`), all texts (`messages.ts`, `messages-en.ts`). No Obsidian, no file access. |
-| CLI | `src/cli` | Reads and writes files, calls only `src/core/index.ts`. Used for the cross-check against the Python reference. |
-| Plugin | `plugin/src` | Obsidian: file access, the views, dialogs, settings, backup, export. Decisions and calculations live in plain modules next to the views and are tested without Obsidian. |
+| Kern | `src/core` | Reine Funktionen: exaktes Rechnen (`math`), Datenformen (`schemas`), Notenbildung (`grading`), Kurse (`course`), Auswertungen (`report`), Umstellung der Datenform (`migrate`), alle Texte (`messages.ts`, `messages-en.ts`). Kein Obsidian, kein Dateizugriff. |
+| CLI | `src/cli` | Liest und schreibt Dateien, nutzt nur `src/core/index.ts`. Dient der Gegenrechnung mit der Python-Referenz. |
+| Plugin | `plugin/src` | Obsidian: Dateizugriff, Ansichten, Dialoge, Einstellungen, Sicherung, Export. Entscheidungen und Rechnungen stehen in einfachen Modulen neben den Ansichten und werden ohne Obsidian getestet. |
 
-Inside the core: `report` → `course` → `grading` → `schemas` / `math`, never the other way round. Grades and percent share one path (`grading/calculate-student.ts`); what differs is a small strategy (`grading/way.ts`).
+Im Kern gilt `report` → `course` → `grading` → `schemas` / `math`, nie umgekehrt. Noten und Prozent teilen sich einen Weg (`grading/calculate-student.ts`); der Unterschied ist eine kleine Strategie (`grading/way.ts`).
 
-## The views
+## Die Ansichten
 
-The view classes only keep state and switch modes; everything that draws or decides is a function in a module of its own, called with the view as its first argument.
+Die Ansichtsklassen halten nur den Zustand und schalten zwischen den Modi um. Was zeichnet oder entscheidet, ist eine Funktion in einem eigenen Modul, die die Ansicht als ersten Parameter bekommt.
 
-| Module | Draws / decides |
+| Modul | Zeichnet / entscheidet |
 |---|---|
-| `view.ts` | Shell of the grades view: state, loading, saving with undo, mode switching, key handling |
-| `view-table.ts`, `view-details.ts` | The grade table and its assessment columns |
-| `view-panel.ts` | The panel of one student: grade, hints, remarks, derivation |
-| `view-lesson.ts`, `view-assessment.ts` | The two entry modes |
-| `view-toolbar.ts`, `view-widgets.ts`, `view-stats.ts` | Toolbar, shared buttons and selects, evaluation |
-| `view-start.ts`, `view-notes.ts`, `view-print.ts` | First start and set-up, the notes tab, printing |
-| `admin-view.ts` and `admin-*.ts` | Administration: classes, subjects, weights, grading keys, backups |
+| `view.ts` | Gerüst der Notenansicht: Zustand, Laden, Speichern mit Rückgängig, Modi, Tastatur |
+| `view-table.ts`, `view-details.ts` | Die Notentabelle und ihre Leistungsspalten |
+| `view-panel.ts` | Das Seitenfeld einer Person: Note, Hinweise, Bemerkungen, Herleitung |
+| `view-lesson.ts`, `view-assessment.ts` | Die beiden Eingabemodi |
+| `view-toolbar.ts`, `view-widgets.ts`, `view-stats.ts` | Werkzeugleiste, gemeinsame Knöpfe und Auswahlen, Auswertung |
+| `view-start.ts`, `view-notes.ts`, `view-print.ts` | Erster Start und Einrichtung, Tab Notizen, Drucken |
+| `admin-view.ts` und `admin-*.ts` | Verwaltung: Klassen, Fächer, Gewichte, Notenschlüssel, Sicherungen |
 
-Rules: a file stays below about 400 lines and a function below about 40 (exceptions are named in the review before a release); no circular imports between modules; a new piece of logic starts as a plain module with a test and is connected to the view afterwards.
+Regeln: eine Datei bleibt unter etwa 400 Zeilen, eine Funktion unter etwa 40 (Ausnahmen werden vor jedem Release begründet); keine zirkulären Importe; neue Logik beginnt als einfaches Modul mit Test und wird danach an die Ansicht angeschlossen.
 
-## Writing data
+## Schreiben
 
-Every change goes through `view.write` (undo, check that no file changed meanwhile, rollback of already written files if one write fails). Migration, backup and restore have their own tests, including interruption at every single write.
+Jede Änderung läuft über `view.write` (Rückgängig, Prüfung, dass sich keine Datei zwischenzeitlich geändert hat, Zurücksetzen bereits geschriebener Dateien, wenn ein Schreibzugriff fehlschlägt). Umstellung, Sicherung und Wiederherstellung haben eigene Tests, auch mit Abbruch an jedem einzelnen Schreibzugriff.

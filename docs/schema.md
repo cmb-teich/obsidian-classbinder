@@ -5,7 +5,7 @@ Alle Dateien sind JSON. Maßgeblich sind die zod-Schemas in `src/core/schemas/` 
 Gemeinsame Regeln:
 - **Kürzel** (`studentId`) passen zum Muster `^[A-Z]{1,2}[0-9]{2,4}$` (z. B. `S01`, `AB123`), sonst Fehler `E01`. Keine Namen, keine Initialen.
 - **Ganze Note** = ganze Zahl 1 bis 6. **Datum** = `JJJJ-MM-TT`.
-- **IDs** (`id`, `courseId`, `categoryId`, `term` …) sind nicht leere Texte. `overall` ist als Kategorie-ID reserviert.
+- **IDs** (`id`, `courseId`, `categoryId`, `term` …) sind nicht leere Texte. `overall` ist als Kategorie-ID reserviert. Die IDs von Kursen, Klassen und Notenschlüsseln werden Datei- oder Ordnernamen: kein `/`, kein `\`, nicht `.` oder `..`.
 - Dateien mit Hülle tragen `"schema": 3`; die drei Listen (gesetzte Noten, Vorhalbjahr, Zugehörigkeit) sind reine Listen ohne Hülle.
 
 ## Eingaben im Datenordner (`--data`)
