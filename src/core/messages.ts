@@ -278,8 +278,6 @@ const de = {
       classNoSubjectsHint: "Es gibt noch keine Fächer. Lege sie unter Verwaltung › Fächer an und weise sie der Klasse danach zu.",
       classMissingSubjectHint: "Fehlt ein Fach? Lege es unter Verwaltung › Fächer an und weise es der Klasse danach zu.",
       classSubjectsDescription: "Haken setzen für die Fächer, die die Klasse in diesem Halbjahr hat. Weitere Fächer lassen sich später zuweisen.",
-      classNewSubjectName: "Name des weiteren Fachs",
-      classNewSubjectNameDescription: "Nur bei einem einzelnen neuen Fach, zum Beispiel „Wirtschaftslehre“ zum Kürzel WL. Kann leer bleiben.",
       sameAsClass: "wie Klasse",
       sameAsClassNamed: (name: string) => `wie Klasse (${name})`,
       subjectKey: "Notenschlüssel",

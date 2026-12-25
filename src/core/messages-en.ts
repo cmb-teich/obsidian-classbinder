@@ -261,8 +261,6 @@ export const en: Messages = {
       classNoSubjectsHint: "There are no subjects yet. Create them under Administration › Subjects and assign them to the class afterwards.",
       classMissingSubjectHint: "A subject missing? Create it under Administration › Subjects and assign it to the class afterwards.",
       classSubjectsDescription: "Tick the subjects the class has this term. More subjects can be assigned later.",
-      classNewSubjectName: "Name of the further subject",
-      classNewSubjectNameDescription: "Only for a single new subject, for example \"Economics\" for the code WL. May stay empty.",
       sameAsClass: "as class",
       sameAsClassNamed: (name: string) => `as class (${name})`,
       subjectKey: "Grading key",
