@@ -8,6 +8,7 @@ All notable changes to this project. Versions follow [Semantic Versioning](https
 - New: **calculating in percent** (IHK): a key can calculate in percent and give the grade only at the end. Grades of an area are averaged, cut to one decimal and turned into percent; table, side panel, conversation view, data sheet, grade overview, statistics sheet and the derivation show areas and total in percent ("2,0 (85 %)"). A setting of the key decides whether exactly x,5 goes to the better or to the worse grade.
 - New: creating a class takes the key and the subjects (tick, or add a new one); the subject dialog has the key and the hint for a missing written grade.
 - Changed: the **data format is now schema 3**. Opening a 1.4 data store migrates it after a full, checked backup in `.backups/vor-1-5`; grades do not change (a test calculates every combination before and after). Newer data is refused.
+- Removed: the programme (Bildungsgang) of a class; it was only a label. Files that still carry it open without an error.
 - Removed: lessons per week. The planned number of assessments is set per subject; the migration keeps the numbers that were suggested until now.
 - Docs: readme, manual and description say that Classbinder is set up for vocational schools in NRW and can be adapted to other schools; the roadmap puts other school types last, on demand.
 

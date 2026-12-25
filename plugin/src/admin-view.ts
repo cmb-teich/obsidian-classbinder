@@ -260,21 +260,16 @@ function renderAbout(main: HTMLElement, shell: AdminShell): void {
 
 // ── Classes ────────────────────────────────────────────────────────────────
 
-/** The key of the class is the default of its subjects; the programme is only a label. */
+/** The key of the class is the default of its subjects. */
 function classFields(ctx: AdminContext, info: ClassInfo | null): FormField[] {
   return [
     { key: "gradeKeyId", label: admin.classKey, description: admin.classKeyDescription, kind: "select", value: info?.gradeKeyId ?? DEFAULT_CLASS_KEY, options: ctx.store.gradeKeys.map((k) => [k.id, keyLabel(k.name)] as const) },
-    { key: "program", label: admin.program, description: admin.programDescription, kind: "text", value: info?.program ?? "" },
   ];
 }
 
 const DEFAULT_CLASS_KEY = "anlage-a";
 
-const withProgram = (info: ClassInfo | null, v: Record<string, string>): ClassInfo => {
-  const { program: _old, ...rest } = info ?? { gradeKeyId: "" };
-  const program = (v.program ?? "").trim();
-  return { ...rest, gradeKeyId: v.gradeKeyId!, ...(program === "" ? {} : { program }) };
-};
+const withKey = (info: ClassInfo | null, v: Record<string, string>): ClassInfo => ({ ...(info ?? {}), gradeKeyId: v.gradeKeyId! });
 
 function addClass(ctx: AdminContext): void {
   const fields: FormField[] = [
@@ -295,10 +290,10 @@ function addClass(ctx: AdminContext): void {
     if (!name) return admin.classNameInvalid;
     if (ctx.classes.some((c) => c.name === name)) return admin.classExists(name);
     const paths = classPaths(ctx.store.root, name);
-    const info = withProgram(null, v);
+    const info = withKey(null, v);
     try {
       const setup = setupClass(ctx.store.courses, ctx.store.subjects, {
-        className: name, program: info.program, gradeKeyId: info.gradeKeyId, term: ctx.term,
+        className: name, gradeKeyId: info.gradeKeyId, term: ctx.term,
         subjects: (v.subjects ?? "").split("\n").filter(Boolean), newSubjects: v.newSubjects ?? "",
       });
       const changes: FileChange[] = [{ path: paths.info, content: json(info) }, { path: paths.members, content: json([]) }];
@@ -323,7 +318,7 @@ function editClass(ctx: AdminContext, c: AdminClass): void {
   // Another key for the class: new subjects take it; the subjects of the open term only if asked.
   if (open) fields.push({ ...scopeField(admin.classKeyScopeDescription), description: admin.classKeyScopeDescription });
   new FormModal(ctx.app, admin.editClass(c.name), fields, text.saveChanges, async (v) => {
-    const info = withProgram(c.info, v);
+    const info = withKey(c.info, v);
     const changed = c.info !== null && c.info.gradeKeyId !== info.gradeKeyId;
     const result = changed ? setClassKey(info, ctx.store.courses, c.name, ctx.term, info.gradeKeyId, (v.scope ?? "newOnly") as ChangeScope) : { info, courses: ctx.store.courses };
     const changes: FileChange[] = [{ path: classPaths(ctx.store.root, c.name).info, content: json(result.info) }];
@@ -344,7 +339,7 @@ function renderClass(main: HTMLElement, ctx: AdminContext, c: AdminClass): void 
   const head = main.createDiv({ cls: "classbinder-admin-head" });
   const title = head.createDiv();
   title.createEl("h3", { text: c.name });
-  title.createDiv({ cls: "classbinder-muted", text: c.info ? [c.info.program, keyName(ctx, c.info.gradeKeyId), c.info.isArchived ? admin.archivedMark : null].filter(Boolean).join(" · ") : admin.needsClassInfo });
+  title.createDiv({ cls: "classbinder-muted", text: c.info ? [keyName(ctx, c.info.gradeKeyId), c.info.isArchived ? admin.archivedMark : null].filter(Boolean).join(" · ") : admin.needsClassInfo });
   ctx.button(head, {
     label: admin.classMenu(c.name),
     icon: "more-horizontal",
@@ -645,7 +640,7 @@ function assignSubjectForm(ctx: AdminContext, c: AdminClass): void {
   ];
   new FormModal(ctx.app, admin.assignSubjectTitle(c.name), fields, admin.assignSubject, async (v) => {
     try {
-      const { courses, course } = newCourse(ctx.store.courses, { className: c.name, subject: v.subject ?? "", program: info.program, gradeKeyId: info.gradeKeyId, term: v.term! });
+      const { courses, course } = newCourse(ctx.store.courses, { className: c.name, subject: v.subject ?? "", gradeKeyId: info.gradeKeyId, term: v.term! });
       const paths = coursePaths(ctx.store.root, course.id);
       await ctx.write(
         [

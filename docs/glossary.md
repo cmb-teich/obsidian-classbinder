@@ -13,7 +13,6 @@
 | Schülerimport aus Untis, Eintritt, Austritt | Untis import, `from`, `to` |
 | Nachtragen (einer Leistung) | late result (`addLateResult`) |
 | Klasse / Fach | className / subject |
-| Bildungsgang (optional) | program |
 | Zeitraum | term |
 | Notenschlüssel / Stufe / „ab“ | gradeKey / step / minPercent |
 | gesetzte Note / Ebene | manualGrade / level |
@@ -53,4 +52,4 @@
 | `--kurs` · `--zeitraum` · `--schluessel-dir` · `--ausgabe-dir` · `--schueler` | `--course` · `--term` · `--grade-keys` · `--out` · `--student` |
 | Schrittliste | steps (`explainStudent`) |
 
-Nicht übersetzt: die Schlüssel `anlage-a` und `anlage-b-c`, Anlagen- und Bildungsgang-Kürzel, die Fehlercodes (E.., W..) sowie alle Texte, die die Lehrkraft zu sehen bekommt.
+Nicht übersetzt: die Schlüssel `anlage-a` und `anlage-b-c`, Anlagen-Kürzel, die Fehlercodes (E.., W..) sowie alle Texte, die die Lehrkraft zu sehen bekommt.

@@ -13,7 +13,7 @@ So legt Classbinder seine Daten ab. Alle Dateien sind JSON und liegen in einem O
   notes/<Kürzel>.json      alte Gesprächsnotizen aus Version 1.2 und früher (werden einmal in die Markdown-Notizen übernommen; die Dateien bleiben)
   classes/
     AX23/
-      class.json           Notenschlüssel, Bildungsgang (optional), archiviert (Verwaltung)
+      class.json           Notenschlüssel, archiviert (Verwaltung)
       members.json         Schülerliste der Klasse (seit wann, bis wann), gilt für alle ihre Fächer
   courses/
     AX23-D/               Kurs = Klasse + Fach

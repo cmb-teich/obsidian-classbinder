@@ -37,16 +37,16 @@ describe("plugin: next term", () => {
   });
 
   it("takes over only the chosen subjects and adds new ones from the subject list (a new subject after the change of term)", () => {
-    const info = { program: "AV", gradeKeyId: "anlage-b-c" };
+    const info = { gradeKeyId: "anlage-b-c" };
     const { courses: next, created } = nextTermCourses(courses, settings, "AX23", "2026/27-1", ["DE"], info);
     // E is left out, DE is new: no course to take over from.
-    expect(created.map((c) => [c.from?.id ?? null, c.to.id, c.to.subject, c.to.term, c.to.gradeKeyId, c.to.program])).toEqual([[null, "AX23-DE", "DE", "2026/27-2", "anlage-b-c", "AV"]]);
+    expect(created.map((c) => [c.from?.id ?? null, c.to.id, c.to.subject, c.to.term, c.to.gradeKeyId])).toEqual([[null, "AX23-DE", "DE", "2026/27-2", "anlage-b-c"]]);
     expect(coursesSchema.safeParse(next).success).toBe(true);
     const both = nextTermCourses(courses, settings, "AX23", "2026/27-1", ["E", "DE"], info).created;
     expect(both.map((c) => [c.from?.id ?? null, c.to.subject])).toEqual([["AX23-E", "E"], [null, "DE"]]);
   });
   it("refuses an empty choice and a subject that exists in the next term already", () => {
-    const info = { program: "AV", gradeKeyId: "anlage-b-c" };
+    const info = { gradeKeyId: "anlage-b-c" };
     expect(() => nextTermCourses(courses, settings, "AX23", "2026/27-1", [], info)).toThrow(AdminError);
     expect(() => nextTermCourses(courses, settings, "AX23", "2026/27-1", ["D"], info)).toThrow(AdminError);
   });

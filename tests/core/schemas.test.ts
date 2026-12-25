@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  classInfoSchema,
   classMembersSchema,
   coursesSchema,
   entriesSchema,
@@ -62,6 +63,11 @@ describe("courses", () => {
   it("rejects duplicate IDs and unknown tracks", () => {
     expect(accepts(coursesSchema, courses(avCourse, avCourse))).toBe(false);
     expect(accepts(coursesSchema, courses({ ...avCourse, track: "Z" }))).toBe(false);
+  });
+  it("has no programme (Bildungsgang) any more: files of a 1.5 preview that still carry it open, and the field is gone after reading", () => {
+    expect(coursesSchema.parse(courses({ ...avCourse, program: "AV" })).courses[0]).not.toHaveProperty("program");
+    expect(classInfoSchema.parse({ gradeKeyId: "anlage-a", program: "AV" })).toEqual({ gradeKeyId: "anlage-a" });
+    expect(accepts(classInfoSchema, { gradeKeyId: "anlage-a", other: 1 })).toBe(false);
   });
 });
 

@@ -71,6 +71,7 @@ interface OldSettings extends Fields {
 }
 interface OldClass extends Fields {
   track: LegacyTrack;
+  /** The programme (Bildungsgang) is dropped in 1.5. */
   program?: string;
 }
 
@@ -111,7 +112,7 @@ export function migrateToV3(input: StoreV2): StoreV3 {
     const patch = patches[old.id];
     const gradeKeyId = patch?.gradeKeyId ?? assignment[track] ?? template.gradeKeyId;
     if (patch) delete patch.gradeKeyId;
-    const { track: _track, profileId: _profileId, ...rest } = old;
+    const { track: _track, profileId: _profileId, program: _programme, ...rest } = old;
     return { ...rest, gradeKeyId };
   });
 
@@ -163,8 +164,8 @@ export function migrateToV3(input: StoreV2): StoreV3 {
   const classes: Record<string, Fields> = {};
   for (const [name, raw] of Object.entries(input.classes)) {
     if (raw === null || raw === undefined) continue;
-    const { track, program, ...rest } = raw as OldClass;
-    classes[name] = { gradeKeyId: assignment[track] ?? TRACKS[track].gradeKeyId, ...(program === undefined ? {} : { program }), ...rest };
+    const { track, program: _programme, ...rest } = raw as OldClass;
+    classes[name] = { gradeKeyId: assignment[track] ?? TRACKS[track].gradeKeyId, ...rest };
   }
   return { courses: { ...courseFile, courses: migratedCourses }, settings, classes };
 }

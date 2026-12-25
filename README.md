@@ -219,7 +219,7 @@ Grading settings live in the data store and are edited in the administration:
 | Level | What can be set |
 |---|---|
 | Default | Category weights (default 50 / 20 / 20 / 10), previous-term share and mode, planned assessments. |
-| Class | Grading key (and the program, optional). |
+| Class | Grading key. |
 | Subject in a class | Grading key if it differs from the class, deviating weights, subject with exams yes/no, hint when the written grade is missing, planned number of assessments (number or range). |
 | Student | Previous-term grade included or not; decimal grades allowed. |
 

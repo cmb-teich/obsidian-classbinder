@@ -7,7 +7,6 @@ const text = messages.plugin.admin;
 
 export interface ClassSetup {
   className: string;
-  program?: string | undefined;
   gradeKeyId: string;
   term: string;
   /** Codes ticked in the subject list. */
@@ -33,7 +32,7 @@ export function setupClass(courses: Courses, catalog: SubjectCatalog, input: Cla
   let next = courses;
   const created: Course[] = [];
   for (const subject of codes) {
-    const result = newCourse(next, { className: input.className, subject, program: input.program, gradeKeyId: input.gradeKeyId, term: input.term });
+    const result = newCourse(next, { className: input.className, subject, gradeKeyId: input.gradeKeyId, term: input.term });
     next = result.courses;
     created.push(result.course);
   }

@@ -11,7 +11,7 @@ import {
 import { avCourse, gradeKey, profile, TERM } from "./fixtures.js";
 
 export const COURSE = avCourse.id;
-export const other = { id: "BY25-M", className: "BY25", subject: "M", program: "BFS", term: TERM, gradeKeyId: "anlage-b-c" };
+export const other = { id: "BY25-M", className: "BY25", subject: "M", term: TERM, gradeKeyId: "anlage-b-c" };
 
 export interface Scenario {
   entries?: object[];

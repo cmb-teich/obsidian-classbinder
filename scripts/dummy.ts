@@ -101,7 +101,7 @@ export const settings = {
 const courses = {
   schema: 3,
   courses: [
-    { id: COURSE_ID, className: "AX23", subject: "D", program: "AV", term: TERM, gradeKeyId: "anlage-b-c" },
+    { id: COURSE_ID, className: "AX23", subject: "D", term: TERM, gradeKeyId: "anlage-b-c" },
   ],
 };
 

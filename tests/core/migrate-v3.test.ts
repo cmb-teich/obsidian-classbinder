@@ -80,7 +80,7 @@ describe("migration 1.4 → 1.5: the new data form", () => {
     expect(Object.fromEntries(courses.courses.map((c) => [c.id, c.gradeKeyId]))).toEqual({
       "DW21-IT": "anlage-a", "AX23-D": "key-1", "EV21-IT": "anlage-b-c", "BY25-M": "anlage-a", "CZ21-IF": "anlage-b-c", "CZ24-IF": "anlage-d-q",
     });
-    for (const course of (migrated.courses as Json).courses) expect(Object.keys(course).sort()).toEqual(["className", "gradeKeyId", "id", "program", "subject", "term"]);
+    for (const course of (migrated.courses as Json).courses) expect(Object.keys(course).sort()).toEqual(["className", "gradeKeyId", "id", "subject", "term"]);
     expect(key("AX23-D")).toBe("key-1");
   });
 
@@ -91,10 +91,10 @@ describe("migration 1.4 → 1.5: the new data form", () => {
     expect(settings.defaults.schema).toBe(3);
   });
 
-  it("gives the class the key of its track and keeps the programme", () => {
+  it("gives the class the key of its track and drops the programme", () => {
     const infos = Object.fromEntries(Object.entries(migrated.classes).map(([name, info]) => [name, classInfoSchema.parse(info)]));
-    expect(infos.AX23).toEqual({ gradeKeyId: "key-1", program: "X" });
-    expect(infos.CZ24).toEqual({ gradeKeyId: "anlage-d-q", program: "X" });
+    expect(infos.AX23).toEqual({ gradeKeyId: "key-1" });
+    expect(infos.CZ24).toEqual({ gradeKeyId: "anlage-d-q" });
     expect(infos.DW21!.gradeKeyId).toBe("anlage-a");
   });
 

@@ -9,7 +9,7 @@ export const gradeKey = (id: "anlage-a" | "anlage-b-c" | "anlage-d-ef" | "anlage
 export const TERM = "2026/27-1";
 
 export const avCourse: Course = {
-  id: "AX23-D", className: "AX23", subject: "D", program: "AV", term: TERM, gradeKeyId: "anlage-b-c",
+  id: "AX23-D", className: "AX23", subject: "D", term: TERM, gradeKeyId: "anlage-b-c",
 };
 
 /** Default profile: weights 50/20/20/10, previous term 20 %. */

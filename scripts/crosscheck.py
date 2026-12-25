@@ -34,7 +34,7 @@ STANDARD_PROFILE = {
     "previousTerm": {"isActive": True, "mode": "share", "value": 20, "basis": "final", "isLenient": False},
     "rounding": {"gradeFromAverage": "truncateDecimal"},
 }
-AV_COURSE = {"id": "AX23-D", "className": "AX23", "subject": "D", "program": "AV", "term": "2026/27-1", "gradeKeyId": "anlage-b-c"}
+AV_COURSE = {"id": "AX23-D", "className": "AX23", "subject": "D", "term": "2026/27-1", "gradeKeyId": "anlage-b-c"}
 
 
 def appendix_entries(written, participation, assessment1, assessment2, written_scale="percent"):
@@ -46,7 +46,7 @@ def appendix_entries(written, participation, assessment1, assessment2, written_s
             for i, (c, s, v) in enumerate(raw, 1)]
 
 
-Q_COURSE = {"id": "AX23-D", "className": "CZ24", "subject": "IF", "program": "BG", "term": "2026/27-1", "gradeKeyId": "anlage-d-q"}
+Q_COURSE = {"id": "AX23-D", "className": "CZ24", "subject": "IF", "term": "2026/27-1", "gradeKeyId": "anlage-d-q"}
 
 
 def appendix_data(entries, previous=None, mode="share", value=20, lenient=False, course=AV_COURSE):

@@ -91,7 +91,6 @@ export function courseIdFor(courses: Courses, className: string, subject: string
 export interface NewCourse {
   className: string;
   subject: string;
-  program?: string | undefined;
   /** The grading key of the subject; the class key unless the subject has another. */
   gradeKeyId: string;
   term: string;
@@ -105,7 +104,7 @@ export function newCourse(courses: Courses, input: NewCourse): { courses: Course
   if (twice) throw new AdminError(text.subjectTwice(subject));
   const id = courseIdFor(courses, input.className, subject, input.term);
   if (courses.courses.some((c) => c.id === id)) throw new AdminError(text.subjectTwice(subject));
-  const course: Course = { id, className: input.className, subject, ...(input.program === undefined ? {} : { program: input.program }), term: input.term, gradeKeyId: input.gradeKeyId };
+  const course: Course = { id, className: input.className, subject, term: input.term, gradeKeyId: input.gradeKeyId };
   return { courses: { ...courses, courses: [...courses.courses, course] }, course };
 }
 

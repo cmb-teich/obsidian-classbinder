@@ -75,9 +75,22 @@ describe("plugin: reading the data store", () => {
     expect(store.idProblems).toEqual([{ studentId: missing!.studentId, kind: "notRegistered", where: `${ROOT}/classes/AX23/members.json` }]);
   });
 
+  it("opens files of a 1.5 preview that still carry the programme and drops the field", async () => {
+    const files = vault();
+    const courses = JSON.parse(files.files.get(`${ROOT}/courses.json`)!);
+    courses.courses = courses.courses.map((c: object) => ({ ...c, program: "AV" }));
+    files.files.set(`${ROOT}/courses.json`, JSON.stringify(courses));
+    files.files.set(`${ROOT}/classes/AX24/class.json`, '{"program":"AV","gradeKeyId":"anlage-b-c"}');
+    files.files.set(`${ROOT}/classes/AX24/members.json`, "[]");
+    const store = await loadStore(files, ROOT);
+    expect(store.courses.courses.every((c) => !("program" in c))).toBe(true);
+    const classes = await loadClasses(files, ROOT, store.courses);
+    expect(classes.find((c) => c.name === "AX24")!.info).toEqual({ gradeKeyId: "anlage-b-c" });
+  });
+
   it("lists every class with its info and members, also a new class without courses", async () => {
     const files = vault();
-    files.files.set(`${ROOT}/classes/AX24/class.json`, '{"program":"AV","gradeKeyId":"anlage-b-c"}');
+    files.files.set(`${ROOT}/classes/AX24/class.json`, '{"gradeKeyId":"anlage-b-c"}');
     files.files.set(`${ROOT}/classes/AX24/members.json`, "[]");
     const store = await loadStore(files, ROOT);
     const classes = await loadClasses(files, ROOT, store.courses);

@@ -10,13 +10,13 @@ const settings = settingsSchema.parse(JSON.parse(read("fixtures/store/settings.j
 const catalog = subjectCatalogSchema.parse({ schema: 3, subjects: [{ code: "D" }, { code: "E" }, { code: "M" }] });
 
 describe("plugin: setting up a class with its subjects", () => {
-  const input = { className: "FX26", program: "FISI", gradeKeyId: "ihk", term: "2026/27-1", subjects: ["D", "M"], newSubjects: "" };
+  const input = { className: "FX26", gradeKeyId: "ihk", term: "2026/27-1", subjects: ["D", "M"], newSubjects: "" };
 
   it("creates one subject per tick with the key of the class", () => {
     const result = setupClass(courses, catalog, input);
-    expect(result.created.map((c) => [c.id, c.subject, c.gradeKeyId, c.program, c.term])).toEqual([
-      ["FX26-D", "D", "ihk", "FISI", "2026/27-1"],
-      ["FX26-M", "M", "ihk", "FISI", "2026/27-1"],
+    expect(result.created.map((c) => [c.id, c.subject, c.gradeKeyId, c.term])).toEqual([
+      ["FX26-D", "D", "ihk", "2026/27-1"],
+      ["FX26-M", "M", "ihk", "2026/27-1"],
     ]);
     expect(result.courses.courses).toHaveLength(courses.courses.length + 2);
     expect(coursesSchema.safeParse(result.courses).success).toBe(true);
@@ -31,8 +31,8 @@ describe("plugin: setting up a class with its subjects", () => {
     expect(subjectCatalogSchema.safeParse(result.catalog).success).toBe(true);
   });
 
-  it("works without any subject, and leaves out the programme when empty", () => {
-    const result = setupClass(courses, catalog, { ...input, program: undefined, subjects: [] });
+  it("works without any subject", () => {
+    const result = setupClass(courses, catalog, { ...input, subjects: [] });
     expect(result.created).toEqual([]);
     expect(result.courses).toEqual(courses);
   });

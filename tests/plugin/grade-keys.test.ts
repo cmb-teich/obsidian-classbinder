@@ -12,11 +12,11 @@ const percentKey = (id: string, name: string, bounds = [90, 75, 60, 45, 20, 0]):
   labels: { 1: "sehr gut", 2: "gut", 3: "befriedigend", 4: "ausreichend", 5: "mangelhaft", 6: "ungenügend" },
 });
 const shipped = [percentKey("anlage-a", "Anlage A", [92, 81, 67, 50, 30, 0]), percentKey("anlage-b-c", "Anlage B/C")];
-const course = (id: string, className: string, gradeKeyId: string, term = "2026-1"): Course => ({ id, className, subject: "D", program: "X", term, gradeKeyId });
+const course = (id: string, className: string, gradeKeyId: string, term = "2026-1"): Course => ({ id, className, subject: "D", term, gradeKeyId });
 const courses = [course("AX23-D", "AX23", "anlage-b-c"), course("DW21-IT", "DW21", "anlage-a"), course("DW21-M", "DW21", "anlage-b-c")];
 const classes = [
-  { name: "AX23", info: { gradeKeyId: "anlage-b-c", program: "X" } },
-  { name: "DW21", info: { gradeKeyId: "anlage-a", program: "X" } },
+  { name: "AX23", info: { gradeKeyId: "anlage-b-c" } },
+  { name: "DW21", info: { gradeKeyId: "anlage-a" } },
 ];
 const settings = settingsSchema.parse({ schema: 3, defaults: profile() });
 const keys = [...shipped];
@@ -81,14 +81,14 @@ describe("plugin: editable grading keys", () => {
     expect(key.id).toBe("key-1");
     expect(previous).toMatchObject({ id: "anlage-a", name: "Anlage A (bisherige Fassung)", steps: shipped[0]!.steps });
     // new subjects of the class get the new key; the existing ones carry the old id themselves
-    expect(classInfos).toEqual({ DW21: { gradeKeyId: "key-1", program: "X" } });
+    expect(classInfos).toEqual({ DW21: { gradeKeyId: "key-1" } });
   });
 
   it("changes the key of a class for new subjects only, or for the subjects of the open term too", () => {
     const all: Courses = { schema: 3, courses: [course("DW21-IT", "DW21", "anlage-a", "2026-2"), course("DW21-IT-1", "DW21", "anlage-a", "2026-1")] };
-    const info = { gradeKeyId: "anlage-a", program: "X" };
+    const info = { gradeKeyId: "anlage-a" };
     const newOnly = setClassKey(info, all, "DW21", "2026-2", "anlage-b-c", "newOnly");
-    expect(newOnly.info).toEqual({ gradeKeyId: "anlage-b-c", program: "X" });
+    expect(newOnly.info).toEqual({ gradeKeyId: "anlage-b-c" });
     expect(newOnly.courses).toEqual(all);
     const everything = setClassKey(info, all, "DW21", "2026-2", "anlage-b-c", "all");
     expect(everything.courses.courses.map((c) => [c.id, c.gradeKeyId])).toEqual([["DW21-IT", "anlage-b-c"], ["DW21-IT-1", "anlage-a"]]);

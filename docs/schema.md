@@ -13,8 +13,8 @@ Gemeinsame Regeln:
 | Datei | Pflicht | Inhalt |
 |---|---|---|
 | `settings.json` | ja | Grundeinstellung und Patches je Kurs und Schüler |
-| `courses.json` | ja | Kurse mit Notenschlüssel (`gradeKeyId`) und optional Bildungsgang |
-| `classes/<Klasse>/class.json` | nein | `{"gradeKeyId", "program"?, "isArchived"?}`: Notenschlüssel der Klasse (neue Fächer übernehmen ihn) und optional der Bildungsgang |
+| `courses.json` | ja | Kurse mit Notenschlüssel (`gradeKeyId`) |
+| `classes/<Klasse>/class.json` | nein | `{"gradeKeyId", "isArchived"?}`: Notenschlüssel der Klasse (neue Fächer übernehmen ihn) |
 | `subjects.json` | nein | `{"schema": 3, "subjects": [{"code", "name"?}]}`: Fächerliste; Klassen wählen Fächer daraus. `code` steht als `subject` im Kurs; ändert sich das Kürzel, ändert die Verwaltung `subject` in allen Kursen, die Kurs-ID bleibt. Fehlt die Datei, entsteht die Liste aus den Kursen. |
 | `student-ids.json` | nein | Register aller je vergebenen Kürzel: `[{"studentId", "issuedOn"}]`, jedes Kürzel einmal, keine Namen |
 | `entries.json` | ja | Einträge (Leistungen) |
@@ -53,9 +53,9 @@ Gemeinsame Regeln:
 
 ### `courses.json`
 ```json
-{"schema": 3, "courses": [{"id": "AX23-D", "className": "AX23", "subject": "D", "program": "AV", "term": "2026/27-1", "gradeKeyId": "anlage-b-c"}]}
+{"schema": 3, "courses": [{"id": "AX23-D", "className": "AX23", "subject": "D", "term": "2026/27-1", "gradeKeyId": "anlage-b-c"}]}
 ```
-`gradeKeyId` ist die ID eines Notenschlüssels (mitgeliefert: `anlage-a`, `anlage-b-c`, `anlage-d-ef`, `anlage-d-q`, `ihk`); `program` ist optional. Fehlt der Schlüssel: Fehler `E05`. Kurs-IDs eindeutig.
+`gradeKeyId` ist die ID eines Notenschlüssels (mitgeliefert: `anlage-a`, `anlage-b-c`, `anlage-d-ef`, `anlage-d-q`, `ihk`). Fehlt der Schlüssel: Fehler `E05`. Kurs-IDs eindeutig.
 
 ### `entries.json`
 ```json
@@ -145,8 +145,8 @@ Beim ersten Öffnen mit 1.5 stellt das Plugin eine Datenablage mit Schema 2 selb
 
 | Vorher (Schema 2) | Nachher (Schema 3) |
 |---|---|
-| Kurs: `track`, `profileId` | Kurs: `gradeKeyId` |
-| Klasse: `track` | Klasse: `gradeKeyId` |
+| Kurs: `track`, `profileId`, `program` | Kurs: `gradeKeyId` |
+| Klasse: `track`, `program` | Klasse: `gradeKeyId` (der Bildungsgang entfällt) |
 | `settings.json`: `trackGradeKeys` (Schlüssel je Anlage) | entfällt; der Schlüssel steht an Klasse und Kurs |
 | Profil: `hoursPerWeek` | entfällt; die daraus vorgeschlagene geplante Zahl wird einmal als `plannedCount`/`plannedMax` je Fach festgeschrieben |
 | Profile je Anlage (`track-a` …) | entfallen; was sie anders machten (Gewichtungen, schriftliches Fach, Rundung, Name „Klausuren“) steht als Patch im Kurs bzw. im Schlüssel |

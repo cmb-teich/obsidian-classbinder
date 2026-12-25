@@ -219,7 +219,7 @@ Die Einstellungen zur Notenberechnung liegen in der Datenablage und werden in de
 | Ebene | Was sich einstellen lässt |
 |---|---|
 | Grundeinstellung | Gewichtungen der Bereiche (Standard 50 / 20 / 20 / 10), Anteil und Art des Vorhalbjahrs, geplante Leistungen. |
-| Klasse | Notenschlüssel (und Bildungsgang, optional). |
+| Klasse | Notenschlüssel. |
 | Fach in einer Klasse | Notenschlüssel, falls er von der Klasse abweicht, abweichende Gewichtungen, schriftliches Fach ja/nein, Hinweis bei fehlender schriftlicher Note, geplante Zahl der Leistungen (Zahl oder Bereich). |
 | Schülerin oder Schüler | Vornote einbeziehen oder nicht; Dezimalnoten erlaubt. |
 

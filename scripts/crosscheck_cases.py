@@ -12,7 +12,7 @@ OTHER_TERM = "2025/26-2"
 COURSE_BY_TRACK = {"A": ("DW21", "AE"), "A-AV": ("AX23", "D"), "B": ("EV21", "IT"), "C": ("BY25", "M"), "D-EF": ("CZ21", "IF"),
                    "D-Q": ("CZ24", "IF")}
 POINT_TRACKS = {"D-Q"}
-OTHER_COURSE = {"id": "XY61-ZZ", "className": "XY61", "subject": "ZZ", "program": "AV", "term": TERM, "gradeKeyId": "anlage-b-c"}
+OTHER_COURSE = {"id": "XY61-ZZ", "className": "XY61", "subject": "ZZ", "term": TERM, "gradeKeyId": "anlage-b-c"}
 CATEGORY_IDS = ("written", "participation", "assessment1", "assessment2")
 CATEGORY_NAMES = {"written": "Schriftliche Leistung", "participation": "Mitarbeit", "assessment1": "Teilleistung 1", "assessment2": "Teilleistung 2"}
 STANDARD_WEIGHTS = {"written": 50, "participation": 20, "assessment1": 20, "assessment2": 10}
@@ -166,7 +166,7 @@ def dataset(seed):
     rng = random.Random(seed)
     track = rng.choice(sorted(ANLAGEN))
     class_name, subject = COURSE_BY_TRACK[track]
-    course = {"id": f"{class_name}-{subject}", "className": class_name, "subject": subject, "program": class_name[:-2],
+    course = {"id": f"{class_name}-{subject}", "className": class_name, "subject": subject,
               "term": TERM, "gradeKeyId": ANLAGEN[track]["gradeKeyId"]}
     defaults = default_profile(rng)
     # A new store sets the duty to grade the written area in the defaults; a subject may change it in its own settings.

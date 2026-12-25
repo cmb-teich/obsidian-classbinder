@@ -25,7 +25,7 @@ export function nextTermCourses(
   className: string,
   term: string,
   subjects?: readonly string[],
-  info?: { program?: string | undefined; gradeKeyId: string },
+  info?: { gradeKeyId: string },
 ): TermTransfer {
   const target = nextTerm(term);
   if (target === null) throw new AdminError(text.nextTermUnknown(term));
@@ -52,7 +52,7 @@ export function nextTermCourses(
     } else {
       const base = info ?? source[0];
       if (!base) throw new AdminError(text.nextTermNoSubjects(className));
-      const added = newCourse(next, { className, subject, program: base.program, gradeKeyId: base.gradeKeyId, term: target });
+      const added = newCourse(next, { className, subject, gradeKeyId: base.gradeKeyId, term: target });
       next = added.courses;
       created.push({ from: null, to: added.course });
     }

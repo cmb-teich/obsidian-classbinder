@@ -105,7 +105,7 @@ describe("T-PKT points 15 to 0 (Anlage D, Q1/Q2)", () => {
   it("a course with the points key gets Klausuren as written work and rounding to the better point from the key, the duty from its settings", () => {
     const written = { ...profile().categories[0]!, isRequired: true };
     const settings: Settings = { schema: 3, defaults: { ...profile(), categories: [written, ...profile().categories.slice(1)] }, courses: {}, students: {} };
-    const course: Course = { id: "CZ24-IF", className: "CZ24", subject: "IF", program: "BG", term: TERM, gradeKeyId: "anlage-d-q" };
+    const course: Course = { id: "CZ24-IF", className: "CZ24", subject: "IF", term: TERM, gradeKeyId: "anlage-d-q" };
     const { profile: p } = resolveProfile(settings, course, "S01", [gradeKey("anlage-d-q")]);
     expect([p.gradeKeyId, p.rounding.gradeFromAverage]).toEqual(["anlage-d-q", "halfToBetter"]);
     expect(p.categories.find((c) => c.id === "written")).toMatchObject({ name: "Klausuren", isRequired: true });

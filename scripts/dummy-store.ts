@@ -18,23 +18,23 @@ const KEY_FILE_HEADER = "studentId;name";
 
 /** Classes with their size; each subject of a class shares the class list. */
 const CLASSES = [
-  { name: "AX23", size: 24, program: "AV", gradeKeyId: "anlage-b-c" },
-  { name: "BY25", size: 20, program: "BFS", gradeKeyId: "anlage-b-c" },
+  { name: "AX23", size: 24, gradeKeyId: "anlage-b-c" },
+  { name: "BY25", size: 20, gradeKeyId: "anlage-b-c" },
   // Q1 of the vocational grammar school: points 15 to 0 (Anlage D).
-  { name: "CZ24", size: 16, program: "BG", gradeKeyId: "anlage-d-q" },
+  { name: "CZ24", size: 16, gradeKeyId: "anlage-d-q" },
 ] as const;
 
 /** `group` takes a part of the class (support course) and gives the course its own memberships.json. */
 const COURSES = [
-  { id: "AX23-D", className: "AX23", subject: "D", program: "AV", term: TERM, gradeKeyId: "anlage-b-c" },
-  { id: "AX23-E", className: "AX23", subject: "E", program: "AV", term: TERM, gradeKeyId: "anlage-b-c", group: [2, 9] },
-  { id: "BY25-M", className: "BY25", subject: "M", program: "BFS", term: TERM, gradeKeyId: "anlage-b-c" },
-  { id: "CZ24-IF", className: "CZ24", subject: "IF", program: "BG", term: TERM, gradeKeyId: "anlage-d-q" },
+  { id: "AX23-D", className: "AX23", subject: "D", term: TERM, gradeKeyId: "anlage-b-c" },
+  { id: "AX23-E", className: "AX23", subject: "E", term: TERM, gradeKeyId: "anlage-b-c", group: [2, 9] },
+  { id: "BY25-M", className: "BY25", subject: "M", term: TERM, gradeKeyId: "anlage-b-c" },
+  { id: "CZ24-IF", className: "CZ24", subject: "IF", term: TERM, gradeKeyId: "anlage-d-q" },
 ] as const;
 
 /** The next term, created but still empty, so that the term choice has something to show. */
 const NEXT_TERM = "2026/27-2";
-const NEXT_COURSE = { id: "AX23-D-26-27-2", className: "AX23", subject: "D", program: "AV", term: NEXT_TERM, gradeKeyId: "anlage-b-c" };
+const NEXT_COURSE = { id: "AX23-D-26-27-2", className: "AX23", subject: "D", term: NEXT_TERM, gradeKeyId: "anlage-b-c" };
 
 function emptyCourseFiles(course: typeof NEXT_COURSE): Record<string, string> {
   const folder = `courses/${course.id}`;
@@ -82,8 +82,8 @@ function classFiles(className: string, studentIds: string[]): Record<string, str
   const members = studentIds.map((studentId, i) => ({
     studentId, from: isLate(className, i, studentIds.length) ? LATE_START : TERM_START,
   }));
-  const { program, gradeKeyId } = CLASSES.find((c) => c.name === className)!;
-  return { [`classes/${className}/members.json`]: json(members), [`classes/${className}/class.json`]: json({ gradeKeyId, program }) };
+  const { gradeKeyId } = CLASSES.find((c) => c.name === className)!;
+  return { [`classes/${className}/members.json`]: json(members), [`classes/${className}/class.json`]: json({ gradeKeyId }) };
 }
 
 const LESSONS = 7;
