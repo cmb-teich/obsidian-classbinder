@@ -260,6 +260,8 @@ export const en: Messages = {
       classSubjectsDescription: "Tick the subjects the class has this term. More subjects can be assigned later.",
       classNewSubjects: "Another subject",
       classNewSubjectsDescription: "A subject missing from the list? Enter its code, separate several with commas. They join the subject list.",
+      classNewSubjectName: "Name of the further subject",
+      classNewSubjectNameDescription: "Only for a single new subject, for example \"Economics\" for the code WL. May stay empty.",
       sameAsClass: "as class",
       sameAsClassNamed: (name: string) => `as class (${name})`,
       subjectKey: "Grading key",

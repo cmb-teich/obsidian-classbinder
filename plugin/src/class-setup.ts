@@ -13,6 +13,8 @@ export interface ClassSetup {
   subjects: readonly string[];
   /** New codes typed in, separated by commas; they join the subject list. */
   newSubjects: string;
+  /** The name of the new subject, when exactly one was typed. */
+  newSubjectName?: string;
 }
 
 const sameCode = (a: string, b: string) => a.toLocaleLowerCase("de") === b.toLocaleLowerCase("de");
@@ -21,11 +23,13 @@ const sameCode = (a: string, b: string) => a.toLocaleLowerCase("de") === b.toLoc
 export function setupClass(courses: Courses, catalog: SubjectCatalog, input: ClassSetup): { courses: Courses; catalog: SubjectCatalog; created: Course[] } {
   let list = catalog;
   const codes = [...input.subjects];
-  for (const typed of input.newSubjects.split(",").map((s) => s.trim()).filter((s) => s !== "")) {
+  const typedCodes = input.newSubjects.split(",").map((s) => s.trim()).filter((s) => s !== "");
+  const name = typedCodes.length === 1 ? (input.newSubjectName ?? "").trim() : "";
+  for (const typed of typedCodes) {
     const known = list.subjects.find((s) => sameCode(s.code, typed));
     if (known) codes.push(known.code);
     else {
-      list = addCatalogSubject(list, typed, "");
+      list = addCatalogSubject(list, typed, name);
       codes.push(list.subjects.find((s) => sameCode(s.code, typed))!.code);
     }
   }

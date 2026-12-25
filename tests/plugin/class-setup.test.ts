@@ -31,6 +31,14 @@ describe("plugin: setting up a class with its subjects", () => {
     expect(subjectCatalogSchema.safeParse(result.catalog).success).toBe(true);
   });
 
+  it("gives a single new subject its name", () => {
+    const result = setupClass(courses, catalog, { ...input, subjects: [], newSubjects: "WL", newSubjectName: " Wirtschaftslehre " });
+    expect(result.catalog.subjects.find((s) => s.code === "WL")?.name).toBe("Wirtschaftslehre");
+    // a name with several codes cannot say which it belongs to: it is left out
+    const several = setupClass(courses, catalog, { ...input, subjects: [], newSubjects: "WL, PL", newSubjectName: "Wirtschaft" });
+    expect(several.catalog.subjects.find((s) => s.code === "WL")?.name).toBeUndefined();
+  });
+
   it("works without any subject", () => {
     const result = setupClass(courses, catalog, { ...input, subjects: [] });
     expect(result.created).toEqual([]);

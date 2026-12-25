@@ -45,7 +45,7 @@ describe("plugin: the forms of the administration build every field with its con
   it("class: name, key, subjects, further subjects, in this order", async () => {
     addClass(await context());
     const rows = rowsOf(lastForm());
-    expect(rows.map((r) => r.label)).toEqual([admin.className, admin.classKey, admin.classSubjects, admin.classNewSubjects, ""]);
+    expect(rows.map((r) => r.label)).toEqual([admin.className, admin.classKey, admin.classSubjects, admin.classNewSubjects, admin.classNewSubjectName, ""]);
     expect(rows.slice(0, 2).map((r) => r.controls)).toEqual([["text"], ["select"]]);
     expect(rows[2]!.controls.every((c) => c === "checkbox")).toBe(true);
     expect(rows[3]!.controls).toEqual(["text"]);

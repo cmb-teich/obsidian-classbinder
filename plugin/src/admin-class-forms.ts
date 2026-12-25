@@ -34,6 +34,7 @@ export function addClass(ctx: AdminContext): void {
       options: ctx.store.subjects.subjects.map((s) => [s.code, s.name ? `${s.code} · ${s.name}` : s.code] as const),
     },
     { key: "newSubjects", label: admin.classNewSubjects, description: admin.classNewSubjectsDescription, kind: "text", value: "" },
+    { key: "newSubjectName", label: admin.classNewSubjectName, description: admin.classNewSubjectNameDescription, kind: "text", value: "" },
   ];
   new FormModal(ctx.app, admin.addClass, fields, admin.create, async (v) => {
     const name = normalizeClassName(v.name ?? "");
@@ -44,7 +45,7 @@ export function addClass(ctx: AdminContext): void {
     try {
       const setup = setupClass(ctx.store.courses, ctx.store.subjects, {
         className: name, gradeKeyId: info.gradeKeyId, term: ctx.term,
-        subjects: (v.subjects ?? "").split("\n").filter(Boolean), newSubjects: v.newSubjects ?? "",
+        subjects: (v.subjects ?? "").split("\n").filter(Boolean), newSubjects: v.newSubjects ?? "", newSubjectName: v.newSubjectName ?? "",
       });
       const changes: FileChange[] = [{ path: paths.info, content: json(info) }, { path: paths.members, content: json([]) }];
       if (setup.created.length > 0) changes.push({ path: `${ctx.store.root}/courses.json`, content: json(setup.courses) });
