@@ -89,7 +89,8 @@ export class FormModal extends Modal {
       if (field.visibleWhen) conditional.push({ el: setting.settingEl, visible: field.visibleWhen });
       if (typeof field.description === "function") described.push({ setting, describe: field.description });
       else if (field.description) setting.setDesc(field.description);
-      first ??= this.addControl(setting, field, error, updateVisible);
+      const control = this.addControl(setting, field, error, updateVisible);
+      first ??= control;
     }
     updateVisible();
     contentEl.appendChild(error);
