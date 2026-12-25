@@ -1182,6 +1182,7 @@ const de = {
   },
   validation: {
     studentId: "Kürzel passt nicht zum Muster (E01).",
+    pathName: "Eine ID darf keinen Schrägstrich und nicht „.“ oder „..“ sein (sie wird ein Datei- oder Ordnername).",
     duplicateCategory: "Doppelte Bereichs-ID.",
     noCategories: "Die Grundeinstellung braucht mindestens einen Bereich.",
     duplicateCourse: "Doppelte Kurs-ID.",

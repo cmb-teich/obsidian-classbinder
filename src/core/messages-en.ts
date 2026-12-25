@@ -1150,6 +1150,7 @@ export const en: Messages = {
   },
   validation: {
     studentId: "The code does not match the pattern (E01).",
+    pathName: "An ID must not contain a slash or be \".\" or \"..\" (it becomes a file or folder name).",
     duplicateCategory: "Duplicate category ID.",
     noCategories: "The default needs at least one category.",
     duplicateCourse: "Duplicate course ID.",

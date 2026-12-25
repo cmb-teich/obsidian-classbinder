@@ -64,6 +64,13 @@ describe("courses", () => {
     expect(accepts(coursesSchema, courses(avCourse, avCourse))).toBe(false);
     expect(accepts(coursesSchema, courses({ ...avCourse, track: "Z" }))).toBe(false);
   });
+  it("refuses an ID that could leave its folder (slash, backslash, dots) in the course and the class name", () => {
+    for (const bad of ["../x", "a/b", "a\\b", "..", "."]) {
+      expect(accepts(coursesSchema, courses({ ...avCourse, id: bad })), `id ${bad}`).toBe(false);
+      expect(accepts(coursesSchema, courses({ ...avCourse, className: bad })), `class ${bad}`).toBe(false);
+    }
+    expect(accepts(coursesSchema, courses({ ...avCourse, id: "AX23-D-26-27-2", className: "AX23" }))).toBe(true);
+  });
   it("has no programme (Bildungsgang) any more", () => {
     expect(accepts(coursesSchema, courses({ ...avCourse, program: "AV" }))).toBe(false);
     expect(accepts(classInfoSchema, { gradeKeyId: "anlage-a", other: 1 })).toBe(false);
@@ -74,6 +81,9 @@ describe("grade keys", () => {
   it("accepts the shipped keys", () => {
     expect(accepts(gradeKeySchema, gradeKey("anlage-a"))).toBe(true);
     expect(accepts(gradeKeySchema, gradeKey("anlage-b-c"))).toBe(true);
+  });
+  it("refuses a key ID that could leave the folder of the keys", () => {
+    for (const bad of ["../x", "a/b", ".."]) expect(accepts(gradeKeySchema, { ...gradeKey("anlage-a"), id: bad }), bad).toBe(false);
   });
   it("rejects a missing grade, rising steps and a missing 0", () => {
     const key = gradeKey("anlage-b-c");

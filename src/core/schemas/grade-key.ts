@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { messages } from "../messages.js";
-import { BEST_GRADE, HIGHEST_MARK, id, LOWEST_MARK, schemaVersion, WORST_GRADE } from "./common.js";
+import { BEST_GRADE, HIGHEST_MARK, LOWEST_MARK, pathName, schemaVersion, WORST_GRADE } from "./common.js";
 
 const stepSchema = z.strictObject({ grade: z.number().int(), minPercent: z.number().min(0).max(100) });
 type Step = z.infer<typeof stepSchema>;
@@ -24,7 +24,7 @@ const rounding = z.enum(["truncateDecimal", "halfToBetter", "commercial", "alway
 /** `rounding` and `writtenName`: what a subject with this key uses unless its own settings say otherwise (Q1/Q2: x,5 to the better point, "Klausuren"). */
 const common = {
   schema: schemaVersion,
-  id,
+  id: pathName,
   name: z.string().min(1),
   rounding: rounding.optional(),
   writtenName: z.string().min(1).optional(),

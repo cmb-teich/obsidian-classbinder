@@ -16,6 +16,8 @@ export const STUDENT_ID_PATTERN = /^[A-Z]{1,2}[0-9]{2,4}$/;
 
 export const schemaVersion = z.literal(SCHEMA_VERSION);
 export const id = z.string().min(1);
+/** An ID that becomes a file or folder name (course, class, grade key): never a way out of its folder. */
+export const pathName = id.refine((value) => value !== "." && value !== ".." && !/[\\/]/.test(value), messages.validation.pathName);
 export const studentId = z.string().regex(STUDENT_ID_PATTERN, messages.validation.studentId);
 export const wholeGrade = z.number().int().min(LOWEST_MARK).max(HIGHEST_MARK);
 /** Grade with at most one decimal, e.g. 2.3 (only for setting the grade of a category). */

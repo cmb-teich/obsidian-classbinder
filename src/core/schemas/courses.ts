@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { messages } from "../messages.js";
-import { hasUniqueIds, id, schemaVersion } from "./common.js";
+import { hasUniqueIds, id, pathName, schemaVersion } from "./common.js";
 
 export const courseSchema = z.strictObject({
-  id,
-  className: id,
+  id: pathName,
+  className: pathName,
   subject: id,
   term: id,
   /** The grading key of the subject; a new subject takes the key of its class. */
