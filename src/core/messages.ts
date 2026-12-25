@@ -436,7 +436,7 @@ const de = {
       courseRemoved: (subject: string, className: string) => `${subject} aus ${className} genommen; die Dateien liegen in der Sicherung.`,
       addCatalogSubject: "Fach anlegen",
       codeDescription: "Wie im Stundenplan, z. B. IF. So erscheint das Fach überall.",
-      subjectNameLabel: "Name (freiwillig)",
+      subjectNameLabel: "Name (optional)",
       subjectNameDescription: "Ausgeschrieben, z. B. Informatik.",
       catalogSubjectAdded: (code: string) => `Fach ${code} angelegt.`,
       editSubject: (code: string) => `Fach ${code} bearbeiten`,
