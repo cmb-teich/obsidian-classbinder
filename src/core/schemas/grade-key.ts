@@ -51,13 +51,6 @@ const keyUnion = z.discriminatedUnion("type", [
   }),
 ]);
 
-/** A key of a 1.5 preview carried "percentHalf" ("better" or "worse") for the percent way; that setting is taken over as the switch. */
-const takeOverPercentHalf = (raw: unknown): unknown => {
-  if (typeof raw !== "object" || raw === null || !("percentHalf" in raw)) return raw;
-  const { percentHalf, ...rest } = raw as Record<string, unknown>;
-  return { ...rest, ...(rest.halfToBetter === undefined && (percentHalf === "better" || percentHalf === "worse") ? { halfToBetter: percentHalf === "better" } : {}) };
-};
-
-export const gradeKeySchema = z.preprocess(takeOverPercentHalf, keyUnion);
+export const gradeKeySchema = keyUnion;
 
 export type GradeKey = z.infer<typeof keyUnion>;

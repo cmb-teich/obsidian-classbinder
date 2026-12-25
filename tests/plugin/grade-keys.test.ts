@@ -50,7 +50,7 @@ describe("plugin: editable grading keys", () => {
     expect(percentOff).toMatchObject({ calc: "percent" });
     expect(percentOff).not.toHaveProperty("halfToBetter");
     expect(keyFromForm(shipped[0]!, { ...values, calc: "percent", halfMarks: "off", halfPercent: "on" })).toMatchObject({ calc: "percent", halfToBetter: true });
-    // a key of a 1.5 preview with the old setting loads as the switch
+    // a key that has the switch keeps it when the form is saved
     expect(keyFromForm({ ...shipped[0]!, calc: "percent", halfToBetter: true } as GradeKey, { ...values, calc: "percent", halfPercent: "on" })).toMatchObject({ halfToBetter: true });
     // without the fields in the form nothing changes
     expect(keyFromForm({ ...shipped[0]!, halfToBetter: false } as GradeKey, values)).toMatchObject({ halfToBetter: false });
@@ -143,6 +143,13 @@ describe("plugin: grading keys as files", () => {
     expect(JSON.parse(file).key.id).toBeUndefined();
     const imported = importKey(file, [percentKey("anlage-b-c", "Anlage B/C")]) as GradeKey;
     expect([imported.id, imported.name, imported.steps]).toEqual(["key-1", "Anlage A", shipped[0]!.steps]);
+  });
+  it("reads a key file exported by 1.4, whose key still says data form 2", () => {
+    const file = JSON.parse(exportKey(shipped[0]!));
+    file.key.schema = 2;
+    const imported = importKey(JSON.stringify(file), keys) as GradeKey;
+    expect(typeof imported).toBe("object");
+    expect([imported.schema, imported.name, imported.steps]).toEqual([3, "Anlage A (importiert)", shipped[0]!.steps]);
   });
   it("never replaces a key with the same name", () => {
     const imported = importKey(exportKey(shipped[0]!), keys) as GradeKey;

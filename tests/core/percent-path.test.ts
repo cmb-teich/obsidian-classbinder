@@ -45,12 +45,6 @@ describe("percent path: note to percent from the bounds of the key", () => {
     expect(percentOfGrade(Fraction.fromNumber(2.5), ihk)).toBe(80);
     expect(percentOfGrade(Fraction.fromNumber(2.5), better)).toBe(81);
   });
-  it("reads a key saved with the old setting: “worse” is off, “better” is on", () => {
-    const old = (percentHalf: string) => gradeKeySchema.parse({ ...ihk, percentHalf });
-    expect(old("worse").halfToBetter).toBe(false);
-    expect(old("better").halfToBetter).toBe(true);
-    expect(old("worse")).not.toHaveProperty("percentHalf");
-  });
   it("cuts the mean to one decimal first: 2,49 → 2,4 and 2,59 → 2,5 (the half), 2,6 stays", () => {
     const at = (k: GradeKey, low: number, high: number) => calc([graded("participation", 2, { weight: low }), graded("participation", 3, { weight: high })], { key: k }).categories.find((c) => c.categoryId === "participation")!.value!.toString();
     // weights 51:49 → 2,49; 41:59 → 2,59; 40:60 → 2,6; 50:50 → 2,5

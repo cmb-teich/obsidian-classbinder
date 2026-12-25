@@ -10,7 +10,7 @@ All notable changes to this project. Versions follow [Semantic Versioning](https
 - Fixed: changing the general settings (weights, previous term, rounding, note on a missing written grade) no longer changes subjects of closed terms; they keep their values, also when the term is opened again, until you change them at the subject. Area names still follow.
 - Fixed: changing a grading key for "all subjects" no longer changes subjects of closed terms; they keep the version of the key their grades were given with.
 - Changed: the **data format is now schema 3**. Opening a 1.4 data store migrates it after a full, checked backup in `.backups/vor-1-5`; grades do not change (a test calculates every combination before and after). Newer data is refused.
-- Removed: the programme (Bildungsgang) of a class; it was only a label. Files that still carry it open without an error.
+- Removed: the programme (Bildungsgang) of a class; it was only a label.
 - Removed: lessons per week. The planned number of assessments is set per subject; the migration keeps the numbers that were suggested until now.
 - Docs: readme, manual and description say that Classbinder is set up for vocational schools in NRW and can be adapted to other schools; the roadmap puts other school types last, on demand.
 

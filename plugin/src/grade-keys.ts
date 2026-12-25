@@ -168,7 +168,8 @@ export function importKey(content: string, keys: readonly GradeKey[]): GradeKey 
   const file = data as { format?: unknown; version?: unknown; key?: unknown };
   if (file?.format !== FILE_FORMAT || typeof file.key !== "object" || file.key === null) return admin.importNoKey;
   if (typeof file.version !== "number" || file.version > FILE_VERSION) return admin.importNewer;
-  const raw = file.key as { name?: unknown };
-  const parsed = gradeKeySchema.safeParse({ ...raw, id: newKeyId(keys), name: typeof raw.name === "string" ? uniqueName(raw.name.trim(), keys) : raw.name });
+  const raw = file.key as { name?: unknown; schema?: unknown };
+  // A key file of 1.4 carries the data form 2; the key itself is the same.
+  const parsed = gradeKeySchema.safeParse({ ...raw, schema: raw.schema === 2 ? 3 : raw.schema, id: newKeyId(keys), name: typeof raw.name === "string" ? uniqueName(raw.name.trim(), keys) : raw.name });
   return parsed.success ? parsed.data : admin.importInvalid(parsed.error.issues[0]?.message ?? "");
 }

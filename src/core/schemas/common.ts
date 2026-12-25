@@ -3,11 +3,6 @@ import { messages } from "../messages.js";
 
 export const SCHEMA_VERSION = 3;
 
-/** Reads an object without the named fields: the programme (Bildungsgang) of a 1.5 preview is dropped on reading and gone on the next write. */
-export const withoutFields = (...names: string[]) => (raw: unknown): unknown => {
-  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return raw;
-  return Object.fromEntries(Object.entries(raw).filter(([key]) => !names.includes(key)));
-};
 export const BEST_GRADE = 1;
 export const WORST_GRADE = 6;
 /** Bounds over both systems (grades 1 to 6, points 15 to 0); the grade key of the course narrows them during calculation. */

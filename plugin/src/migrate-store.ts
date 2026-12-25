@@ -55,9 +55,12 @@ export async function migrateStoreIfNeeded(files: FileAccess, root: string): Pro
   if (typeof settingsRaw.schema === "number" && settingsRaw.schema > TO) throw new StoreError(text.newerStore);
   if (settingsRaw.schema !== FROM) return { migrated: false };
 
-  // An interrupted run has written courses.json already; the old files are then taken from the backup made before.
+  // An interrupted run has written class.json files or courses.json already (the files the conversion reads);
+  // the old files are then taken from the backup made before. A class.json of 1.4 has a track, one of 1.5 has not.
   const liveCourses = await readRaw(files, `${root}/courses.json`);
-  const interrupted = liveCourses?.schema === TO;
+  const classFolders = (await files.folders(`${root}/classes`)).map((f) => f.slice(f.lastIndexOf("/") + 1));
+  const liveClasses = await Promise.all(classFolders.map((name) => readRaw(files, `${root}/classes/${name}/class.json`)));
+  const interrupted = liveCourses?.schema === TO || liveClasses.some((c) => c !== null && c.track === undefined);
   let backup = (await snapshotsOf(files, root)).find((s) => s.name.startsWith(SNAPSHOT_PREFIX) && s.fileCount > 0)?.name;
   let sourceRoot = root;
   if (interrupted) {
@@ -67,7 +70,6 @@ export async function migrateStoreIfNeeded(files: FileAccess, root: string): Pro
 
   const sourceSettings = (await readRaw(files, `${sourceRoot}/settings.json`))!;
   const sourceCourses = (await readRaw(files, `${sourceRoot}/courses.json`)) ?? {};
-  const classFolders = (await files.folders(`${root}/classes`)).map((f) => f.slice(f.lastIndexOf("/") + 1));
   const classes: Record<string, unknown> = {};
   for (const name of classFolders) classes[name] = await readRaw(files, `${sourceRoot}/classes/${name}/class.json`);
 

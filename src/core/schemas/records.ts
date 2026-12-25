@@ -1,7 +1,7 @@
 /** Lists without envelope: manual grades, grades of the previous term, course memberships. */
 import { z } from "zod";
 import { messages } from "../messages.js";
-import { gradeWithOneDecimal, hasUniqueKeys, id, OVERALL_LEVEL, schemaVersion, studentId, wholeGrade, withoutFields } from "./common.js";
+import { gradeWithOneDecimal, hasUniqueKeys, id, OVERALL_LEVEL, schemaVersion, studentId, wholeGrade } from "./common.js";
 
 /** The overall grade is whole; the grade of a category may have one decimal. */
 const manualGradeSchema = z
@@ -118,10 +118,10 @@ export const studentIdRegisterSchema = z
 export type StudentIdRegister = z.infer<typeof studentIdRegisterSchema>;
 
 /** classes/<Klasse>/class.json: the grading key of a class (new subjects take it); archived classes stay readable. */
-export const classInfoSchema = z.preprocess(withoutFields("program"), z.strictObject({
+export const classInfoSchema = z.strictObject({
   gradeKeyId: id,
   isArchived: z.boolean().optional(),
-}));
+});
 
 export type ClassInfo = z.infer<typeof classInfoSchema>;
 
