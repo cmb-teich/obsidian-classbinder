@@ -28,7 +28,7 @@ So klappt es mit mehreren Geräten:
 
 - **Schlüsseldatei in den Vault legen,** wenn du auf Tablet oder Handy Namen sehen willst. Liegt sie außerhalb, zeigt das mobile Gerät nur Kürzel.
 - **Nicht gleichzeitig dasselbe Fach bearbeiten.** Die Daten werden so abgeglichen, wie dein Vault abgeglichen wird, z. B. über Obsidian Sync oder einen Cloud-Ordner. Trägst du auf zwei Geräten gleichzeitig Noten im selben Fach ein, kann eine Konfliktkopie entstehen, die nicht von selbst zusammengeführt wird.
-- **Erst abgleichen lassen, dann weiterarbeiten,** wenn du das Gerät wechselst.
+- **Erst abgleichen lassen, dann weiterarbeiten,** wenn du das Gerät wechselst. Hat ein anderes Gerät eine Datei inzwischen geändert, speichert Classbinder nicht darüber, sondern meldet „Nichts gespeichert …“, lädt neu und du gibst die letzte Eingabe noch einmal ein.
 - **Abgeschlossene Halbjahre** gelten je Gerät, wenn die Plugin-Einstellungen nicht mit abgeglichen werden (Seite 8).
 
 ## Häufige Fragen
