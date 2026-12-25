@@ -514,10 +514,6 @@ th[aria-sort="descending"] .classbinder-column-name::after {
   text-decoration: line-through;
 }
 
-.classbinder-toggle-label {
-  font-size: var(--font-ui-smaller);
-}
-
 /* Participation chart: dots per lesson, line for the running mean. */
 .classbinder-chart {
   margin: 0;
@@ -1769,11 +1765,6 @@ body.theme-dark {
 
 .classbinder-admin-main > h4 {
   margin: 0 0 var(--size-4-2);
-}
-
-.classbinder-about-links {
-  margin: 0 0 var(--size-4-3);
-  padding-left: var(--size-4-5);
 }
 
 /* The panel of a tab only labels its content for assistive technology; it adds no box. */
