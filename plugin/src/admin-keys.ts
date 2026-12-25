@@ -78,7 +78,7 @@ export function keyForm(ctx: AdminContext, key: GradeKey): void {
   ];
   new FormModal(ctx.app, admin.editKeyTitle(keyLabel(key.name)), fields, text.saveChanges, async (v) => {
     const edited = keyFromForm(key, v);
-    if (typeof edited === "string") return edited;
+    if ("message" in edited) return edited;
     const result = saveKey(settings, courses, ctx.classes, gradeKeys, edited, (v.scope ?? "all") as ChangeScope, ctx.closedTerms);
     const changes: FileChange[] = [{ path: keyPath(ctx.store.root, result.key.id), content: json(result.key) }];
     if (result.previous) changes.push({ path: keyPath(ctx.store.root, result.previous.id), content: json(result.previous) });

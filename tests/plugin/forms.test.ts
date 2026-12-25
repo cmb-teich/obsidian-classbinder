@@ -13,7 +13,7 @@ import { weightsForm } from "../../plugin/src/admin-weights.js";
 import { newStoreFiles } from "../../plugin/src/store-setup.js";
 import { loadStore } from "../../plugin/src/store.js";
 import type { AdminContext } from "../../plugin/src/admin-view.js";
-import { FakeModal, installGlobals, optionsOf, rowsOf } from "../support/fake-ui.js";
+import { FakeModal, focused, installGlobals, optionsOf, rowsOf, scrolled } from "../support/fake-ui.js";
 import { MemoryFiles } from "./memory-files.js";
 
 const admin = messages.plugin.admin;
@@ -86,5 +86,25 @@ describe("plugin: the forms of the administration build every field with its con
     expect(rows[0]!.label).toBe(admin.keyName);
     for (const row of rows) expect(row.controls.length, row.label).toBeGreaterThan(0);
     expect(rows.filter((r) => r.controls[0] === "text").length).toBeGreaterThanOrEqual(13);
+  });
+
+  it("a message about one field stands under that field and the field is focused and in view", async () => {
+    const ctx = await context();
+    keyForm(ctx, ctx.store.gradeKeys.find((k) => k.id === "anlage-a")!);
+    const modal = lastForm();
+    const rows = rowsOf(modal);
+    const grade2 = rows.find((r) => r.label === admin.keyStep("2"))!;
+    const input = grade2.setting.controlEl.all().find((e) => e.tag === "input")!;
+    input.value = "99";
+    input.fire("input");
+    const submit = rows[rows.length - 1]!.setting.controlEl.all().filter((e) => e.tag === "button").pop()!;
+    submit.fire("click");
+    await new Promise((r) => setTimeout(r, 0));
+    const children = modal.contentEl.children;
+    const error = children.find((c) => c.classes.has("classbinder-error-text"))!;
+    expect(error.textContent).not.toBe("");
+    expect(children[children.indexOf(error) - 1]).toBe(grade2.setting.settingEl);
+    expect(focused.el).toBe(input);
+    expect(scrolled.els).toContain(input);
   });
 });

@@ -52,19 +52,27 @@ function withCalculation(base: GradeKey, values: Record<string, string>): Record
   return { ...plain, ...calc, ...(isDefault ? {} : { halfToBetter: half }) };
 }
 
-/** Form fields: "name", "step:<grade>" (from … percent) and "label:<grade>". Returns the key or a message. */
-export function keyFromForm(base: GradeKey, values: Record<string, string>): GradeKey | string {
+/** The grade of the first limit that breaks the order (not below the one before, or the last not 0), to mark its field. */
+function misplacedStep(steps: readonly { grade: number; minPercent: number }[]): number | undefined {
+  const later = steps.findIndex((s, i) => i > 0 && s.minPercent >= steps[i - 1]!.minPercent);
+  if (later >= 0) return steps[later]!.grade;
+  const last = steps[steps.length - 1];
+  return last && last.minPercent !== 0 ? last.grade : steps[0]?.grade;
+}
+
+/** Form fields: "name", "step:<grade>" (from … percent) and "label:<grade>". Returns the key or a message with the field it belongs to. */
+export function keyFromForm(base: GradeKey, values: Record<string, string>): GradeKey | { field: string; message: string } {
   const name = (values.name ?? base.name).trim();
-  if (name === "") return admin.keyNameMissing;
+  if (name === "") return { field: "name", message: admin.keyNameMissing };
   const steps = [];
   for (const step of base.steps) {
     const minPercent = parsePercent(values[`step:${step.grade}`] ?? String(step.minPercent));
-    if (minPercent === null || minPercent > 100) return admin.keyStepInvalid(step.grade);
+    if (minPercent === null || minPercent > 100) return { field: `step:${step.grade}`, message: admin.keyStepInvalid(step.grade) };
     steps.push({ grade: step.grade, minPercent });
   }
   const labels = Object.fromEntries(Object.entries(base.labels).map(([grade, label]) => [grade, (values[`label:${grade}`] ?? label).trim()]));
   const parsed = gradeKeySchema.safeParse({ ...withCalculation(base, values), name, steps, labels });
-  return parsed.success ? parsed.data : admin.keyStepsOrder;
+  return parsed.success ? parsed.data : { field: `step:${misplacedStep(steps)}`, message: admin.keyStepsOrder };
 }
 
 /** A class as the administration holds it. */

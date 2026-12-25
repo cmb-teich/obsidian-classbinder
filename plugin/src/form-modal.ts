@@ -28,11 +28,14 @@ export interface FormField {
   visibleWhen?: (value: (key: string) => string) => boolean;
 }
 
+/** What a form answers when it cannot save: a message, or a message that belongs to one field (shown under it, the field focused). */
+export type FormProblem = string | { field: string; message: string };
+
 /** A second main action next to the first, e.g. "Als PDF speichern" beside "Drucken …". */
 export interface SecondAction {
   label: string;
   icon: string;
-  run: (values: Record<string, string>) => Promise<string | null>;
+  run: (values: Record<string, string>) => Promise<FormProblem | null>;
   /** Shown only while this is true for the current values (it gets a reader of them). */
   visible?: (value: (key: string) => string) => boolean;
 }
@@ -43,13 +46,16 @@ export interface SecondAction {
  */
 export class FormModal extends Modal {
   private readonly values: Record<string, string> = {};
+  private fieldRows = new Map<string, { row: HTMLElement; control: HTMLElement | null }>();
+  /** The row of the buttons: the error stands before it unless it belongs to a field. */
+  private errorHome: HTMLElement | null = null;
 
   constructor(
     app: App,
     private readonly title: string,
     private readonly fields: readonly FormField[],
     private readonly submitLabel: string,
-    private readonly onSubmit: (values: Record<string, string>) => Promise<string | null>,
+    private readonly onSubmit: (values: Record<string, string>) => Promise<FormProblem | null>,
     /** A further action at the left of the buttons, e.g. "Leistung löschen"; it closes the form first. */
     private readonly extra?: { label: string; onClick: () => void },
     /** Lucide icon of the main button. */
@@ -73,6 +79,7 @@ export class FormModal extends Modal {
     const dependent: { el: HTMLElement; when: { key: string; value: string | readonly string[] } }[] = [];
     const current = (key: string) => this.values[key] ?? this.fields.find((f) => f.key === key)?.value ?? "";
     const described: { setting: Setting; describe: (value: (key: string) => string) => string }[] = [];
+    const placed = new Map<string, { row: HTMLElement; control: HTMLElement | null }>();
     let secondButton: HTMLElement | null = null;
     let mainButton: HTMLElement | null = null;
     const updateVisible = () => {
@@ -90,12 +97,15 @@ export class FormModal extends Modal {
       if (typeof field.description === "function") described.push({ setting, describe: field.description });
       else if (field.description) setting.setDesc(field.description);
       const control = this.addControl(setting, field, error, updateVisible);
+      placed.set(field.key, { row: setting.settingEl, control });
       first ??= control;
     }
     updateVisible();
     contentEl.appendChild(error);
+    this.fieldRows = placed;
     let submitButton: HTMLElement | null = null;
     const buttons = new Setting(contentEl);
+    this.errorHome = buttons.settingEl;
     if (this.extra) {
       const { label, onClick } = this.extra;
       buttons.addButton((b) =>
@@ -230,10 +240,22 @@ export class FormModal extends Modal {
     return first;
   }
 
-  private async submit(error: HTMLElement, run: (values: Record<string, string>) => Promise<string | null> = this.onSubmit): Promise<void> {
+  private async submit(error: HTMLElement, run: (values: Record<string, string>) => Promise<FormProblem | null> = this.onSubmit): Promise<void> {
     const problem = await run({ ...this.values });
     if (problem === null) this.close();
-    else error.setText(problem);
+    else this.showProblem(error, problem);
+  }
+
+  /** The message under its field, the field in view and focused; a message without a field stands above the buttons. */
+  private showProblem(error: HTMLElement, problem: Exclude<FormProblem, null>): void {
+    const { field, message } = typeof problem === "string" ? { field: undefined, message: problem } : problem;
+    error.setText(message);
+    const target = field === undefined ? undefined : this.fieldRows.get(field);
+    if (target) {
+      target.row.after(error);
+      (target.control ?? target.row).scrollIntoView({ block: "center" });
+      target.control?.focus();
+    } else this.errorHome?.before(error);
   }
 
   onClose(): void {

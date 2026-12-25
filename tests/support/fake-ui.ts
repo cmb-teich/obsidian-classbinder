@@ -15,8 +15,23 @@ export class FakeEl {
   type = "";
   rows = 0;
   inputMode = "";
+  parent: FakeEl | null = null;
   constructor(readonly tag: string, parent?: FakeEl) {
     parent?.children.push(this);
+    this.parent = parent ?? null;
+  }
+  /** Moves `node` to just behind this element, as the DOM does. */
+  after(node: FakeEl) {
+    this.place(node, 1);
+  }
+  before(node: FakeEl) {
+    this.place(node, 0);
+  }
+  private place(node: FakeEl, offset: number) {
+    const list = this.parent!.children;
+    if (node.parent) node.parent.children.splice(node.parent.children.indexOf(node), 1);
+    node.parent = this.parent;
+    list.splice(list.indexOf(this) + offset, 0, node);
   }
   createEl(tag: string, options: Options = {}): FakeEl {
     const el = new FakeEl(tag, this);
@@ -35,6 +50,7 @@ export class FakeEl {
     return this.createEl("span", options);
   }
   appendChild(child: FakeEl) {
+    child.parent = this;
     this.children.push(child);
     return child;
   }
@@ -67,7 +83,7 @@ export class FakeEl {
   focus() {
     focused.el = this;
   }
-  scrollIntoView() {
+  scrollIntoView(_options?: unknown) {
     scrolled.els.push(this);
   }
   /** Fires the listeners of an event, e.g. "change" or "click". */

@@ -33,9 +33,9 @@ describe("plugin: editable grading keys", () => {
     expect(key.name).toBe("Neu");
     expect(key.steps[1]).toEqual({ grade: 2, minPercent: 80.5 });
     expect(key.labels["1"]).toBe("top");
-    expect(typeof keyFromForm(shipped[1]!, { ...values, "step:3": "85" })).toBe("string");
-    expect(typeof keyFromForm(shipped[1]!, { ...values, "step:6": "5" })).toBe("string");
-    expect(typeof keyFromForm(shipped[1]!, { ...values, name: " " })).toBe("string");
+    expect(keyFromForm(shipped[1]!, { ...values, "step:3": "85" })).toMatchObject({ message: expect.any(String) });
+    expect(keyFromForm(shipped[1]!, { ...values, "step:6": "5" })).toMatchObject({ field: "step:6" });
+    expect(keyFromForm(shipped[1]!, { ...values, name: " " })).toMatchObject({ field: "name" });
   });
 
   it("reads how the key calculates and the switch “exactly x,5 counts to the better grade”: stored only where it differs from the default of the way of calculating", () => {
