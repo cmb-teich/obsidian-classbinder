@@ -7,22 +7,11 @@ import { hintIcon, manualMark } from "./view-widgets.js";
 import { setPreviousIncluded } from "./previous-term.js";
 import { messages, resolveProfile } from "../../src/core/index.js";
 import { renderFirstStep } from "./view-start.js";
-import { sortRows, type Row, type Table } from "./table-model.js";
+import { sortRows, type Column, type Row, type Table } from "./table-model.js";
 import { text, SET_APART, PANEL_ID } from "./view-shared.js";
 import { withTopic } from "./topic.js";
 
-export function renderTable(view: GradesView, body: HTMLElement, table: Table): void {
-  const wrap = body.createDiv({ cls: "classbinder-table-wrap" });
-  const rows = sortRows(table.rows, view.sort)
-    .filter((r) => !view.onlyHints || r.hints.length > 0);
-  if (table.rows.length === 0) {
-    const box = wrap.createDiv({ cls: "classbinder-message" });
-    renderFirstStep(view, box, { kind: "add-students", className: view.data!.course.className });
-    return;
-  }
-  // A caption instead of aria-label: Obsidian shows every aria-label as a tooltip.
-  const el = wrap.createEl("table", { cls: "classbinder-table" });
-  el.createEl("caption", { cls: "classbinder-sr-only", text: text.tableLabel(view.courseName()) });
+function renderHead(view: GradesView, el: HTMLElement, table: Table): void {
   const head = el.createEl("thead").createEl("tr");
   headerCell(view, head, "name", text.columns.name, null, true);
   for (const c of table.columns) {
@@ -44,58 +33,82 @@ export function renderTable(view: GradesView, body: HTMLElement, table: Table): 
   }
   headerCell(view, head, "decimal", text.columns.decimal[table.basis === "percent" ? "percent" : table.scale.unit], null, true);
   headerCell(view, head, "final", text.columns.final, null, true);
+}
 
+/** The cell of one area: the grade, as a button that opens the entry unless the term is closed. */
+function areaCell(view: GradesView, tr: HTMLElement, row: Row, c: Column, index: number): void {
+  const cell = row.cells.get(c.id)!;
+  const td = tr.createEl("td", { cls: "classbinder-number" });
+  if (!c.counts) td.addClass("classbinder-muted");
+  if (c.id === PARTICIPATION) td.addClass(SET_APART);
+  if (view.isReadOnly) {
+    td.createSpan({ text: cell.text });
+  } else {
+    const edit = td.createEl("button", { cls: "classbinder-cell-button", text: cell.text, attr: { type: "button" } });
+    setTooltip(edit, text.editCell(c.name, row.label));
+    edit.addEventListener("click", (event) => {
+      event.stopPropagation();
+      view.focusIndex = index;
+      editCell(view, row, c);
+    });
+  }
+  if (cell.isManual) manualMark(view, td, text.manualCategoryTitle);
+}
+
+function finalCell(view: GradesView, tr: HTMLElement, row: Row, table: Table): void {
+  const final = tr.createEl("td", { cls: "classbinder-number classbinder-final" });
+  const tone = view.plugin.settings.showNames ? gradeTone(row.final.grade, table.scale.unit, view.plugin.settings.gradeColors) : null;
+  // Hidden names mean a projector: no colours then either.
+  // A strong dot before the number, like a traffic light; the number stays the information.
+  // Dot, number and pencil each keep their own slot, so every row lines up in the column.
+  const slots = final.createSpan({ cls: "classbinder-final-slots" });
+  if (view.plugin.settings.gradeColors !== "off") slots.createSpan({ cls: `classbinder-tone-dot is-${tone ?? "none"}`, attr: { "aria-hidden": "true" } });
+  slots.createEl("strong", { text: row.final.grade === null ? text.empty : String(row.final.grade) });
+  const mark = slots.createSpan({ cls: "classbinder-final-mark" });
+  if (row.final.isManual) manualMark(view, mark, text.manualTitle(row.final.suggested));
+}
+
+function renderRow(view: GradesView, tbody: HTMLElement, table: Table, row: Row, index: number): void {
+  const isSelected = row.studentId === view.selectedId;
+  const tr = tbody.createEl("tr", { cls: "classbinder-row" });
+  if (isSelected) tr.addClass("is-selected");
+  const nameCell = tr.createEl("th", { cls: "classbinder-name", attr: { scope: "row" } });
+  // A real button per row: keyboard and screen readers reach every student, the whole row stays clickable.
+  const open = nameCell.createEl("button", {
+    cls: "classbinder-name-button",
+    text: row.label,
+    attr: { type: "button", "aria-expanded": String(isSelected), "aria-controls": PANEL_ID },
+  });
+  open.addEventListener("keydown", (event) => onRowKey(view, event, tr, index));
+  if (row.hints.length > 0) hintIcon(view, nameCell, row);
+  for (const c of table.columns) {
+    for (const [i, d] of shownDetails(view, c).entries()) detailCell(view, tr, row, c, d, i === 0, index);
+    areaCell(view, tr, row, c, index);
+  }
+  if (table.previousTerm) previousCell(view, tr, row);
+  tr.createEl("td", { cls: "classbinder-number", text: row.decimal });
+  finalCell(view, tr, row, table);
+  tr.addEventListener("click", () => selectStudent(view, row.studentId, index));
+}
+
+export function renderTable(view: GradesView, body: HTMLElement, table: Table): void {
+  const wrap = body.createDiv({ cls: "classbinder-table-wrap" });
+  const rows = sortRows(table.rows, view.sort).filter((r) => !view.onlyHints || r.hints.length > 0);
+  if (table.rows.length === 0) {
+    const box = wrap.createDiv({ cls: "classbinder-message" });
+    renderFirstStep(view, box, { kind: "add-students", className: view.data!.course.className });
+    return;
+  }
+  // A caption instead of aria-label: Obsidian shows every aria-label as a tooltip.
+  const el = wrap.createEl("table", { cls: "classbinder-table" });
+  el.createEl("caption", { cls: "classbinder-sr-only", text: text.tableLabel(view.courseName()) });
+  renderHead(view, el, table);
   const tbody = el.createEl("tbody");
   if (rows.length === 0) {
     const cell = tbody.createEl("tr").createEl("td", { text: text.noMatches, cls: "classbinder-muted" });
     cell.colSpan = table.columns.reduce((n, c) => n + 1 + shownDetails(view, c).length, 4);
   }
-  rows.forEach((row, index) => {
-    const isSelected = row.studentId === view.selectedId;
-    const tr = tbody.createEl("tr", { cls: "classbinder-row" });
-    if (isSelected) tr.addClass("is-selected");
-    const nameCell = tr.createEl("th", { cls: "classbinder-name", attr: { scope: "row" } });
-    // A real button per row: keyboard and screen readers reach every student, the whole row stays clickable.
-    const open = nameCell.createEl("button", {
-      cls: "classbinder-name-button",
-      text: row.label,
-      attr: { type: "button", "aria-expanded": String(isSelected), "aria-controls": PANEL_ID },
-    });
-    open.addEventListener("keydown", (event) => onRowKey(view, event, tr, index));
-    if (row.hints.length > 0) hintIcon(view, nameCell, row);
-    for (const c of table.columns) {
-      for (const [i, d] of shownDetails(view, c).entries()) detailCell(view, tr, row, c, d, i === 0, index);
-      const cell = row.cells.get(c.id)!;
-      const td = tr.createEl("td", { cls: "classbinder-number" });
-      if (!c.counts) td.addClass("classbinder-muted");
-      if (c.id === PARTICIPATION) td.addClass(SET_APART);
-      if (view.isReadOnly) {
-        td.createSpan({ text: cell.text });
-      } else {
-        const edit = td.createEl("button", { cls: "classbinder-cell-button", text: cell.text, attr: { type: "button" } });
-        setTooltip(edit, text.editCell(c.name, row.label));
-        edit.addEventListener("click", (event) => {
-          event.stopPropagation();
-          view.focusIndex = index;
-          editCell(view, row, c);
-        });
-      }
-      if (cell.isManual) manualMark(view, td, text.manualCategoryTitle);
-    }
-    if (table.previousTerm) previousCell(view, tr, row);
-    tr.createEl("td", { cls: "classbinder-number", text: row.decimal });
-    const final = tr.createEl("td", { cls: "classbinder-number classbinder-final" });
-    const tone = view.plugin.settings.showNames ? gradeTone(row.final.grade, table.scale.unit, view.plugin.settings.gradeColors) : null;
-    // Hidden names mean a projector: no colours then either.
-    // A strong dot before the number, like a traffic light; the number stays the information.
-    // Dot, number and pencil each keep their own slot, so every row lines up in the column.
-    const slots = final.createSpan({ cls: "classbinder-final-slots" });
-    if (view.plugin.settings.gradeColors !== "off") slots.createSpan({ cls: `classbinder-tone-dot is-${tone ?? "none"}`, attr: { "aria-hidden": "true" } });
-    slots.createEl("strong", { text: row.final.grade === null ? text.empty : String(row.final.grade) });
-    const mark = slots.createSpan({ cls: "classbinder-final-mark" });
-    if (row.final.isManual) manualMark(view, mark, text.manualTitle(row.final.suggested));
-    tr.addEventListener("click", () => selectStudent(view, row.studentId, index));
-  });
+  rows.forEach((row, index) => renderRow(view, tbody, table, row, index));
   if (table.rows.length > 1) renderAverages(view, el, table);
   if (!view.restoreRowFocus) return;
   view.restoreRowFocus = false;

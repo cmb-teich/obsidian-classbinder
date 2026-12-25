@@ -33,8 +33,25 @@ export function renderTabBar(view: GradesView, root: HTMLElement): HTMLElement {
 }
 
 export function renderToolbar(view: GradesView, root: HTMLElement, table: Table): void {
-  const { course } = view.data!;
   const bar = root.createDiv({ cls: "classbinder-toolbar" });
+  renderChoice(view, bar);
+  renderMeta(view, bar, table);
+  const actions = bar.createDiv({ cls: "classbinder-actions" });
+  if (!view.isReadOnly) {
+    // The most frequent task keeps its label at every width.
+    button(view, actions, { label: text.gradeLesson, icon: "pencil", cta: true, onClick: () => view.startLesson() });
+    button(view, actions, { label: text.addAssessment, icon: "plus", collapse: "late", onClick: () => startAssessment(view) });
+  }
+  viewSwitch(view, actions, "table");
+  // Order at the right: printer, eye, archive; all grey icon buttons that stay visible at every width.
+  printButton(view, actions, "overview");
+  namesButton(view, actions);
+  closeTermButton(view, actions);
+}
+
+/** Term, class and subject: changing one stays in the others where the new choice has them. */
+function renderChoice(view: GradesView, bar: HTMLElement): void {
+  const { course } = view.data!;
   const choice = bar.createDiv({ cls: "classbinder-choice" });
   const courses = view.store!.courses;
   const closed = view.plugin.settings.closedTerms;
@@ -53,42 +70,37 @@ export function renderToolbar(view: GradesView, root: HTMLElement, table: Table)
   select(view, choice, text.subjectLabel, subjects.map((c) => [c.id, c.subject]), course.id, (id) => {
     void view.selectCourse(subjects.find((c) => c.id === id));
   });
+}
+
+/** The lock of a closed term and the hints button; hints belong to the course, so they stand next to the choice. */
+function renderMeta(view: GradesView, bar: HTMLElement, table: Table): void {
   const meta = bar.createDiv({ cls: "classbinder-meta" });
   if (view.isReadOnly) {
     setIcon(meta.createSpan({ cls: "classbinder-button-icon" }), "lock");
     meta.createSpan({ text: ` ${text.readOnly} · ` });
   }
-  // Hints belong to the course, so they stand next to the choice, not among the actions.
   const hintCount = table.rows.filter((r) => r.hints.length > 0).length;
-  if (hintCount > 0) {
-    const hints = button(view, meta, {
-      label: text.hintsButton(hintCount),
-      icon: "alert-triangle",
-      pressed: view.onlyHints,
-      collapse: "early",
-      tooltip: `${text.hintsButton(hintCount)}: ${view.onlyHints ? text.hintsFilterOn : text.hintsFilterOff}`,
-      onClick: () => {
-        view.onlyHints = !view.onlyHints;
-        view.status = view.onlyHints ? { message: text.hintsExplained, canUndo: false } : null;
-        view.render();
-      },
-    });
-    hints.addClass("classbinder-hints-button");
-    // Narrow: the word goes, the number stays next to the icon ("⚠ 2").
-    const word = hints.querySelector(".classbinder-button-label");
-    word?.setText(text.hintsWord(hintCount));
-    word?.before(createSpan({ text: String(hintCount) }));
-  }
+  if (hintCount === 0) return;
+  const hints = button(view, meta, {
+    label: text.hintsButton(hintCount),
+    icon: "alert-triangle",
+    pressed: view.onlyHints,
+    collapse: "early",
+    tooltip: `${text.hintsButton(hintCount)}: ${view.onlyHints ? text.hintsFilterOn : text.hintsFilterOff}`,
+    onClick: () => {
+      view.onlyHints = !view.onlyHints;
+      view.status = view.onlyHints ? { message: text.hintsExplained, canUndo: false } : null;
+      view.render();
+    },
+  });
+  hints.addClass("classbinder-hints-button");
+  // Narrow: the word goes, the number stays next to the icon ("⚠ 2").
+  const word = hints.querySelector(".classbinder-button-label");
+  word?.setText(text.hintsWord(hintCount));
+  word?.before(createSpan({ text: String(hintCount) }));
+}
 
-  const actions = bar.createDiv({ cls: "classbinder-actions" });
-  if (!view.isReadOnly) {
-    // The most frequent task keeps its label at every width.
-    button(view, actions, { label: text.gradeLesson, icon: "pencil", cta: true, onClick: () => view.startLesson() });
-    button(view, actions, { label: text.addAssessment, icon: "plus", collapse: "late", onClick: () => startAssessment(view) });
-  }
-  viewSwitch(view, actions, "table");
-  // Order at the right: printer, eye, archive; all grey icon buttons that stay visible at every width.
-  printButton(view, actions, "overview");
+function namesButton(view: GradesView, actions: HTMLElement): void {
   const showNames = view.plugin.settings.showNames;
   const hasNames = view.names.size > 0;
   const names = button(view, actions, {
@@ -100,6 +112,9 @@ export function renderToolbar(view: GradesView, root: HTMLElement, table: Table)
   });
   names.setAttr("aria-label", showNames ? text.hideNames : text.showNames);
   if (!hasNames) names.disabled = true;
+}
+
+function closeTermButton(view: GradesView, actions: HTMLElement): void {
   const thisTerm = view.data!.course.term;
   const isClosed = view.isReadOnly;
   const termTitle = text.term(thisTerm);
