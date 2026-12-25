@@ -4,7 +4,7 @@ import { AdminError } from "./admin.js";
 import { FormModal, type FormField } from "./form-modal.js";
 import { PARTICIPATION } from "./grade-book.js";
 import { Setting } from "obsidian";
-import { categoryLabel, keyLabel, messages, type Course, type ProfilePatch, shownDecimal } from "../../src/core/index.js";
+import { categoryLabel, keyLabel, messages, type Category, type Course, type ProfilePatch, shownDecimal } from "../../src/core/index.js";
 import { formatRange, parseRange, type Range } from "./assessment-plan.js";
 import { group, navRow } from "./admin-rows.js";
 import { holdClosedTerms, setWeights } from "./catalog.js";
@@ -58,144 +58,149 @@ export function renderWeightGroups(main: HTMLElement, ctx: AdminContext): void {
   }
 }
 
-const writtenIsActive = (patch: ProfilePatch) => {
-  const categories = patch.categories;
-  const own = Array.isArray(categories) ? categories?.find((c) => c.id === "written") : categories?.written;
-  return own?.isActive !== false;
+/** What a course patch says about one area (undefined: nothing, the area follows the defaults). */
+const ownArea = (patch: ProfilePatch | undefined, id: string) => {
+  const categories = patch?.categories;
+  if (categories === undefined) return undefined;
+  return Array.isArray(categories) ? categories.find((c) => c.id === id) : categories[id];
 };
 
-/** Defaults (course null) or one course; a course field left empty follows the defaults. */
-export function weightsForm(ctx: AdminContext, course: Course | null): void {
-  const settings = ctx.store.settings;
-  const defaults = settings.defaults;
-  const patch = course ? settings.courses[course.id] : undefined;
-  const patched = (id: string) => {
-    const categories = patch?.categories;
-    if (categories === undefined) return undefined;
-    return Array.isArray(categories) ? categories.find((c) => c.id === id)?.weight : categories[id]?.weight;
-  };
-  const fieldFor = (key: string, label: string, standard: number, own: number | undefined): FormField => ({
-    key,
-    label,
+const writtenIsActive = (patch: ProfilePatch) => ownArea(patch, "written")?.isActive !== false;
+
+const weightField = (course: Course | null, key: string, label: string, standard: number, own: number | undefined): FormField => ({
+  key,
+  label,
+  kind: "text",
+  value: course ? (own === undefined ? "" : shownDecimal(String(own))) : shownDecimal(String(standard)),
+  ...(course ? { description: admin.asDefault(shownNumber(standard)), placeholder: shownNumber(standard) } : {}),
+});
+
+/** The fields only a course has: its key, whether written work is required, whether it is a written subject. */
+function courseOnlyFields(ctx: AdminContext, course: Course, patch: ProfilePatch | undefined): FormField[] {
+  const writtenDefault = ctx.store.settings.defaults.categories.find((c) => c.id === "written")?.isRequired ?? false;
+  return [
+    { key: "gradeKeyId", label: admin.subjectKey, description: admin.subjectKeyDescription, kind: "select", value: course.gradeKeyId, options: ctx.store.gradeKeys.map((k) => [k.id, keyLabel(k.name)] as const) },
+    {
+      key: "writtenRequired",
+      label: admin.writtenRequired,
+      description: admin.writtenRequiredDescription,
+      kind: "select",
+      value: (ownArea(patch, "written")?.isRequired ?? writtenDefault) ? "on" : "off",
+      options: [["on", admin.writtenRequiredOptions.on], ["off", admin.writtenRequiredOptions.off]],
+    },
+    {
+      key: "written",
+      label: admin.writtenSubject,
+      description: admin.writtenSubjectDescription,
+      kind: "select",
+      value: patch === undefined || writtenIsActive(patch) ? "yes" : "no",
+      options: [["yes", admin.writtenSubjectYes], ["no", admin.writtenSubjectNo]],
+    },
+  ];
+}
+
+/** Planned numbers only per course; not for lesson grades, which are many. */
+const countableAreas = (ctx: AdminContext, course: Course | null) => (course ? ctx.store.settings.defaults.categories.filter((c) => c.id !== PARTICIPATION) : []);
+
+function plannedField(c: Category, patch: ProfilePatch | undefined): FormField {
+  const own = ownArea(patch, c.id);
+  return {
+    key: `planned:${c.id}`,
+    label: admin.plannedLabel(categoryLabel(c.name)),
+    description: admin.plannedDescription,
     kind: "text",
-    value: course ? (own === undefined ? "" : shownDecimal(String(own))) : shownDecimal(String(standard)),
-    ...(course ? { description: admin.asDefault(shownNumber(standard)), placeholder: shownNumber(standard) } : {}),
-  });
-  const ownPlanned = (id: string) => {
-    const categories = patch?.categories;
-    if (categories === undefined) return "";
-    const own = Array.isArray(categories) ? categories.find((c) => c.id === id) : categories[id];
-    return own?.plannedCount === undefined ? "" : formatRange({ min: own.plannedCount, max: Math.max(own.plannedCount, own.plannedMax ?? own.plannedCount) });
+    check: (value) => (parseRange(value) === "invalid" ? admin.plannedCheck : null),
+    value: own?.plannedCount === undefined ? "" : formatRange({ min: own.plannedCount, max: Math.max(own.plannedCount, own.plannedMax ?? own.plannedCount) }),
   };
-  // Planned numbers only per course; not for lesson grades, which are many.
-  const countable = course ? defaults.categories.filter((c) => c.id !== PARTICIPATION) : [];
-  const writtenDefault = defaults.categories.find((c) => c.id === "written")?.isRequired ?? false;
-  const ownRequired = (() => {
-    const categories = patch?.categories;
-    return (Array.isArray(categories) ? categories.find((c) => c.id === "written") : categories?.written)?.isRequired;
-  })();
-  const courseFields: FormField[] = course
-    ? [
-        { key: "gradeKeyId", label: admin.subjectKey, description: admin.subjectKeyDescription, kind: "select", value: course.gradeKeyId, options: ctx.store.gradeKeys.map((k) => [k.id, keyLabel(k.name)] as const) },
-        {
-          key: "writtenRequired",
-          label: admin.writtenRequired,
-          description: admin.writtenRequiredDescription,
-          kind: "select",
-          value: (ownRequired ?? writtenDefault) ? "on" : "off",
-          options: [["on", admin.writtenRequiredOptions.on], ["off", admin.writtenRequiredOptions.off]],
-        },
-        {
-          key: "written",
-          label: admin.writtenSubject,
-          description: admin.writtenSubjectDescription,
-          kind: "select",
-          value: patch === undefined || writtenIsActive(patch) ? "yes" : "no",
-          options: [["yes", admin.writtenSubjectYes], ["no", admin.writtenSubjectNo]],
-        },
-      ]
-    : [];
-  const ownName = (id: string) => {
-    const categories = patch?.categories;
-    if (categories === undefined) return undefined;
-    return Array.isArray(categories) ? categories.find((c) => c.id === id)?.name : categories[id]?.name;
-  };
-  // Areas are renamed here, next to their weights: "Teilleistung 1" may become "Projektarbeit".
-  // The note once, above the first name: four equal paragraphs would only be noise.
-  const nameFields = defaults.categories.map((c, i): FormField => ({
+}
+
+/** Areas are renamed here, next to their weights: "Teilleistung 1" may become "Projektarbeit". The note once, above the first name. */
+const nameFields = (ctx: AdminContext, course: Course | null, patch: ProfilePatch | undefined): FormField[] =>
+  ctx.store.settings.defaults.categories.map((c, i): FormField => ({
     key: `name:${c.id}`,
     label: admin.areaName(categoryLabel(c.name)),
     ...(i === 0 ? { description: course ? admin.areaNameCourse : admin.areaNameDefault } : {}),
     kind: "text",
-    value: course ? (ownName(c.id) ?? "") : categoryLabel(c.name),
+    value: course ? (ownArea(patch, c.id)?.name ?? "") : categoryLabel(c.name),
     ...(course ? { placeholder: categoryLabel(c.name) } : {}),
   }));
-  const fields: FormField[] = [
-    ...nameFields,
-    ...defaults.categories.map((c) => fieldFor(`category:${c.id}`, categoryLabel(c.name), c.weight, patched(c.id))),
-    fieldFor("previousShare", admin.previousShare, defaults.previousTerm.value, patch?.previousTerm?.value),
+
+function weightFields(ctx: AdminContext, course: Course | null): FormField[] {
+  const defaults = ctx.store.settings.defaults;
+  const patch = course ? ctx.store.settings.courses[course.id] : undefined;
+  return [
+    ...nameFields(ctx, course, patch),
+    ...defaults.categories.map((c) => weightField(course, `category:${c.id}`, categoryLabel(c.name), c.weight, ownArea(patch, c.id)?.weight)),
+    weightField(course, "previousShare", admin.previousShare, defaults.previousTerm.value, patch?.previousTerm?.value),
     ...(course
       ? []
       : [{ key: "previousIncluded", label: admin.previousIncluded, description: admin.previousIncludedDescription, kind: "select" as const, value: defaults.previousTerm.isActive ? "yes" : "no", options: [["no", admin.previousIncludedNo], ["yes", admin.previousIncludedYes]] as const }]),
-    ...courseFields,
-    ...countable.map((c): FormField => {
-      return {
-        key: `planned:${c.id}`,
-        label: admin.plannedLabel(categoryLabel(c.name)),
-        description: admin.plannedDescription,
-        kind: "text",
-        check: (value) => (parseRange(value) === "invalid" ? admin.plannedCheck : null),
-        value: ownPlanned(c.id),
-      };
-    }),
+    ...(course ? courseOnlyFields(ctx, course, patch) : []),
+    ...countableAreas(ctx, course).map((c) => plannedField(c, patch)),
   ];
+}
+
+/** What the form says, or the first mistake in it. */
+function parsedWeights(ctx: AdminContext, course: Course | null, v: Record<string, string>): { categories: Record<string, number | null>; share: number | null; planned: Record<string, Range | null>; names: Record<string, string | null> } | string {
+  const defaults = ctx.store.settings.defaults;
+  const categories: Record<string, number | null> = {};
+  for (const c of defaults.categories) {
+    const parsed = parsedWeight(v[`category:${c.id}`] ?? "");
+    if (parsed === "invalid" || (parsed === null && !course)) return admin.weightInvalid(categoryLabel(c.name));
+    categories[c.id] = parsed;
+  }
+  const share = parsedWeight(v.previousShare ?? "");
+  if (share === "invalid" || (share === null && !course)) return admin.weightInvalid(admin.previousShare);
+  const planned: Record<string, Range | null> = {};
+  for (const c of countableAreas(ctx, course)) {
+    const parsed = parseRange(v[`planned:${c.id}`] ?? "");
+    if (parsed === "invalid") return admin.plannedInvalid(categoryLabel(c.name));
+    planned[c.id] = parsed;
+  }
+  const names: Record<string, string | null> = {};
+  for (const c of defaults.categories) {
+    const typed = (v[`name:${c.id}`] ?? "").trim();
+    // Unchanged defaults keep their stored name, so a shipped name still follows the language.
+    if (!course && (typed === "" || typed === categoryLabel(c.name))) continue;
+    names[c.id] = typed === "" ? null : typed;
+  }
+  return { categories, share, planned, names };
+}
+
+async function saveWeights(ctx: AdminContext, course: Course | null, v: Record<string, string>): Promise<string | null> {
+  const settings = ctx.store.settings;
+  const parsed = parsedWeights(ctx, course, v);
+  if (typeof parsed === "string") return parsed;
+  try {
+    const writtenDefault = settings.defaults.categories.find((c) => c.id === "written")?.isRequired ?? false;
+    const previousIncluded = course ? undefined : v.previousIncluded === "yes";
+    const required = v.writtenRequired === "on";
+    const courseOnly = course ? { isWritten: v.written === "no" ? false : null, writtenRequired: required === writtenDefault ? null : required } : {};
+    const next = setWeights(settings, course?.id ?? null, {
+      categories: parsed.categories,
+      previousShare: parsed.share,
+      planned: parsed.planned,
+      names: parsed.names,
+      ...courseOnly,
+      ...(previousIncluded === undefined ? {} : { previousIncluded }),
+    });
+    // New defaults leave the grades of closed terms as they were.
+    const held = course ? next : holdClosedTerms(settings, next, ctx.store.courses.courses, ctx.closedTerms, ctx.store.gradeKeys);
+    const status = course ? admin.courseWeightsSaved(course.subject, course.className) : admin.weightsSaved;
+    const changes: FileChange[] = [{ path: `${ctx.store.root}/settings.json`, content: json(held) }];
+    if (course && v.gradeKeyId !== undefined && v.gradeKeyId !== course.gradeKeyId) {
+      changes.push({ path: `${ctx.store.root}/courses.json`, content: json(setCourseKey(ctx.store.courses, course.id, v.gradeKeyId)) });
+    }
+    await ctx.write(changes, status);
+    return null;
+  } catch (error) {
+    if (error instanceof AdminError) return error.message;
+    throw error;
+  }
+}
+
+/** Defaults (course null) or one course; a course field left empty follows the defaults. */
+export function weightsForm(ctx: AdminContext, course: Course | null): void {
   const title = course ? admin.courseWeightsTitle(course.subject, course.className) : admin.editWeights;
-  new FormModal(ctx.app, title, fields, text.saveChanges, async (v) => {
-    const categories: Record<string, number | null> = {};
-    for (const c of defaults.categories) {
-      const parsed = parsedWeight(v[`category:${c.id}`] ?? "");
-      if (parsed === "invalid" || (parsed === null && !course)) return admin.weightInvalid(categoryLabel(c.name));
-      categories[c.id] = parsed;
-    }
-    const share = parsedWeight(v.previousShare ?? "");
-    if (share === "invalid" || (share === null && !course)) return admin.weightInvalid(admin.previousShare);
-    const planned: Record<string, Range | null> = {};
-    for (const c of countable) {
-      const parsed = parseRange(v[`planned:${c.id}`] ?? "");
-      if (parsed === "invalid") return admin.plannedInvalid(categoryLabel(c.name));
-      planned[c.id] = parsed;
-    }
-    const names: Record<string, string | null> = {};
-    for (const c of defaults.categories) {
-      const typed = (v[`name:${c.id}`] ?? "").trim();
-      // Unchanged defaults keep their stored name, so a shipped name still follows the language.
-      if (!course && (typed === "" || typed === categoryLabel(c.name))) continue;
-      names[c.id] = typed === "" ? null : typed;
-    }
-    try {
-      const previousIncluded = course ? undefined : v.previousIncluded === "yes";
-      const required = v.writtenRequired === "on";
-      const courseOnly = course ? { isWritten: v.written === "no" ? false : null, writtenRequired: required === writtenDefault ? null : required } : {};
-      const next = setWeights(settings, course?.id ?? null, {
-        categories,
-        previousShare: share,
-        planned,
-        names,
-        ...courseOnly,
-        ...(previousIncluded === undefined ? {} : { previousIncluded }),
-      });
-      // New defaults leave the grades of closed terms as they were.
-      const held = course ? next : holdClosedTerms(settings, next, ctx.store.courses.courses, ctx.closedTerms, ctx.store.gradeKeys);
-      const status = course ? admin.courseWeightsSaved(course.subject, course.className) : admin.weightsSaved;
-      const changes: FileChange[] = [{ path: `${ctx.store.root}/settings.json`, content: json(held) }];
-      if (course && v.gradeKeyId !== undefined && v.gradeKeyId !== course.gradeKeyId) {
-        changes.push({ path: `${ctx.store.root}/courses.json`, content: json(setCourseKey(ctx.store.courses, course.id, v.gradeKeyId)) });
-      }
-      await ctx.write(changes, status);
-      return null;
-    } catch (error) {
-      if (error instanceof AdminError) return error.message;
-      throw error;
-    }
-  }).open();
+  new FormModal(ctx.app, title, weightFields(ctx, course), text.saveChanges, (v) => saveWeights(ctx, course, v)).open();
 }
