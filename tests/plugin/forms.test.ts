@@ -138,3 +138,31 @@ describe("plugin: the class page and the class list", () => {
     expect(labels.slice(0, 2)).toEqual([admin.editClassShort, admin.unarchiveClass]);
   });
 });
+
+describe("plugin: archived classes in the class list", () => {
+  it("wait in a closed section 'Archived (n)' below, which exists only when there are some", async () => {
+    const { renderClasses } = await import("../../plugin/src/admin-view.js");
+    const { FakeEl } = await import("../support/fake-ui.js");
+    const ctx = await context();
+    const shell = { closedTerms: [], panels: {}, state: ctx.state } as never;
+    const klass = (name: string, isArchived = false) => ({ name, info: { gradeKeyId: "anlage-a", ...(isArchived ? { isArchived } : {}) }, members: [] });
+    (ctx as unknown as { classes: unknown[] }).classes = [klass("AX22", true), klass("IH26"), klass("BY25", true)];
+    (ctx as unknown as { state: unknown }).state = { page: "classes", className: null, tab: "students" };
+    (ctx as unknown as { rerender: () => void }).rerender = () => undefined;
+    const main = new FakeEl("div");
+    renderClasses(main as never, shell, ctx);
+    const sections = main.all().filter((e) => e.tag === "details");
+    expect(sections).toHaveLength(1);
+    expect(sections[0]!.children[0]!.textContent).toBe(admin.archivedGroup(2));
+    expect(sections[0]!.attrs.open).toBeUndefined();
+    // the two archived classes are rows of the section, the active class is outside of it
+    expect(sections[0]!.all().filter((e) => e.classes.has("setting-item"))).toHaveLength(2);
+    const outside = main.all().filter((e) => e.classes.has("setting-item") && !sections[0]!.all().includes(e));
+    expect(outside.length).toBeGreaterThanOrEqual(1);
+
+    const none = new FakeEl("div");
+    (ctx as unknown as { classes: unknown[] }).classes = [klass("IH26")];
+    renderClasses(none as never, shell, ctx);
+    expect(none.all().filter((e) => e.tag === "details")).toHaveLength(0);
+  });
+});

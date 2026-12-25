@@ -170,7 +170,7 @@ function renderAreaList(parent: HTMLElement, shell: AdminShell, current: AdminAr
 
 // ── Classes (top page) ─────────────────────────────────────────────────────
 
-function renderClasses(main: HTMLElement, shell: AdminShell, ctx: AdminContext): void {
+export function renderClasses(main: HTMLElement, shell: AdminShell, ctx: AdminContext): void {
   pageHead(main, admin.areas.classes, admin.classesDescription);
   const open = (name: string) => {
     ctx.state.className = name;

@@ -218,6 +218,24 @@ export class FakeSetting {
     build(b);
     return this;
   }
+  addToggle(build: (t: unknown) => void) {
+    const box = this.controlEl.createEl("input", { type: "checkbox" });
+    const t = {
+      setValue(v: boolean) {
+        box.checked = v;
+        return t;
+      },
+      setTooltip() {
+        return t;
+      },
+      onChange(fn: (v: boolean) => void) {
+        box.addEventListener("change", () => fn(box.checked));
+        return t;
+      },
+    };
+    build(t);
+    return this;
+  }
   addExtraButton() {
     return this;
   }
