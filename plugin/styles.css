@@ -826,25 +826,24 @@ th[aria-sort="descending"] .classbinder-column-name::after {
   }
 }
 
-/* Phones and tablets: the final grade stays at the right edge while the grades in between scroll under it. */
-@container (max-width: 52rem) {
-  .classbinder-table thead th:last-child,
-  .classbinder-table td.classbinder-final {
-    position: sticky;
-    right: 0;
-    border-left: var(--border-width) solid var(--background-modifier-border);
-    background-color: var(--background-primary);
-  }
+/* The final grade stays at the right edge while the grades in between scroll under it, as the name stays at the left:
+   on phones, and on a wide screen when the side panel narrows the table. Where the table fits, nothing scrolls and nothing moves. */
+.classbinder-table thead th:last-child,
+.classbinder-table td.classbinder-final {
+  position: sticky;
+  right: 0;
+  border-left: var(--border-width) solid var(--background-modifier-border);
+  background-color: var(--background-primary);
+}
 
-  .classbinder-table thead th:last-child {
-    z-index: 2;
-    background-color: var(--background-secondary);
-    overflow-wrap: normal;
-  }
+.classbinder-table thead th:last-child {
+  z-index: 2;
+  background-color: var(--background-secondary);
+  overflow-wrap: normal;
+}
 
-  .classbinder-row:hover td.classbinder-final {
-    background-color: var(--background-modifier-hover);
-  }
+.classbinder-row:hover td.classbinder-final {
+  background-color: var(--background-modifier-hover);
 }
 
 /* Phones: the lesson row has the name and the buttons on top, the six marks below over the full width. */
