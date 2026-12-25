@@ -60,7 +60,7 @@ export function setupResults(view: GradesView, setup: AssessmentSetup): Map<stri
   return results;
 }
 
-export function renderAssessment(view: GradesView, root: HTMLElement, table: Table, setup: AssessmentSetup): void {
+function renderAssessmentBar(view: GradesView, root: HTMLElement, table: Table, setup: AssessmentSetup): void {
   const category = table.columns.find((c) => c.id === setup.categoryId)?.name ?? setup.categoryId;
   const unit = setup.scale === "points" ? `${text.inputs.points} (${text.maxPoints} ${formatNumber(setup.max!)})` : text.inputs[setup.scale];
   const bar = root.createDiv({ cls: "classbinder-toolbar" });
@@ -69,62 +69,77 @@ export function renderAssessment(view: GradesView, root: HTMLElement, table: Tab
   const actions = bar.createDiv({ cls: "classbinder-actions" });
   button(view, actions, { label: text.cancel, onClick: () => view.leaveMode() });
   button(view, actions, { label: text.save, icon: "check", cta: true, onClick: () => void saveAssessment(view, table, setup) });
+}
 
-  const rows = sortRows(table.rows, { column: "name", ascending: true });
-  const list = root.createDiv({ cls: "classbinder-entry-list is-result", attr: { role: "list" } });
-  rows.forEach((row) => {
-    const item = list.createDiv({ cls: "classbinder-entry-row", attr: { role: "listitem" } });
-    item.createDiv({ cls: "classbinder-name", text: row.label });
-    const value = view.results.get(row.studentId);
-    const input = item.createEl("input", {
-      type: "text",
-      cls: "classbinder-result",
-      attr: { inputmode: "decimal", "aria-label": text.resultLabel(row.label, text.inputs[setup.scale]), "data-student": row.studentId },
-    });
-    input.value = typeof value === "string" && value !== "excused" ? value : "";
-    const excused = button(view, item, {
-      label: text.excused,
-      pressed: value === "excused",
-      onClick: () => {
-        const isExcused = view.results.get(row.studentId) === "excused";
-        if (isExcused) view.results.delete(row.studentId);
-        else view.results.set(row.studentId, "excused");
-        view.render();
-      },
-    });
-    excused.addClass("classbinder-mark-wide");
-    if (value === "excused") {
-      excused.addClass("is-active");
-      input.disabled = true;
-    }
-    const previewId = `classbinder-preview-${row.studentId}`;
-    const preview = item.createDiv({ cls: "classbinder-muted classbinder-previously", attr: { id: previewId } });
-    input.setAttr("aria-describedby", previewId);
-    const update = () => {
-      if (input.disabled) return;
-      const raw = input.value.trim();
-      if (raw === "") view.results.delete(row.studentId);
-      else view.results.set(row.studentId, raw);
-      const shown = previewOf(view, row, setup, raw);
-      preview.setText(shown.text);
-      preview.toggleClass("classbinder-error-text", shown.isInvalid);
-      if (shown.isInvalid) input.setAttr("aria-invalid", "true");
-      else input.removeAttribute("aria-invalid");
-    };
-    update();
-    input.addEventListener("input", update);
-    input.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        const inputs = [...list.querySelectorAll<HTMLInputElement>("input.classbinder-result:not([disabled])")];
-        inputs[inputs.indexOf(input) + 1]?.focus();
-      } else if (event.key.toLowerCase() === "e" && !event.metaKey && !event.ctrlKey) {
-        event.preventDefault();
-        view.results.set(row.studentId, "excused");
-        view.render();
-      }
-    });
+/** The switch "excused" of one student; while it is on, the input is off. */
+function excusedSwitch(view: GradesView, item: HTMLElement, input: HTMLInputElement, row: Row): void {
+  const value = view.results.get(row.studentId);
+  const excused = button(view, item, {
+    label: text.excused,
+    pressed: value === "excused",
+    onClick: () => {
+      const isExcused = view.results.get(row.studentId) === "excused";
+      if (isExcused) view.results.delete(row.studentId);
+      else view.results.set(row.studentId, "excused");
+      view.render();
+    },
   });
+  excused.addClass("classbinder-mark-wide");
+  if (value === "excused") {
+    excused.addClass("is-active");
+    input.disabled = true;
+  }
+}
+
+/** Typing keeps the result of the student and shows at once what it gives; Enter goes on, E excuses. */
+function bindResultInput(view: GradesView, list: HTMLElement, input: HTMLInputElement, preview: HTMLElement, row: Row, setup: AssessmentSetup): void {
+  const update = () => {
+    if (input.disabled) return;
+    const raw = input.value.trim();
+    if (raw === "") view.results.delete(row.studentId);
+    else view.results.set(row.studentId, raw);
+    const shown = previewOf(view, row, setup, raw);
+    preview.setText(shown.text);
+    preview.toggleClass("classbinder-error-text", shown.isInvalid);
+    if (shown.isInvalid) input.setAttr("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+  };
+  update();
+  input.addEventListener("input", update);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      const inputs = [...list.querySelectorAll<HTMLInputElement>("input.classbinder-result:not([disabled])")];
+      inputs[inputs.indexOf(input) + 1]?.focus();
+    } else if (event.key.toLowerCase() === "e" && !event.metaKey && !event.ctrlKey) {
+      event.preventDefault();
+      view.results.set(row.studentId, "excused");
+      view.render();
+    }
+  });
+}
+
+function resultRow(view: GradesView, list: HTMLElement, row: Row, setup: AssessmentSetup): void {
+  const item = list.createDiv({ cls: "classbinder-entry-row", attr: { role: "listitem" } });
+  item.createDiv({ cls: "classbinder-name", text: row.label });
+  const value = view.results.get(row.studentId);
+  const input = item.createEl("input", {
+    type: "text",
+    cls: "classbinder-result",
+    attr: { inputmode: "decimal", "aria-label": text.resultLabel(row.label, text.inputs[setup.scale]), "data-student": row.studentId },
+  });
+  input.value = typeof value === "string" && value !== "excused" ? value : "";
+  excusedSwitch(view, item, input, row);
+  const previewId = `classbinder-preview-${row.studentId}`;
+  const preview = item.createDiv({ cls: "classbinder-muted classbinder-previously", attr: { id: previewId } });
+  input.setAttr("aria-describedby", previewId);
+  bindResultInput(view, list, input, preview, row, setup);
+}
+
+export function renderAssessment(view: GradesView, root: HTMLElement, table: Table, setup: AssessmentSetup): void {
+  renderAssessmentBar(view, root, table, setup);
+  const list = root.createDiv({ cls: "classbinder-entry-list is-result", attr: { role: "list" } });
+  for (const row of sortRows(table.rows, { column: "name", ascending: true })) resultRow(view, list, row, setup);
   root.createDiv({ cls: "classbinder-help classbinder-muted", text: text.assessmentHelp });
   renderStatus(view, root);
 }

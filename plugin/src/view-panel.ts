@@ -4,7 +4,7 @@ import { button, manualMark } from "./view-widgets.js";
 import { courseScale, marksOf } from "./marks.js";
 import { decimal, renderLine } from "./charts.js";
 import { entryShort } from "./data-sheet.js";
-import { explainStudent, Fraction, formatFraction, formatPercent, formatNumber, remarksSchema, manualGradesSchema, type Entry, shownDecimal } from "../../src/core/index.js";
+import { explainStudent, Fraction, formatFraction, formatPercent, formatNumber, remarksSchema, manualGradesSchema, type Category, type Entry, shownDecimal } from "../../src/core/index.js";
 import { exportDataSheets } from "./view-print.js";
 import { json, shortDate, today } from "./view-helpers.js";
 import { renderPreviousChoice, selectStudent } from "./view-table.js";
@@ -14,8 +14,7 @@ import { text, MAX_REASON, PANEL_ID } from "./view-shared.js";
 import { withTopic } from "./topic.js";
 import { writeStudentNote } from "./view-notes.js";
 
-export function renderPanel(view: GradesView, body: HTMLElement, row: Row): void {
-  const panel = body.createEl("aside", { cls: "classbinder-panel", attr: { id: PANEL_ID, "aria-labelledby": "classbinder-panel-title" } });
+function renderPanelHead(view: GradesView, panel: HTMLElement, row: Row): void {
   const head = panel.createDiv({ cls: "classbinder-panel-head" });
   const title = head.createEl("h3", { attr: { id: "classbinder-panel-title" } });
   title.createSpan({ text: row.label });
@@ -26,10 +25,47 @@ export function renderPanel(view: GradesView, body: HTMLElement, row: Row): void
     iconOnly: true,
     onClick: () => selectStudent(view, null, view.focusIndex),
   });
-
   const panelActions = panel.createDiv({ cls: "classbinder-panel-actions" });
   button(view, panelActions, { label: text.conversation.open, icon: "messages-square", onClick: () => void view.plugin.openConversation(row.studentId) });
   button(view, panelActions, { label: text.printDialog.iconLabel, icon: "printer", square: true, onClick: () => exportDataSheets(view, row.studentId) });
+}
+
+function renderPanelHints(panel: HTMLElement, row: Row): void {
+  if (row.hints.length === 0) return;
+  const hints = panel.createDiv({ cls: "classbinder-panel-hints" });
+  for (const hint of row.hints) {
+    const line = hints.createDiv({ cls: "classbinder-hint" });
+    setIcon(line.createSpan({ cls: "classbinder-hint-icon" }), "alert-triangle");
+    line.createSpan({ text: hint.message });
+  }
+}
+
+/** The line chart of the lesson grades over time; nothing to draw before there are two. */
+function renderTrend(view: GradesView, panel: HTMLElement, row: Row, lesson: Category): void {
+  panel.createEl("h4", { text: text.trendTitle });
+  const trend = participationTrend(view.data!.entries.entries, row.studentId, view.data!.course.id, lesson.id);
+  if (trend.length < 2) return void panel.createEl("p", { cls: "classbinder-muted", text: text.trendTooFew });
+  const last = trend[trend.length - 1]!;
+  renderLine(panel, trend.map((p) => ({ date: p.date, dot: p.grade, line: p.mean, title: text.trendPoint(shortDate(p.date), p.grade, decimal(p.mean)) })), {
+    summary: text.trendSummary(trend.length, decimal(last.mean), shortDate(trend[0]!.date), shortDate(last.date)),
+    dotLabel: text.trendLessons,
+    lineLabel: text.trendMean,
+    shortDate,
+  });
+}
+
+function renderEntryList(view: GradesView, panel: HTMLElement, row: Row): void {
+  const entries = view.data!.entries.entries.filter((e) => e.studentId === row.studentId && e.courseId === view.data!.course.id);
+  panel.createEl("h4", { text: text.entries(entries.length) });
+  if (entries.length === 0) panel.createEl("p", { cls: "classbinder-muted", text: text.noEntries });
+  const list = panel.createEl("ul", { cls: "classbinder-entries" });
+  const byDate = [...entries].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+  for (const entry of byDate) list.createEl("li", { text: entryText(view, entry, row) });
+}
+
+export function renderPanel(view: GradesView, body: HTMLElement, row: Row): void {
+  const panel = body.createEl("aside", { cls: "classbinder-panel", attr: { id: PANEL_ID, "aria-labelledby": "classbinder-panel-title" } });
+  renderPanelHead(view, panel, row);
   panel.createEl("p", { cls: "classbinder-final-line", text: text.finalLine(row.final.grade, row.final.isManual, row.final.suggested) });
   if (!view.isReadOnly) renderOwnGrade(view, panel, row);
   if (row.previousTerm) renderPreviousChoice(view, panel, row);
@@ -42,42 +78,13 @@ export function renderPanel(view: GradesView, body: HTMLElement, row: Row): void
     renderNote(view, panel, row);
     return;
   }
-
-  if (row.hints.length > 0) {
-    const hints = panel.createDiv({ cls: "classbinder-panel-hints" });
-    for (const hint of row.hints) {
-      const line = hints.createDiv({ cls: "classbinder-hint" });
-      setIcon(line.createSpan({ cls: "classbinder-hint-icon" }), "alert-triangle");
-      line.createSpan({ text: hint.message });
-    }
-  }
-
+  renderPanelHints(panel, row);
   const lesson = view.lessonCategory();
-  if (lesson) {
-    panel.createEl("h4", { text: text.trendTitle });
-    const trend = participationTrend(view.data!.entries.entries, row.studentId, view.data!.course.id, lesson.id);
-    if (trend.length < 2) panel.createEl("p", { cls: "classbinder-muted", text: text.trendTooFew });
-    else {
-      const last = trend[trend.length - 1]!;
-      renderLine(panel, trend.map((p) => ({ date: p.date, dot: p.grade, line: p.mean, title: text.trendPoint(shortDate(p.date), p.grade, decimal(p.mean)) })), {
-        summary: text.trendSummary(trend.length, decimal(last.mean), shortDate(trend[0]!.date), shortDate(last.date)),
-        dotLabel: text.trendLessons,
-        lineLabel: text.trendMean,
-        shortDate,
-      });
-    }
-  }
+  if (lesson) renderTrend(view, panel, row, lesson);
   renderRemarks(view, panel, row);
   renderNote(view, panel, row);
-
   renderDerivation(view, panel, row);
-
-  const entries = view.data!.entries.entries.filter((e) => e.studentId === row.studentId && e.courseId === view.data!.course.id);
-  panel.createEl("h4", { text: text.entries(entries.length) });
-  if (entries.length === 0) panel.createEl("p", { cls: "classbinder-muted", text: text.noEntries });
-  const list = panel.createEl("ul", { cls: "classbinder-entries" });
-  const byDate = [...entries].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
-  for (const entry of byDate) list.createEl("li", { text: entryText(view, entry, row) });
+  renderEntryList(view, panel, row);
 }
 
 /** Compact table per category and three result lines; the full text stays available below. */

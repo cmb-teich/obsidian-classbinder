@@ -59,7 +59,7 @@ describe("plugin: excused toggle in 'Grade lesson'", () => {
   const view = viewSource();
   const css = readFileSync("plugin/styles.css", "utf8");
   const lessonSource = readFileSync("plugin/src/view-lesson.ts", "utf8");
-  const lesson = lessonSource.slice(lessonSource.indexOf("rows.forEach((row, index) => {"), lessonSource.indexOf("export function lessonRemark("));
+  const lesson = lessonSource.slice(lessonSource.indexOf("function gradeButtons("), lessonSource.indexOf("export function lessonRemark("));
   it("has a toggle button E instead of the ··· menu and the text badge", () => {
     expect(lesson).toContain("classbinder-mark-excused");
     // The letter, not the word: the same E as the key and the box on the printed list.

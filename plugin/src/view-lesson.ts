@@ -10,7 +10,9 @@ import { sortRows, type Row, type Table } from "./table-model.js";
 import { text, GRADES } from "./view-shared.js";
 import { writeStudentNote } from "./view-notes.js";
 
-export function renderLesson(view: GradesView, root: HTMLElement, table: Table, date: string, category: Category): void {
+type Lesson = { courseId: string; categoryId: string; date: string };
+
+function renderLessonBar(view: GradesView, root: HTMLElement, date: string, category: Category): void {
   const bar = root.createDiv({ cls: "classbinder-toolbar" });
   bar.createEl("h3", { cls: "classbinder-mode-title", text: `${view.courseName()} · ${text.lessonTitle(category.name)}` });
   const dateLabel = bar.createEl("label", { cls: "classbinder-select" });
@@ -25,69 +27,83 @@ export function renderLesson(view: GradesView, root: HTMLElement, table: Table, 
   const actions = bar.createDiv({ cls: "classbinder-actions" });
   if (Platform.isDesktopApp) button(view, actions, { label: text.printDialog.iconLabel, icon: "printer", square: true, onClick: () => openPrint(view, "list-lesson") });
   button(view, actions, { label: text.done, icon: "check", cta: true, onClick: () => view.leaveMode() });
+}
 
+/** The six grades as radio buttons; arrow keys move between them, and none is the default for "not graded". */
+function gradeButtons(view: GradesView, radios: HTMLElement, row: Row, lesson: Lesson, current: Mark | undefined, index: number): void {
+  const hasGrade = typeof current === "number";
+  for (const mark of GRADES) {
+    const isChosen = current === mark;
+    const button = radios.createEl("button", {
+      cls: "classbinder-mark",
+      text: String(mark),
+      attr: { type: "button", role: "radio", "aria-checked": String(isChosen), tabindex: index === view.focusIndex && (isChosen || (!hasGrade && mark === 1)) ? "0" : "-1" },
+    });
+    if (isChosen) button.addClass("is-active");
+    button.addEventListener("click", () => {
+      view.focusIndex = index;
+      void setMark(view, row, lesson, isChosen ? null : mark, false);
+    });
+    button.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      const sibling = event.key === "ArrowRight" ? button.nextElementSibling : button.previousElementSibling;
+      if (sibling === null || !sibling.instanceOf(HTMLElement)) return;
+      button.setAttr("tabindex", "-1");
+      sibling.setAttr("tabindex", "0");
+      sibling.focus();
+    });
+  }
+}
+
+/** Excused is a switch of its own, not a seventh grade: outlined, a little apart, filled like a chosen grade when on. */
+function excusedButton(view: GradesView, group: HTMLElement, row: Row, lesson: Lesson, current: Mark | undefined, index: number): void {
+  const isExcused = current === "excused";
+  const excused = group.createEl("button", {
+    cls: "classbinder-mark classbinder-mark-excused",
+    text: text.participationList.excused,
+    attr: { type: "button", "aria-pressed": String(isExcused), "aria-label": text.excusedToggle(isExcused), tabindex: "-1" },
+  });
+  setTooltip(excused, text.excusedToggle(isExcused));
+  if (isExcused) excused.addClass("is-active");
+  excused.addEventListener("click", () => {
+    view.focusIndex = index;
+    void setMark(view, row, lesson, current === "excused" ? null : "excused", false);
+  });
+}
+
+function lessonRow(view: GradesView, list: HTMLElement, row: Row, lesson: Lesson, marks: Map<string, Mark>, category: Category, remark: string, index: number): void {
+  const item = list.createDiv({ cls: "classbinder-entry-row", attr: { role: "listitem", tabindex: "-1" } });
+  if (index === view.focusIndex) item.addClass("is-focused");
+  const nameId = `classbinder-lesson-${row.studentId}`;
+  item.createDiv({ cls: "classbinder-name", text: row.label, attr: { id: nameId } });
+  // aria-labelledby, not aria-label: Obsidian would show an aria-label as a tooltip over the whole group.
+  const group = item.createDiv({ cls: "classbinder-mark-group", attr: { role: "group", "aria-labelledby": nameId } });
+  const radios = group.createDiv({ cls: "classbinder-mark-radios", attr: { role: "radiogroup", "aria-labelledby": nameId } });
+  // No entry means "not graded": the default for everyone, no button needed.
+  const current = marks.get(row.studentId);
+  gradeButtons(view, radios, row, lesson, current, index);
+  excusedButton(view, group, row, lesson, current, index);
+  const cell = row.cells.get(category.id);
+  item.createDiv({ cls: "classbinder-muted classbinder-previously", text: text.previously(cell?.text ?? text.empty) });
+  lessonRemark(view, item, row, lesson.date, remark, index);
+  item.addEventListener("focusin", () => {
+    if (view.focusIndex === index) return;
+    list.querySelector(".is-focused")?.removeClass("is-focused");
+    item.addClass("is-focused");
+    view.focusIndex = index;
+  });
+}
+
+export function renderLesson(view: GradesView, root: HTMLElement, table: Table, date: string, category: Category): void {
+  renderLessonBar(view, root, date, category);
   const lesson = { courseId: view.data!.course.id, categoryId: category.id, date };
   const marks = lessonMarks(view.data!.entries, lesson);
   const rows = sortRows(table.rows, { column: "name", ascending: true });
   const body = root.createDiv({ cls: "classbinder-body is-lesson" });
   const list = body.createDiv({ cls: "classbinder-entry-list", attr: { role: "list" } });
   const remarks = new Map(view.data!.remarks.filter((r) => r.courseId === lesson.courseId && r.date === date).map((r) => [r.studentId, r.note]));
-  rows.forEach((row, index) => {
-    const item = list.createDiv({ cls: "classbinder-entry-row", attr: { role: "listitem", tabindex: "-1" } });
-    if (index === view.focusIndex) item.addClass("is-focused");
-    const nameId = `classbinder-lesson-${row.studentId}`;
-    item.createDiv({ cls: "classbinder-name", text: row.label, attr: { id: nameId } });
-    // aria-labelledby, not aria-label: Obsidian would show an aria-label as a tooltip over the whole group.
-    const group = item.createDiv({ cls: "classbinder-mark-group", attr: { role: "group", "aria-labelledby": nameId } });
-    const radios = group.createDiv({ cls: "classbinder-mark-radios", attr: { role: "radiogroup", "aria-labelledby": nameId } });
-    const current = marks.get(row.studentId);
-    // No entry means "not graded": the default for everyone, no button needed.
-    const hasGrade = typeof current === "number";
-    for (const mark of GRADES) {
-      const isChosen = current === mark;
-      const button = radios.createEl("button", {
-        cls: "classbinder-mark",
-        text: String(mark),
-        attr: { type: "button", role: "radio", "aria-checked": String(isChosen), tabindex: index === view.focusIndex && (isChosen || (!hasGrade && mark === 1)) ? "0" : "-1" },
-      });
-      if (isChosen) button.addClass("is-active");
-      button.addEventListener("click", () => {
-        view.focusIndex = index;
-        void setMark(view, row, lesson, isChosen ? null : mark, false);
-      });
-      button.addEventListener("keydown", (event) => {
-        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-        event.preventDefault();
-        const sibling = event.key === "ArrowRight" ? button.nextElementSibling : button.previousElementSibling;
-        if (sibling === null || !sibling.instanceOf(HTMLElement)) return;
-        button.setAttr("tabindex", "-1");
-        sibling.setAttr("tabindex", "0");
-        sibling.focus();
-      });
-    }
-    // Excused is a switch of its own, not a seventh grade: outlined, a little apart, filled like a chosen grade when on.
-    const isExcused = current === "excused";
-    const excused = group.createEl("button", {
-      cls: "classbinder-mark classbinder-mark-excused",
-      text: text.participationList.excused,
-      attr: { type: "button", "aria-pressed": String(isExcused), "aria-label": text.excusedToggle(isExcused), tabindex: "-1" },
-    });
-    setTooltip(excused, text.excusedToggle(isExcused));
-    if (isExcused) excused.addClass("is-active");
-    excused.addEventListener("click", () => {
-      view.focusIndex = index;
-      void setMark(view, row, lesson, current === "excused" ? null : "excused", false);
-    });
-    const cell = row.cells.get(category.id);
-    item.createDiv({ cls: "classbinder-muted classbinder-previously", text: text.previously(cell?.text ?? text.empty) });
-    lessonRemark(view, item, row, date, remarks.get(row.studentId) ?? "", index);
-    item.addEventListener("focusin", () => {
-      if (view.focusIndex === index) return;
-      list.querySelector(".is-focused")?.removeClass("is-focused");
-      item.addClass("is-focused");
-      view.focusIndex = index;
-    });
-  });
+  rows.forEach((row, index) => lessonRow(view, list, row, lesson, marks, category, remarks.get(row.studentId) ?? "", index));
   if (!Platform.isMobile) root.createDiv({ cls: "classbinder-help classbinder-muted", text: text.lessonHelp(Platform.isMacOS) });
   renderStatus(view, root);
   window.setTimeout(() => focusLessonRow(view, list), 0);
