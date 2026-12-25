@@ -818,6 +818,7 @@ const de = {
     closeTermConfirm: "Halbjahr abschließen",
     termClosed: (term: string) => `${term} ist abgeschlossen und nur noch lesbar. Wieder öffnen über das Archiv-Symbol.`,
     termOpened: (term: string) => `${term} ist wieder offen; du kannst Noten ändern.`,
+    changedElsewhere: (files: string) => `Nichts gespeichert: ${files} wurde inzwischen geändert (z. B. auf einem anderen Gerät). Die Ansicht ist neu geladen; bitte die Eingabe wiederholen.`,
     termClosedNotice: "Dieses Halbjahr ist abgeschlossen. Zum Ändern über das Archiv-Symbol wieder öffnen.",
     classLabel: "Klasse",
     subjectLabel: "Fach",

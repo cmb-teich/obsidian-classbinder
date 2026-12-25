@@ -801,6 +801,7 @@ export const en: Messages = {
     closeTermConfirm: "Close term",
     termClosed: (term: string) => `${term} is closed and read only. Reopen it with the archive icon.`,
     termOpened: (term: string) => `${term} is open again; you can change grades.`,
+    changedElsewhere: (files: string) => `Nothing was saved: ${files} has been changed in the meantime (for example on another device). The view was reloaded; please enter it again.`,
     termClosedNotice: "This term is closed. Reopen it with the archive icon to make changes.",
     classLabel: "Class",
     subjectLabel: "Subject",

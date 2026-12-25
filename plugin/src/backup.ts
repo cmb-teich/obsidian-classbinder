@@ -4,6 +4,7 @@
  * The key file with the names lies outside the store and is not copied (no second copy of names).
  */
 import { messages } from "../../src/core/index.js";
+import type { FileChange } from "./changes.js";
 import type { FileAccess } from "./file-access.js";
 
 export const BACKUP_FOLDER = ".backups";
@@ -17,12 +18,6 @@ export interface Snapshot {
   /** Folder name: the date, or the date with a suffix (before a restore). */
   name: string;
   fileCount: number;
-}
-
-/** A file to write, or to remove (content null). */
-export interface FileChangeOrRemoval {
-  path: string;
-  content: string | null;
 }
 
 async function allFiles(files: FileAccess, folder: string, skip: string | null): Promise<string[]> {
@@ -65,11 +60,11 @@ export async function dailySnapshot(files: FileAccess, root: string, date: strin
 }
 
 /** What restoring a snapshot changes: files that differ get their old content, files added since then are removed. */
-export async function restoreChanges(files: FileAccess, root: string, name: string): Promise<FileChangeOrRemoval[]> {
+export async function restoreChanges(files: FileAccess, root: string, name: string): Promise<FileChange[]> {
   const folder = `${backupRoot(root)}/${name}`;
   const saved = await allFiles(files, folder, null);
   if (saved.length === 0) throw new Error(text.unknownSnapshot(name));
-  const changes: FileChangeOrRemoval[] = [];
+  const changes: FileChange[] = [];
   const restored = new Set<string>();
   for (const path of saved) {
     const target = `${root}/${path.slice(folder.length + 1)}`;

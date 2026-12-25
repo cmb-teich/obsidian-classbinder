@@ -8,6 +8,7 @@ import { addStudents, AdminError, leaveClass, moveStudent, nameProblem, newCours
 import { BACKUP_FOLDER, REMOVED_FOLDER, restoreChanges, snapshotsOf, takeSnapshot } from "./backup.js";
 import { formatRange, parseRange, type Range } from "./assessment-plan.js";
 import { copyKey, coursesUsing, deleteProblem, exportKey, importKey, keyFromForm, keyUsage, newKey, keyPath, saveKey, setClassKey, type ChangeScope } from "./grade-keys.js";
+import type { FileChange } from "./changes.js";
 import { addCatalogSubject, changeCatalogSubject, holdClosedTerms, removeCatalogSubject, setWeights } from "./catalog.js";
 import type { FileAccess } from "./file-access.js";
 import { ConfirmModal, FormModal, type FormField } from "./form-modal.js";
@@ -29,12 +30,6 @@ const MANUAL_URL = "https://github.com/niklasteich/obsidian-classbinder/blob/mai
 const PRIVACY_URL = "https://github.com/niklasteich/obsidian-classbinder/blob/main/docs/datenschutz.md";
 const ISSUES_URL = "https://github.com/niklasteich/obsidian-classbinder/issues/new/choose";
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
-
-/** content null removes the file (undo writes it back). */
-export interface FileChange {
-  path: string;
-  content: string | null;
-}
 
 export interface AdminState {
   /** A class, or one of the pages of the other areas. */

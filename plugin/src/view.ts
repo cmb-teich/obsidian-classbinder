@@ -21,7 +21,8 @@ import { asDate, ISO_DATE, isTyping, json, isPhoneWidth, markText, shortDate, sh
 import { openPrintDialog, previewSheet, type ExportHost, type PrintWhat } from "./view-export.js";
 import { parentPage } from "./admin-areas.js";
 import { adminTarget, nextStep, type NextStep, type StartState } from "./next-step.js";
-import { renderAdmin, type AdminState, type FileChange } from "./admin-view.js";
+import { renderAdmin, type AdminState } from "./admin-view.js";
+import { applyChanges, type FileChange } from "./changes.js";
 import type { AdminPage } from "./admin-areas.js";
 import { SettingsPanels } from "./settings-panels.js";
 import { noteSections, type NoteListing, type NoteSections } from "./notes-targets.js";
@@ -96,7 +97,7 @@ type Mode =
   | { kind: "admin" };
 
 /** One user action can change several files (entries and manual grades); undo restores all of them. Content null removes a file. */
-type UndoStep = { path: string; content: string | null }[];
+type UndoStep = FileChange[];
 
 
 /** The view "Noten": one course as a table, a side panel per student, and the two entry modes. */
@@ -269,12 +270,14 @@ export class GradesView extends ItemView {
       new Notice(text.termClosedNotice);
       return;
     }
-    const before = await Promise.all(changes.map(async ({ path }) => ({ path, content: await this.plugin.files.read(path) })));
-    this.undoSteps.push(before);
-    for (const { path, content } of changes) {
-      if (content === null) await this.plugin.files.remove(path);
-      else await this.plugin.files.write(path, content);
+    // Another device may have written these files since they were read; saving this view's state would overwrite that.
+    const changed = await this.plugin.files.changedOutside(changes.map((c) => c.path));
+    if (changed.length > 0) {
+      new Notice(text.changedElsewhere(changed.map((p) => p.slice(p.lastIndexOf("/") + 1)).join(", ")), 0);
+      await this.reload(false);
+      return;
     }
+    this.undoSteps.push(await applyChanges(this.plugin.files, changes));
     this.status = { message: status, canUndo: true };
     await this.reloadAfter(changes.map((c) => c.path));
   }
@@ -299,6 +302,13 @@ export class GradesView extends ItemView {
     if (!step) {
       this.status = { message: text.nothingToUndo, canUndo: false };
       this.render();
+      return;
+    }
+    const changed = await this.plugin.files.changedOutside(step.map((c) => c.path));
+    if (changed.length > 0) {
+      new Notice(text.changedElsewhere(changed.map((p) => p.slice(p.lastIndexOf("/") + 1)).join(", ")), 0);
+      this.undoSteps = [];
+      await this.reload(false);
       return;
     }
     for (const { path, content } of step) {

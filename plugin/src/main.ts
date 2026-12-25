@@ -2,6 +2,7 @@ import { getLanguage, Plugin, type WorkspaceLeaf } from "obsidian";
 import { z } from "zod";
 import { messages, pickLanguage, useLanguage } from "../../src/core/index.js";
 import { desktopFiles, routedFiles, type FileAccess } from "./file-access.js";
+import { trackedFiles, type TrackedFiles } from "./tracked-files.js";
 import { DEFAULT_SETTINGS, ClassbinderSettingTab, migrateSettings, settingsNeedSaving, type PluginSettings } from "./settings.js";
 import { CONVERSATION_VIEW, ConversationView } from "./conversation-view.js";
 import type { AdminPage } from "./admin-areas.js";
@@ -56,9 +57,12 @@ export default class ClassbinderPlugin extends Plugin {
   }
 
   /** Vault paths through the vault adapter (desktop and mobile); "/…" and "~/…" through Node's fs, desktop only. */
-  get files(): FileAccess {
-    return routedFiles(this.vaultFiles, desktopFiles());
+  get files(): TrackedFiles {
+    this.tracked ??= trackedFiles(routedFiles(this.vaultFiles, desktopFiles()));
+    return this.tracked;
   }
+
+  private tracked: TrackedFiles | null = null;
 
   private get vaultFiles(): FileAccess {
     const adapter = this.app.vault.adapter;
