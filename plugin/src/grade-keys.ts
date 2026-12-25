@@ -60,7 +60,7 @@ function misplacedStep(steps: readonly { grade: number; minPercent: number }[]):
   return last && last.minPercent !== 0 ? last.grade : steps[0]?.grade;
 }
 
-/** Form fields: "name", "step:<grade>" (from … percent) and "label:<grade>". Returns the key or a message with the field it belongs to. */
+/** Form fields: "name" and "step:<grade>" (from … percent). Returns the key or a message with the field it belongs to. */
 export function keyFromForm(base: GradeKey, values: Record<string, string>): GradeKey | { field: string; message: string } {
   const name = (values.name ?? base.name).trim();
   if (name === "") return { field: "name", message: admin.keyNameMissing };
@@ -70,8 +70,7 @@ export function keyFromForm(base: GradeKey, values: Record<string, string>): Gra
     if (minPercent === null || minPercent > 100) return { field: `step:${step.grade}`, message: admin.keyStepInvalid(step.grade) };
     steps.push({ grade: step.grade, minPercent });
   }
-  const labels = Object.fromEntries(Object.entries(base.labels).map(([grade, label]) => [grade, (values[`label:${grade}`] ?? label).trim()]));
-  const parsed = gradeKeySchema.safeParse({ ...withCalculation(base, values), name, steps, labels });
+  const parsed = gradeKeySchema.safeParse({ ...withCalculation(base, values), name, steps });
   return parsed.success ? parsed.data : { field: `step:${misplacedStep(steps)}`, message: admin.keyStepsOrder };
 }
 

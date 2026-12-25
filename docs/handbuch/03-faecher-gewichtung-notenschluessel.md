@@ -51,12 +51,14 @@ Der Notenschlüssel legt fest, ab wie viel Prozent welche Note gilt. Mitgeliefer
 
 Unter **Verwaltung › Noten › Notenschlüssel** kannst du:
 
-- einen Schlüssel **bearbeiten**: Grenzen und Bezeichnungen der Noten ändern,
+- einen Schlüssel **bearbeiten**: die Grenzen ändern (die Bezeichnungen der Noten stehen darunter, einmal für alle Schlüssel),
 - einen Schlüssel **kopieren**, z. B. um eine eigene Fassung neben der mitgelieferten zu haben,
 - einen **eigenen Schlüssel** anlegen, auch für andere Schulformen, und ihm mit **Rechnen mit** sagen, ob er mit Noten oder in Prozent rechnet (bei Prozent kommt die Note erst am Ende, wie bei der IHK; dann ist der Schalter unten auf „Aus“),
 - in jedem Schlüssel den Schalter **Genau x,5 zählt zur besseren Note** setzen. Bei Noten und Punkten ist er zunächst an (2,5 wird 2, 10,5 Punkte werden 11), bei Prozent aus (2,5 sind 80 %, wie in der IHK-Tabelle); jeder Rechenweg hat seine eigene Erklärung unter dem Schalter,
 - den Schlüssel einer Klasse oder eines einzelnen Fachs über **Bearbeiten** bzw. den Fach-Dialog festlegen,
 - Schlüssel als Datei **exportieren** und **importieren**, etwa um sie mit Kolleginnen und Kollegen zu teilen (nur am Computer).
+
+Die **Bezeichnungen der Noten** („sehr gut“ bis „ungenügend“) legst du unter **Verwaltung › Noten › Bezeichnungen der Noten** einmal fest. Sie gelten für alle Schlüssel und alle Halbjahre, auch für die Punkte: 15 Punkte sind „sehr gut plus“, 14 „sehr gut“, 13 „sehr gut minus“ und so weiter, 0 Punkte „ungenügend“.
 
 Beim Speichern fragt Classbinder, wofür die Änderung gilt: **Nur neue Fächer** lässt bestehende Fächer bei der bisherigen Fassung, **Alle Fächer, auch bestehende** rechnet alle Fächer in offenen Halbjahren neu. Abgeschlossene Halbjahre bleiben unverändert: ihre Fächer behalten die bisherige Fassung des Schlüssels.
 

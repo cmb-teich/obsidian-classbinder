@@ -7,6 +7,7 @@
 import { resolveProfile } from "../course/resolve-profile.js";
 import type { Course } from "../schemas/courses.js";
 import type { GradeKey } from "../schemas/grade-key.js";
+import { gradeLabelsSchema, isDefaultGradeLabels } from "../schemas/grade-labels.js";
 import type { Settings } from "../schemas/settings.js";
 import { legacyPlannedOf, type LegacyTrack } from "./legacy-plan.js";
 
@@ -19,6 +20,8 @@ export interface StoreV2 {
   classes: Record<string, unknown>;
   /** The grade keys the store has (shipped and own, own replacing shipped by id), as the 1.4 code saw them. */
   gradeKeys: readonly GradeKey[];
+  /** The "labels" the key files of 1.4 carried, by key id (own keys; the shipped ones have the usual wording). */
+  keyLabels?: Record<string, unknown>;
 }
 
 type Fields = Record<string, unknown>;
@@ -87,6 +90,16 @@ function categoryObject(patch: Patch): Record<string, Area> {
     patch.categories = {};
   }
   return patch.categories as Record<string, Area>;
+}
+
+/** 1.4 named the grades in every key; now they are named once. The first used key whose names differ from the usual wording gives them (point keys are derived). */
+function legacyGradeLabels(input: StoreV2, used: ReadonlySet<unknown>) {
+  for (const key of input.gradeKeys) {
+    if (key.type !== "percentSteps" || !used.has(key.id)) continue;
+    const parsed = gradeLabelsSchema.safeParse(input.keyLabels?.[key.id]);
+    if (parsed.success && !isDefaultGradeLabels(parsed.data)) return parsed.data;
+  }
+  return undefined;
 }
 
 export function migrateToV3(input: StoreV2): StoreV3 {
@@ -167,5 +180,8 @@ export function migrateToV3(input: StoreV2): StoreV3 {
     const { track, program: _programme, ...rest } = raw as OldClass;
     classes[name] = { gradeKeyId: assignment[track] ?? TRACKS[track].gradeKeyId, ...rest };
   }
+  const used = new Set([...migratedCourses.map((c) => c.gradeKeyId), ...Object.values(classes).map((c) => c.gradeKeyId)]);
+  const labels = legacyGradeLabels(input, used);
+  if (labels) settings.gradeLabels = labels;
   return { courses: { ...courseFile, courses: migratedCourses }, settings, classes };
 }

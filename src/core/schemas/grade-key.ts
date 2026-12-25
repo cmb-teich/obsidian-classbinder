@@ -15,11 +15,6 @@ const isCompleteScale = (best: number, worst: number) => (steps: Step[]) => {
   );
 };
 
-const labelsFor = (best: number, worst: number) => {
-  const values = Array.from({ length: Math.abs(worst - best) + 1 }, (_, i) => String(Math.min(best, worst) + i));
-  return z.strictObject(Object.fromEntries(values.map((v) => [v, z.string()])));
-};
-
 const rounding = z.enum(["truncateDecimal", "halfToBetter", "commercial", "alwaysBetter", "alwaysWorse"]);
 /** `rounding` and `writtenName`: what a subject with this key uses unless its own settings say otherwise (Q1/Q2: x,5 to the better point, "Klausuren"). */
 const common = {
@@ -33,24 +28,29 @@ const common = {
 };
 
 /** "percentSteps": grades 1 to 6; "pointSteps": points 15 to 0 (Anlage D, Q1/Q2). */
-const keyUnion = z.discriminatedUnion("type", [
+const keyShape = z.discriminatedUnion("type", [
   z.strictObject({
     ...common,
     type: z.literal("percentSteps"),
     /** "percent": the grade comes once, at the end, from the exact percent (IHK); grades are turned into percent first. */
     calc: z.enum(["marks", "percent"]).optional(),
     steps: z.array(stepSchema).refine(isCompleteScale(BEST_GRADE, WORST_GRADE), messages.validation.gradeKeySteps),
-    labels: labelsFor(BEST_GRADE, WORST_GRADE),
   }),
   z.strictObject({
     ...common,
     type: z.literal("pointSteps"),
     calc: z.literal("marks").optional(),
     steps: z.array(stepSchema).refine(isCompleteScale(HIGHEST_MARK, LOWEST_MARK), messages.validation.pointKeySteps),
-    labels: labelsFor(LOWEST_MARK, HIGHEST_MARK),
   }),
 ]);
 
-export const gradeKeySchema = keyUnion;
+/** Keys of 1.4 and of the first previews of 1.5 carry "labels"; the names of the grades are one setting now, so the field is dropped when reading. */
+const withoutLabels = (data: unknown) => {
+  if (typeof data !== "object" || data === null || !("labels" in data)) return data;
+  const { labels: _labels, ...rest } = data as Record<string, unknown>;
+  return rest;
+};
 
-export type GradeKey = z.infer<typeof keyUnion>;
+export const gradeKeySchema = z.preprocess(withoutLabels, keyShape);
+
+export type GradeKey = z.infer<typeof keyShape>;

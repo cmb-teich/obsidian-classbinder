@@ -2,6 +2,7 @@ import type { Hint } from "../errors.js";
 import type { Fraction } from "../math/fraction.js";
 import type { Entry, EntryStatus } from "../schemas/entries.js";
 import type { GradeKey } from "../schemas/grade-key.js";
+import type { GradeLabels } from "../schemas/grade-labels.js";
 import type { Profile } from "../schemas/profile.js";
 import type { ManualGrade } from "../schemas/records.js";
 import type { EntryGrade } from "./category.js";
@@ -11,6 +12,8 @@ export interface StudentInput {
   /** Effective profile, hierarchy already resolved. */
   profile: Profile;
   gradeKey: GradeKey;
+  /** Names of the grades 1 to 6; missing: the usual wording. */
+  gradeLabels?: GradeLabels;
   additionalGradeKeys?: readonly GradeKey[];
   /** Entries of one student in one course and term. */
   entries: readonly Entry[];

@@ -90,13 +90,13 @@ describe("plugin: the forms of the administration build every field with its con
     expect(rows.map((r) => r.controls)).toEqual([["select"], ["select"]]);
   });
 
-  it("grading key: name, limits, labels, calculation, half points", async () => {
+  it("grading key: name, limits, calculation, half points", async () => {
     const ctx = await context();
     keyForm(ctx, ctx.store.gradeKeys.find((k) => k.id === "anlage-a")!);
     const rows = rowsOf(lastForm()).filter((r) => r.label !== "");
     expect(rows[0]!.label).toBe(admin.keyName);
     for (const row of rows) expect(row.controls.length, row.label).toBeGreaterThan(0);
-    expect(rows.filter((r) => r.controls[0] === "text").length).toBeGreaterThanOrEqual(13);
+    expect(rows.filter((r) => r.controls[0] === "text").length).toBe(7);
   });
 
   it("a message about one field stands under that field and the field is focused and in view", async () => {

@@ -12,6 +12,7 @@ import { addStudentsForm, renderClass } from "./admin-classes.js";
 import { areaOfPage, areasFor, firstPageOf, pageWhenAvailable, parentPage, type AdminArea, type AdminPage } from "./admin-areas.js";
 import { assignSubjectForm, catalogForm, renderSubjectGroup, showPage } from "./admin-subjects.js";
 import { renderBackups } from "./admin-backups.js";
+import { renderLabelGroup } from "./admin-labels.js";
 import { renderKeyGroups } from "./admin-keys.js";
 import { renderWeightGroups } from "./admin-weights.js";
 import { termsOf } from "./grade-book.js";
@@ -215,6 +216,7 @@ export function renderClasses(main: HTMLElement, shell: AdminShell, ctx: AdminCo
 function renderGrades(main: HTMLElement, shell: AdminShell, ctx: AdminContext): void {
   pageHead(main, admin.areas.grades, admin.gradesDescription);
   renderKeyGroups(main, ctx);
+  renderLabelGroup(main, ctx);
   renderWeightGroups(main, ctx);
   shell.panels.display(group(main, admin.lookGroup));
 }

@@ -1,6 +1,7 @@
 import { GradingError } from "../errors.js";
 import { Fraction } from "../math/fraction.js";
 import { messages } from "../messages.js";
+import { DEFAULT_GRADE_LABELS, type GradeLabels } from "../schemas/grade-labels.js";
 import { gradeKeySchema, type GradeKey } from "../schemas/grade-key.js";
 
 /** Highest step whose lower bound is reached; nothing is rounded beforehand. */
@@ -18,8 +19,19 @@ export const usesPercent = (key: GradeKey): boolean => key.type === "percentStep
  */
 export const halfToBetterOf = (key: GradeKey): boolean => key.halfToBetter ?? !usesPercent(key);
 
-export const labelOf = (grade: number | null, key: GradeKey): string | null =>
-  grade === null ? null : key.labels[String(grade)] ?? null;
+/** Points 15 to 13 are the grade 1 plus, flat, minus; 12 to 10 the 2 and so on; 0 is the 6. */
+const pointGrade = (points: number): { grade: number; tendency: "" | " plus" | " minus" } => {
+  if (points === 0) return { grade: 6, tendency: "" };
+  return { grade: 5 - Math.floor((points - 1) / 3), tendency: (["", " plus", " minus"] as const)[points % 3 === 2 ? 0 : points % 3 === 0 ? 1 : 2] };
+};
+
+/** The name of a grade; the labels of 1 to 6 are set once, points get them with plus and minus. */
+export const labelOf = (grade: number | null, key: GradeKey, labels: GradeLabels = DEFAULT_GRADE_LABELS): string | null => {
+  if (grade === null) return null;
+  if (key.type === "percentSteps") return labels[grade as keyof GradeLabels] ?? null;
+  const { grade: note, tendency } = pointGrade(grade);
+  return `${labels[note as keyof GradeLabels]}${tendency}`;
+};
 
 export const isValidGradeKey = (key: GradeKey): boolean => gradeKeySchema.safeParse(key).success;
 

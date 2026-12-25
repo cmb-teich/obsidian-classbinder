@@ -9,7 +9,6 @@ const percentKey = (id: string, name: string, bounds = [90, 75, 60, 45, 20, 0]):
   name,
   type: "percentSteps",
   steps: bounds.map((minPercent, i) => ({ grade: i + 1, minPercent })),
-  labels: { 1: "sehr gut", 2: "gut", 3: "befriedigend", 4: "ausreichend", 5: "mangelhaft", 6: "ungenügend" },
 });
 const shipped = [percentKey("anlage-a", "Anlage A", [92, 81, 67, 50, 30, 0]), percentKey("anlage-b-c", "Anlage B/C")];
 const course = (id: string, className: string, gradeKeyId: string, term = "2026-1"): Course => ({ id, className, subject: "D", term, gradeKeyId });
@@ -28,11 +27,11 @@ describe("plugin: editable grading keys", () => {
   });
 
   it("reads the form into a key and refuses gaps or wrong order", () => {
-    const values = { name: "Neu", "step:1": "95", "step:2": "80,5", "step:3": "65", "step:4": "50", "step:5": "25", "step:6": "0", "label:1": "top" };
+    const values = { name: "Neu", "step:1": "95", "step:2": "80,5", "step:3": "65", "step:4": "50", "step:5": "25", "step:6": "0" };
     const key = keyFromForm(shipped[1]!, values) as GradeKey;
     expect(key.name).toBe("Neu");
     expect(key.steps[1]).toEqual({ grade: 2, minPercent: 80.5 });
-    expect(key.labels["1"]).toBe("top");
+    expect(key).not.toHaveProperty("labels");
     expect(keyFromForm(shipped[1]!, { ...values, "step:3": "85" })).toMatchObject({ message: expect.any(String) });
     expect(keyFromForm(shipped[1]!, { ...values, "step:6": "5" })).toMatchObject({ field: "step:6" });
     expect(keyFromForm(shipped[1]!, { ...values, name: " " })).toMatchObject({ field: "name" });
@@ -57,7 +56,7 @@ describe("plugin: editable grading keys", () => {
   });
 
   it("reads the switch of a key with points", () => {
-    const points = { schema: 3, id: "p", name: "P", type: "pointSteps", steps: Array.from({ length: 16 }, (_, i) => ({ grade: 15 - i, minPercent: i === 15 ? 0 : 95 - i * 6 })), labels: Object.fromEntries(Array.from({ length: 16 }, (_, i) => [String(i), `${i} Punkte`])) } as unknown as GradeKey;
+    const points = { schema: 3, id: "p", name: "P", type: "pointSteps", steps: Array.from({ length: 16 }, (_, i) => ({ grade: 15 - i, minPercent: i === 15 ? 0 : 95 - i * 6 })) } as unknown as GradeKey;
     const stepValues = Object.fromEntries((points.steps as { grade: number; minPercent: number }[]).map((s) => [`step:${s.grade}`, String(s.minPercent)]));
     expect(keyFromForm(points, { name: "P2", ...stepValues, calc: "percent", halfPoints: "on" })).not.toHaveProperty("calc");
     expect(keyFromForm(points, { name: "P2", ...stepValues, halfPoints: "off" })).toMatchObject({ halfToBetter: false });

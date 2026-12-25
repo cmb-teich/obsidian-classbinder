@@ -48,6 +48,18 @@ describe("plugin: opening a store of version 1.4", () => {
     await expectSameGrades(files, input);
   });
 
+  it("the names of the grades of the key in use become the one setting; the key files lose them", async () => {
+    const { files } = memory({ trackGradeKeys: { "A-AV": "key-1" } });
+    const path = `${ROOT}/grade-keys/key-1.json`;
+    const own = { 1: "Spitze", 2: "gut", 3: "befriedigend", 4: "ausreichend", 5: "mangelhaft", 6: "ungenügend" };
+    files.files.set(path, JSON.stringify({ ...JSON.parse(files.files.get(path)!), labels: own }));
+    await migrateStoreIfNeeded(files, ROOT);
+    expect(JSON.parse(files.files.get(`${ROOT}/settings.json`)!).gradeLabels).toEqual(own);
+    expect(JSON.parse(files.files.get(path)!)).not.toHaveProperty("labels");
+    const store = await loadStore(files, ROOT);
+    expect(store.settings.gradeLabels).toEqual(own);
+  });
+
   it("does nothing for a store that is current or empty, and a second time", async () => {
     const empty = new MemoryFiles();
     expect(await migrateStoreIfNeeded(empty, ROOT)).toEqual({ migrated: false });

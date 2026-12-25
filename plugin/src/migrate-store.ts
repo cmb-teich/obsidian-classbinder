@@ -89,7 +89,13 @@ export async function migrateStoreIfNeeded(files: FileAccess, root: string): Pro
   }
   const gradeKeys = mergeGradeKeys(SHIPPED_GRADE_KEYS, ownKeys);
 
-  const migrated = checked(`${root}/courses.json`, () => migrateToV3({ courses: sourceCourses, settings: sourceSettings, classes, gradeKeys }));
+  // The names of the grades come from the key files as 1.4 wrote them (the backup, where a run was interrupted).
+  const keyLabels: Record<string, unknown> = {};
+  for (const path of (await files.list(`${sourceRoot}/${GRADE_KEY_FOLDER}`)).filter((p) => p.endsWith(".json"))) {
+    const raw = await readRaw(files, path, true);
+    if (typeof raw?.id === "string") keyLabels[raw.id] = raw.labels;
+  }
+  const migrated = checked(`${root}/courses.json`, () => migrateToV3({ courses: sourceCourses, settings: sourceSettings, classes, gradeKeys, keyLabels }));
   const courses = checked(`${root}/courses.json`, () => coursesSchema.parse(migrated.courses));
   checked(`${root}/settings.json`, () => settingsSchema.parse(migrated.settings));
   for (const [name, info] of Object.entries(migrated.classes)) checked(`${root}/classes/${name}/class.json`, () => classInfoSchema.parse(info));

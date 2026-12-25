@@ -82,6 +82,7 @@ export function calculateCourse(run: CourseRun): CourseResult {
     const result = calculateStudent({
       profile,
       gradeKey,
+      ...(settings.gradeLabels ? { gradeLabels: settings.gradeLabels } : {}),
       additionalGradeKeys: gradeKeys,
       entries,
       manualGrades: courseManualGrades.filter((g) => g.studentId === studentId),

@@ -27,9 +27,9 @@ Gemeinsame Regeln:
 
 ### `settings.json`
 ```json
-{"schema": 3, "defaults": { …Profil… }, "courses": {"<Kurs-ID>": { …Patch… }}, "students": {"<Kurs-ID>": {"<Kürzel>": { …Patch… }}}}
+{"schema": 3, "defaults": { …Profil… }, "gradeLabels"?: {"1": "sehr gut", …, "6": "ungenügend"}, "courses": {"<Kurs-ID>": { …Patch… }}, "students": {"<Kurs-ID>": {"<Kürzel>": { …Patch… }}}}
 ```
-`courses` und `students` dürfen fehlen.
+`courses`, `students` und `gradeLabels` dürfen fehlen. `gradeLabels` sind die Bezeichnungen der Noten 1 bis 6, einmal für alle Schlüssel (alle sechs, nicht leer); fehlt das Feld, gelten „sehr gut“ bis „ungenügend“. Punkte werden daraus abgeleitet: 15/14/13 sind die 1 plus/glatt/minus, 12/11/10 die 2, 9/8/7 die 3, 6/5/4 die 4, 3/2/1 die 5, 0 die 6. Die Bezeichnungen sind reine Beschriftung und gelten auch in abgeschlossenen Halbjahren.
 
 **Profil** (`defaults`, vollständig):
 
@@ -93,7 +93,7 @@ Kein Freitextfeld für Bemerkungen.
 `[{"studentId", "from", "to"?}]` – Schülerliste der Klasse, gleiche Regeln wie oben, ohne `courseId`. Gilt für jeden Kurs der Klasse ohne eigene `memberships.json` (`docs/data-storage.md`).
 
 ### Notenschlüssel (`fixtures/grade-keys/*.json`, sonst `--grade-keys`)
-`{"schema": 3, "id", "name", "type": "percentSteps", "calc"?, "halfToBetter"?, "rounding"?, "writtenName"?, "steps": [{"grade": 1, "minPercent": 90}, …], "labels": {"1": "sehr gut", …}}` – genau die Noten 1 bis 6 in Reihenfolge, Grenzen streng fallend, letzte 0; Grenze „ab, einschließlich“, nicht gerundet. Ungültig → `E05`. Weitere Felder: `rounding` und `writtenName` (was ein Fach mit diesem Schlüssel nutzt, wenn es nichts Eigenes einstellt, z. B. Q1/Q2: `halfToBetter`, „Klausuren“); `calc` (`marks` = Rechnen mit Noten, Standard · `percent` = Rechnen in Prozent, die Note erst am Ende, nur bei Noten 1 bis 6, wie der IHK-Schlüssel); `halfToBetter` (Schalter „Genau x,5 zählt zur besseren Note“; fehlt das Feld, gilt bei Noten und Punkten **an**, bei `percent` **aus**; gespeichert wird nur, was davon abweicht). Bei Noten: ein auf eine Stelle abgeschnittener Gesamtwert x,5 gehört bei an zur besseren Note (Bänder bis x,5), bei aus zur schlechteren (Bänder bis x,4); bei Punkten gilt für exakt x,5: an der bessere Punkt, aus der schlechtere; bei `percent` wirkt der Schalter beim Umrechnen Note → Prozent: an gibt 1,5/2,5/3,5/4,5/5,5 die untere Grenze der besseren Note, aus folgt die IHK-Tabelle. Er wirkt auch bei der Vorhalbjahr-Variante „wohlwollend“. Beim Rechnen in Prozent werden Noten eines Bereichs gemittelt, auf eine Stelle gekürzt und über den Schlüssel in Prozent verwandelt; Bereiche und Gesamtwert sind dann Prozent (`basis: "percent"` im Ergebnis), `decimalGrade` bleibt die Gesamtprozent auf eine Stelle gekürzt.
+`{"schema": 3, "id", "name", "type": "percentSteps", "calc"?, "halfToBetter"?, "rounding"?, "writtenName"?, "steps": [{"grade": 1, "minPercent": 90}, …] }` – genau die Noten 1 bis 6 in Reihenfolge, Grenzen streng fallend, letzte 0; Grenze „ab, einschließlich“, nicht gerundet. Ungültig → `E05`. Weitere Felder: `rounding` und `writtenName` (was ein Fach mit diesem Schlüssel nutzt, wenn es nichts Eigenes einstellt, z. B. Q1/Q2: `halfToBetter`, „Klausuren“); `calc` (`marks` = Rechnen mit Noten, Standard · `percent` = Rechnen in Prozent, die Note erst am Ende, nur bei Noten 1 bis 6, wie der IHK-Schlüssel); `halfToBetter` (Schalter „Genau x,5 zählt zur besseren Note“; fehlt das Feld, gilt bei Noten und Punkten **an**, bei `percent` **aus**; gespeichert wird nur, was davon abweicht). Bei Noten: ein auf eine Stelle abgeschnittener Gesamtwert x,5 gehört bei an zur besseren Note (Bänder bis x,5), bei aus zur schlechteren (Bänder bis x,4); bei Punkten gilt für exakt x,5: an der bessere Punkt, aus der schlechtere; bei `percent` wirkt der Schalter beim Umrechnen Note → Prozent: an gibt 1,5/2,5/3,5/4,5/5,5 die untere Grenze der besseren Note, aus folgt die IHK-Tabelle. Er wirkt auch bei der Vorhalbjahr-Variante „wohlwollend“. Beim Rechnen in Prozent werden Noten eines Bereichs gemittelt, auf eine Stelle gekürzt und über den Schlüssel in Prozent verwandelt; Bereiche und Gesamtwert sind dann Prozent (`basis: "percent"` im Ergebnis), `decimalGrade` bleibt die Gesamtprozent auf eine Stelle gekürzt.
 
 ## Ausgabe `result.json`
 
@@ -149,6 +149,7 @@ Beim ersten Öffnen mit 1.5 stellt das Plugin eine Datenablage mit Schema 2 selb
 | Klasse: `track`, `program` | Klasse: `gradeKeyId` (der Bildungsgang entfällt) |
 | `settings.json`: `trackGradeKeys` (Schlüssel je Anlage) | entfällt; der Schlüssel steht an Klasse und Kurs |
 | Profil: `hoursPerWeek` | entfällt; die daraus vorgeschlagene geplante Zahl wird einmal als `plannedCount`/`plannedMax` je Fach festgeschrieben |
+| Notenschlüssel: `labels` (Bezeichnungen der Noten, je Schlüssel) | entfällt; die Bezeichnungen stehen einmal in `settings.json` (`gradeLabels`), übernommen vom ersten benutzten Schlüssel, dessen Bezeichnungen vom Üblichen abweichen. Beim Lesen wird ein `labels` im Schlüssel (auch in Exportdateien aus 1.4) übergangen |
 | Profile je Anlage (`track-a` …) | entfallen; was sie anders machten (Gewichtungen, schriftliches Fach, Rundung, Name „Klausuren“) steht als Patch im Kurs bzw. im Schlüssel |
 
 Die Noten ändern sich dabei nicht; ein Test rechnet jede Kombination vor und nach der Umstellung und vergleicht.

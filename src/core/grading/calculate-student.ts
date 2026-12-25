@@ -58,7 +58,7 @@ function combine(evaluations: CategoryEvaluation[], input: StudentInput, way: Wa
 
 export function calculateStudent(input: StudentInput): StudentResult {
   assertValidStudentInput(input);
-  const { profile, gradeKey, additionalGradeKeys = [], entries, manualGrades = [] } = input;
+  const { profile, gradeKey, gradeLabels, additionalGradeKeys = [], entries, manualGrades = [] } = input;
   const way = usesPercent(gradeKey) ? percentWay(gradeKey) : gradesWay(input);
   const context = { entries, manualGrades, gradeKeys: { primary: gradeKey, additional: additionalGradeKeys }, allowsDecimalGrades: profile.allowsDecimalGrades };
   const evaluations = profile.categories.map((category) => way.evaluate(category, context));
@@ -78,10 +78,10 @@ export function calculateStudent(input: StudentInput): StudentResult {
     totalDisplay: total?.toDecimal(2) ?? null,
     decimalGrade: rounded?.decimalGrade ?? null,
     suggestedGrade,
-    suggestedGradeLabel: labelOf(suggestedGrade, gradeKey),
+    suggestedGradeLabel: labelOf(suggestedGrade, gradeKey, gradeLabels),
     manualGrade,
     finalGrade,
-    finalGradeLabel: labelOf(finalGrade, gradeKey),
+    finalGradeLabel: labelOf(finalGrade, gradeKey, gradeLabels),
     excludedCounts: countExcluded(entries),
     hints: sortHints([...weightSumHints(profile.categories), ...evaluations.flatMap((e) => e.hints), ...pendingWorkHints(entries), ...hints]),
   };

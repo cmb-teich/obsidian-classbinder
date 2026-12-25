@@ -144,4 +144,24 @@ describe("migration 1.4 → 1.5: the new data form", () => {
     const input = { ...store(["B"]), classes: { EV21: null } };
     expect(migrateToV3(input).classes).toEqual({});
   });
+  describe("names of the grades: one setting now", () => {
+    const own = { 1: "Spitze", 2: "gut", 3: "befriedigend", 4: "ausreichend", 5: "mangelhaft", 6: "ungenügend" };
+    const standard = { 1: "sehr gut", 2: "gut", 3: "befriedigend", 4: "ausreichend", 5: "mangelhaft", 6: "ungenügend" };
+
+    it("takes the names of the first used key that differs from the usual wording", () => {
+      const input = { ...store(["B"], { settings: { trackGradeKeys: { B: "key-1" } } }), keyLabels: { "anlage-a": standard, "key-1": own, "key-2": { ...own, 1: "Unbenutzt" } } };
+      expect(migrateToV3(input).settings.gradeLabels).toEqual(own);
+    });
+
+    it("stores nothing where every key has the usual wording or the key with other names is not used", () => {
+      const used = { ...store(["B"]), keyLabels: { "anlage-b-c": standard, "key-1": own } };
+      expect(migrateToV3(used).settings).not.toHaveProperty("gradeLabels");
+      expect(migrateToV3(store(["B"])).settings).not.toHaveProperty("gradeLabels");
+    });
+
+    it("ignores the names of a point key; they come from the six names now", () => {
+      const points = { ...store(["D-Q"]), keyLabels: { "anlage-d-q": { 0: "x", 1: "y" } } };
+      expect(migrateToV3(points).settings).not.toHaveProperty("gradeLabels");
+    });
+  });
 });

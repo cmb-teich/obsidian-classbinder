@@ -13,9 +13,8 @@ describe("T-PKT points 15 to 0 (Anlage D, Q1/Q2)", () => {
   it.each(key.steps.slice(0, 15))("bound for $grade points at $minPercent %", ({ grade, minPercent }) => {
     expect([pointsAt(minPercent - 0.01), pointsAt(minPercent), pointsAt(minPercent + 0.01)]).toEqual([grade - 1, grade, grade]);
   });
-  it("0 % is 0 points, 100 % is 15 points, labels with tendency", () => {
+  it("0 % is 0 points, 100 % is 15 points", () => {
     expect([pointsAt(0), pointsAt(100)]).toEqual([0, 15]);
-    expect([key.labels["15"], key.labels["8"], key.labels["0"]]).toEqual(["sehr gut plus", "befriedigend", "ungenügend"]);
   });
 
   it.each([

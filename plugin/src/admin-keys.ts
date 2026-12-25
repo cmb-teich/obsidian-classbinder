@@ -66,7 +66,6 @@ export function keyForm(ctx: AdminContext, key: GradeKey): void {
   const fields: FormField[] = [
     { key: "name", label: admin.keyName, kind: "text", value: key.name },
     ...key.steps.map((step): FormField => ({ key: `step:${step.grade}`, label: admin.keyStep(String(step.grade)), kind: "text", inputMode: "decimal", value: shownNumber(step.minPercent) })),
-    ...Object.entries(key.labels).map(([grade, label]): FormField => ({ key: `label:${grade}`, label: admin.keyLabel(grade), kind: "text", value: label })),
     ...(key.type === "percentSteps"
       ? [
           { key: "calc", label: admin.keyCalc, description: admin.keyCalcDescription, kind: "select" as const, value: usesPercent(key) ? "percent" : "marks", options: [["marks", admin.keyCalcs.marks], ["percent", admin.keyCalcs.percent]] as const },

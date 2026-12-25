@@ -14,6 +14,14 @@ import { COURSE, courseRun, first, manual, other, type Scenario } from "../suppo
 import { gradeKey, readJson, TERM } from "../support/fixtures.js";
 import { codes, entry, graded } from "../support/grading.js";
 
+describe("names of the grades", () => {
+  it("come from the settings of the store, for every grade of the course", () => {
+    const run = courseRun({ entries: [graded("assessment1", 3)], manualGrades: [manual("overall", 2)] });
+    const named = calculateCourse({ ...run, settings: { ...run.settings, gradeLabels: { 1: "sehr gut", 2: "gute Leistung", 3: "Drei", 4: "ausreichend", 5: "mangelhaft", 6: "ungenügend" } } }).students[0]!;
+    expect([named.suggestedGradeLabel, named.finalGradeLabel]).toEqual(["Drei", "gute Leistung"]);
+  });
+});
+
 describe("T-OVR manual grade", () => {
   const some = [graded("assessment1", 3)];
   it("replaces the suggestion as overall grade while it stays visible", () => {
