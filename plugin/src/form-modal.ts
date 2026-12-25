@@ -89,82 +89,7 @@ export class FormModal extends Modal {
       if (field.visibleWhen) conditional.push({ el: setting.settingEl, visible: field.visibleWhen });
       if (typeof field.description === "function") described.push({ setting, describe: field.description });
       else if (field.description) setting.setDesc(field.description);
-      if (field.kind === "checklist") {
-        setting.settingEl.addClass("classbinder-setting-stacked");
-        const group = setting.controlEl.createDiv({ cls: "classbinder-checklist", attr: { role: "group", "aria-label": field.label } });
-        const chosen = new Set(field.value.split("\n").filter(Boolean));
-        for (const [value, label] of field.options ?? []) {
-          const row = group.createEl("label", { cls: "classbinder-check" });
-          const box = row.createEl("input", { type: "checkbox" });
-          box.checked = chosen.has(value);
-          row.createSpan({ text: label });
-          box.addEventListener("change", () => {
-            if (box.checked) chosen.add(value);
-            else chosen.delete(value);
-            this.values[field.key] = (field.options ?? []).map(([v]) => v).filter((v) => chosen.has(v)).join("\n");
-          });
-          first ??= box;
-        }
-      } else if (field.kind === "select") {
-        setting.addDropdown((d) => {
-          for (const [value, label] of field.options ?? []) d.addOption(value, label);
-          d.setValue(field.value).onChange((v) => {
-            this.values[field.key] = v;
-            updateVisible();
-          });
-          first ??= d.selectEl;
-        });
-      } else if (field.kind === "textarea") {
-        setting.settingEl.addClass("classbinder-setting-stacked");
-        setting.addTextArea((t) => {
-          t.setValue(field.value).setPlaceholder(field.placeholder ?? "").onChange((v) => (this.values[field.key] = v));
-          t.inputEl.rows = 6;
-          t.inputEl.setAttr("aria-label", field.label);
-          // Cmd/Ctrl+Enter submits; Enter alone starts a new line.
-          t.inputEl.addEventListener("keydown", (event) => {
-            if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) void this.submit(error);
-          });
-          first ??= t.inputEl;
-        });
-      } else if (field.path) {
-        const input = addPathField(setting, {
-          app: this.app,
-          value: field.value,
-          ...(field.placeholder ? { placeholder: field.placeholder } : {}),
-          kind: "folder",
-          suggestFromVault: true,
-          chooseTitle: field.path.chooseTitle,
-          where: "anywhere",
-          keepInsideAsVaultPath: true,
-          clearTooltip: field.path.clearTooltip,
-          onChange: (value) => void (this.values[field.key] = value),
-        }).inputEl;
-        // Typed text counts at once, e.g. when Enter submits before the field was left.
-        input.addEventListener("input", () => void (this.values[field.key] = input.value));
-        input.setAttr("aria-label", field.label);
-        input.addEventListener("keydown", (event) => {
-          if (event.key === "Enter" && !activeDocument.querySelector(".classbinder-suggest")) void this.submit(error);
-        });
-        // Not the first focus: it would open the list of folders as the dialog opens.
-      } else {
-        setting.addText((t) => {
-          t.inputEl.type = field.kind === "date" ? "date" : "text";
-          t.setValue(field.value).setPlaceholder(field.placeholder ?? "").onChange((v) => {
-            this.values[field.key] = v;
-            const problem = field.check?.(v) ?? null;
-            t.inputEl.toggleClass("is-invalid", problem !== null);
-            t.inputEl.setAttr("aria-invalid", String(problem !== null));
-            error.setText(problem ?? "");
-          });
-          t.inputEl.setAttr("aria-label", field.label);
-          if (field.inputMode) t.inputEl.setAttr("inputmode", field.inputMode);
-          // Enter submits, unless it picks an open suggestion.
-          t.inputEl.addEventListener("keydown", (event) => {
-            if (event.key === "Enter") void this.submit(error);
-          });
-          first ??= t.inputEl;
-        });
-      }
+      first ??= this.addControl(setting, field, error, updateVisible);
     }
     updateVisible();
     contentEl.appendChild(error);
@@ -199,6 +124,109 @@ export class FormModal extends Modal {
       });
     updateVisible();
     window.setTimeout(() => (this.focusSubmit ? submitButton : (first ?? submitButton))?.focus(), 0);
+  }
+
+  /** The control for one field; returns the element that takes the first focus, or null where none should (a path field would open its list). */
+  private addControl(setting: Setting, field: FormField, error: HTMLElement, updateVisible: () => void): HTMLElement | null {
+    if (field.kind === "checklist") return this.addChecklist(setting, field);
+    if (field.kind === "select") return this.addSelect(setting, field, updateVisible);
+    if (field.kind === "textarea") return this.addTextArea(setting, field, error);
+    if (field.path) return this.addPathField(setting, field, error);
+    return this.addTextField(setting, field, error);
+  }
+
+  private addChecklist(setting: Setting, field: FormField): HTMLElement | null {
+    let first: HTMLElement | null = null;
+    setting.settingEl.addClass("classbinder-setting-stacked");
+    const group = setting.controlEl.createDiv({ cls: "classbinder-checklist", attr: { role: "group", "aria-label": field.label } });
+    const chosen = new Set(field.value.split("\n").filter(Boolean));
+    for (const [value, label] of field.options ?? []) {
+      const row = group.createEl("label", { cls: "classbinder-check" });
+      const box = row.createEl("input", { type: "checkbox" });
+      box.checked = chosen.has(value);
+      row.createSpan({ text: label });
+      box.addEventListener("change", () => {
+        if (box.checked) chosen.add(value);
+        else chosen.delete(value);
+        this.values[field.key] = (field.options ?? []).map(([v]) => v).filter((v) => chosen.has(v)).join("\n");
+      });
+      first ??= box;
+    }
+    return first;
+  }
+
+  private addSelect(setting: Setting, field: FormField, updateVisible: () => void): HTMLElement | null {
+    let first: HTMLElement | null = null;
+    setting.addDropdown((d) => {
+      for (const [value, label] of field.options ?? []) d.addOption(value, label);
+      d.setValue(field.value).onChange((v) => {
+        this.values[field.key] = v;
+        updateVisible();
+      });
+      first = d.selectEl;
+    });
+    return first;
+  }
+
+  private addTextArea(setting: Setting, field: FormField, error: HTMLElement): HTMLElement | null {
+    let first: HTMLElement | null = null;
+    setting.settingEl.addClass("classbinder-setting-stacked");
+    setting.addTextArea((t) => {
+      t.setValue(field.value).setPlaceholder(field.placeholder ?? "").onChange((v) => (this.values[field.key] = v));
+      t.inputEl.rows = 6;
+      t.inputEl.setAttr("aria-label", field.label);
+      // Cmd/Ctrl+Enter submits; Enter alone starts a new line.
+      t.inputEl.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) void this.submit(error);
+      });
+      first = t.inputEl;
+    });
+    return first;
+  }
+
+  private addPathField(setting: Setting, field: FormField, error: HTMLElement): null {
+    const input = addPathField(setting, {
+      app: this.app,
+      value: field.value,
+      ...(field.placeholder ? { placeholder: field.placeholder } : {}),
+      kind: "folder",
+      suggestFromVault: true,
+      chooseTitle: field.path!.chooseTitle,
+      where: "anywhere",
+      keepInsideAsVaultPath: true,
+      clearTooltip: field.path!.clearTooltip,
+      onChange: (value) => void (this.values[field.key] = value),
+    }).inputEl;
+    // Typed text counts at once, e.g. when Enter submits before the field was left.
+    input.addEventListener("input", () => void (this.values[field.key] = input.value));
+    input.setAttr("aria-label", field.label);
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !activeDocument.querySelector(".classbinder-suggest")) void this.submit(error);
+    });
+    // Not the first focus: it would open the list of folders as the dialog opens.
+    return null;
+  }
+
+  private addTextField(setting: Setting, field: FormField, error: HTMLElement): HTMLElement | null {
+    let first: HTMLElement | null = null;
+    setting.addText((t) => {
+      t.inputEl.type = field.kind === "date" ? "date" : "text";
+      t.setValue(field.value).setPlaceholder(field.placeholder ?? "").onChange((v) => {
+        this.values[field.key] = v;
+        const problem = field.check?.(v) ?? null;
+        t.inputEl.toggleClass("is-invalid", problem !== null);
+        t.inputEl.setAttr("aria-invalid", String(problem !== null));
+        error.setText(problem ?? "");
+      });
+      t.inputEl.setAttr("aria-label", field.label);
+      if (field.inputMode) t.inputEl.setAttr("inputmode", field.inputMode);
+      // Enter submits, unless it picks an open suggestion.
+      t.inputEl.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") void this.submit(error);
+      });
+      first = t.inputEl;
+    });
+    return first;
   }
 
   private async submit(error: HTMLElement, run: (values: Record<string, string>) => Promise<string | null> = this.onSubmit): Promise<void> {
