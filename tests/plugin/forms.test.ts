@@ -119,3 +119,22 @@ describe("plugin: the forms of the administration build every field with its con
     expect(scrolled.els).toContain(input);
   });
 });
+
+describe("plugin: the class page and the class list", () => {
+  it("a class page has its actions as visible buttons, and archiving becomes 'reactivate' for an archived class", async () => {
+    const { renderClass } = await import("../../plugin/src/admin-classes.js");
+    const { FakeEl } = await import("../support/fake-ui.js");
+    const ctx = await context();
+    const labels: string[] = [];
+    (ctx as unknown as { button: unknown }).button = (_parent: unknown, o: { label: string }) => {
+      labels.push(o.label);
+      return new FakeEl("button");
+    };
+    const active = { name: "IH26", info: { gradeKeyId: "anlage-a" }, members: [] };
+    renderClass(new FakeEl("div") as never, ctx, active as never);
+    expect(labels.slice(0, 2)).toEqual([admin.editClassShort, admin.archiveClass]);
+    labels.length = 0;
+    renderClass(new FakeEl("div") as never, ctx, { ...active, info: { ...active.info, isArchived: true } } as never);
+    expect(labels.slice(0, 2)).toEqual([admin.editClassShort, admin.unarchiveClass]);
+  });
+});

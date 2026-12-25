@@ -1799,6 +1799,18 @@ body.theme-dark {
   font-weight: var(--font-semibold);
 }
 
+/* Archived classes: a closed section below the list of the classes in use. */
+.classbinder-archive {
+  margin-top: var(--size-4-5);
+}
+
+.classbinder-archive > summary {
+  margin-bottom: var(--size-4-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  cursor: var(--cursor);
+}
+
 .classbinder-group-box {
   overflow: hidden;
   border: 1px solid var(--background-modifier-border);

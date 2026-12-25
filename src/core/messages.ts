@@ -262,6 +262,7 @@ const de = {
       open: "Verwaltung",
       classesHeading: "Klassen",
       archivedHeading: "Archiviert",
+      archivedGroup: (count: number) => `Archiviert (${count})`,
       archivedMark: "archiviert",
       noClasses: "Noch keine Klassen vorhanden. Lege die erste mit „Klasse anlegen“ an.",
       addClass: "Klasse anlegen",
@@ -294,7 +295,6 @@ const de = {
       unarchiveClass: "Wieder aktivieren",
       classArchived: (name: string) => `Klasse ${name} archiviert. Noten und Kürzel bleiben erhalten.`,
       classUnarchived: (name: string) => `Klasse ${name} ist wieder aktiv.`,
-      classMenu: (name: string) => `Aktionen für Klasse ${name}`,
       needsClassInfo: "Der Notenschlüssel fehlt noch. Lege ihn über ⋯ → Bearbeiten fest.",
       studentsTab: (count: number) => `Schüler (${count})`,
       subjectsTab: (count: number) => `Fächer (${count})`,
@@ -1117,6 +1117,7 @@ const de = {
     loadError: "Die Daten lassen sich nicht laden",
     loadErrorHelp: "Bitte die genannte Datei prüfen und dann neu laden.",
     /** One sentence and one button for the next missing step of the start (class, subject, students). */
+    archivedClass: (name: string) => `${name} (archiviert)`,
     firstSteps: {
       createStore: { sentence: "Noch keine Datenablage vorhanden. Lege zuerst fest, wo Classbinder deine Noten speichert.", button: "Datenablage anlegen" },
       addClass: { sentence: "Noch keine Klassen vorhanden. Lege deine erste Klasse an.", button: "Klasse anlegen" },

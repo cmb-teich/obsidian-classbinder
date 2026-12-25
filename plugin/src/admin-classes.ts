@@ -28,20 +28,14 @@ export function renderClass(main: HTMLElement, ctx: AdminContext, c: AdminClass)
   const title = head.createDiv();
   title.createEl("h3", { text: c.name });
   title.createDiv({ cls: "classbinder-muted", text: c.info ? [keyName(ctx, c.info.gradeKeyId), c.info.isArchived ? admin.archivedMark : null].filter(Boolean).join(" · ") : admin.needsClassInfo });
-  ctx.button(head, {
-    label: admin.classMenu(c.name),
-    icon: "more-horizontal",
-    iconOnly: true,
-    onClick: (event) => {
-      const menu = new Menu();
-      menu.addItem((i) => i.setTitle(admin.editClassShort).setIcon("pencil").onClick(() => editClass(ctx, c)));
-      menu.addItem((i) =>
-        c.info?.isArchived
-          ? i.setTitle(admin.unarchiveClass).setIcon("archive-restore").onClick(() => void setArchived(ctx, c, false))
-          : i.setTitle(admin.archiveClass).setIcon("archive").onClick(() => void setArchived(ctx, c, true)),
-      );
-      menu.showAtMouseEvent(event);
-    },
+  // Both actions are buttons in the open: a menu of two entries hides what is worth seeing.
+  const actions = head.createDiv({ cls: "classbinder-group-actions" });
+  ctx.button(actions, { label: admin.editClassShort, icon: "pencil", onClick: () => editClass(ctx, c) });
+  const isArchived = c.info?.isArchived === true;
+  ctx.button(actions, {
+    label: isArchived ? admin.unarchiveClass : admin.archiveClass,
+    icon: isArchived ? "archive-restore" : "archive",
+    onClick: () => void setArchived(ctx, c, !isArchived),
   });
 
   const courses = ctx.store.courses.courses.filter((x) => x.className === c.name);

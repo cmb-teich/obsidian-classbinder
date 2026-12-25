@@ -6,7 +6,9 @@ import {
   changeOccasion,
   removeOccasion,
   setOccasionResults,
+  activeClassesOf,
   classesOf,
+  firstClassOf,
   termsOf,
   currentTerm,
   nextTerm,
@@ -58,6 +60,13 @@ describe("plugin: term, class and subject", () => {
   it("lists every class of a term once, sorted", () => {
     expect(classesOf(courses, "2026/27-1")).toEqual(["AX23", "BY25", "CZ24"]);
     expect(classesOf(courses, "2026/27-2")).toEqual(["AX23"]);
+    // archived classes stay in the list, behind the others, so their grades can still be looked at
+    expect(classesOf(courses, "2026/27-1", new Set(["AX23"]))).toEqual(["BY25", "CZ24", "AX23"]);
+    expect(activeClassesOf(courses, "2026/27-1", new Set(["AX23"]))).toEqual(["BY25", "CZ24"]);
+    // the class a start falls back to is never an archived one while another exists
+    expect(firstClassOf(courses, "2026/27-1", new Set(["AX23"]))).toBe("BY25");
+    expect(firstClassOf(courses, "2026/27-2", new Set(["AX23"]))).toBe("AX23");
+    expect(firstClassOf(courses, "2030/31-1", new Set())).toBe("");
   });
   it("lists the subjects of one class in one term", () => {
     expect(subjectsOf(courses, "AX23", "2026/27-1").map((c) => c.subject)).toEqual(["D", "E"]);

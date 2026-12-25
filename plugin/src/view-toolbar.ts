@@ -2,7 +2,7 @@ import type { GradesView } from "./view.js";
 import type { Table } from "./table-model.js";
 import { ConfirmModal } from "./form-modal.js";
 import { button, printButton, select, viewSwitch } from "./view-widgets.js";
-import { classesOf, subjectsOf, termsOf } from "./grade-book.js";
+import { classesOf, firstClassOf, subjectsOf, termsOf } from "./grade-book.js";
 import { gradesIcon, text } from "./view-shared.js";
 import { renderTabs } from "./tabs.js";
 import { setIcon } from "obsidian";
@@ -60,10 +60,10 @@ function renderChoice(view: GradesView, bar: HTMLElement): void {
   select(view, choice, text.termLabel, termsOf(courses).map((t) => [t, termShort(t)]), course.term, (term) => {
     // Stay in the same class and subject when the new term has them.
     const subjects = subjectsOf(courses, course.className, term);
-    const fallback = subjectsOf(courses, classesOf(courses, term)[0] ?? "", term);
+    const fallback = subjectsOf(courses, firstClassOf(courses, term, view.archivedClasses), term);
     void view.selectCourse(subjects.find((c) => c.subject === course.subject) ?? subjects[0] ?? fallback[0]);
   }, termName);
-  select(view, choice, text.classLabel, classesOf(courses, course.term).map((c) => [c, c]), course.className, (className) => {
+  select(view, choice, text.classLabel, classesOf(courses, course.term, view.archivedClasses).map((c) => [c, view.archivedClasses.has(c) ? text.archivedClass(c) : c]), course.className, (className) => {
     void view.selectCourse(subjectsOf(courses, className, course.term)[0]);
   });
   const subjects = subjectsOf(courses, course.className, course.term);

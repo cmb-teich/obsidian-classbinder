@@ -6,7 +6,7 @@ import { CONVERSATION_VIEW } from "./conversation-view.js";
 import { ItemView, Notice, type WorkspaceLeaf } from "obsidian";
 import { applyChanges, type FileChange } from "./changes.js";
 import { buildTable, type Sort, type Table } from "./table-model.js";
-import { classesOf, PARTICIPATION, subjectsOf, termsOf, currentTerm } from "./grade-book.js";
+import { classesOf, firstClassOf, PARTICIPATION, subjectsOf, termsOf, currentTerm } from "./grade-book.js";
 import { conversation, exportDataSheets, openPrint, previewDataSheet } from "./view-print.js";
 import { dailySnapshot } from "./backup.js";
 import { displayName, parseKeyFilePeople, shownName, sortName, type Person } from "./key-file.js";
@@ -47,6 +47,8 @@ export class GradesView extends ItemView {
   mode: Mode = { kind: "table" };
   readonly adminState: AdminState = { page: "class", className: null, tab: "students" };
   adminClasses: AdminClass[] = [];
+  /** Classes put into the archive: still there to look at, never the one a choice falls back to. */
+  archivedClasses: ReadonlySet<string> = new Set();
   /** The classes with their students, for the tab "Notizen". */
   notesClasses: AdminClass[] = [];
   selectedId: string | null = null;
@@ -112,8 +114,10 @@ export class GradesView extends ItemView {
       this.names = new Map([...this.people].map(([id, p]) => [id, shownName(p)]));
       this.officialNames = new Map([...this.people].map(([id, p]) => [id, displayName(p)]));
       this.sortKeys = new Map([...this.people].map(([id, p]) => [id, sortName(p)]));
+      const classes = await loadClasses(this.plugin.files, storeFolder, this.store.courses);
+      this.archivedClasses = new Set(classes.filter((c) => c.info?.isArchived).map((c) => c.name));
       await this.loadSelectedCourse();
-      if (this.mode.kind === "admin") this.adminClasses = await loadClasses(this.plugin.files, storeFolder, this.store.courses);
+      if (this.mode.kind === "admin") this.adminClasses = classes;
       this.error = null;
       void takeOverOldNotes(this);
       const problems = this.store.idProblems;
@@ -148,8 +152,7 @@ export class GradesView extends ItemView {
     const { lastClass, lastCourse, lastTerm } = this.plugin.settings;
     const terms = termsOf(courses);
     const term = terms.includes(lastTerm) ? lastTerm : currentTerm(terms, today());
-    const classes = classesOf(courses, term);
-    const className = classes.includes(lastClass) ? lastClass : (classes[0] ?? "");
+    const className = classesOf(courses, term).includes(lastClass) ? lastClass : firstClassOf(courses, term, this.archivedClasses);
     const subjects = subjectsOf(courses, className, term);
     const course = subjects.find((c) => c.id === lastCourse) ?? subjects[0];
     this.data = course ? await loadCourse(this.plugin.files, this.store!, course.id) : null;

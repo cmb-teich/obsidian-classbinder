@@ -177,20 +177,26 @@ function renderClasses(main: HTMLElement, shell: AdminShell, ctx: AdminContext):
     showPage(ctx, "class");
   };
   const box = group(main, admin.classesHeading, { label: admin.addClass, icon: "plus", isPrimary: true, onClick: () => addClass(ctx) });
-  const rows = (classes: AdminClass[]) => {
+  const rows = (box: HTMLElement, classes: AdminClass[]) => {
     for (const c of classes) {
       const active = c.members.filter((m) => m.to === undefined).length;
       const subjects = [...new Set(ctx.store.courses.courses.filter((x) => x.className === c.name && x.term === ctx.term).map((x) => x.subject))].sort((a, b) => a.localeCompare(b, "de"));
       navRow(box, {
-        name: c.info?.isArchived ? `${c.name} · ${admin.archivedHeading.toLowerCase()}` : c.name,
+        name: c.name,
         desc: [text.studentCount(active), ...(subjects.length > 0 ? [subjects.join(", ")] : [])].join(" · "),
         onOpen: () => open(c.name),
       });
     }
   };
-  rows(ctx.classes.filter((c) => !c.info?.isArchived));
-  rows(ctx.classes.filter((c) => c.info?.isArchived));
+  rows(box, ctx.classes.filter((c) => !c.info?.isArchived));
   if (ctx.classes.length === 0) groupNote(box, admin.noClasses);
+  // Archived classes wait in a closed section, so the list of the classes in use stays short.
+  const archived = ctx.classes.filter((c) => c.info?.isArchived);
+  if (archived.length > 0) {
+    const section = main.createEl("details", { cls: "classbinder-archive" });
+    section.createEl("summary", { text: admin.archivedGroup(archived.length) });
+    rows(section.createDiv({ cls: "classbinder-group-box" }), archived);
+  }
 
   const terms = [...new Set([ctx.term, ...termsOf(ctx.store.courses)].filter((t) => t !== ""))].sort().reverse();
   if (terms.length === 0) return;

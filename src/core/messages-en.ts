@@ -245,6 +245,7 @@ export const en: Messages = {
       open: "Administration",
       classesHeading: "Classes",
       archivedHeading: "Archived",
+      archivedGroup: (count: number) => `Archived (${count})`,
       archivedMark: "archived",
       noClasses: "No classes yet. Create the first one with \"Create class\".",
       addClass: "Create class",
@@ -277,7 +278,6 @@ export const en: Messages = {
       unarchiveClass: "Make active again",
       classArchived: (name: string) => `Class ${name} archived. Grades and codes are kept.`,
       classUnarchived: (name: string) => `Class ${name} is active again.`,
-      classMenu: (name: string) => `Actions for class ${name}`,
       needsClassInfo: "The grading key is still missing. Set it under ⋯ → Edit.",
       studentsTab: (count: number) => `Students (${count})`,
       subjectsTab: (count: number) => `Subjects (${count})`,
@@ -1087,6 +1087,7 @@ export const en: Messages = {
     loadError: "The data cannot be loaded",
     loadErrorHelp: "Please check the file named and then reload.",
     /** One sentence and one button for the next missing step of the start (class, subject, students). */
+    archivedClass: (name: string) => `${name} (archived)`,
     firstSteps: {
       createStore: { sentence: "No data store yet. First decide where Classbinder keeps your grades.", button: "Create data store" },
       addClass: { sentence: "No classes yet. Create your first class.", button: "Create class" },

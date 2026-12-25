@@ -47,8 +47,20 @@ export function nextTerm(term: string): string | null {
   return `${year + 1}/${String((year + 2) % 100).padStart(2, "0")}-1`;
 }
 
-export const classesOf = (courses: Courses, term: string): string[] =>
-  [...new Set(courses.courses.filter((c) => c.term === term).map((c) => c.className))].sort((a, b) => a.localeCompare(b, "de"));
+const byName = (a: string, b: string) => a.localeCompare(b, "de");
+
+const namesIn = (courses: Courses, term: string): string[] => [...new Set(courses.courses.filter((c) => c.term === term).map((c) => c.className))].sort(byName);
+
+/** The classes of a term: the active ones, then the archived ones, so an archived class can still be looked at but is never what a choice falls back to. */
+export const classesOf = (courses: Courses, term: string, archived: ReadonlySet<string> = new Set()): string[] => {
+  const all = namesIn(courses, term);
+  return [...all.filter((c) => !archived.has(c)), ...all.filter((c) => archived.has(c))];
+};
+
+export const activeClassesOf = (courses: Courses, term: string, archived: ReadonlySet<string>): string[] => namesIn(courses, term).filter((c) => !archived.has(c));
+
+/** The class to show when none is chosen: the first active one, else the first archived one, else none (""). */
+export const firstClassOf = (courses: Courses, term: string, archived: ReadonlySet<string>): string => classesOf(courses, term, archived)[0] ?? "";
 
 export const subjectsOf = (courses: Courses, className: string, term: string): Course[] =>
   courses.courses

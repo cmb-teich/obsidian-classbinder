@@ -1,7 +1,7 @@
 import type { GradesView } from "./view.js";
 import { NoteSearchModal } from "./notes-search.js";
 import { Notice } from "obsidian";
-import { classesOf, subjectsOf, termsOf } from "./grade-book.js";
+import { activeClassesOf, classesOf, firstClassOf, subjectsOf, termsOf } from "./grade-book.js";
 import { legacyImports } from "./notes-legacy.js";
 import { loadClasses, loadCourse } from "./store.js";
 import { loadNotes } from "./conversation-notes.js";
@@ -55,7 +55,7 @@ export async function noteTargets(view: GradesView): Promise<NoteListing[] | nul
   if (!view.store || !view.data) return null;
   view.notesClasses = await loadClasses(view.plugin.files, view.store.root, view.store.courses);
   const term = view.data.course.term;
-  return classesOf(view.store.courses, term).flatMap((className) => {
+  return activeClassesOf(view.store.courses, term, view.archivedClasses).flatMap((className) => {
     const sections = sectionsOf(view, className, term);
     return [sections.general, ...sections.own, ...sections.subjects, ...sections.students];
   });
@@ -84,7 +84,7 @@ export function renderNotesSection(view: GradesView, root: HTMLElement): void {
     app: view.app,
     service: view.plugin.notes,
     terms: termsOf(courses).map((t) => [t, termName(t)]),
-    classes: classesOf(courses, course.term).map((c) => [c, c]),
+    classes: classesOf(courses, course.term, view.archivedClasses).map((c) => [c, view.archivedClasses.has(c) ? text.archivedClass(c) : c]),
     term: course.term,
     className: course.className,
     sections: () => sectionsOf(view, course.className, course.term),
@@ -132,7 +132,7 @@ export function sectionsOf(view: GradesView, className: string, term: string, on
 export async function chooseNotesClass(view: GradesView, term: string, className: string): Promise<void> {
   const courses = view.store!.courses;
   const inTerm = classesOf(courses, term);
-  const course = subjectsOf(courses, inTerm.includes(className) ? className : (inTerm[0] ?? ""), term)[0];
+  const course = subjectsOf(courses, inTerm.includes(className) ? className : firstClassOf(courses, term, view.archivedClasses), term)[0];
   if (!course) return;
   await view.remember(course);
   view.data = await loadCourse(view.plugin.files, view.store!, course.id);
