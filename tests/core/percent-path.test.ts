@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { calculateStudent, Fraction, percentOfGrade, type Entry, type GradeKey } from "../../src/core/index.js";
+import { calculateStudent, Fraction, gradeKeySchema, percentOfGrade, type Entry, type GradeKey } from "../../src/core/index.js";
 import { gradeKey, profile, read } from "../support/fixtures.js";
 import { graded } from "../support/grading.js";
 
 const ihk = gradeKey("ihk");
 const anlageA = gradeKey("anlage-a");
-const worse: GradeKey = { ...ihk, percentHalf: "worse" } as GradeKey;
+/** The shipped IHK key has the switch off (the table of the IHK); “on” sends exactly x,5 to the lower bound of the better grade. */
+const better: GradeKey = { ...ihk, halfToBetter: true } as GradeKey;
+const off: GradeKey = { ...ihk, halfToBetter: false } as GradeKey;
 
 const percent = (categoryId: string, value: number) => graded(categoryId, value, { scale: "percent" });
 const calc = (entries: Entry[], options: { previousGrade?: number; key?: GradeKey; manual?: { level: string; grade: number }[]; previous?: boolean } = {}) => {
@@ -31,16 +33,30 @@ describe("percent path: note to percent from the bounds of the key", () => {
   it("has the 51 values of the IHK table", () => {
     expect(rows).toHaveLength(51);
   });
-  it.each(rows)("setting “worse” (as the IHK table): grade %s is %s %%", (note, expected) => {
-    expect(percentOfGrade(Fraction.fromNumber(note), worse)).toBe(expected);
+  it.each(rows)("switch off (the default, as the IHK table): grade %s is %s %%", (note, expected) => {
+    expect(percentOfGrade(Fraction.fromNumber(note), off)).toBe(expected);
+    expect(percentOfGrade(Fraction.fromNumber(note), ihk)).toBe(expected);
   });
-  it.each(rows)("setting “better” (default): grade %s is %s %%, a half goes to the lower bound of the better grade", (note, expected) => {
-    expect(percentOfGrade(Fraction.fromNumber(note), ihk)).toBe(halves.get(note) ?? expected);
+  it.each(rows)("switch on: grade %s is %s %%, a half goes to the lower bound of the better grade", (note, expected) => {
+    expect(percentOfGrade(Fraction.fromNumber(note), better)).toBe(halves.get(note) ?? expected);
   });
-  it("is the default “better” without the field", () => {
-    expect((ihk as { percentHalf?: string }).percentHalf).toBeUndefined();
-    expect(percentOfGrade(Fraction.fromNumber(2.5), ihk)).toBe(81);
-    expect(percentOfGrade(Fraction.fromNumber(2.5), worse)).toBe(80);
+  it("is off in the shipped key: the switch is not stored, 2,5 is 80 %; on it is 81 %", () => {
+    expect(ihk.halfToBetter).not.toBe(true);
+    expect(percentOfGrade(Fraction.fromNumber(2.5), ihk)).toBe(80);
+    expect(percentOfGrade(Fraction.fromNumber(2.5), better)).toBe(81);
+  });
+  it("reads a key saved with the old setting: “worse” is off, “better” is on", () => {
+    const old = (percentHalf: string) => gradeKeySchema.parse({ ...ihk, percentHalf });
+    expect(old("worse").halfToBetter).toBe(false);
+    expect(old("better").halfToBetter).toBe(true);
+    expect(old("worse")).not.toHaveProperty("percentHalf");
+  });
+  it("cuts the mean to one decimal first: 2,49 → 2,4 and 2,59 → 2,5 (the half), 2,6 stays", () => {
+    const at = (k: GradeKey, low: number, high: number) => calc([graded("participation", 2, { weight: low }), graded("participation", 3, { weight: high })], { key: k }).categories.find((c) => c.categoryId === "participation")!.value!.toString();
+    // weights 51:49 → 2,49; 41:59 → 2,59; 40:60 → 2,6; 50:50 → 2,5
+    const table = (note: number) => String(rows.find(([n]) => n === note)![1]);
+    expect([at(better, 51, 49), at(better, 50, 50), at(better, 41, 59), at(better, 40, 60)]).toEqual([table(2.4), "81", "81", table(2.6)]);
+    expect([at(off, 51, 49), at(off, 50, 50), at(off, 41, 59), at(off, 40, 60)]).toEqual([table(2.4), "80", "80", table(2.6)]);
   });
   it("treats 2,59 as 2,5 only after cutting to one decimal (that is done by the mean, not here)", () => {
     expect(percentOfGrade(Fraction.fromNumber(2.6), ihk)).toBe(79);
@@ -63,13 +79,13 @@ describe("percent path: worked examples (IHK, weights 50/20/20/10)", () => {
   it.each(cases)("example %s", (n, entries, options, total, grade) => {
     const result = calc(entries, options);
     expect(result.basis).toBe("percent");
-    expect(result.total?.toDecimal(2).replace(/\.?0+$/, "")).toBe(n === "5" ? "81" : total);
-    expect(result.finalGrade).toBe(n === "5" ? 2 : grade);
-  });
-  it.each(cases)("example %s with the setting “worse”", (_n, entries, options, total, grade) => {
-    const result = calc(entries, { ...options, key: worse });
     expect(result.total?.toDecimal(2).replace(/\.?0+$/, "")).toBe(total);
     expect(result.finalGrade).toBe(grade);
+  });
+  it.each(cases)("example %s with the switch on", (n, entries, options, total, grade) => {
+    const result = calc(entries, { ...options, key: better });
+    expect(result.total?.toDecimal(2).replace(/\.?0+$/, "")).toBe(n === "5" ? "81" : total);
+    expect(result.finalGrade).toBe(n === "5" ? 2 : grade);
   });
 
   it("example 5 with Anlage A (grades) gives a 2", () => {

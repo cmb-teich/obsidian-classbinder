@@ -41,6 +41,8 @@ export type ExcludedCounts = Record<Exclude<EntryStatus, "graded">, number>;
 export interface StudentResult {
   /** "grades": calculated in grades or points; "percent": calculated in exact percent, the grade only at the end. */
   basis: "grades" | "percent";
+  /** The rule of the key: exactly x,5 counts to the better grade. */
+  halfToBetter: boolean;
   categories: CategoryResult[];
   currentAverage: Fraction | null;
   previousTerm: PreviousTermResult | null;

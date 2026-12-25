@@ -23,7 +23,7 @@ describe("cross-check of the percent way (Python)", () => {
     rules.gradeKeyId = "ihk";
     rules.allowsDecimalGrades = true;
     rules.previousTerm = { isActive: c.previous !== null, mode: "share", value: c.share, basis: "final", isLenient: c.lenient };
-    const key = { ...gradeKey("ihk"), percentHalf: c.half } as GradeKey;
+    const key = { ...gradeKey("ihk"), halfToBetter: c.half === "better" } as GradeKey;
     let n = 0;
     const entries = Object.entries(c.areas).flatMap(([categoryId, list]) =>
       list.map((e) => ({ id: `e${++n}`, studentId: "S01", courseId: "AX23-D", categoryId, ...e }) as Entry),

@@ -1,6 +1,6 @@
 /** The section "Verwaltung": classes, their students and subjects. Changes go through the view's write (undo). */
 import { Menu, Notice, Setting, setIcon, type App } from "obsidian";
-import { categoryLabel, createStudentIds, keyLabel, messages, usesPercent, type GradeKey, takenStudentIds, type ClassInfo, type ClassMember, type Course, type CourseResult, type ProfilePatch, type SubjectCatalog, shownDecimal, translations } from "../../src/core/index.js";
+import { categoryLabel, createStudentIds, halfToBetterOf, keyLabel, messages, usesPercent, type GradeKey, takenStudentIds, type ClassInfo, type ClassMember, type Course, type CourseResult, type ProfilePatch, type SubjectCatalog, shownDecimal, translations } from "../../src/core/index.js";
 import { PARTICIPATION } from "./grade-book.js";
 import { carriesPreviousGrades, nextTermChoices, nextTermCourses, previousGradesOf } from "./next-term.js";
 import { setCourseKey, setupClass } from "./class-setup.js";
@@ -1073,6 +1073,17 @@ async function copyGradeKey(ctx: AdminContext, key: GradeKey): Promise<void> {
   await ctx.write([{ path: keyPath(ctx.store.root, copy.id), content: keyJson(copy) }], admin.keyCopied(copy.name));
 }
 
+/** The switch "exactly x,5 counts to the better grade": each way of calculating has its own field with its own default. */
+const halfField = (field: string, description: string, on: boolean, when?: string, whenValue?: string): FormField => ({
+  key: field,
+  label: admin.keyHalf,
+  description,
+  kind: "select",
+  value: on ? "on" : "off",
+  options: [["on", admin.keyHalfOptions.on], ["off", admin.keyHalfOptions.off]],
+  ...(when === undefined ? {} : { showWhen: { key: when, value: whenValue! } }),
+});
+
 function keyForm(ctx: AdminContext, key: GradeKey): void {
   const { settings, gradeKeys } = ctx.store;
   const courses = ctx.store.courses.courses;
@@ -1084,9 +1095,10 @@ function keyForm(ctx: AdminContext, key: GradeKey): void {
     ...(key.type === "percentSteps"
       ? [
           { key: "calc", label: admin.keyCalc, description: admin.keyCalcDescription, kind: "select" as const, value: usesPercent(key) ? "percent" : "marks", options: [["marks", admin.keyCalcs.marks], ["percent", admin.keyCalcs.percent]] as const },
-          { key: "half", label: admin.keyHalf, description: admin.keyHalfDescription, kind: "select" as const, value: key.percentHalf ?? "better", options: [["better", admin.keyHalves.better], ["worse", admin.keyHalves.worse]] as const, showWhen: { key: "calc", value: "percent" } },
+          halfField("halfMarks", admin.keyHalfMarks, usesPercent(key) || halfToBetterOf(key), "calc", "marks"),
+          halfField("halfPercent", admin.keyHalfPercent, usesPercent(key) && halfToBetterOf(key), "calc", "percent"),
         ]
-      : []),
+      : [halfField("halfPoints", admin.keyHalfPoints, halfToBetterOf(key))]),
     ...(using > 0 ? [scopeField(admin.keyScopeDescription(using))] : []),
   ];
   new FormModal(ctx.app, admin.editKeyTitle(keyLabel(key.name)), fields, text.saveChanges, async (v) => {

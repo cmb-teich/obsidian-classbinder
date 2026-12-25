@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { EXIT, run } from "../../src/cli/main.js";
@@ -36,7 +36,9 @@ interface ExpectedStudent {
 
 interface Dataset {
   seed: number;
-  course: { id: string };
+  /** The switch “exactly x,5 counts to the better grade” of the key of the course. */
+  halfToBetter: boolean;
+  course: { id: string; gradeKeyId: string };
   settings: unknown;
   courses: unknown;
   entries: unknown;
@@ -75,6 +77,13 @@ function writeInput(dataset: Dataset): string {
     "previous-grades.json": dataset.previousGrades,
   };
   for (const [name, content] of Object.entries(files)) writeFileSync(join(folder, name), JSON.stringify(content));
+  // The shipped keys, the one of the course with the switch the dataset was calculated with.
+  const keys = join(folder, "keys");
+  mkdirSync(keys);
+  for (const name of readdirSync("fixtures/grade-keys")) {
+    const key = JSON.parse(readFileSync(join("fixtures/grade-keys", name), "utf8")) as { id: string };
+    writeFileSync(join(keys, name), JSON.stringify(key.id === dataset.course.gradeKeyId ? { ...key, halfToBetter: dataset.halfToBetter } : key));
+  }
   return folder;
 }
 
@@ -84,7 +93,7 @@ function calculate(dataset: Dataset): { code: number; stderr: string; students: 
   const data = writeInput(dataset);
   const out = join(data, "out");
   let stderr = "";
-  const code = run(["calculate", "--data", data, "--course", dataset.course.id, "--out", out], {
+  const code = run(["calculate", "--data", data, "--course", dataset.course.id, "--out", out, "--grade-keys", join(data, "keys")], {
     stdout: () => undefined,
     stderr: (text) => void (stderr += text),
   });
@@ -121,6 +130,10 @@ describe("T-GEG cross-check against the independent Python reference", () => {
   it(`covers at least ${MIN_STUDENT_CASES} random student cases`, () => {
     const cases = fixture.datasets.reduce((sum, d) => sum + d.expected.length, 0);
     expect(cases).toBeGreaterThanOrEqual(MIN_STUDENT_CASES);
+  });
+
+  it("has datasets with the switch on and off", () => {
+    expect(new Set(fixture.datasets.map((d) => d.halfToBetter))).toEqual(new Set([true, false]));
   });
 
   it.each(fixture.datasets.map((d) => [d.seed, d] as const))("dataset seed %i matches exactly", (_, dataset) => {

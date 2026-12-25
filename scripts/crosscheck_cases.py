@@ -190,6 +190,7 @@ def dataset(seed):
                 "students": {course["id"]: student_patches} if student_patches else {}}
     return {
         "seed": seed,
+        "halfToBetter": chance(rng, 0.5),  # the switch of the key of the course: on is the old behaviour
         "course": course,
         "settings": settings,
         "courses": {"schema": 3, "courses": [course, OTHER_COURSE]},

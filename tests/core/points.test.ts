@@ -26,6 +26,12 @@ describe("T-PKT points 15 to 0 (Anlage D, Q1/Q2)", () => {
   ] as const)("%s on 10.4 / 10.5 / 10.6 / 11", (rule, points) => {
     expect([10.4, 10.5, 10.6, 11].map((a) => gradeFromAverage(Fraction.fromNumber(a), rule, POINT_SCALE).grade)).toEqual(points);
   });
+  it("with the switch off, exactly x,5 points goes to the worse (lower) point and everything else stays", () => {
+    const off = [10.4, 10.49, 10.5, 10.51, 10.6, 11].map((a) => gradeFromAverage(Fraction.fromNumber(a), "halfToBetter", POINT_SCALE, false).grade);
+    expect(off).toEqual([10, 10, 10, 11, 11, 11]);
+    const on = [10.4, 10.49, 10.5, 10.51, 10.6, 11].map((a) => gradeFromAverage(Fraction.fromNumber(a), "halfToBetter", POINT_SCALE, true).grade);
+    expect(on).toEqual([10, 10, 11, 11, 11, 11]);
+  });
   it("shows the average with one decimal, truncated, and stays within 0 to 15", () => {
     expect(gradeFromAverage(Fraction.of(32, 3), "halfToBetter", POINT_SCALE)).toEqual({ decimalGrade: "10.6", grade: 11 });
     expect(gradeFromAverage(Fraction.of(31, 2), "alwaysBetter", POINT_SCALE).grade).toBe(15);

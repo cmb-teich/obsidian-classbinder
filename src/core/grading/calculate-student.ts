@@ -3,7 +3,7 @@ import type { Fraction } from "../math/fraction.js";
 import { sum, weightedMean } from "../math/statistics.js";
 import { OVERALL_LEVEL } from "../schemas/common.js";
 import { evaluateCategory, toCategoryResults, type CategoryEvaluation } from "./category.js";
-import { labelOf, usesPercent } from "./grade-key.js";
+import { halfToBetterOf, labelOf, usesPercent } from "./grade-key.js";
 import { calculatePercentStudent } from "./percent-path.js";
 import { scaleOf } from "./grade-scale.js";
 import { countExcluded, missingResultHints, pendingWorkHints, weightSumHints } from "./hints.js";
@@ -41,6 +41,7 @@ function combine(evaluations: CategoryEvaluation[], input: StudentInput): Total 
     previousGrade,
     rule,
     roundingRule: input.profile.rounding.gradeFromAverage,
+    halfToBetter: halfToBetterOf(input.gradeKey),
     scale: scaleOf(input.gradeKey),
   });
   return { currentAverage, ...blended, hints: [] };
@@ -60,13 +61,14 @@ export function calculateStudent(input: StudentInput): StudentResult {
     }),
   );
   const { currentAverage, total, previousTerm, hints } = combine(evaluations, input);
-  const rounded = total ? gradeFromAverage(total, profile.rounding.gradeFromAverage, scaleOf(gradeKey)) : null;
+  const rounded = total ? gradeFromAverage(total, profile.rounding.gradeFromAverage, scaleOf(gradeKey), halfToBetterOf(gradeKey)) : null;
   const suggestedGrade = rounded?.grade ?? null;
   const manualGrade = manualGrades.find((g) => g.level === OVERALL_LEVEL)?.grade ?? null;
   const finalGrade = manualGrade ?? suggestedGrade;
 
   return {
     basis: "grades",
+    halfToBetter: halfToBetterOf(gradeKey),
     categories: toCategoryResults(evaluations),
     currentAverage,
     previousTerm,

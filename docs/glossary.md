@@ -34,7 +34,7 @@
 | grundeinstellung · kurs · schueler (Herkunft) | default · course · student |
 | Anlage A · B/C und AV · D (EF) · D (Q1/Q2) (Punkte) · IHK (Prozent) (Notenschlüssel) | anlage-a · anlage-b-c · anlage-d-ef · anlage-d-q · ihk |
 | Rechnen mit Noten / in Prozent | calc: marks / percent |
-| x,5 zur besseren / schlechteren Note | percentHalf: better / worse |
+| Genau x,5 zählt zur besseren Note (an / aus) | halfToBetter: true / false |
 
 ## Dateien
 | Begriff | Code |

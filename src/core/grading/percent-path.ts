@@ -6,7 +6,7 @@ import type { GradeKey } from "../schemas/grade-key.js";
 import type { Category } from "../schemas/profile.js";
 import { categoryHints, isGraded, toCategoryResults, type CategoryContext, type CategoryEvaluation, type EntryGrade } from "./category.js";
 import { gradeOfEntry } from "./entry-grade.js";
-import { gradeForPercent, labelOf } from "./grade-key.js";
+import { gradeForPercent, halfToBetterOf, labelOf } from "./grade-key.js";
 import { GRADE_SCALE, isBetter } from "./grade-scale.js";
 import { countExcluded, missingResultHints, pendingWorkHints, weightSumHints } from "./hints.js";
 import { previousShare, type PreviousTermResult, type Variant } from "./previous-term.js";
@@ -29,11 +29,10 @@ const boundOf = (key: GradeKey, grade: number): number => key.steps.find((s) => 
  * inside the band the percent falls in a straight line from the top to the bottom of the grade's decimals.
  */
 export function percentOfGrade(grade: Fraction, key: GradeKey): number {
-  const half = key.type === "percentSteps" ? (key.percentHalf ?? "better") : "better";
   const worseBand = Math.min(WORST, Math.max(BEST, Number(grade.plus(Fraction.of(1, 2)).floor())));
   const isHalf = grade.times(Fraction.of(2)).denominator === 1n && grade.denominator !== 1n;
   // "Better": exactly x,5 gets the lower bound of the better grade x.
-  if (half === "better" && isHalf && worseBand > BEST) return boundOf(key, worseBand - 1);
+  if (halfToBetterOf(key) && isHalf && worseBand > BEST) return boundOf(key, worseBand - 1);
   const lo = boundOf(key, worseBand);
   const hi = worseBand === BEST ? 100 : boundOf(key, worseBand - 1) - 1;
   const top = bandTop(worseBand);
@@ -126,6 +125,7 @@ export function calculatePercentStudent(input: StudentInput): StudentResult {
   const finalGrade = manualGrade ?? suggestedGrade;
   return {
     basis: "percent",
+    halfToBetter: halfToBetterOf(gradeKey),
     categories: toCategoryResults(evaluations),
     currentAverage,
     previousTerm,

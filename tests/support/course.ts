@@ -20,6 +20,8 @@ export interface Scenario {
   memberships?: object[];
   patch?: object;
   courseId?: string;
+  /** Replaces the keys of the run (the course names its key itself). */
+  gradeKeys?: object[];
 }
 
 export function courseRun(s: Scenario): CourseRun {
@@ -32,7 +34,7 @@ export function courseRun(s: Scenario): CourseRun {
     manualGrades: manualGradesSchema.parse(s.manualGrades ?? []),
     previousGrades: previousGradesSchema.parse(s.previousGrades ?? []),
     memberships: membershipsSchema.parse(s.memberships ?? []),
-    gradeKeys: [gradeKey("anlage-a"), gradeKey("anlage-b-c"), gradeKey("ihk")],
+    gradeKeys: (s.gradeKeys as never) ?? [gradeKey("anlage-a"), gradeKey("anlage-b-c"), gradeKey("ihk")],
   };
 }
 export const first = (s: Scenario) => calculateCourse(courseRun(s)).students[0]!;

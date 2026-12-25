@@ -26,6 +26,8 @@ export interface PreviousTermInput {
   previousGrade: number;
   rule: PreviousTermRule;
   roundingRule: RoundingRule;
+  /** Exactly x,5 counts to the better grade (the rule of the key). */
+  halfToBetter?: boolean;
   scale: GradeScale;
 }
 
@@ -44,9 +46,9 @@ export function uncountedPreviousTerm(grade: number, mode: PreviousTermRule["mod
 
 /** blends the previous term into the current average. */
 export function applyPreviousTerm(input: PreviousTermInput): { total: Fraction; previousTerm: PreviousTermResult } {
-  const { currentAverage, previousGrade, rule, roundingRule, scale } = input;
+  const { currentAverage, previousGrade, rule, roundingRule, scale, halfToBetter = true } = input;
   const share = shareOfPreviousTerm(input);
-  const variant = (total: Fraction): Variant => ({ total, grade: gradeFromAverage(total, roundingRule, scale).grade });
+  const variant = (total: Fraction): Variant => ({ total, grade: gradeFromAverage(total, roundingRule, scale, halfToBetter).grade });
   const included = variant(
     share.times(Fraction.of(previousGrade)).plus(Fraction.of(1).minus(share).times(currentAverage)),
   );

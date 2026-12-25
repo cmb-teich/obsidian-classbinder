@@ -59,12 +59,13 @@ def truncate_tenths(mean):
     return math.floor(10 * mean)
 
 
-def truncate_decimal(mean):
-    return (truncate_tenths(mean) + 4) // 10
+def truncate_decimal(mean, half=True):
+    """Cut to one decimal, then the band; half: exactly x.5 still belongs to the better grade (offset 4), else to the worse (5)."""
+    return (truncate_tenths(mean) + (4 if half else 5)) // 10
 
 
-def half_to_better(mean):
-    return math.ceil(mean - Fraction(1, 2))
+def half_to_better(mean, half=True):
+    return math.ceil(mean - Fraction(1, 2)) if half else math.floor(mean + Fraction(1, 2))
 
 
 def commercial(mean):
@@ -80,13 +81,20 @@ ROUNDING_RULES = {
 }
 
 
-def grade_from_mean(mean, rule, points=False):
+def apply_rule(rule, mean, half):
+    """The switch "exactly x.5 counts to the better grade" matters for truncateDecimal and halfToBetter only."""
+    if rule in ("truncateDecimal", "halfToBetter"):
+        return ROUNDING_RULES[rule](mean, half)
+    return ROUNDING_RULES[rule](mean)
+
+
+def grade_from_mean(mean, rule, points=False, half=True):
     """Points (4.9): commercial stays floor(M + 1/2); every other rule works on N = -M, the result r gives -r."""
     if not points:
-        return clamp(ROUNDING_RULES[rule](mean))
+        return clamp(apply_rule(rule, mean, half))
     if rule == "commercial":
         return clamp(commercial(mean), True)
-    return clamp(-ROUNDING_RULES[rule](-mean), True)
+    return clamp(-apply_rule(rule, -mean, half), True)
 
 
 def is_better(a, b, points=False):
@@ -288,6 +296,7 @@ def calculate_student(student_id, data):
     previous = previous_grade(previous_entry, profile["previousTerm"])
     rule = profile["rounding"]["gradeFromAverage"]
     points = uses_points(profile)
+    half = data.get("halfToBetter", True)  # the switch of the key of the course
 
     total, path = current, "none"
     if previous is not None and current is not None:
@@ -295,14 +304,14 @@ def calculate_student(student_id, data):
         path = "included"
         total = with_previous
         if profile["previousTerm"]["isLenient"]:
-            better_with = is_better(grade_from_mean(with_previous, rule, points), grade_from_mean(current, rule, points), points)
+            better_with = is_better(grade_from_mean(with_previous, rule, points, half), grade_from_mean(current, rule, points, half), points)
             path = "included" if better_with else "excluded"
             total = with_previous if better_with else current
 
     hints = student_hints(profile, entries, manual, values, current, previous)
     if current is None and previous is not None:
         path = "excluded"  # W03: shown, but cannot count without current work 
-    suggested = None if total is None else grade_from_mean(total, rule, points)
+    suggested = None if total is None else grade_from_mean(total, rule, points, half)
     final = manual.get("overall", suggested)
     return {
         "studentId": student_id,

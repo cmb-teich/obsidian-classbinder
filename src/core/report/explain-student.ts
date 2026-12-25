@@ -64,7 +64,10 @@ function describeCategory(category: Category, result: CategoryResult): string {
 
 function categorySteps(student: CourseStudentResult): string[] {
   const describe = student.basis === "percent" ? describePercentCategory : describeCategory;
-  return student.profile.categories.map((category) => describe(category, student.categories.find((c) => c.categoryId === category.id)!));
+  const lines = student.profile.categories.map((category) => describe(category, student.categories.find((c) => c.categoryId === category.id)!));
+  // Where an area is made of grades, the rule for exactly x,5 decides its percent.
+  const fromGrades = student.basis === "percent" && student.categories.some((c) => c.gradeMean);
+  return fromGrades ? [...lines, student.halfToBetter ? steps.percentHalfBetter : steps.percentHalfTable] : lines;
 }
 
 function previousTermStep({ profile, previousTerm, total, basis }: CourseStudentResult): string {
@@ -99,8 +102,8 @@ function roundingStep(student: CourseStudentResult): string[] {
   if (student.basis === "percent") return [steps.percentToGrade(formatPercent(student.total!), suggestedGrade, suggestedGradeLabel!)];
   const rule = student.profile.rounding.gradeFromAverage;
   return rule === "truncateDecimal"
-    ? [steps.truncatedDecimal(formatDecimalString(decimalGrade), suggestedGrade, suggestedGradeLabel!)]
-    : [steps.otherRounding(messages.roundingRules[rule], suggestedGrade, suggestedGradeLabel!)];
+    ? [(student.halfToBetter ? steps.truncatedDecimal : steps.truncatedDecimalHalfWorse)(formatDecimalString(decimalGrade), suggestedGrade, suggestedGradeLabel!)]
+    : [steps.otherRounding(rule === "halfToBetter" && !student.halfToBetter ? steps.halfToWorseRule : messages.roundingRules[rule], suggestedGrade, suggestedGradeLabel!)];
 }
 
 function finalStep({ manualGrade, suggestedGrade, finalGrade, finalGradeLabel }: CourseStudentResult): string {

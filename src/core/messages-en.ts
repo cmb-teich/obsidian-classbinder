@@ -80,6 +80,11 @@ export const en: Messages = {
       `the way ${isIncluded ? "with" : "without"} the previous term applies.`,
     truncatedDecimal: (decimal: string, grade: number, label: string) =>
       `Decimal grade ${decimal} (further places cut off) → suggestion ${grade} (${label}), bands up to x.5.`,
+    truncatedDecimalHalfWorse: (decimal: string, grade: number, label: string) =>
+      `Decimal grade ${decimal} (further places cut off) → suggestion ${grade} (${label}); exactly x.5 already belongs to the worse grade, bands up to x.4.`,
+    halfToWorseRule: "x.5 to the worse grade",
+    percentHalfBetter: "Exactly x.5 (e.g. 2.5) gets the lower limit of the better grade (switch of the grading key).",
+    percentHalfTable: "Exactly x.5 (e.g. 2.5) follows the table of the grading key, not the lower limit of the better grade (switch of the grading key).",
     otherRounding: (rule: string, grade: number, label: string) => `Rounding "${rule}" → suggestion ${grade} (${label}).`,
     manualFinal: (grade: number, label: string, suggested: number | null) =>
       `Set grade ${grade} (${label}) is the final grade; ` + (suggested === null ? "no suggestion." : `the suggestion ${suggested} stays visible.`),
@@ -461,9 +466,11 @@ export const en: Messages = {
       keyCalc: "Calculate with",
       keyCalcDescription: "\"Grades\": the grades of the areas are averaged and weighted. \"Percent, grade at the end\": the areas count in percent and only the total percent becomes the grade (as with the IHK).",
       keyCalcs: { marks: "Grades", percent: "Percent, grade at the end" },
-      keyHalf: "Exactly x.5 when converting to percent",
-      keyHalfDescription: "A grade such as 2.5 becomes a percentage for the percent calculation. When it lies exactly between two grades, \"to the better grade\" takes the lower limit of the better grade (2.5 → 81 %), \"to the worse grade\" follows the IHK table (2.5 → 80 %).",
-      keyHalves: { better: "to the better grade", worse: "to the worse grade (as in the IHK table)" },
+      keyHalf: "Exactly x.5 counts to the better grade",
+      keyHalfMarks: "A total grade is cut to one decimal, then becomes the grade. Off: 2.5 already belongs to the 3 (2.4 stays a 2). On: 2.5 still belongs to the 2, only from 2.6 it becomes the 3.",
+      keyHalfPercent: "A grade such as 2.5 (the mean of an area, cut to one decimal) becomes a percentage for the percent calculation. Off: as in the IHK table, 2.5 is 80 % and so a 3. On: 2.5 gets the lower limit of the better grade, 81 %, and so a 2.",
+      keyHalfPoints: "Exactly 10.5 points: On: 11 points, the better grade. Off: 10 points. Everything above and below stays the same.",
+      keyHalfOptions: { on: "On", off: "Off" },
       editKey: (name: string) => `Edit ${name}`,
       copyKey: (name: string) => `Copy ${name}`,
       deleteKey: (name: string) => `Delete ${name}`,

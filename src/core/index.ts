@@ -14,7 +14,7 @@ export {
 } from "./course/student-ids.js";
 export { GradingError, type ErrorCode, type Hint, type InputSource } from "./errors.js";
 export { calculateStudent } from "./grading/calculate-student.js";
-export { gradeForPercent, usesPercent } from "./grading/grade-key.js";
+export { gradeForPercent, halfToBetterOf, usesPercent } from "./grading/grade-key.js";
 export { percentOfGrade } from "./grading/percent-path.js";
 export { gradeFromAverage, type RoundedGrade } from "./grading/rounding.js";
 export { GRADE_SCALE, isBetter, isWholeIn, isWithin, POINT_SCALE, pointsOfGrade, scaleOf, type GradeScale } from "./grading/grade-scale.js";

@@ -91,6 +91,11 @@ const de = {
       `es gilt der Weg ${isIncluded ? "mit" : "ohne"} Vorhalbjahr.`,
     truncatedDecimal: (decimal: string, grade: number, label: string) =>
       `Dezimalnote ${decimal} (weitere Stellen abgeschnitten) → Vorschlag ${grade} (${label}), Bänder bis x,5.`,
+    truncatedDecimalHalfWorse: (decimal: string, grade: number, label: string) =>
+      `Dezimalnote ${decimal} (weitere Stellen abgeschnitten) → Vorschlag ${grade} (${label}); genau x,5 gehört schon zur schlechteren Note, Bänder bis x,4.`,
+    halfToWorseRule: "x,5 zur schlechteren Note",
+    percentHalfBetter: "Genau x,5 (z. B. 2,5) bekommt die untere Grenze der besseren Note (Schalter des Notenschlüssels).",
+    percentHalfTable: "Genau x,5 (z. B. 2,5) folgt der Tabelle des Notenschlüssels, ohne die untere Grenze der besseren Note (Schalter des Notenschlüssels).",
     otherRounding: (rule: string, grade: number, label: string) => `Rundung „${rule}“ → Vorschlag ${grade} (${label}).`,
     manualFinal: (grade: number, label: string, suggested: number | null) =>
       `Gesetzte Note ${grade} (${label}) ist die Endnote; ` +
@@ -477,9 +482,11 @@ const de = {
       keyCalc: "Rechnen mit",
       keyCalcDescription: "„Noten“: die Noten der Bereiche werden gemittelt und gewichtet. „Prozent, Note erst am Ende“: die Bereiche zählen in Prozent, erst die Gesamtprozent werden zur Note (wie bei der IHK).",
       keyCalcs: { marks: "Noten", percent: "Prozent, Note erst am Ende" },
-      keyHalf: "Genau x,5 beim Umrechnen in Prozent",
-      keyHalfDescription: "Eine Note wie 2,5 wird für die Prozentrechnung zu einem Prozentwert. Liegt sie genau zwischen zwei Noten: „zur besseren Note“ nimmt die untere Grenze der besseren Note (2,5 → 81 %), „zur schlechteren Note“ folgt der IHK-Tabelle (2,5 → 80 %).",
-      keyHalves: { better: "zur besseren Note", worse: "zur schlechteren Note (wie IHK-Tabelle)" },
+      keyHalf: "Genau x,5 zählt zur besseren Note",
+      keyHalfMarks: "Eine Gesamtnote wird auf eine Stelle abgeschnitten, dann zur Note. Aus: schon 2,5 gehört zur 3 (2,4 bleibt die 2). An: 2,5 gehört noch zur 2, erst ab 2,6 wird es die 3.",
+      keyHalfPercent: "Eine Note wie 2,5 (der Schnitt eines Bereichs, auf eine Stelle abgeschnitten) wird für die Prozentrechnung zu einem Prozentwert. Aus: wie die IHK-Tabelle, 2,5 sind 80 % und damit eine 3. An: 2,5 bekommt die untere Grenze der besseren Note, 81 %, und damit eine 2.",
+      keyHalfPoints: "Genau 10,5 Punkte: An: 11 Punkte, die bessere Note. Aus: 10 Punkte. Alles darüber und darunter bleibt gleich.",
+      keyHalfOptions: { on: "An", off: "Aus" },
       editKey: (name: string) => `${name} bearbeiten`,
       copyKey: (name: string) => `${name} kopieren`,
       deleteKey: (name: string) => `${name} löschen`,

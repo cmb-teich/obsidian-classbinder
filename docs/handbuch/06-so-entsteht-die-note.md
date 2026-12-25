@@ -14,7 +14,7 @@ Klicke in der Notentabelle auf einen Namen. Rechts öffnet sich eine Spalte; unt
 2. **Jeder Bereich bekommt einen Schnitt.** Das ist der Durchschnitt aller Noten im Bereich. Leere Felder und „entschuldigt“ zählen nicht mit.
 3. **Die Bereiche werden gewichtet.** Die Grundeinstellung ist: schriftliche Leistung 50 %, Mitarbeit 20 %, Teilleistung 1 20 %, Teilleistung 2 10 %. Hat ein Bereich noch keine Note, fällt er heraus, und die übrigen Gewichtungen werden so umgerechnet, dass sie wieder 100 % ergeben.
 4. **Das Vorhalbjahr kann mitzählen.** Ist bei der Vornote das Häkchen gesetzt, zählt sie mit 20 % zur Note, der Rest mit 80 %.
-5. **Aus der Dezimalnote wird der Vorschlag.** Die Dezimalnote wird nach der ersten Nachkommastelle abgeschnitten. Bis einschließlich x,5 gilt die bessere Note, ab x,6 die schlechtere: 2,5 wird 2, 2,6 wird 3.
+5. **Aus der Dezimalnote wird der Vorschlag.** Die Dezimalnote wird nach der ersten Nachkommastelle abgeschnitten. Bis einschließlich x,5 gilt die bessere Note, ab x,6 die schlechtere: 2,5 wird 2, 2,6 wird 3. Das ist der Schalter **Genau x,5 zählt zur besseren Note** im Notenschlüssel (Seite 3), der hier angeschaltet ist. Schaltest du ihn aus, gehört schon 2,5 zur 3; 2,4 bleibt in jedem Fall die 2.
 
 Der Vorschlag ist die **Endnote**, solange du keine eigene festlegst (siehe unten).
 
@@ -43,7 +43,7 @@ Classbinder rechnet intern mit exakten Brüchen und rundet erst bei der Anzeige.
 
 ## Fächer mit Prozentrechnung (IHK)
 
-Rechnet der Notenschlüssel in Prozent (z. B. „IHK (Prozent)“), bleibt die Note bis zum Schluss ein Prozentwert. Noten eines Bereichs werden gemittelt, auf eine Stelle gekürzt und über den Schlüssel in Prozent verwandelt; die Tabelle zeigt dann „2,0 (85 %)“. Bereiche und Gesamtwert stehen in Prozent, und erst der Gesamtwert ergibt die Note. Ob genau x,5 zur besseren oder zur schlechteren Note gehört, stellst du im Schlüssel ein.
+Rechnet der Notenschlüssel in Prozent (z. B. „IHK (Prozent)“), bleibt die Note bis zum Schluss ein Prozentwert. Noten eines Bereichs werden gemittelt, auf eine Stelle gekürzt und über den Schlüssel in Prozent verwandelt; die Tabelle zeigt dann „2,0 (85 %)“. Bereiche und Gesamtwert stehen in Prozent, und erst der Gesamtwert ergibt die Note. Hier sagt der Schalter **Genau x,5 zählt zur besseren Note**, wie ein Schnitt wie 2,5 in Prozent umgerechnet wird. Aus (so ist „IHK (Prozent)“ eingestellt): wie die IHK-Tabelle, 2,5 sind 80 % und damit schon eine 3. An: 2,5 bekommt die untere Grenze der besseren Note, 81 %, und damit eine 2.
 
 ## Fächer mit Notenpunkten
 
@@ -51,7 +51,7 @@ In Klassen der Anlage D in der Qualifikationsphase (Q1/Q2) gelten Notenpunkte vo
 
 - **Mehr ist besser.** Klassenarbeiten heißen dort „Klausuren“ und werden über den Notenschlüssel in Punkte umgerechnet, z. B. 76 % → 11 Punkte.
 - **Mitarbeit und Teilleistungen** gibst du weiter als Note von 1 bis 6 ein. Classbinder rechnet sie in Punkte um: 1 = 14, 2 = 11, 3 = 8, 4 = 5, 5 = 2, 6 = 0.
-- **Rundung:** Ab x,5 gilt der bessere, also höhere Punktwert: 6,5 wird 7, 6,4 wird 6.
+- **Rundung:** Ab x,5 gilt der bessere, also höhere Punktwert: 6,5 wird 7, 6,4 wird 6. Der Schalter **Genau x,5 zählt zur besseren Note** im Notenschlüssel ist hier angeschaltet; ausgeschaltet wird 6,5 zu 6.
 
 **Ein kurzes Beispiel** (Testperson 01 in CZ24, Informatik):
 

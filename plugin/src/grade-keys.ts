@@ -2,7 +2,7 @@
  * Editable grading keys: the shipped keys, own keys in the data store, and which classes and subjects use which key.
  * A change can leave existing courses on the old version, so that no grade changes unnoticed.
  */
-import { gradeKeySchema, keyLabel, messages, resolveProfile, type ClassInfo, type Course, type Courses, type GradeKey, type Settings } from "../../src/core/index.js";
+import { gradeKeySchema, halfToBetterOf, keyLabel, messages, resolveProfile, usesPercent, type ClassInfo, type Course, type Courses, type GradeKey, type Settings } from "../../src/core/index.js";
 
 const admin = messages.plugin.admin;
 
@@ -37,15 +37,19 @@ const parsePercent = (value: string) => {
 };
 
 /**
- * How a key with grades 1–6 calculates: "calc" is "marks" (grades are averaged) or "percent" (areas are percent, the grade comes at the end);
- * "half" says where exactly x,5 goes when a grade is turned into percent. Without those fields nothing changes; marks and "better" are not stored.
+ * How a key calculates: "calc" is "marks" (grades are averaged) or "percent" (areas are percent, the grade comes at the end; grades 1–6 only).
+ * "halfMarks", "halfPercent" and "halfPoints" are the switch "exactly x,5 counts to the better grade" for the way in use.
+ * The switch is stored only where it differs from the default of the way (on for grades and points, off for percent).
  */
 function withCalculation(base: GradeKey, values: Record<string, string>): Record<string, unknown> {
-  const { calc: _calc, percentHalf: _half, ...plain } = base as GradeKey & { calc?: string; percentHalf?: string };
-  if (base.type !== "percentSteps" || values.calc === undefined) return base;
-  const half = values.half ?? base.percentHalf ?? "better";
-  if (values.calc !== "percent") return plain;
-  return { ...plain, calc: "percent", ...(half === "worse" ? { percentHalf: "worse" } : {}) };
+  const { calc: _calc, halfToBetter: _half, ...plain } = base as Record<string, unknown>;
+  const percent = base.type === "percentSteps" && (values.calc ?? (usesPercent(base) ? "percent" : "marks")) === "percent";
+  const field = percent ? values.halfPercent : base.type === "pointSteps" ? values.halfPoints : values.halfMarks;
+  // Without the field in the form the key keeps its switch.
+  const half = field === undefined ? halfToBetterOf(base) : field === "on";
+  const isDefault = half === !percent;
+  const calc = base.type === "percentSteps" && values.calc === undefined ? { ...(usesPercent(base) ? { calc: "percent" } : {}) } : percent ? { calc: "percent" } : {};
+  return { ...plain, ...calc, ...(isDefault ? {} : { halfToBetter: half }) };
 }
 
 /** Form fields: "name", "step:<grade>" (from … percent) and "label:<grade>". Returns the key or a message. */

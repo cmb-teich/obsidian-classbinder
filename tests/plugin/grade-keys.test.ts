@@ -38,18 +38,30 @@ describe("plugin: editable grading keys", () => {
     expect(typeof keyFromForm(shipped[1]!, { ...values, name: " " })).toBe("string");
   });
 
-  it("reads how the key calculates: grades or percent, and which way exactly x,5 goes (only for keys with grades 1–6)", () => {
+  it("reads how the key calculates and the switch “exactly x,5 counts to the better grade”: stored only where it differs from the default of the way of calculating", () => {
     const values = { name: "IHK-artig", "step:1": "92", "step:2": "81", "step:3": "67", "step:4": "50", "step:5": "30", "step:6": "0" };
-    const marks = keyFromForm(shipped[0]!, { ...values, calc: "marks", half: "worse" }) as GradeKey;
-    expect(marks).not.toHaveProperty("calc");
-    expect(marks).not.toHaveProperty("percentHalf");
-    const better = keyFromForm(shipped[0]!, { ...values, calc: "percent", half: "better" }) as GradeKey;
-    expect(better).toMatchObject({ calc: "percent" });
-    expect(better).not.toHaveProperty("percentHalf");
-    expect(keyFromForm(shipped[0]!, { ...values, calc: "percent", half: "worse" })).toMatchObject({ calc: "percent", percentHalf: "worse" });
-    // without the fields in the form (a key with points) nothing changes
-    const points = { schema: 3, id: "p", name: "P", type: "pointSteps", steps: Array.from({ length: 16 }, (_, i) => ({ points: 15 - i, minPercent: 100 - i * 6 })), labels: {} } as unknown as GradeKey;
-    expect(keyFromForm(points, { name: "P2", calc: "percent" })).not.toHaveProperty("calc");
+    // grades: on is the default, only “off” is stored
+    const marksOn = keyFromForm(shipped[0]!, { ...values, calc: "marks", halfMarks: "on", halfPercent: "on" }) as GradeKey;
+    expect(marksOn).not.toHaveProperty("calc");
+    expect(marksOn).not.toHaveProperty("halfToBetter");
+    expect(keyFromForm(shipped[0]!, { ...values, calc: "marks", halfMarks: "off", halfPercent: "on" })).toMatchObject({ halfToBetter: false });
+    // percent: off is the default, only “on” is stored; each way reads its own field
+    const percentOff = keyFromForm(shipped[0]!, { ...values, calc: "percent", halfMarks: "off", halfPercent: "off" }) as GradeKey;
+    expect(percentOff).toMatchObject({ calc: "percent" });
+    expect(percentOff).not.toHaveProperty("halfToBetter");
+    expect(keyFromForm(shipped[0]!, { ...values, calc: "percent", halfMarks: "off", halfPercent: "on" })).toMatchObject({ calc: "percent", halfToBetter: true });
+    // a key of a 1.5 preview with the old setting loads as the switch
+    expect(keyFromForm({ ...shipped[0]!, calc: "percent", halfToBetter: true } as GradeKey, { ...values, calc: "percent", halfPercent: "on" })).toMatchObject({ halfToBetter: true });
+    // without the fields in the form nothing changes
+    expect(keyFromForm({ ...shipped[0]!, halfToBetter: false } as GradeKey, values)).toMatchObject({ halfToBetter: false });
+  });
+
+  it("reads the switch of a key with points", () => {
+    const points = { schema: 3, id: "p", name: "P", type: "pointSteps", steps: Array.from({ length: 16 }, (_, i) => ({ grade: 15 - i, minPercent: i === 15 ? 0 : 95 - i * 6 })), labels: Object.fromEntries(Array.from({ length: 16 }, (_, i) => [String(i), `${i} Punkte`])) } as unknown as GradeKey;
+    const stepValues = Object.fromEntries((points.steps as { grade: number; minPercent: number }[]).map((s) => [`step:${s.grade}`, String(s.minPercent)]));
+    expect(keyFromForm(points, { name: "P2", ...stepValues, calc: "percent", halfPoints: "on" })).not.toHaveProperty("calc");
+    expect(keyFromForm(points, { name: "P2", ...stepValues, halfPoints: "off" })).toMatchObject({ halfToBetter: false });
+    expect(keyFromForm(points, { name: "P2", ...stepValues, halfPoints: "on" })).not.toHaveProperty("halfToBetter");
   });
 
   it("copies a key under a new id", () => {

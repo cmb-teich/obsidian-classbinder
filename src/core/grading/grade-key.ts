@@ -12,6 +12,12 @@ export function gradeForPercent(percent: Fraction, key: GradeKey): number {
 /** Keys that work on exact percent and give the grade only at the end (IHK). */
 export const usesPercent = (key: GradeKey): boolean => key.type === "percentSteps" && key.calc === "percent";
 
+/**
+ * "Exactly x,5 counts to the better grade". Grades and points: on unless the key says otherwise (the way it always was);
+ * percent: off unless the key says otherwise (the table of the IHK).
+ */
+export const halfToBetterOf = (key: GradeKey): boolean => key.halfToBetter ?? !usesPercent(key);
+
 export const labelOf = (grade: number | null, key: GradeKey): string | null =>
   grade === null ? null : key.labels[String(grade)] ?? null;
 

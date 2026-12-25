@@ -30,6 +30,18 @@ describe("T-RUN rounding", () => {
   ] as const)("%s on 1.5 / 1.51 / 2.5 / 2.59", (rule, grades) => {
     expect([1.5, 1.51, 2.5, 2.59].map((a) => gradeFromAverage(Fraction.fromNumber(a), rule).grade)).toEqual(grades);
   });
+  it("switch “exactly x,5 to the better grade” on is today's behaviour, off sends the cut decimal x,5 to the worse grade", () => {
+    const at = (halfToBetter: boolean) => [1.4, 1.49, 1.5, 1.59, 1.6, 2.5, 5.5].map((a) => gradeFromAverage(Fraction.fromNumber(a), "truncateDecimal", undefined, halfToBetter).grade);
+    expect(at(true)).toEqual([1, 1, 1, 1, 2, 2, 5]);
+    expect(at(false)).toEqual([1, 1, 2, 2, 2, 3, 6]);
+    expect(gradeFromAverage(f(24999, 10000), "truncateDecimal", undefined, false).grade).toBe(2);
+    expect(gradeFromAverage(f(2501, 1000), "truncateDecimal", undefined, false).grade).toBe(3);
+  });
+  it("the switch leaves the rules that do not depend on it alone", () => {
+    for (const rule of ["commercial", "alwaysBetter", "alwaysWorse"] as const) {
+      expect([1.5, 2.59].map((a) => gradeFromAverage(Fraction.fromNumber(a), rule, undefined, false).grade)).toEqual([1.5, 2.59].map((a) => gradeFromAverage(Fraction.fromNumber(a), rule).grade));
+    }
+  });
   it("clamps to 1 to 6", () => {
     expect(gradeFromAverage(f(1, 2), "alwaysBetter").grade).toBe(1);
     expect(gradeFromAverage(f(13, 2), "alwaysWorse").grade).toBe(6);

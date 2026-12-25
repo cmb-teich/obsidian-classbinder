@@ -53,7 +53,8 @@ Unter **Verwaltung › Fächer und Noten › Notenschlüssel** kannst du:
 
 - einen Schlüssel **bearbeiten**: Grenzen und Bezeichnungen der Noten ändern,
 - einen Schlüssel **kopieren**, z. B. um eine eigene Fassung neben der mitgelieferten zu haben,
-- einen **eigenen Schlüssel** anlegen, auch für andere Schulformen, und ihm mit **Rechnen mit** sagen, ob er mit Noten oder in Prozent rechnet (bei Prozent kommt die Note erst am Ende, wie bei der IHK; dann wählst du auch, ob genau x,5 zur besseren oder zur schlechteren Note gehört),
+- einen **eigenen Schlüssel** anlegen, auch für andere Schulformen, und ihm mit **Rechnen mit** sagen, ob er mit Noten oder in Prozent rechnet (bei Prozent kommt die Note erst am Ende, wie bei der IHK; dann ist der Schalter unten auf „Aus“),
+- in jedem Schlüssel den Schalter **Genau x,5 zählt zur besseren Note** setzen. Bei Noten und Punkten ist er zunächst an (2,5 wird 2, 10,5 Punkte werden 11), bei Prozent aus (2,5 sind 80 %, wie in der IHK-Tabelle); jeder Rechenweg hat seine eigene Erklärung unter dem Schalter,
 - den Schlüssel einer Klasse oder eines einzelnen Fachs über **Bearbeiten** bzw. den Fach-Dialog festlegen,
 - Schlüssel als Datei **exportieren** und **importieren**, etwa um sie mit Kolleginnen und Kollegen zu teilen (nur am Computer).
 
