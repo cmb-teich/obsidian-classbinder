@@ -14,6 +14,9 @@ const isLabelled = (scale: GradeScale, mark: number) => scale.unit === "grade" |
 
 export const decimal = (value: number) => shownDecimal(value.toFixed(2));
 
+/** A percent mean as the table shows it: cut to one decimal, without a trailing ",0". */
+export const percentText = (value: number) => `${shownDecimal((Math.trunc(value * 10) / 10).toFixed(1).replace(/\.0$/, ""))} %`;
+
 type Attrs = Record<string, string | number>;
 
 function svgOf(figure: HTMLElement, width: number, height: number, label: string): SVGSVGElement {
@@ -123,7 +126,7 @@ export function renderScale(parent: HTMLElement, items: readonly ScaleItem[], ti
   const axis = categoryAxis(scale, isPercent);
   const best = axis.origin;
   const worst = axis.end;
-  const shown = (value: number) => (isPercent ? `${decimal(Math.trunc(value * 10) / 10)} %` : decimal(value));
+  const shown = (value: number) => (isPercent ? percentText(value) : decimal(value));
   const ticks = isPercent ? axis.ticks : marksOf(scale).filter((m) => isLabelled(scale, m));
   const figure = startFigure(parent, title);
   const summary = items.map((i) => `${i.label}: ${i.value === null ? text.noValue : shown(i.value)}`).join("; ");

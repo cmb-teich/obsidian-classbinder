@@ -369,11 +369,15 @@ describe("plugin: evaluation sheet of a subject that calculates in percent", () 
     expect(sheet.decimalUnit).toBe("percent");
     expect(sheet.decimalAverage).toMatch(/ %$/);
     expect(sheet.categories.every((c) => c.mean !== null && c.mean >= 0 && c.mean <= 100 && / %$/.test(c.text))).toBe(true);
+    // one decimal at most, as in the table: "74,3 %", not "74,30 %"
+    expect(sheet.categories.every((c) => /^\d+(,\d)? %$/.test(c.text))).toBe(true);
     expect(sheet.categoryAxis).toMatchObject({ origin: 0, end: 100, unit: "percent", ticks: [0, 25, 50, 75, 100] });
     const html = statsSheetHtml(sheet, "de");
     expect(html).toContain("Gesamt Ø");
     expect(html).toContain("0 %");
     expect(html).toContain("100 %");
+    // the first and last tick sit on the edge of the axis; their labels must not be cut off there
+    expect(html).toMatch(/<svg class="axis"[^>]*overflow="visible"/);
   });
   it("draws a longer bar for a higher percent", () => {
     const base = synthetic({ areas: 2 });

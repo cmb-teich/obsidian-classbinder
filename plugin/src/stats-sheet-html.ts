@@ -281,7 +281,7 @@ function categoryRow(sheet: StatsSheet, c: StatsSheet["categories"][number], hei
 function axis(sheet: StatsSheet): string {
   if (sheet.categoryAxis.unit === "percent") {
     const labels = sheet.categoryAxis.ticks.map((m) => text(scaleX(sheet, m), 5.4, `${m} %`, `text-anchor="middle" fill="${GRAY.mid}"`)).join("");
-    return `<svg class="axis" viewBox="0 0 ${TRACK_MM} ${AXIS_MM}" width="${TRACK_MM}mm" height="${AXIS_MM}mm" role="img">${labels}</svg>`;
+    return `<svg class="axis" viewBox="0 0 ${TRACK_MM} ${AXIS_MM}" width="${TRACK_MM}mm" height="${AXIS_MM}mm" overflow="visible" role="img">${labels}</svg>`;
   }
   const step = sheet.unit === "points" ? 3 : 1;
   const ticks = sheet.marks.map(Number).filter((m) => (sheet.best - m) % step === 0);
@@ -358,7 +358,7 @@ h3.cont { margin-top: 0; border-top: 0; }
 svg { display: block; }
 .crow { display: flex; align-items: center; gap: 1.5mm; }
 .cname { width: ${NAME_WIDTH_MM}mm; font-size: ${TEXT_PT}pt; overflow-wrap: anywhere; }
-.cval { font-size: 8pt; font-weight: 700; width: 11mm; text-align: right; }
+.cval { font-size: 8pt; font-weight: 700; width: 13mm; text-align: right; white-space: nowrap; }
 .axisrow { height: ${AXIS_MM}mm; align-items: flex-start; }
 .none { margin: 2mm 0 0; color: #555; }
 .none.big { font-size: 9pt; margin-top: 8mm; }

@@ -4,7 +4,7 @@
  * the page is in stats-sheet-html.ts.
  */
 import { messages } from "../../src/core/index.js";
-import { decimal } from "./charts.js";
+import { decimal, percentText } from "./charts.js";
 import { marksOf } from "./marks.js";
 import { buildStatistics, categoryAxis, type CategoryAxis } from "./statistics.js";
 import type { OverviewHeader } from "./grade-overview.js";
@@ -65,7 +65,7 @@ export function buildStatsSheet(table: Table, lessonCategoryId: string | undefin
     empty: stats.finals.every((n) => n === 0) && stats.assessments.length === 0 && stats.participation.length === 0,
     marks: marksOf(table.scale).map(String),
     finals: stats.finals,
-    categories: stats.categories.map((c) => ({ name: c.name, mean: c.mean, text: c.mean === null ? text.noValue : c.isPercent ? `${decimal(Math.trunc(c.mean * 10) / 10)} %` : decimal(c.mean) })),
+    categories: stats.categories.map((c) => ({ name: c.name, mean: c.mean, text: c.mean === null ? text.noValue : c.isPercent ? percentText(c.mean) : decimal(c.mean) })),
     participation: stats.participation.map((p) => ({ date: shortDate(p.date), mean: p.mean, text: decimal(p.mean) })),
     assessments: stats.assessments.map((a) => {
       const total = a.counts.reduce((x, y) => x + y, 0);
