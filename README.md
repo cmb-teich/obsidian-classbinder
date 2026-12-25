@@ -90,7 +90,7 @@ The user interface is German or English, following Obsidian's language. Code, id
 ![Statistics view: final grades, course average per category, participation over time, distribution per assessment](docs/assets/en/stats.png)
 
 **Administration**
-- Classes, students, subjects and weights inside Obsidian; default settings and per-subject deviations. Categories can be renamed, for all subjects or for a single one (*Administration › Subjects and grades › Weighting*).
+- Classes, students, subjects and weights inside Obsidian; default settings and per-subject deviations. Categories can be renamed, for all subjects or for a single one (*Administration › Grades › Weighting*).
 - Folders and files (data store, key file, PDF folder) are typed into a field with a list of suggestions or chosen with *Choose …*. *Reload data* picks up changes made to the files outside Classbinder.
 - Editable grading keys: create, copy, edit (grade from … percent, label) and delete keys, and choose the key of each class, and for a single subject if it differs; export a key as a file and import it elsewhere to share it. Keys are included for the Anlagen A, B/C and AV, D (EF), D (Q1/Q2, points) and for the IHK (percent), so nothing needs to be set up. A key can calculate with grades or in percent (the grade comes only at the end, as with the IHK); every key has the switch *Exactly x.5 counts to the better grade*: on for grades and points (2.5 becomes a 2), off for percent (2.5 is 80 %, as in the IHK table; on gives 81 %). When a key already in use changes, existing subjects either keep the previous version or are recalculated, as you choose.
 - Student import from CSV (e.g. the Untis report "Schüler*innen im Unterricht"), with a preview before anything is written.
@@ -128,7 +128,7 @@ The user interface is German or English, following Obsidian's language. Code, id
 4. **Previous term (optional).** Either as a share (e.g. 20 %) or as an extra weight; a lenient mode takes the better of both results.
 5. **Rounding.** No intermediate rounding. The final step follows the rule set for the course (default: truncate to one decimal, then the school's grade bands; for the upper secondary Q phase: points 15–0, half points rounded in the student's favour).
 
-Every class has a **grading key**, and a single subject may use another one. Included are the keys of the NRW vocational school (APO-BK): **Anlage A**, **Anlage B/C and AV**, **Anlage D (EF)**, **Anlage D (Q1/Q2) (points 0–15)**, and **IHK (percent)**. You can copy, change or add keys in *Administration › Subjects and grades › Grading keys*; weightings and area names are set per subject.
+Every class has a **grading key**, and a single subject may use another one. Included are the keys of the NRW vocational school (APO-BK): **Anlage A**, **Anlage B/C and AV**, **Anlage D (EF)**, **Anlage D (Q1/Q2) (points 0–15)**, and **IHK (percent)**. You can copy, change or add keys in *Administration › Grades › Grading keys*; weightings and area names are set per subject.
 
 A key that calculates in percent (IHK) works differently: the grades of an area are averaged, cut to one decimal and turned into percent through the key; the areas and the total are then shown in percent, a participation grade reads "2,0 (85 %)", and only the final step gives the grade.
 
@@ -197,7 +197,7 @@ Notes for using several devices:
 
 ## Settings
 
-These settings are in the administration: data store folder and key file under *Data storage*, backups under *Backup*, everything about the PDF under *Print*, the colour dot under *Subjects and grades*. (On Obsidian's own settings page Classbinder has only a button that leads there.)
+These settings are in the administration: data store folder and key file under *Data storage*, backups under *Backup*, everything about the PDF under *Print*, the colour dot under *Grades*. (On Obsidian's own settings page Classbinder has only a button that leads there.)
 
 | Setting | Default | Description |
 |---|---|---|

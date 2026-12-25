@@ -9,10 +9,10 @@ Bevor du Noten einträgst, legst du deine Klassen an und füllst sie mit Namen. 
 1. Öffne die **Verwaltung** und klicke bei **Klassen** auf **Klasse anlegen**.
 2. Trage den **Klassennamen** ein, wie er im Stundenplan steht, z. B. „AX24“.
 3. Wähle den **Notenschlüssel** der Klasse. Er bestimmt, wie gerechnet wird, z. B. ob Noten, Notenpunkte oder Prozent gelten. Vorgabe ist „Anlage A“; mitgeliefert sind außerdem „Anlage B/C und AV“, „Anlage D (EF)“, „Anlage D (Q1/Q2) (Punkte)“ und „IHK (Prozent)“.
-4. Hake die **Fächer** an, die die Klasse hat. Fehlt eins, trage es bei **Weiteres Fach** ein (mehrere mit Komma getrennt); es kommt dabei auch in die Fächerliste.
+4. Hake die **Fächer** an, die die Klasse hat. Fehlt eins, legst du es vorher unter **Verwaltung › Fächer** an und weist es der Klasse danach zu (Seite 3); der Dialog sagt das unter den Haken.
 5. Klicke auf **Anlegen**.
 
-Weitere Fächer fügst du später auf der Seite der Klasse hinzu; das beschreibt Seite 3.
+Weitere Fächer weist du später auf der Seite der Klasse zu; das beschreibt Seite 3.
 
 ## Namen von Hand eintragen
 
@@ -53,7 +53,7 @@ Klicke in der Liste der Schülerinnen und Schüler auf ··· neben dem Namen:
 
 ![Dialog „Name und E-Mail“ mit Vorname, Nachname, E-Mail und dem Feld „Spitzname (optional)“](bilder/person-edit.png)
 
-Eine Klasse, die du nicht mehr unterrichtest, kannst du über ··· neben dem Klassennamen auf ihrer Seite **archivieren**. Sie steht dann in der Klassenliste unter „Archiviert“, ihre Noten und Kürzel bleiben erhalten, und du kannst sie jederzeit wieder aktivieren.
+Eine Klasse, die du nicht mehr unterrichtest, kannst du mit dem Knopf **Archivieren** oben auf ihrer Seite ablegen. Sie wandert in der Klassenliste in den eingeklappten Abschnitt **Archiviert (n)**, ihre Noten und Kürzel bleiben erhalten, und du kannst sie jederzeit mit **Wieder aktivieren** zurückholen. In den Auswahlen der Noten und der Notizen steht sie hinter den anderen Klassen mit dem Zusatz „(archiviert)“, damit du ihre alten Noten ansehen kannst; beim Start wird nie eine archivierte Klasse vorgewählt.
 
 ## Stolperstellen
 

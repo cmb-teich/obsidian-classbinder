@@ -36,7 +36,7 @@ Von links nach rechts:
 - **Bereiche** wie „Schriftliche Leistung“, „Teilleistung 1“ und „Mitarbeit“: der Schnitt der Leistungen darin. Darunter steht die Gewichtung, z. B. „Ø · 50 %“.
 - **Vornote:** die Note aus dem letzten Halbjahr. Mit dem Häkchen entscheidest du je Person, ob sie einfließt.
 - **Note:** die errechnete Dezimalnote.
-- **Endnote:** der Vorschlag als ganze Note. Ein Stift daneben zeigt, dass du die Endnote selbst festgelegt hast. Der farbige Punkt davor (wie eine Ampel) lässt sich unter **Verwaltung › Fächer und Noten › Darstellung** ändern oder ausschalten.
+- **Endnote:** der Vorschlag als ganze Note. Ein Stift daneben zeigt, dass du die Endnote selbst festgelegt hast. Der farbige Punkt davor (wie eine Ampel) lässt sich unter **Verwaltung › Noten › Darstellung** ändern oder ausschalten.
 
 Wie aus diesen Werten die Note wird, zeigt Seite 6.
 

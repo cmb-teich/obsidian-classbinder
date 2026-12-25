@@ -38,9 +38,9 @@ Die Datenablage ist ein Ordner in deinem Vault, in dem Classbinder alle Noten sp
 
 ![Reiter „Noten“ beim ersten Start mit den Knöpfen „Datenablage anlegen“ und „Anderen Ordner wählen“](bilder/setup.png)
 
-Danach öffnet sich die **Verwaltung** bei **Klassen**. Kurz steht unten die Meldung „Datenablage in „Classbinder/Daten“ angelegt. Lege jetzt die erste Klasse an.“ Noch gibt es keine Klassen; die legst du im nächsten Kapitel an.
+Danach öffnet sich die **Verwaltung** bei **Fächern**, weil zuerst Fächer fehlen. Notenschlüssel und Gewichtungen sind schon eingestellt und unter **Noten** änderbar. Lege dein erstes Fach an (Seite 3); danach legst du die erste Klasse an (nächstes Kapitel). Wer zuerst eine Klasse anlegen möchte, darf das.
 
-![Verwaltung › Klassen direkt nach dem Anlegen: noch keine Klassen, unten die Meldung zur angelegten Datenablage](bilder/created.png)
+![Verwaltung direkt nach dem Anlegen: noch keine Fächer und Klassen, unten die Meldung zur angelegten Datenablage](bilder/created.png)
 
 Möchtest du einen anderen Ordner, klicke statt auf „Datenablage anlegen“ auf **Anderen Ordner wählen**. Das öffnet die Verwaltung unter **Datenablage**; trage dort bei **Ordner der Datenablage** den Ordner ein oder wähle ihn mit **Auswählen …**.
 

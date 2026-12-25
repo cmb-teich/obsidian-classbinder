@@ -49,7 +49,7 @@ Classbinder rechnet mit exakten Brüchen und rundet erst bei der Anzeige. Wer mi
 Nein. Die Endnote ist ein Vorschlag. Du kannst sie jederzeit selbst festlegen; der Vorschlag bleibt sichtbar.
 
 **Kann ich die Bereiche anders nennen, z. B. „Präsentation“ statt „Teilleistung 1“?**
-Ja, unter **Verwaltung › Fächer und Noten › Gewichtung** für alle Fächer oder in der Klasse für ein einzelnes Fach (Seite 3). Die Noten bleiben erhalten.
+Ja, unter **Verwaltung › Noten › Gewichtung** für alle Fächer oder in der Klasse für ein einzelnes Fach (Seite 3). Die Noten bleiben erhalten.
 
 **Wo liegen meine Daten?**
 Im Ordner der Datenablage in deinem Vault, standardmäßig „Classbinder/Daten“. Es sind einfache Textdateien; du brauchst sie nicht zu öffnen.

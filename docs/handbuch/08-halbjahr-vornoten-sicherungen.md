@@ -28,7 +28,7 @@ Im 2. Halbjahr steht in der Notentabelle die Spalte **Vornote**. Je Person entsc
 
 - Neben dem Häkchen siehst du, wohin sich der Vorschlag ändern würde, z. B. „1 → 3“.
 - Das kleine Symbol mit dem Pfeil nach oben in der Spaltenüberschrift **Vornote** (Tooltip **Vornote einbeziehen, wo sie verbessert**) hakt die Vornote bei allen an, bei denen sie den Vorschlag verbessert.
-- Ob die Vornote standardmäßig bei allen oder nur bei angehakten Personen zählt, stellst du unter **Verwaltung › Fächer und Noten › Gewichtung** ein (Seite 3).
+- Ob die Vornote standardmäßig bei allen oder nur bei angehakten Personen zählt, stellst du unter **Verwaltung › Noten › Gewichtung** ein (Seite 3).
 
 ## Sicherungen
 

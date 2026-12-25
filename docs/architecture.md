@@ -22,7 +22,7 @@ Die Ansichtsklassen halten nur den Zustand und schalten zwischen den Modi um. Wa
 | `view-lesson.ts`, `view-assessment.ts` | Die beiden Eingabemodi |
 | `view-toolbar.ts`, `view-widgets.ts`, `view-stats.ts` | Werkzeugleiste, gemeinsame Knöpfe und Auswahlen, Auswertung |
 | `view-start.ts`, `view-notes.ts`, `view-print.ts` | Erster Start und Einrichtung, Tab Notizen, Drucken |
-| `admin-view.ts` und `admin-*.ts` | Verwaltung: Klassen, Fächer, Gewichte, Notenschlüssel, Sicherungen |
+| `admin-view.ts` und `admin-*.ts` | Verwaltung: Bereiche Noten (Schlüssel, Gewichte), Fächer, Klassen, Druck, Datenablage, Sicherung; `admin-areas.ts` kennt Reihenfolge und Startseite |
 
 Regeln: eine Datei bleibt unter etwa 400 Zeilen, eine Funktion unter etwa 40 (Ausnahmen werden vor jedem Release begründet); keine zirkulären Importe; neue Logik beginnt als einfaches Modul mit Test und wird danach an die Ansicht angeschlossen.
 

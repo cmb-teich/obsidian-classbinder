@@ -6,10 +6,10 @@ Auf dieser Seite legst du fest, welche Fächer eine Klasse hat, wie stark die ei
 
 Jedes Fach legst du einmal an und weist es dann den Klassen zu.
 
-1. Öffne die **Verwaltung** und links **Fächer und Noten**. Oben steht die Liste **Fächer**.
+1. Öffne die **Verwaltung** und links **Fächer**. Dort steht die Liste aller deiner Fächer.
 2. Klicke auf **Fach anlegen**. Trage das Kürzel wie im Stundenplan ein, z. B. „IF“, und auf Wunsch den ausgeschriebenen Namen, z. B. „Informatik“.
 
-![Verwaltung › Fächer und Noten: die Liste der Fächer, darunter die Gewichtung](bilder/subjects.png)
+![Verwaltung › Fächer: die Liste der Fächer](bilder/subjects.png)
 
 3. Öffne unter **Klassen** die Klasse und klicke bei **Fächer** auf **Fach zuweisen**.
 4. Wähle Fach und Halbjahr.
@@ -20,7 +20,7 @@ Wie gerechnet wird, folgt aus dem **Notenschlüssel** der Klasse (Seite 2). Hat 
 
 ## Gewichtung für alle Fächer
 
-Unter **Verwaltung › Fächer und Noten › Gewichtung** steht die Grundeinstellung:
+Unter **Verwaltung › Noten › Gewichtung** steht die Grundeinstellung:
 
 ![Gewichtung der Grundeinstellung: schriftliche Leistung 50, Mitarbeit 20, Teilleistung 1 20, Teilleistung 2 10](bilder/weights.png)
 
@@ -49,7 +49,7 @@ Der Notenschlüssel legt fest, ab wie viel Prozent welche Note gilt. Mitgeliefer
 
 ![Verwaltung: Notenschlüssel mit dem, womit sie rechnen, und wer sie nutzt](../assets/grading-keys.png)
 
-Unter **Verwaltung › Fächer und Noten › Notenschlüssel** kannst du:
+Unter **Verwaltung › Noten › Notenschlüssel** kannst du:
 
 - einen Schlüssel **bearbeiten**: Grenzen und Bezeichnungen der Noten ändern,
 - einen Schlüssel **kopieren**, z. B. um eine eigene Fassung neben der mitgelieferten zu haben,

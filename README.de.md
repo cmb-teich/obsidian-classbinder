@@ -90,7 +90,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 ![Auswertung: Endnoten, Kursschnitt je Bereich, Mitarbeit im Verlauf, Verteilung je Leistung](docs/assets/stats.png)
 
 **Verwaltung**
-- Klassen, Schülerinnen und Schüler, Fächer und Gewichtungen direkt in Obsidian; Grundeinstellung und Abweichungen je Fach. Bereiche lassen sich umbenennen, für alle Fächer oder nur für eines (*Verwaltung › Fächer und Noten › Gewichtung*).
+- Klassen, Schülerinnen und Schüler, Fächer und Gewichtungen direkt in Obsidian; Grundeinstellung und Abweichungen je Fach. Bereiche lassen sich umbenennen, für alle Fächer oder nur für eines (*Verwaltung › Noten › Gewichtung*).
 - Ordner und Dateien (Datenablage, Schlüsseldatei, PDF-Ordner) trägst du in ein Feld mit Vorschlagsliste ein oder wählst sie mit *Auswählen …*. *Daten neu laden* liest Änderungen ein, die außerhalb von Classbinder an den Dateien passiert sind.
 - Änderbare Notenschlüssel: anlegen, kopieren, bearbeiten (Note ab … Prozent, Bezeichnung) und löschen, und den Schlüssel jeder Klasse festlegen, für ein einzelnes Fach auch einen abweichenden; einen Schlüssel als Datei exportieren und anderswo importieren, um ihn weiterzugeben. Schlüssel für die Anlagen A, B/C und AV, D (EF), D (Q1/Q2, Punkte) und für die IHK (Prozent) sind dabei, es muss also nichts eingerichtet werden. Ein Schlüssel kann mit Noten oder in Prozent rechnen (die Note kommt erst am Ende, wie bei der IHK); jeder Schlüssel hat den Schalter *Genau x,5 zählt zur besseren Note*: bei Noten und Punkten an (2,5 wird 2), bei Prozent aus (2,5 sind 80 %, wie in der IHK-Tabelle; an ergibt 81 %). Ändert sich ein Schlüssel, der schon genutzt wird, behalten bestehende Fächer wahlweise die alte Fassung oder werden neu berechnet.
 - Import der Schülerinnen und Schüler aus einer CSV-Datei (z. B. der Untis-Bericht „Schüler*innen im Unterricht“), mit Vorschau, bevor etwas geschrieben wird.
@@ -128,7 +128,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 4. **Vorhalbjahr (wahlweise).** Entweder als Anteil (z. B. 20 %) oder als zusätzliche Gewichtung; eine wohlwollende Variante nimmt das bessere der beiden Ergebnisse.
 5. **Rundung.** Keine Zwischenrundung. Der letzte Schritt folgt der Regel des Kurses (Standard: auf eine Nachkommastelle abschneiden, dann die Notenstufen der Schule; in der Qualifikationsphase der gymnasialen Oberstufe: Punkte 15–0, halbe Punkte zugunsten der Schülerin oder des Schülers).
 
-Jede Klasse hat einen **Notenschlüssel**, ein einzelnes Fach darf einen anderen nutzen. Mitgeliefert sind die Schlüssel des Berufskollegs in NRW (APO-BK): **Anlage A**, **Anlage B/C und AV**, **Anlage D (EF)**, **Anlage D (Q1/Q2) (Punkte 0–15)** und **IHK (Prozent)**. Schlüssel kopierst, änderst oder legst du unter *Verwaltung › Fächer und Noten › Notenschlüssel* an; Gewichtungen und Bereichsnamen stellst du je Fach ein.
+Jede Klasse hat einen **Notenschlüssel**, ein einzelnes Fach darf einen anderen nutzen. Mitgeliefert sind die Schlüssel des Berufskollegs in NRW (APO-BK): **Anlage A**, **Anlage B/C und AV**, **Anlage D (EF)**, **Anlage D (Q1/Q2) (Punkte 0–15)** und **IHK (Prozent)**. Schlüssel kopierst, änderst oder legst du unter *Verwaltung › Noten › Notenschlüssel* an; Gewichtungen und Bereichsnamen stellst du je Fach ein.
 
 Ein Schlüssel, der in Prozent rechnet (IHK), arbeitet anders: Die Noten eines Bereichs werden gemittelt, auf eine Stelle gekürzt und über den Schlüssel in Prozent verwandelt; Bereiche und Gesamtwert stehen dann in Prozent, eine Mitarbeitsnote liest sich „2,0 (85 %)“, und erst der letzte Schritt ergibt die Note.
 
@@ -197,7 +197,7 @@ Hinweise für mehrere Geräte:
 
 ## Einstellungen
 
-Diese Einstellungen stehen in der Verwaltung: Ordner der Datenablage und Schlüsseldatei unter *Datenablage*, Sicherungen unter *Sicherung*, alles zum PDF unter *Druck*, der Farbpunkt unter *Fächer und Noten*. (Auf Obsidians eigener Einstellungsseite hat Classbinder nur einen Knopf, der dorthin führt.)
+Diese Einstellungen stehen in der Verwaltung: Ordner der Datenablage und Schlüsseldatei unter *Datenablage*, Sicherungen unter *Sicherung*, alles zum PDF unter *Druck*, der Farbpunkt unter *Noten*. (Auf Obsidians eigener Einstellungsseite hat Classbinder nur einen Knopf, der dorthin führt.)
 
 | Einstellung | Standard | Beschreibung |
 |---|---|---|
