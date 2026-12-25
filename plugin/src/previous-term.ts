@@ -5,7 +5,7 @@
 import { calculateCourse, type CourseResult, type CourseRun, type ProfilePatch, type Settings } from "../../src/core/index.js";
 
 /** Whether the previous term counts for a student without own patch: course patch, else defaults. */
-export const courseIncludesPrevious = (settings: Settings, courseId: string) =>
+const courseIncludesPrevious = (settings: Settings, courseId: string) =>
   settings.courses[courseId]?.previousTerm?.isActive ?? settings.defaults.previousTerm.isActive;
 
 function withPatch(patch: ProfilePatch | undefined, included: boolean | null): ProfilePatch | undefined {

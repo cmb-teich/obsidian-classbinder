@@ -99,13 +99,6 @@ export const conversationNotesSchema = z
 
 export type ConversationNote = z.infer<typeof conversationNoteSchema>;
 
-/** Sets the note of one course; an empty text removes it. Sorted by course for stable files. */
-export function setConversationNote(notes: readonly ConversationNote[], courseId: string, text: string, date: string): ConversationNote[] {
-  const others = notes.filter((n) => n.courseId !== courseId);
-  const next = text.trim() === "" ? others : [...others, { courseId, updatedOn: date, text }];
-  return next.sort((a, b) => a.courseId.localeCompare(b.courseId));
-}
-
 export type ManualGrade = z.infer<typeof manualGradeSchema>;
 export type PreviousGrade = z.infer<typeof previousGradeSchema>;
 export type Membership = z.infer<typeof membershipSchema>;

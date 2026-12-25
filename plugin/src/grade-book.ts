@@ -1,5 +1,5 @@
 /** Pure changes to the data files: every function returns a new value and leaves its input alone. */
-import { messages, type Course, type Courses, type Entries, type Entry, type EntryStatus, type LessonNote, type ManualGrade, type Remark } from "../../src/core/index.js";
+import { messages, type Course, type Courses, type Entries, type Entry, type EntryStatus, type ManualGrade, type Remark } from "../../src/core/index.js";
 
 const text = messages.plugin;
 
@@ -213,9 +213,6 @@ export function setOccasionTopic(file: Entries, at: Occasion, fields: { kind?: s
   };
 }
 
-/** The addition (kind) of one assessment for all its results; empty removes it. */
-export const setOccasionKind = (file: Entries, at: Occasion, kind: string): Entries => setOccasionTopic(file, at, kind === "" ? {} : { kind });
-
 /** Takes an assessment out with all its results (undo brings it back). */
 export const removeOccasion = (file: Entries, at: Occasion): Entries => ({ ...file, entries: file.entries.filter((e) => !isAt(e, at)) });
 
@@ -277,13 +274,6 @@ export function setManualGrade(list: readonly ManualGrade[], c: ManualGradeChang
     studentId: c.studentId, courseId: c.courseId, term: c.term, level, grade: c.grade,
     ...(reason ? { reason } : {}), setOn: c.setOn,
   }];
-}
-
-/** One note per course and day; an empty note removes it. */
-export function setLessonNote(list: readonly LessonNote[], change: LessonNote): LessonNote[] {
-  const others = list.filter((n) => !(n.courseId === change.courseId && n.date === change.date));
-  const note = change.note.trim();
-  return note === "" ? others : [...others, { courseId: change.courseId, date: change.date, note }];
 }
 
 /** One remark per student and lesson; an empty remark removes it. */

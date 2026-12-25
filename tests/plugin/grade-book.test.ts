@@ -5,7 +5,6 @@ import {
   addLateResult,
   changeOccasion,
   removeOccasion,
-  setOccasionKind,
   setOccasionResults,
   classesOf,
   termsOf,
@@ -16,7 +15,6 @@ import {
   setLessonMark,
   changeEntry,
   editStateOf,
-  setLessonNote,
   setRemark,
   setManualGrade,
   subjectsOf,
@@ -145,14 +143,6 @@ describe("plugin: editing and removing an assessment held", () => {
     expect(file.entries[2]).toEqual(held.entries[2]);
   });
 
-  it("gives every result of one assessment the same addition, and takes it away again", () => {
-    const named = setOccasionKind(held, first, "Präsentation");
-    expect(named.entries.filter((e) => e.date === "2026-11-26").map((e) => e.kind)).toEqual(["Präsentation", "Präsentation"]);
-    expect(named.entries[2]).toEqual(held.entries[2]);
-    expect(entriesSchema.safeParse(named).success).toBe(true);
-    expect(setOccasionKind(named, first, "").entries.some((e) => "kind" in e)).toBe(false);
-  });
-
   it("refuses a date another assessment of the category already has, and a maximum below a result", () => {
     expect(() => changeOccasion(held, first, { date: "2026-12-10" })).toThrow(/10\.12\.2026/);
     expect(() => changeOccasion(held, first, { date: "2026-11-26", max: 30 })).toThrow(/37/);
@@ -230,16 +220,6 @@ describe("plugin: manual category grade", () => {
     const both = setManualGrade(overall, { ...base, level: "participation", grade: 3 });
     expect(both.map((g) => [g.level, g.grade])).toEqual([["overall", 2], ["participation", 3]]);
     expect(setManualGrade(both, { ...base, level: "participation", grade: null })).toEqual(overall);
-  });
-});
-
-describe("plugin: lesson note", () => {
-  const lesson = { courseId: "AX23-D", date: "2026-12-15" };
-  it("sets, replaces and removes the note of one lesson", () => {
-    const set = setLessonNote([], { ...lesson, note: "  Gruppenarbeit  " });
-    expect(set).toEqual([{ ...lesson, note: "Gruppenarbeit" }]);
-    expect(setLessonNote(set, { ...lesson, note: "Test" })).toEqual([{ ...lesson, note: "Test" }]);
-    expect(setLessonNote(set, { ...lesson, note: " " })).toEqual([]);
   });
 });
 

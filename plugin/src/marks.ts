@@ -7,7 +7,6 @@ import {
   Fraction,
   GRADE_SCALE,
   gradeForPercent,
-  isWholeIn,
   isWithin,
   messages,
   POINT_SCALE,
@@ -34,7 +33,6 @@ export const marksOf = (scale: GradeScale): number[] => {
 /** Position counted from the best mark (0 = best). */
 export const markIndex = (scale: GradeScale, mark: number) => Math.abs(mark - scale.best);
 
-export const isWholeMark = (scale: GradeScale, value: number) => isWholeIn(scale, value);
 
 /** A set category value may have one decimal, e.g. 2.3 or 12.5. */
 export const isCategoryMark = (scale: GradeScale, value: number) =>

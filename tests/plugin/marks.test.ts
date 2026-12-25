@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GRADE_SCALE, POINT_SCALE } from "../../src/core/index.js";
-import { courseScale, inputScalesOf, isCategoryMark, isWholeMark, markIndex, marksOf, previewOf, rangeOf, resultOf } from "../../plugin/src/marks.js";
+import { courseScale, inputScalesOf, isCategoryMark, markIndex, marksOf, previewOf, rangeOf, resultOf } from "../../plugin/src/marks.js";
 import { gradeKey as gradeKeyFixture } from "../support/fixtures.js";
 import { loadCourse, loadStore } from "../../plugin/src/store.js";
 import { MemoryFiles } from "./memory-files.js";
@@ -11,8 +11,7 @@ describe("plugin: marks of the grade system (grades 1 to 6, points 15 to 0)", ()
     expect(marksOf(POINT_SCALE)).toEqual([15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]);
     expect([markIndex(GRADE_SCALE, 1), markIndex(GRADE_SCALE, 6), markIndex(POINT_SCALE, 15), markIndex(POINT_SCALE, 0)]).toEqual([0, 5, 0, 15]);
   });
-  it("checks whole marks and set category values", () => {
-    expect([isWholeMark(GRADE_SCALE, 0), isWholeMark(GRADE_SCALE, 6), isWholeMark(POINT_SCALE, 0), isWholeMark(POINT_SCALE, 15), isWholeMark(POINT_SCALE, 16)]).toEqual([false, true, true, true, false]);
+  it("checks set category values", () => {
     expect([isCategoryMark(GRADE_SCALE, 2.3), isCategoryMark(GRADE_SCALE, 6.1), isCategoryMark(POINT_SCALE, 12.5), isCategoryMark(POINT_SCALE, 12.25)]).toEqual([true, false, true, false]);
   });
 
