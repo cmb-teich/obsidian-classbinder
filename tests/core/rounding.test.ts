@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Fraction, gradeFromAverage } from "../../src/core/index.js";
+import { GRADE_SCALE } from "../../src/core/grading/grade-scale.js";
+import { applyPreviousTerm } from "../../src/core/grading/previous-term.js";
 
 const f = (n: number, d = 1) => Fraction.of(n, d);
 const standard = (average: Fraction) => {
@@ -45,5 +47,21 @@ describe("T-RUN rounding", () => {
   it("clamps to 1 to 6", () => {
     expect(gradeFromAverage(f(1, 2), "alwaysBetter").grade).toBe(1);
     expect(gradeFromAverage(f(13, 2), "alwaysWorse").grade).toBe(6);
+  });
+});
+
+describe("a lenient previous term follows the switch “exactly x,5 counts to the better grade”", () => {
+  // current 3, previous 2, half each: exactly 2,5. On: grade 2, which improves the 3, so it counts. Off: grade 3, no gain, so it does not.
+  const input = (halfToBetter: boolean) => ({
+    currentAverage: f(3), countingWeight: f(100), previousGrade: 2, roundingRule: "truncateDecimal" as const, scale: GRADE_SCALE, halfToBetter,
+    rule: { isActive: true, mode: "share" as const, value: 50, basis: "final" as const, isLenient: true },
+  });
+  it("on: the previous term counts", () => {
+    const r = applyPreviousTerm(input(true));
+    expect([r.previousTerm.path, r.total.toString()]).toEqual(["included", "5/2"]);
+  });
+  it("off: the previous term does not count", () => {
+    const r = applyPreviousTerm(input(false));
+    expect([r.previousTerm.path, r.total.toString()]).toEqual(["excluded", "3"]);
   });
 });
