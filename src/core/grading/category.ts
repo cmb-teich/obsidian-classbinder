@@ -1,6 +1,6 @@
 import type { Hint } from "../errors.js";
 import { Fraction } from "../math/fraction.js";
-import { weightedMean } from "../math/statistics.js";
+import { HUNDRED, sum, weightedMean } from "../math/statistics.js";
 import { messages } from "../messages.js";
 import type { Entry, GradedEntry } from "../schemas/entries.js";
 import type { Category } from "../schemas/profile.js";
@@ -10,6 +10,8 @@ import { gradeOfEntry, type GradeKeys } from "./entry-grade.js";
 export interface EntryGrade {
   entry: GradedEntry;
   grade: Fraction;
+  /** Percent path only: the exact percent of an entry given in percent or points; null for an entry given as a grade. */
+  percent?: Fraction | null;
 }
 
 export interface CategoryEvaluation {
@@ -25,6 +27,8 @@ export interface CategoryEvaluation {
   /** Weight this category brings into the average, null if it does not count. */
   countingWeight: Fraction | null;
   hints: Hint[];
+  /** Percent path only, see CategoryResult. */
+  gradeMean?: Fraction | null;
 }
 
 export interface CategoryContext {
@@ -61,7 +65,7 @@ export function evaluateCategory(category: Category, context: CategoryContext): 
   };
 }
 
-function categoryHints(category: Category, hasInput: boolean, hasValue: boolean): Hint[] {
+export function categoryHints(category: Category, hasInput: boolean, hasValue: boolean): Hint[] {
   if (!category.isActive) {
     return hasInput ? [{ code: "W08", message: messages.hints.inactiveCategory(category.name) }] : [];
   }
@@ -69,4 +73,13 @@ function categoryHints(category: Category, hasInput: boolean, hasValue: boolean)
     return [{ code: "W07", message: messages.hints.missingRequired(category.name) }];
   }
   return [];
+}
+
+/** Shares of the counting categories in the average, in percent; used by both ways of calculating. */
+export function toCategoryResults(evaluations: CategoryEvaluation[]) {
+  const countingSum = sum(evaluations.flatMap((e) => e.countingWeight ?? []));
+  return evaluations.map(({ countingWeight, hints: _hints, ...category }) => ({
+    ...category,
+    effectiveWeight: countingWeight ? countingWeight.dividedBy(countingSum).times(HUNDRED) : null,
+  }));
 }

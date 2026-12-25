@@ -1,14 +1,15 @@
 import { sortHints, type Hint } from "../errors.js";
 import type { Fraction } from "../math/fraction.js";
-import { HUNDRED, sum, weightedMean } from "../math/statistics.js";
+import { sum, weightedMean } from "../math/statistics.js";
 import { OVERALL_LEVEL } from "../schemas/common.js";
-import { evaluateCategory, type CategoryEvaluation } from "./category.js";
-import { labelOf } from "./grade-key.js";
+import { evaluateCategory, toCategoryResults, type CategoryEvaluation } from "./category.js";
+import { labelOf, usesPercent } from "./grade-key.js";
+import { calculatePercentStudent } from "./percent-path.js";
 import { scaleOf } from "./grade-scale.js";
 import { countExcluded, missingResultHints, pendingWorkHints, weightSumHints } from "./hints.js";
 import { applyPreviousTerm, uncountedPreviousTerm, type PreviousTermResult } from "./previous-term.js";
 import { gradeFromAverage } from "./rounding.js";
-import type { CategoryResult, StudentInput, StudentResult } from "./types.js";
+import type { StudentInput, StudentResult } from "./types.js";
 import { assertValidStudentInput } from "./validation.js";
 
 interface Total {
@@ -45,16 +46,9 @@ function combine(evaluations: CategoryEvaluation[], input: StudentInput): Total 
   return { currentAverage, ...blended, hints: [] };
 }
 
-function toCategoryResults(evaluations: CategoryEvaluation[]): CategoryResult[] {
-  const countingSum = sum(evaluations.flatMap((e) => e.countingWeight ?? []));
-  return evaluations.map(({ countingWeight, hints: _hints, ...category }) => ({
-    ...category,
-    effectiveWeight: countingWeight ? countingWeight.dividedBy(countingSum).times(HUNDRED) : null,
-  }));
-}
-
 export function calculateStudent(input: StudentInput): StudentResult {
   assertValidStudentInput(input);
+  if (usesPercent(input.gradeKey)) return calculatePercentStudent(input);
   const { profile, gradeKey, additionalGradeKeys = [], entries, manualGrades = [] } = input;
 
   const evaluations = profile.categories.map((category) =>
@@ -72,6 +66,7 @@ export function calculateStudent(input: StudentInput): StudentResult {
   const finalGrade = manualGrade ?? suggestedGrade;
 
   return {
+    basis: "grades",
     categories: toCategoryResults(evaluations),
     currentAverage,
     previousTerm,

@@ -9,6 +9,9 @@ export function gradeForPercent(percent: Fraction, key: GradeKey): number {
   return key.steps.find((step) => Fraction.fromNumber(step.minPercent).compare(percent) <= 0)!.grade;
 }
 
+/** Keys that work on exact percent and give the grade only at the end (IHK). */
+export const usesPercent = (key: GradeKey): boolean => key.type === "percentSteps" && key.calc === "percent";
+
 export const labelOf = (grade: number | null, key: GradeKey): string | null =>
   grade === null ? null : key.labels[String(grade)] ?? null;
 

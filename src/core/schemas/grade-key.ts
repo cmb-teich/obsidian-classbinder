@@ -27,12 +27,17 @@ export const gradeKeySchema = z.discriminatedUnion("type", [
   z.strictObject({
     ...common,
     type: z.literal("percentSteps"),
+    /** "percent": the grade comes once, at the end, from the exact percent (IHK); grades are turned into percent first. */
+    calc: z.enum(["marks", "percent"]).optional(),
+    /** Percent path only: where exactly x,5 goes when a grade is turned into percent; "better" if missing. */
+    percentHalf: z.enum(["better", "worse"]).optional(),
     steps: z.array(stepSchema).refine(isCompleteScale(BEST_GRADE, WORST_GRADE), messages.validation.gradeKeySteps),
     labels: labelsFor(BEST_GRADE, WORST_GRADE),
   }),
   z.strictObject({
     ...common,
     type: z.literal("pointSteps"),
+    calc: z.literal("marks").optional(),
     steps: z.array(stepSchema).refine(isCompleteScale(HIGHEST_MARK, LOWEST_MARK), messages.validation.pointKeySteps),
     labels: labelsFor(LOWEST_MARK, HIGHEST_MARK),
   }),

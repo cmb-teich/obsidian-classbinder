@@ -29,10 +29,13 @@ export interface PreviousTermInput {
   scale: GradeScale;
 }
 
-function shareOfPreviousTerm({ rule, countingWeight }: PreviousTermInput): Fraction {
+/** Share of the previous term in the total (0 to 1). */
+export function previousShare(rule: PreviousTermRule, countingWeight: Fraction): Fraction {
   const value = Fraction.fromNumber(rule.value);
   return value.dividedBy(rule.mode === "share" ? HUNDRED : countingWeight.plus(value));
 }
+
+const shareOfPreviousTerm = ({ rule, countingWeight }: PreviousTermInput): Fraction => previousShare(rule, countingWeight);
 
 /** A previous term without current work cannot count (W03), but stays visible (decision 24). */
 export function uncountedPreviousTerm(grade: number, mode: PreviousTermRule["mode"]): PreviousTermResult {

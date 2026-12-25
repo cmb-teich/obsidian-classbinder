@@ -15,5 +15,6 @@ out/
 fixtures/dummy/
 fixtures/store/
 fixtures/crosscheck/random.json
+fixtures/crosscheck/percent.json
 # Backups of the plugin's data store
 .backups/

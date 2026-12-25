@@ -1,7 +1,7 @@
 /**
  * Writes the invented test data before every run (no test data in the repository).
  * Generated from fixed seeds, so every run sees the same files: fixtures/dummy/, fixtures/store/ and the
- * random cases of the cross-check (fixtures/crosscheck/random.json). All three are ignored by git.
+ * random cases of the cross-check (fixtures/crosscheck/random.json, percent.json). All of them are ignored by git.
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -26,4 +26,5 @@ export default function setup(): void {
   writeAll(join(ROOT, "fixtures/store"), generateStore().files);
   // The independent Python reference writes its random cases itself (fixed seeds).
   execFileSync("python3", [join(ROOT, "scripts/crosscheck.py")], { cwd: ROOT, stdio: "ignore" });
+  execFileSync("python3", [join(ROOT, "scripts/crosscheck_percent.py")], { cwd: ROOT, stdio: "ignore" });
 }

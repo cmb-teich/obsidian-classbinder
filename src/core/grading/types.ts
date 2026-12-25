@@ -28,6 +28,8 @@ export interface CategoryResult {
   value: Fraction | null;
   calculatedValue: Fraction | null;
   isManual: boolean;
+  /** Percent path only: mean of the grade entries, truncated to one decimal (the number shown as "2,0 (85 %)"). */
+  gradeMean?: Fraction | null;
   /** Share in the current average in percent, after renormalisation. */
   effectiveWeight: Fraction | null;
 }
@@ -35,6 +37,8 @@ export interface CategoryResult {
 export type ExcludedCounts = Record<Exclude<EntryStatus, "graded">, number>;
 
 export interface StudentResult {
+  /** "grades": calculated in grades or points; "percent": calculated in exact percent, the grade only at the end. */
+  basis: "grades" | "percent";
   categories: CategoryResult[];
   currentAverage: Fraction | null;
   previousTerm: PreviousTermResult | null;
