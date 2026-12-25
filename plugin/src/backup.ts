@@ -33,9 +33,19 @@ export const storeFilesOf = (files: FileAccess, root: string) => allFiles(files,
 
 /** Copies the store into `.backups/<name>/`. */
 export async function takeSnapshot(files: FileAccess, root: string, name: string): Promise<void> {
-  for (const path of await storeFilesOf(files, root)) {
-    const content = await files.read(path);
-    if (content !== null) await files.write(`${backupRoot(root)}/${name}/${path.slice(root.length + 1)}`, content);
+  const written: string[] = [];
+  try {
+    for (const path of await storeFilesOf(files, root)) {
+      const content = await files.read(path);
+      if (content === null) continue;
+      const target = `${backupRoot(root)}/${name}/${path.slice(root.length + 1)}`;
+      await files.write(target, content);
+      written.push(target);
+    }
+  } catch (error) {
+    // An incomplete copy must not stand as the snapshot of the day: restoring it would remove the files it lacks.
+    for (const path of written) await files.remove(path).catch(() => undefined);
+    throw error;
   }
 }
 

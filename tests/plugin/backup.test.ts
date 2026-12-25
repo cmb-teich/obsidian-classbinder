@@ -16,6 +16,17 @@ describe("plugin: automatic backup of the data store", () => {
     expect(await storeFilesOf(files, ROOT)).toEqual(before);
   });
 
+  it("leaves no incomplete snapshot behind when copying fails halfway (restoring it would delete the missing files)", async () => {
+    const files = store();
+    const paths = await storeFilesOf(files, ROOT);
+    const breaking = Object.assign(Object.create(files), {
+      write: async (path: string, content: string) => (path.endsWith(paths.at(-1)!.slice(ROOT.length + 1)) && path.includes(BACKUP_FOLDER) ? Promise.reject(new Error("voll")) : files.write(path, content)),
+    });
+    await expect(dailySnapshot(breaking, ROOT, "2026-12-20")).rejects.toThrow("voll");
+    expect(await snapshotsOf(files, ROOT)).toEqual([]);
+    expect(await dailySnapshot(files, ROOT, "2026-12-20")).toBe(true);
+  });
+
   it("takes one snapshot a day and keeps the newest 30", async () => {
     // A small store: 36 snapshots of the full one take seconds in memory.
     const files = new MemoryFiles();
