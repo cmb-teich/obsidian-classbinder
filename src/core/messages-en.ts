@@ -190,7 +190,7 @@ export const en: Messages = {
       newerStore: "This data was created with a newer version of Classbinder. Please update the plugin.",
       noBackupToContinue: "The conversion to version 1.5 was interrupted and the backup before it is missing. Please restore a backup from the .backups folder.",
       failedWriting: (path: string, backup: string, reason: string) => `The conversion to version 1.5 stopped at ${path}: ${reason} It continues the next time you open it. The backup before it is in .backups/${backup}.`,
-      done: (backup: string) => `The data was converted to version 1.5. The backup before it is in .backups/${backup}. Every device that uses this data now needs version 1.5.`,
+      done: (backup: string) => `The data is converted to version 1.5 (backup before it: .backups/${backup}). Every device with this data now needs version 1.5.`,
     },
     admin: {
       nameEmpty: "Please enter a name.",

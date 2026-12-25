@@ -13,7 +13,7 @@ import { displayName, parseKeyFilePeople, shownName, sortName, type Person } fro
 import { entriesSchema, resolveProfile, type Category, type Course, type Entries } from "../../src/core/index.js";
 import { isTyping, json, today } from "./view-helpers.js";
 import { loadClasses, loadCourse, loadStore, StoreError, type AdminClass, type CourseData, type StoreData } from "./store.js";
-import { migrateStoreIfNeeded } from "./migrate-store.js";
+import { MIGRATION_NOTICE_MS, migrateStoreIfNeeded } from "./migrate-store.js";
 import { onLessonKey, renderLesson } from "./view-lesson.js";
 import { parentPage, type AdminPage } from "./admin-areas.js";
 import { type PrintWhat } from "./view-export.js";
@@ -104,7 +104,7 @@ export class GradesView extends ItemView {
       }
       // Data of version 1.4 is converted first (with a complete backup); the notice appears once.
       const migration = await migrateStoreIfNeeded(this.plugin.files, storeFolder);
-      if (migration.migrated) new Notice(text.migration.done(migration.backup!), 0);
+      if (migration.migrated) new Notice(text.migration.done(migration.backup!), MIGRATION_NOTICE_MS);
       this.store = await loadStore(this.plugin.files, storeFolder);
       await this.backUpOncePerDay();
       const keyContent = keyFile === "" ? null : await this.plugin.files.read(keyFile);

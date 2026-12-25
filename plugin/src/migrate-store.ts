@@ -15,6 +15,9 @@ const SNAPSHOT_PREFIX = "vor-1-5";
 const FROM = 2;
 const TO = 3;
 
+/** How long the notice about the conversion stays (a click closes it earlier); never 0, which would keep it until closed. */
+export const MIGRATION_NOTICE_MS = 15_000;
+
 export interface MigrationReport {
   migrated: boolean;
   /** Name of the backup folder inside .backups. */

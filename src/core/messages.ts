@@ -207,7 +207,7 @@ const de = {
       newerStore: "Diese Daten wurden mit einer neueren Version von Classbinder angelegt. Bitte das Plugin aktualisieren.",
       noBackupToContinue: "Die Umstellung auf Version 1.5 wurde unterbrochen, und die Sicherung davor fehlt. Bitte eine Sicherung aus dem Ordner .backups zurückspielen.",
       failedWriting: (path: string, backup: string, reason: string) => `Die Umstellung auf Version 1.5 wurde bei ${path} unterbrochen: ${reason} Beim nächsten Öffnen läuft sie weiter. Die Sicherung davor liegt in .backups/${backup}.`,
-      done: (backup: string) => `Die Daten wurden auf Version 1.5 umgestellt. Die Sicherung davor liegt in .backups/${backup}. Alle Geräte, auf denen diese Daten genutzt werden, brauchen jetzt Version 1.5.`,
+      done: (backup: string) => `Die Daten sind auf Version 1.5 umgestellt (Sicherung davor: .backups/${backup}). Alle Geräte mit diesen Daten brauchen jetzt Version 1.5.`,
     },
     admin: {
       nameEmpty: "Bitte einen Namen eintragen.",

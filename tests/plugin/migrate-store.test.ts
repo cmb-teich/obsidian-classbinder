@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { coursesSchema } from "../../src/core/index.js";
+import { coursesSchema, messages } from "../../src/core/index.js";
 import { restoreChanges } from "../../plugin/src/backup.js";
-import { migrateStoreIfNeeded } from "../../plugin/src/migrate-store.js";
+import { MIGRATION_NOTICE_MS, migrateStoreIfNeeded } from "../../plugin/src/migrate-store.js";
 import { loadClasses, loadCourse, loadStore, StoreError } from "../../plugin/src/store.js";
 import { legacyCalculate } from "../support/legacy-v2.js";
 import { storeV2, TRACK_OF, v2Files, dataFor, type Json } from "../support/store-v2.js";
@@ -162,5 +162,16 @@ describe("plugin: opening a store of version 1.4", () => {
     expect(JSON.parse(files.files.get(`${ROOT}/settings.json`)!).schema).toBe(2);
     expect(await migrateStoreIfNeeded(files, ROOT)).toEqual({ migrated: true, backup: "vor-1-5-2" });
     await expectSameGrades(files, input);
+  });
+});
+
+describe("plugin: the notice about the conversion", () => {
+  it("goes away by itself, and is short: two sentences, with the hint that every device needs 1.5", () => {
+    expect(MIGRATION_NOTICE_MS).toBeGreaterThan(0);
+    expect(MIGRATION_NOTICE_MS).toBeLessThanOrEqual(20_000);
+    const message = messages.plugin.migration.done("vor-1-5");
+    expect(message.split(/(?<=\.)\s+/)).toHaveLength(2);
+    expect(message).toContain(".backups/vor-1-5");
+    expect(message).toContain("Geräte");
   });
 });
