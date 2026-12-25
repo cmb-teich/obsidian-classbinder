@@ -58,7 +58,7 @@ Unter **Verwaltung › Noten › Notenschlüssel** kannst du:
 - den Schlüssel einer Klasse oder eines einzelnen Fachs über **Bearbeiten** bzw. den Fach-Dialog festlegen,
 - Schlüssel als Datei **exportieren** und **importieren**, etwa um sie mit Kolleginnen und Kollegen zu teilen (nur am Computer).
 
-Die **Bezeichnungen der Noten** („sehr gut“ bis „ungenügend“) legst du unter **Verwaltung › Noten › Bezeichnungen der Noten** einmal fest. Sie gelten für alle Schlüssel und alle Halbjahre, auch für die Punkte: 15 Punkte sind „sehr gut plus“, 14 „sehr gut“, 13 „sehr gut minus“ und so weiter, 0 Punkte „ungenügend“.
+Die **Bezeichnungen der Noten** („sehr gut“ bis „ungenügend“) legst du unter **Verwaltung › Noten › Bezeichnungen der Noten** einmal fest. Sie gelten für alle Schlüssel und alle Halbjahre, auch für die Punkte: 15 Punkte sind „sehr gut plus“, 14 „sehr gut“, 13 „sehr gut minus“ und so weiter, 0 Punkte „ungenügend“. Eine Ausnahme sind 4 Punkte: Sie heißen „schwach ausreichend“ (so steht es in APO-BK Anlage D § 11 und in der APO-GOSt), gebildet aus „schwach“ und der Bezeichnung der Note 4.
 
 Beim Speichern fragt Classbinder, wofür die Änderung gilt: **Nur neue Fächer** lässt bestehende Fächer bei der bisherigen Fassung, **Alle Fächer, auch bestehende** rechnet alle Fächer in offenen Halbjahren neu. Abgeschlossene Halbjahre bleiben unverändert: ihre Fächer behalten die bisherige Fassung des Schlüssels.
 

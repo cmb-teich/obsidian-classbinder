@@ -4,10 +4,10 @@ import { DEFAULT_GRADE_LABELS, gradeKeySchema, gradeLabelsSchema, labelOf, setti
 
 const key = (name: string) => JSON.parse(readFileSync(`fixtures/grade-keys/${name}.json`, "utf8")) as Record<string, unknown>;
 
-/** The texts the point keys carried in 1.4 and in the first previews of 1.5. */
+/** The texts the point keys carried in 1.4 and in the first previews of 1.5; only 4 points changed (APO-BK Anlage D § 11, APO-GOSt § 16: "schwach ausreichend"). */
 const POINT_TEXTS = [
   "ungenügend", "mangelhaft minus", "mangelhaft", "mangelhaft plus",
-  "ausreichend minus", "ausreichend", "ausreichend plus",
+  "schwach ausreichend", "ausreichend", "ausreichend plus",
   "befriedigend minus", "befriedigend", "befriedigend plus",
   "gut minus", "gut", "gut plus",
   "sehr gut minus", "sehr gut", "sehr gut plus",
@@ -29,6 +29,9 @@ describe("labels of the grades 1 to 6 are set once", () => {
     expect(labelOf(11, gradeKeySchema.parse(key("anlage-d-q")), own)).toBe("gute Leistung");
     expect(labelOf(12, gradeKeySchema.parse(key("anlage-d-q")), own)).toBe("gute Leistung plus");
     expect(labelOf(null, gradeKeySchema.parse(key("anlage-a")), own)).toBeNull();
+    // 4 points are their own step "schwach ausreichend", built from the name of the grade 4
+    expect(labelOf(4, gradeKeySchema.parse(key("anlage-d-q")), { ...own, 4: "genügend" })).toBe("schwach genügend");
+    expect(labelOf(5, gradeKeySchema.parse(key("anlage-d-q")), { ...own, 4: "genügend" })).toBe("genügend");
   });
 
   it("a key has no labels; a file with labels (1.4, preview) is read and the labels are dropped", () => {

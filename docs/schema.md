@@ -29,7 +29,7 @@ Gemeinsame Regeln:
 ```json
 {"schema": 3, "defaults": { …Profil… }, "gradeLabels"?: {"1": "sehr gut", …, "6": "ungenügend"}, "courses": {"<Kurs-ID>": { …Patch… }}, "students": {"<Kurs-ID>": {"<Kürzel>": { …Patch… }}}}
 ```
-`courses`, `students` und `gradeLabels` dürfen fehlen. `gradeLabels` sind die Bezeichnungen der Noten 1 bis 6, einmal für alle Schlüssel (alle sechs, nicht leer); fehlt das Feld, gelten „sehr gut“ bis „ungenügend“. Punkte werden daraus abgeleitet: 15/14/13 sind die 1 plus/glatt/minus, 12/11/10 die 2, 9/8/7 die 3, 6/5/4 die 4, 3/2/1 die 5, 0 die 6. Die Bezeichnungen sind reine Beschriftung und gelten auch in abgeschlossenen Halbjahren.
+`courses`, `students` und `gradeLabels` dürfen fehlen. `gradeLabels` sind die Bezeichnungen der Noten 1 bis 6, einmal für alle Schlüssel (alle sechs, nicht leer); fehlt das Feld, gelten „sehr gut“ bis „ungenügend“. Punkte werden daraus abgeleitet: 15/14/13 sind die 1 plus/glatt/minus, 12/11/10 die 2, 9/8/7 die 3, 6/5/4 die 4, 3/2/1 die 5, 0 die 6. Je Note heißen die drei Punkte „plus“, glatt und „minus“; eine Ausnahme ist 4 Punkte: Sie heißen „schwach “ plus Bezeichnung der 4 (Vorgabe „schwach ausreichend“), wie in APO-BK Anlage D § 11 und APO-GOSt § 16 Absatz 2, in denen 6–5 Punkte „ausreichend“ und 4 Punkte „schwach ausreichend“ sind. Die Bezeichnungen sind reine Beschriftung und gelten auch in abgeschlossenen Halbjahren.
 
 **Profil** (`defaults`, vollständig):
 

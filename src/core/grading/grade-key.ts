@@ -19,6 +19,9 @@ export const usesPercent = (key: GradeKey): boolean => key.type === "percentStep
  */
 export const halfToBetterOf = (key: GradeKey): boolean => key.halfToBetter ?? !usesPercent(key);
 
+const SCHWACH_POINTS = 4;
+const WEAK_PREFIX = "schwach ";
+
 /** Points 15 to 13 are the grade 1 plus, flat, minus; 12 to 10 the 2 and so on; 0 is the 6. */
 const pointGrade = (points: number): { grade: number; tendency: "" | " plus" | " minus" } => {
   if (points === 0) return { grade: 6, tendency: "" };
@@ -29,6 +32,8 @@ const pointGrade = (points: number): { grade: number; tendency: "" | " plus" | "
 export const labelOf = (grade: number | null, key: GradeKey, labels: GradeLabels = DEFAULT_GRADE_LABELS): string | null => {
   if (grade === null) return null;
   if (key.type === "percentSteps") return labels[grade as keyof GradeLabels] ?? null;
+  // 4 points are a step of their own: "schwach ausreichend" (APO-BK Anlage D § 11, APO-GOSt § 16 Absatz 2), here "schwach " and the name of the 4.
+  if (grade === SCHWACH_POINTS) return `${WEAK_PREFIX}${labels[4]}`;
   const { grade: note, tendency } = pointGrade(grade);
   return `${labels[note as keyof GradeLabels]}${tendency}`;
 };
