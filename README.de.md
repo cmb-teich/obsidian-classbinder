@@ -52,7 +52,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 - Eine Tabelle je Klasse und Fach: Spalten für die Bereiche (schriftliche Leistung, Mitarbeit, Teilleistungen) mit Gewichtungen; Mitarbeit zuletzt, dann die Note (mit Nachkommastellen) und die Endnote.
 - Jede Einzelleistung als eigene Spalte („SL 1 · 18.11.“, „T1.2 · offen“), je Bereich einklappbar.
 - Klick in eine Zelle: Ergebnis eintragen, ändern, nachtragen oder als entschuldigt markieren; Klick auf einen Spaltenkopf: Datum ändern oder Leistung löschen.
-- Selbst gesetzte Bereichsnote und selbst gesetzte Endnote, immer als solche erkennbar.
+- Selbst gesetzte Mitarbeitsnote und selbst gesetzte Endnote, immer als solche erkennbar; die übrigen Bereiche rechnet Classbinder aus den Leistungen.
 - Wahlweise ein Farbpunkt vor der Endnote, wie eine Ampel: nur Auffälliges (4 orange, 5–6 rot) oder die ganze Skala (grün, gelb, orange, rot; für Rot-Grün-Schwäche geprüft); keiner, solange Namen ausgeblendet sind.
 - Sortieren nach Name (Nachname zuerst) oder nach jeder Spalte; Namen mit einem Klick ausblenden.
 - Rückgängig für jede Änderung statt Rückfragen.
@@ -64,7 +64,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 - Mitarbeitsnote je Stunde in höchstens zwei Schritten, mit kurzer Bemerkung je Person.
 - Mitarbeitsverlauf je Person als kleines Diagramm.
 - **Mitarbeitsliste zum Ausdrucken** (PDF, A4): Klasse, Fach und Halbjahr, ein leeres Datumsfeld und die Namen; als Stundenblatt mit Notenziffern zum Einkreisen, „E“ und Bemerkung oder als Sammelblatt für bis zu 16 Stunden mit je einer leeren Spalte für eigene Zeichen oder Noten. Ohne Noten oder Kürzel neben den Namen; zum Nachtragen unter „Stunde benoten“.
-- Gesprächsansicht für Gespräche mit einer Schülerin oder einem Schüler: das Datenblatt als ruhige Bildschirmseite mit Endnote, allen Leistungen, Mitarbeitsverlauf und Herleitung, nur für diese eine Person. Bereichsnoten stehen gut sichtbar auf Karten mit ihrem eingestellten Gewichtung; der Kursschnitt steht immer neben der Dezimalnote; Bemerkungen aus den Stunden klappen bei Bedarf auf; Pfeiltasten wechseln zur nächsten Person; die Seite lässt sich in ein eigenes Fenster verschieben (z. B. auf einen zweiten Bildschirm). Der Knopf *Notiz* führt zur Notiz dieser Person (siehe unten). Notizen werden nie gedruckt und sind verborgen, solange Namen ausgeblendet sind. Funktioniert auch mobil, dort ohne PDF.
+- Gesprächsansicht für Gespräche mit einer Schülerin oder einem Schüler: die Benotung als ruhige Bildschirmseite mit Endnote, allen Leistungen, Mitarbeitsverlauf und Herleitung, nur für diese eine Person. Bereichsnoten stehen gut sichtbar auf Karten mit ihrer eingestellten Gewichtung; der Kursschnitt steht immer neben der Dezimalnote; Bemerkungen aus den Stunden klappen bei Bedarf auf; Pfeiltasten wechseln zur nächsten Person; die Seite lässt sich in ein eigenes Fenster verschieben (z. B. auf einen zweiten Bildschirm). Der Knopf *Notiz* führt zur Notiz dieser Person (siehe unten). Notizen werden nie gedruckt und sind verborgen, solange Namen ausgeblendet sind. Funktioniert auch mobil, dort ohne PDF.
 
 ![Gesprächsansicht: Noten einer Person, Mitarbeitsverlauf und Herleitung](docs/assets/conversation.png)
 
@@ -123,7 +123,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 ## So wird gerechnet
 
 1. **Eintrag → Note.** Punkte werden exakt in Prozent umgerechnet, Prozent über den Notenschlüssel des Kurses in eine Note. Noten werden so übernommen, wie sie sind.
-2. **Wert eines Bereichs.** Gewichteter Schnitt der benoteten Einträge eines Bereichs. Eine selbst gesetzte Bereichsnote ersetzt ihn.
+2. **Wert eines Bereichs.** Gewichteter Schnitt der benoteten Einträge eines Bereichs. Bei der Mitarbeit ersetzt eine selbst gesetzte Note ihn; auch die Endnote lässt sich selbst setzen.
 3. **Aktueller Schnitt.** Gewichteter Schnitt aller aktiven, benoteten Bereiche; die Gewichtungen leerer Bereiche werden umverteilt.
 4. **Vorhalbjahr (wahlweise).** Entweder als Anteil (z. B. 20 %) oder als zusätzliche Gewichtung; eine wohlwollende Variante nimmt das bessere der beiden Ergebnisse.
 5. **Rundung.** Keine Zwischenrundung. Der letzte Schritt folgt der Regel des Kurses (Standard: auf eine Nachkommastelle abschneiden, dann die Notenstufen der Schule; in der Qualifikationsphase der gymnasialen Oberstufe: Punkte 15–0, halbe Punkte zugunsten der Schülerin oder des Schülers).
@@ -155,9 +155,15 @@ npm run build
 
 und kopiere den Inhalt von `dist/plugin/` wie oben in den Plugin-Ordner.
 
-Beim ersten Start in einem Vault ohne Daten zeigt Classbinder die Verwaltung und bietet unter *Datenablage* **Datenablage anlegen** an: Das legt `courses.json` (noch ohne Fächer) und `settings.json` mit den Standardgewichten an; danach legst du deine Fächer und die erste Klasse an.
-
 Der PDF-Export läuft nur am Computer und braucht kein weiteres Programm. Wer eine eigene Vorlage nutzen will, braucht zusätzlich [Typst](https://typst.app), siehe [`docs/typst-vorlage.md`](docs/typst-vorlage.md).
+
+### Von Version 1.4 aktualisieren
+
+Classbinder 1.5 stellt die Datenablage beim ersten Öffnen auf ein neues Format um. Vorher legt es eine vollständige, geprüfte Sicherung in `.backups/vor-1-5` an; deine Noten ändern sich nicht. **Danach kann Version 1.4 die Daten nicht mehr lesen:** Aktualisiere alle Geräte, die dieselbe Datenablage nutzen (OneDrive, Obsidian Sync), bevor du dort weiterarbeitest.
+
+### Erster Start
+
+Beim ersten Start in einem Vault ohne Daten zeigt Classbinder die Verwaltung und bietet unter *Datenablage* **Datenablage anlegen** an: Das legt `courses.json` (noch ohne Fächer) und `settings.json` mit den Standardgewichten an; danach legst du deine Fächer und die erste Klasse an.
 
 ## Schnellstart
 
@@ -218,10 +224,10 @@ Die Einstellungen zur Notenberechnung liegen in der Datenablage und werden in de
 
 | Ebene | Was sich einstellen lässt |
 |---|---|
-| Grundeinstellung | Gewichtungen der Bereiche (Standard 50 / 20 / 20 / 10), Anteil und Art des Vorhalbjahrs, geplante Leistungen. |
+| Grundeinstellung | Gewichtungen und Namen der Bereiche (Standard 50 / 20 / 20 / 10), Anteil des Vorhalbjahrs und ob es standardmäßig einbezogen wird. |
 | Klasse | Notenschlüssel. |
-| Fach in einer Klasse | Notenschlüssel, falls er von der Klasse abweicht, abweichende Gewichtungen, schriftliches Fach ja/nein, Hinweis auf fehlende Leistungen (ein Schalter), geplante Zahl der Leistungen (Zahl oder Bereich). |
-| Schülerin oder Schüler | Vornote einbeziehen oder nicht; Dezimalnoten erlaubt. |
+| Fach in einer Klasse | Notenschlüssel, falls er von der Klasse abweicht, abweichende Gewichtungen, schriftliches Fach ja/nein, Hinweis auf fehlende Leistungen (ein Schalter, Ein/Aus), geplante Zahl der Leistungen (Zahl oder Bereich). |
+| Schülerin oder Schüler | Vornote einbeziehen oder nicht (Häkchen in der Tabelle). |
 
 ## Datenablage und Datenschutz
 
@@ -262,10 +268,10 @@ Grundsätze:
 ## Qualität und Tests
 
 - **Laufende Integration.** Jeder Push startet auf GitHub Actions Typprüfung, alle Tests, die Python-Gegenrechnung und den Datenschutz-Wächter und baut das Plugin.
-- **714 Tests** (Vitest) für Notenkern, Kommandozeile, Datenablage, Plugin-Logik und Import.
+- **Mehr als 1000 Tests** (Vitest) für Notenkern, Kommandozeile, Datenablage, Umstellung, Plugin-Logik und Import.
 - **Eigenschaftsbasierte Tests** (fast-check): Das Ergebnis liegt zwischen den Eingangsnoten, Reihenfolge und Skalierung der Gewichtungen spielen keine Rolle, Kürzel bleiben eindeutig, und mehr.
 - **Unabhängige Referenz.** [`scripts/crosscheck.py`](scripts/crosscheck.py) setzt die Rechenregeln unabhängig in Python um, ohne den TypeScript-Code anzusehen. Jeder Testlauf vergleicht beide an den Referenzfällen und an 60 zufälligen Kursen (mehr als 600 Personen).
-- **Abdeckung.** Notenkern 100 % der Zeilen, Kurslogik 100 %, Kommandozeile 97 %, Plugin-Logik (Datenablage, Tabellenmodell, Import, Planung) 93–100 %. Die Ansichten und Dialoge in Obsidian werden vor jeder Veröffentlichung im Test-Vault geprüft.
+- **Abdeckung.** Gemessen an den Anweisungen liegen Notenkern, Kurslogik, Umstellung und Berichte bei 99–100 %, die Kommandozeile bei 94 %, die Plugin-Logik (Datenablage, Tabellenmodell, Import, nächstes Halbjahr) bei 93–100 %. Die Ansichten und Dialoge in Obsidian werden vor jeder Veröffentlichung im Test-Vault geprüft.
 - **Datenschutz-Wächter.** [`tests/guard.test.ts`](tests/guard.test.ts) hält Office-Dokumente und Echtdaten aus dem Repository.
 
 ## Aufbau des Repositorys
@@ -284,7 +290,7 @@ docs/          Datenformate, Datenschutz, Glossar, Anleitung für eigene Typst-V
 
 Geplant, in dieser Reihenfolge und ohne feste Termine:
 
-1. **Import von Leistungen:** Eine CSV-Datei mit Kürzel oder Name und Wert füllt die Tabelle im Dialog für neue Leistungen vor; gespeichert wird erst nach deiner Bestätigung, nicht zuordenbare Zeilen werden angezeigt und nie geraten.
+1. **Import von Leistungen, Abhaklisten je Klasse (auch zum Ausdrucken) und eine automatische Nachschreibliste.** Beim Import füllt eine CSV-Datei mit Kürzel oder Name und Wert die Tabelle im Dialog für neue Leistungen vor; gespeichert wird erst nach deiner Bestätigung, nicht zuordenbare Zeilen werden angezeigt und nie geraten.
 2. **Gruppen bilden:** Gruppen zufällig zusammenstellen, dabei Wünsche und Ausschlüsse beachten, Tischkarten drucken.
 3. **Wochenplaner** mit Anbindung an den Stundenplan.
 4. **Weitere Notensysteme**, zum Beispiel die Buchstabennoten A bis F.
