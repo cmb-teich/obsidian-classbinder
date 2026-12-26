@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "id": "ihk",
-  "name": "IHK (Prozent)",
+  "name": "IHK",
   "type": "percentSteps",
   "calc": "percent",
   "steps": [

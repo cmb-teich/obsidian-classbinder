@@ -79,8 +79,11 @@ describe("core: languages", () => {
   it("shows the shipped grading key names in the language in use, own names as typed", () => {
     useLanguage("en");
     expect(keyLabel("Anlage B/C und AV")).toBe("Anlage B/C and AV");
-    expect(keyLabel("Anlage D (Q1/Q2) (Punkte)")).toBe("Anlage D (Q1/Q2) (points)");
-    expect(keyLabel("IHK (Prozent)")).toBe("IHK (percent)");
+    expect(keyLabel("Anlage D (Q1/Q2)")).toBe("Anlage D (Q1/Q2)");
+    expect(keyLabel("IHK")).toBe("IHK");
+    // 1.5 dropped the suffix; an unchanged name from an earlier store follows, in either language
+    expect(keyLabel("Anlage D (Q1/Q2) (Punkte)")).toBe("Anlage D (Q1/Q2)");
+    expect(keyLabel("IHK (percent)")).toBe("IHK");
     expect(keyLabel("Anlage A")).toBe("Anlage A");
     expect(keyLabel("Mein Schlüssel")).toBe("Mein Schlüssel");
     useLanguage("de");

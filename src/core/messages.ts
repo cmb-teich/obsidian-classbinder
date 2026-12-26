@@ -1158,8 +1158,8 @@ const de = {
     anlageA: "Anlage A",
     anlageBC: "Anlage B/C und AV",
     anlageDEF: "Anlage D (EF)",
-    anlageDQ: "Anlage D (Q1/Q2) (Punkte)",
-    ihk: "IHK (Prozent)",
+    anlageDQ: "Anlage D (Q1/Q2)",
+    ihk: "IHK",
   },
   levels: { default: "Grundeinstellung", course: "Kurs", student: "Schüler" },
   settingNames: {
@@ -1282,8 +1282,18 @@ export function categoryLabel(name: string): string {
   return key ? messages.categoryNames[key] : name;
 }
 
+/** Names the two shipped keys had until 1.4 ("(Punkte)", "(Prozent)"); an unchanged one in an old store shows the new name. */
+const FORMER_KEY_NAMES: Record<string, keyof typeof de.keyNames> = {
+  "Anlage D (Q1/Q2) (Punkte)": "anlageDQ",
+  "Anlage D (Q1/Q2) (points)": "anlageDQ",
+  "IHK (Prozent)": "ihk",
+  "IHK (percent)": "ihk",
+};
+
 /** A shipped grading key name, in any language, in the language in use; a name the teacher typed stays as it is. */
 export function keyLabel(name: string): string {
+  const former = FORMER_KEY_NAMES[name];
+  if (former) return messages.keyNames[former];
   const keys = Object.keys(de.keyNames) as (keyof typeof de.keyNames)[];
   const key = keys.find((k) => Object.values(translations).some((t) => t?.keyNames[k] === name));
   return key ? messages.keyNames[key] : name;

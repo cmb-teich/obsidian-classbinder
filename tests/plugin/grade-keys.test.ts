@@ -113,7 +113,7 @@ describe("plugin: grading keys in the data store", () => {
     const { loadStore } = await import("../../plugin/src/store.js");
     const files = new MemoryFiles();
     for (const { path, content } of newStoreFiles("noten")) await files.write(path, content);
-    expect((await loadStore(files, "noten")).gradeKeys.map((k) => k.name)).toEqual(["Anlage A", "Anlage B/C und AV", "Anlage D (EF)", "Anlage D (Q1/Q2) (Punkte)", "IHK (Prozent)"]);
+    expect((await loadStore(files, "noten")).gradeKeys.map((k) => k.name)).toEqual(["Anlage A", "Anlage B/C und AV", "Anlage D (EF)", "Anlage D (Q1/Q2)", "IHK"]);
     await files.write("noten/grade-keys/key-1.json", JSON.stringify(percentKey("key-1", "Eigener")));
     expect((await loadStore(files, "noten")).gradeKeys.map((k) => k.id)).toEqual(["anlage-a", "anlage-b-c", "anlage-d-ef", "anlage-d-q", "ihk", "key-1"]);
   });

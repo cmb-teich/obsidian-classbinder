@@ -1126,8 +1126,8 @@ export const en: Messages = {
     anlageA: "Anlage A",
     anlageBC: "Anlage B/C and AV",
     anlageDEF: "Anlage D (EF)",
-    anlageDQ: "Anlage D (Q1/Q2) (points)",
-    ihk: "IHK (percent)",
+    anlageDQ: "Anlage D (Q1/Q2)",
+    ihk: "IHK",
   },
   levels: { default: "default", course: "course", student: "student" },
   settingNames: {
