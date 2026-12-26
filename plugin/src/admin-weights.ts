@@ -71,6 +71,7 @@ const weightField = (course: Course | null, key: string, label: string, standard
   key,
   label,
   kind: "text",
+  unit: "%",
   value: course ? (own === undefined ? "" : shownDecimal(String(own))) : shownDecimal(String(standard)),
   ...(course ? { description: admin.asDefault(shownNumber(standard)), placeholder: shownNumber(standard) } : {}),
 });

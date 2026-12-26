@@ -19,6 +19,8 @@ export interface FormField {
   options?: readonly (readonly [string, string])[];
   /** For "text": the keyboard on touch devices, e.g. "decimal" for numbers. */
   inputMode?: "decimal" | "numeric";
+  /** For "text": a unit shown behind the field ("%"), and named in the label for screen readers. */
+  unit?: string;
   /** For "text": checked while typing; a message marks the field at once instead of only on saving. */
   check?: (value: string) => string | null;
   /** For "text": a place on the disk, with the list of vault folders, the choose button and ✕ of every path in the plugin. */
@@ -231,7 +233,7 @@ export class FormModal extends Modal {
         t.inputEl.setAttr("aria-invalid", String(problem !== null));
         error.setText(problem ?? "");
       });
-      t.inputEl.setAttr("aria-label", field.label);
+      t.inputEl.setAttr("aria-label", field.unit ? `${field.label} (${field.unit})` : field.label);
       if (field.inputMode) t.inputEl.setAttr("inputmode", field.inputMode);
       // Enter submits, unless it picks an open suggestion.
       t.inputEl.addEventListener("keydown", (event) => {
@@ -239,6 +241,7 @@ export class FormModal extends Modal {
       });
       first = t.inputEl;
     });
+    if (field.unit) setting.controlEl.createSpan({ cls: "classbinder-unit", text: field.unit });
     return first;
   }
 

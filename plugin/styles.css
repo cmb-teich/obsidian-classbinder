@@ -2158,3 +2158,9 @@ body.is-mobile .classbinder-note-row .clickable-icon {
   min-height: 44px;
   justify-content: center;
 }
+
+/* A unit behind a number field in a form, e.g. "%". */
+.classbinder-unit {
+  margin-inline-start: var(--size-2-3);
+  color: var(--text-muted);
+}

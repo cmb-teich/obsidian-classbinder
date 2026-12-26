@@ -76,6 +76,18 @@ describe("plugin: the forms of the administration build every field with its con
     expect(rows.map((r) => r.label)).toContain(admin.writtenSubject);
   });
 
+  it("weights: every number field shows the unit % behind it and names it for screen readers", async () => {
+    const ctx = await context();
+    weightsForm(ctx, null);
+    const rows = rowsOf(lastForm()).filter((r) => r.controls[0] === "text" && !r.label.startsWith("Name von"));
+    expect(rows.length).toBeGreaterThan(3);
+    for (const row of rows) {
+      const all = row.setting.controlEl.all();
+      expect(all.some((e) => e.classes.has("classbinder-unit") && e.textContent === "%"), row.label).toBe(true);
+      expect(all.find((e) => e.tag === "input")!.attrs["aria-label"], row.label).toBe(`${row.label} (%)`);
+    }
+  });
+
   it("class settings: key and scope", async () => {
     const ctx = await context();
     editClass(ctx, ctx.classes[0]!);
