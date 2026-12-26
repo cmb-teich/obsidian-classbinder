@@ -38,7 +38,7 @@ Weicht ein Fach ab, klicke auf der Seite der Klasse in der Liste **Fächer** in 
 - **Gewichtungen und Vornote:** Leer lassen heißt „wie Grundeinstellung“. Trage nur ein, was abweicht.
 - **Namen der Bereiche:** gelten nur für dieses Fach in dieser Klasse.
 - **Schriftliches Fach:** Bei „Nein“ zählt die schriftliche Leistung nicht, und die übrigen Bereiche werden hochgerechnet.
-- **Hinweis, wenn die schriftliche Note fehlt:** Bei „Ein“ meldet Classbinder, dass die schriftliche Note noch fehlt.
+- **Auf fehlende Leistungen hinweisen:** Bei „Ein“ zeigt Classbinder ein Warndreieck, wenn die schriftliche Leistung fehlt oder jemand noch gar keine Leistung hat. Bei „Aus“ erscheint kein Hinweis auf fehlende Leistungen, weder in der Tabelle noch in der Seitenleiste. Andere Hinweise, etwa zur Summe der Gewichtungen, bleiben. Die Notenberechnung ändert sich nicht.
 - **Geplant:** wie viele Leistungen je Bereich, als Zahl (z. B. 2) oder Spanne (z. B. 2–3). So viele Spalten legt die Tabelle an. Bleibt das Feld leer, zeigt die Tabelle nur, wie viele gehalten wurden.
 
 Danach steht in der Spalte **Eigene Gewichtung**, und unter **Gewichtung** findest du das Fach in der Liste **Fächer mit eigener Gewichtung**.

@@ -149,6 +149,9 @@ function previousTermOf(student: CourseStudentResult, withAll: CourseResult, wit
   };
 }
 
+/** The hints that say a performance is missing: no grade without any entry (W02, W03). W07, the required area, comes from the same switch in the core. */
+const MISSING_HINTS: ReadonlySet<string> = new Set(["W02", "W03"]);
+
 /** `sortKeys`: "Nachname Vorname" per student, so the list sorts like the class book while it shows "Vorname Nachname". */
 export function buildTable(
   store: StoreData,
@@ -192,6 +195,8 @@ export function buildTable(
     ? { weight: rule.mode === "share" ? text.weight(formatNumber(rule.value)) : text.weightFactor(formatNumber(rule.value)) }
     : null;
   const withEntries = new Set(courseEntries.map((e) => e.studentId));
+  // One switch per subject ("Auf fehlende Leistungen hinweisen"): off, and nothing about missing performances shows.
+  const warnsMissing = profile.categories.some((c) => c.isRequired === true);
   const rows = data.result.students.map((student): Row => ({
     studentId: student.studentId,
     label: (showNames && names.get(student.studentId)) || student.studentId,
@@ -201,8 +206,8 @@ export function buildTable(
     decimal: totalShown(student),
     decimalValue: student.total === null ? null : toNumber(student.total),
     final: { grade: student.finalGrade, isManual: student.manualGrade !== null, suggested: student.suggestedGrade },
-    hints: student.hints,
-    hasNoEntries: !withEntries.has(student.studentId),
+    hints: warnsMissing ? student.hints : student.hints.filter((h) => !MISSING_HINTS.has(h.code)),
+    hasNoEntries: warnsMissing && !withEntries.has(student.studentId),
     details: detailCells(student, columns, courseEntries),
     student,
   }));

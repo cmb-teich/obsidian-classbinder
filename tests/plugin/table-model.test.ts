@@ -134,6 +134,26 @@ describe("plugin: table of a course", () => {
     expect(graded.decimal).toMatch(/^\d,\d$/);
   });
 
+  it("shows no hint about missing performances when the switch is off, but keeps the other hints", async () => {
+    const files = MemoryFiles.fromFolder("fixtures/store", ROOT);
+    const store = await loadStore(files, ROOT);
+    const build = (isRequired: boolean | undefined, weight?: number) => {
+      const written = { ...(isRequired === undefined ? {} : { isRequired }), ...(weight === undefined ? {} : { weight }) };
+      const own = { ...store, settings: { ...store.settings, courses: { ...store.settings.courses, "BY25-M": { categories: { written } } } } };
+      return loadCourse(files, own, "BY25-M").then((data) => buildTable(own, data, new Map(), true));
+    };
+    const on = await build(true);
+    const late = (t: typeof on) => t.rows.find((r) => r.final.grade === null)!;
+    expect(late(on).hints.map((h) => h.code)).toContain("W02");
+    expect(late(on).hasNoEntries).toBe(true);
+    const off = await build(false);
+    expect(late(off).hints).toEqual([]);
+    expect(late(off).hasNoEntries).toBe(false);
+    // The weights not adding up to 100 stay a hint: only missing performances are switched off.
+    const sum = await build(false, 40);
+    expect(late(sum).hints.map((h) => h.code)).toEqual(["W01"]);
+  });
+
   it("sorts by name or by a grade column with empty values last", async () => {
     const t = await table("BY25-M");
     const byName = sortRows(t.rows, { column: "name", ascending: true }).map((r) => r.label);
