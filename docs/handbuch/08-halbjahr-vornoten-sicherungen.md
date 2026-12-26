@@ -11,6 +11,8 @@ Wenn alle Endnoten feststehen:
 
 Das gilt für alle Klassen und Fächer dieses Halbjahres. Es steht dann in der Auswahl mit dem Zusatz „(abgeschlossen)“. Du kannst alles ansehen und PDFs erstellen, aber nichts mehr ändern. Musst du doch noch etwas korrigieren, öffnest du es mit demselben Symbol wieder (jetzt ein Archiv-Symbol mit Pfeil, Tooltip „… wieder öffnen“). Der Abschluss wird in den Einstellungen des Plugins gespeichert, nicht bei den Noten. Gleicht dein zweites Gerät die Plugin-Einstellungen nicht mit ab, ist das Halbjahr dort weiter offen; schließe es dann auch dort ab.
 
+![Verwaltung › Schuljahre: die Halbjahre des Schuljahres mit dem Schalter „Abgeschlossen“ und oben „Nächstes Halbjahr anlegen“](bilder/years.png)
+
 ## Das nächste Halbjahr anlegen
 
 1. Öffne die **Verwaltung** und den Bereich **Schuljahre**.
@@ -18,6 +20,8 @@ Das gilt für alle Klassen und Fächer dieses Halbjahres. Es steht dann in der A
 3. Die Fächer aller aktiven Klassen sind vorausgewählt und behalten ihre eigene Gewichtung. Nimm heraus, was wegfällt. Archivierte Klassen und Fächer, die es im neuen Halbjahr schon gibt, stehen nicht in der Liste.
 4. Lass **Endnoten als Vorhalbjahr übernehmen** angehakt, wenn die Noten des 1. Halbjahres im 2. Halbjahr mitzählen sollen. Beim Wechsel ins nächste Schuljahr kannst du auch die Notizen der Klassen mitnehmen.
 5. Klicke auf **Halbjahr anlegen**.
+
+![Dialog „Nächstes Halbjahr anlegen“ mit den vorausgewählten Fächern und der Option, Endnoten zu übernehmen](bilder/next-term.png)
 
 Es entstehen nur neue Fächer; was es schon gibt, bleibt unverändert, und Noten werden nicht kopiert. Fehlt ein Fach im neuen Halbjahr, weist du es unter **Verwaltung › Klassen** der Klasse zu und wählst dort das Halbjahr.
 

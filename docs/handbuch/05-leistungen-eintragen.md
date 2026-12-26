@@ -26,6 +26,12 @@ Jetzt steht die ganze Klasse untereinander. Tippe die Punkte ein; mit Enter spri
 
 Fehlende Ergebnisse, etwa von einer Nachschreibarbeit, trägst du später nach: wieder **Leistung hinzufügen**, dieselbe Leistung unter **Welche** wählen und die fehlenden Felder ausfüllen.
 
+## Ein Ergebnis später ändern
+
+Klicke in der Notentabelle auf einen Bereich, z. B. „Schriftliche Leistung“ einer Person. Es öffnet sich ein Dialog mit allen Leistungen des Bereichs, je Zeile mit Datum, Prozent und Note. Du änderst Status, Eingabeart und Wert und löschst eine Leistung mit dem Papierkorb rechts. **Änderungen speichern** übernimmt alles.
+
+![Dialog „Schriftliche Leistung · Testperson 01“ mit den Zeilen SL 1 und SL 2, Papierkorb rechts](bilder/cell-dialog.png)
+
 ## Die Notentabelle lesen
 
 ![Notentabelle mit Einzelleistungen, Bereichen, Mitarbeit, Vornote, Note und Endnote](bilder/table.png)
