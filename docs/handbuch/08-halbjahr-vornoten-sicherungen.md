@@ -7,18 +7,19 @@ Am Ende eines Halbjahres schließt du es ab, legst das nächste an und nimmst di
 Wenn alle Endnoten feststehen:
 
 1. Wähle oben das Halbjahr.
-2. Klicke oben rechts in der Notentabelle auf das **Archiv-Symbol** (rechts neben dem Auge; Tooltip „… abschließen (nur noch lesen)“) und bestätige die Rückfrage. Dasselbe erreichst du in der **Verwaltung** unter **Klassen** bei **Halbjahr** mit dem Schalter neben dem Halbjahr.
+2. Klicke oben rechts in der Notentabelle auf das **Archiv-Symbol** (rechts neben dem Auge; Tooltip „… abschließen (nur noch lesen)“) und bestätige die Rückfrage. Dasselbe erreichst du in der **Verwaltung** unter **Schuljahre**: Dort steht jedes Halbjahr in der Gruppe seines Schuljahres mit dem Schalter **Abgeschlossen**.
 
 Das gilt für alle Klassen und Fächer dieses Halbjahres. Es steht dann in der Auswahl mit dem Zusatz „(abgeschlossen)“. Du kannst alles ansehen und PDFs erstellen, aber nichts mehr ändern. Musst du doch noch etwas korrigieren, öffnest du es mit demselben Symbol wieder (jetzt ein Archiv-Symbol mit Pfeil, Tooltip „… wieder öffnen“). Der Abschluss wird in den Einstellungen des Plugins gespeichert, nicht bei den Noten. Gleicht dein zweites Gerät die Plugin-Einstellungen nicht mit ab, ist das Halbjahr dort weiter offen; schließe es dann auch dort ab.
 
 ## Das nächste Halbjahr anlegen
 
-1. Öffne die **Verwaltung** und unter **Klassen** die Klasse.
-2. Klicke bei **Fächer** auf **Nächstes Halbjahr anlegen**.
-3. Wähle unter **Fächer aus**, von welchem Halbjahr du ausgehst, und klicke auf **Weiter**.
-4. Die Fächer dieses Halbjahres sind vorausgewählt und behalten ihre eigene Gewichtung. Wähle ab, was wegfällt, und kreuze neue Fächer an.
-5. Lass **Endnoten als Vorhalbjahr übernehmen** angehakt, wenn die Noten des 1. Halbjahres im 2. Halbjahr mitzählen sollen.
-6. Klicke auf **Halbjahr anlegen**.
+1. Öffne die **Verwaltung** und den Bereich **Schuljahre**.
+2. Klicke oben auf **Nächstes Halbjahr anlegen**. Classbinder geht vom neuesten Halbjahr aus, das Fächer hat.
+3. Die Fächer aller aktiven Klassen sind vorausgewählt und behalten ihre eigene Gewichtung. Nimm heraus, was wegfällt. Archivierte Klassen und Fächer, die es im neuen Halbjahr schon gibt, stehen nicht in der Liste.
+4. Lass **Endnoten als Vorhalbjahr übernehmen** angehakt, wenn die Noten des 1. Halbjahres im 2. Halbjahr mitzählen sollen. Beim Wechsel ins nächste Schuljahr kannst du auch die Notizen der Klassen mitnehmen.
+5. Klicke auf **Halbjahr anlegen**.
+
+Es entstehen nur neue Fächer; was es schon gibt, bleibt unverändert, und Noten werden nicht kopiert. Fehlt ein Fach im neuen Halbjahr, weist du es unter **Verwaltung › Klassen** der Klasse zu und wählst dort das Halbjahr.
 
 Übernommen wird je Person die Endnote: dein selbst gesetzter Wert, sonst der Vorschlag. Neue Fächer haben kein Vorhalbjahr. Die Vornote kommt nur aus dem 1. Halbjahr desselben Schuljahres.
 

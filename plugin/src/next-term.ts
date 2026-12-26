@@ -60,13 +60,55 @@ export function nextTermCourses(
   return { courses: next, settings: { ...settings, courses: patches }, created };
 }
 
-/** For the dialog: the subjects of `term` checked, the rest of the subject list unchecked; subjects already in the next term are left out. */
-export function nextTermChoices(courses: Courses, className: string, term: string, catalog: readonly { code: string }[]) {
+/** A class as the next-term step needs it: its name and, once set up, its key and whether it is archived. */
+export interface TermClass {
+  name: string;
+  info: { gradeKeyId: string; isArchived?: boolean } | null;
+}
+
+/** The term to continue from: the newest one that has subjects. */
+export const newestTermWithSubjects = (courses: Courses): string | null => courses.courses.map((c) => c.term).sort().at(-1) ?? null;
+
+export interface NextTermPick {
+  /** "class|subject". */
+  value: string;
+  label: string;
+  checked: boolean;
+}
+
+const SEPARATOR = "|";
+
+/** For the dialog: every subject of every active class in `term` that the next term does not have yet, all ticked. */
+export function nextTermPicks(courses: Courses, classes: readonly TermClass[], term: string): NextTermPick[] {
   const target = nextTerm(term);
-  const existing = courses.courses.filter((c) => c.className === className && c.term === target).map((c) => c.subject).sort(byName);
-  const checked = courses.courses.filter((c) => c.className === className && c.term === term && !existing.includes(c.subject)).map((c) => c.subject).sort(byName);
-  const rest = catalog.map((s) => s.code).filter((s) => !checked.includes(s) && !existing.includes(s));
-  return { options: [...checked, ...rest], checked, existing };
+  return [...classes]
+    .filter((c) => !c.info?.isArchived)
+    .sort((a, b) => byName(a.name, b.name))
+    .flatMap((c) => {
+      const existing = new Set(courses.courses.filter((x) => x.className === c.name && x.term === target).map((x) => x.subject));
+      return courses.courses
+        .filter((x) => x.className === c.name && x.term === term && !existing.has(x.subject))
+        .map((x) => x.subject)
+        .sort(byName)
+        .map((subject) => ({ value: `${c.name}${SEPARATOR}${subject}`, label: `${c.name} · ${subject}`, checked: true }));
+    });
+}
+
+/** The chosen subjects ("class|subject") of all classes into the next term, class by class; settings come along, grades do not, nothing existing changes. */
+export function nextTermAll(courses: Courses, settings: Settings, classes: readonly TermClass[], term: string, chosen: readonly string[]): TermTransfer {
+  if (chosen.length === 0) throw new AdminError(text.nextTermNoneChosen);
+  const byClass = new Map<string, string[]>();
+  for (const value of chosen) {
+    const [className = "", subject = ""] = value.split(SEPARATOR);
+    byClass.set(className, [...(byClass.get(className) ?? []), subject]);
+  }
+  let transfer: TermTransfer = { courses, settings, created: [] };
+  for (const [className, subjects] of byClass) {
+    const info = classes.find((c) => c.name === className)?.info ?? undefined;
+    const step = nextTermCourses(transfer.courses, transfer.settings, className, term, subjects, info);
+    transfer = { courses: step.courses, settings: step.settings, created: [...transfer.created, ...step.created] };
+  }
+  return transfer;
 }
 
 /** The final grades of a course as the previous term of the next one: the suggestion, and an own grade where it was set. */

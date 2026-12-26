@@ -2,7 +2,7 @@
 
 Bevor du Noten einträgst, legst du deine Klassen an und füllst sie mit Namen. Das geht von Hand oder mit einer Klassenliste aus Untis. Alles dazu findest du in der **Verwaltung**: der Reiter oben rechts neben **Noten**. Links wählst du den Bereich, hier **Klassen**.
 
-![Verwaltung › Klassen: die Klassen mit Zahl der Schüler und Fächern, darunter die Halbjahre](bilder/classes.png)
+![Verwaltung › Klassen: die Klassen mit Zahl der Schüler und Fächern](bilder/classes.png)
 
 ## Eine Klasse anlegen
 

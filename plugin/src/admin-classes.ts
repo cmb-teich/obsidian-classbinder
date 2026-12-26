@@ -5,7 +5,7 @@ import { Menu, Notice } from "obsidian";
 import { NotesService } from "./notes-service.js";
 import { addStudents, AdminError, leaveClass, moveStudent, nameProblem } from "./admin.js";
 import { applyImport, isEmail } from "./untis-import.js";
-import { assignSubjectForm, nextTermForm, renderSubjects } from "./admin-subjects.js";
+import { assignSubjectForm, renderSubjects } from "./admin-subjects.js";
 import { classPaths, REGISTER_PATH, type AdminClass } from "./store.js";
 import { cleanNickname, formatKeyFile, sortName } from "./key-file.js";
 import { createStudentIds, takenStudentIds, type ClassInfo, type ClassMember, translations } from "../../src/core/index.js";
@@ -43,12 +43,7 @@ export function renderClass(main: HTMLElement, ctx: AdminContext, c: AdminClass)
   const subjects = group(
     main,
     admin.subjectsTab(courses.length),
-    canAssign
-      ? [
-          { label: admin.assignSubject, icon: "plus", isPrimary: true, onClick: () => assignSubjectForm(ctx, c) },
-          ...(courses.length > 0 ? [{ label: admin.nextTerm, icon: "calendar-plus", onClick: () => nextTermForm(ctx, c, courses) }] : []),
-        ]
-      : [],
+    canAssign ? [{ label: admin.assignSubject, icon: "plus", isPrimary: true, onClick: () => assignSubjectForm(ctx, c) }] : [],
   );
   subjects.addClass("is-table");
   renderSubjects(subjects, ctx, c, courses);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextTermChoices, nextTermCourses, previousGradesOf } from "../../plugin/src/next-term.js";
+import { newestTermWithSubjects, nextTermAll, nextTermPicks, nextTermCourses, previousGradesOf } from "../../plugin/src/next-term.js";
 import { AdminError } from "../../plugin/src/admin.js";
 import { loadCourse, loadStore } from "../../plugin/src/store.js";
 import { coursesSchema, previousGradesSchema, settingsSchema } from "../../src/core/index.js";
@@ -50,15 +50,6 @@ describe("plugin: next term", () => {
     expect(() => nextTermCourses(courses, settings, "AX23", "2026/27-1", [], info)).toThrow(AdminError);
     expect(() => nextTermCourses(courses, settings, "AX23", "2026/27-1", ["D"], info)).toThrow(AdminError);
   });
-  it("offers the subjects of the term checked and the rest of the subject list unchecked, without those already there", () => {
-    const catalog = [{ code: "D" }, { code: "E" }, { code: "DE" }, { code: "EN" }];
-    expect(nextTermChoices(courses, "AX23", "2026/27-1", catalog)).toEqual({
-      options: ["E", "DE", "EN"],
-      checked: ["E"],
-      existing: ["D"],
-    });
-  });
-
   it("takes the final grades as the previous term: the suggestion and an own grade where there is one", async () => {
     const files = MemoryFiles.fromFolder("fixtures/store", "K");
     const store = await loadStore(files, "K");
@@ -68,5 +59,48 @@ describe("plugin: next term", () => {
     expect(grades.find((g) => g.studentId === "WD832")).toMatchObject({ manual: 2 });
     const withGrade = data.result.students.filter((s) => s.suggestedGrade !== null || s.manualGrade !== null);
     expect(grades).toHaveLength(withGrade.length);
+  });
+});
+
+describe("plugin: next term for all classes at once", () => {
+  const both = (list: readonly { name: string; isArchived?: boolean }[]) => list.map((c) => ({ name: c.name, info: { gradeKeyId: "anlage-b-c", isArchived: c.isArchived } }));
+
+  it("starts from the newest term that has subjects", () => {
+    expect(newestTermWithSubjects(courses)).toBe(courses.courses.map((c) => c.term).sort().at(-1));
+    expect(newestTermWithSubjects({ ...courses, courses: [] })).toBeNull();
+  });
+
+  it("offers the subjects of every active class for the new term, all ticked, and none that exist there already or of an archived class", () => {
+    const term = "2026/27-1";
+    const picks = nextTermPicks(courses, both([{ name: "AX23" }, { name: "BY25" }, { name: "CZ24", isArchived: true }]), term);
+    const sourceOf = (name: string) => courses.courses.filter((c) => c.className === name && c.term === term).map((c) => c.subject);
+    const existingIn = (name: string) => courses.courses.filter((c) => c.className === name && c.term === "2026/27-2").map((c) => c.subject);
+    const expected = ["AX23", "BY25"].flatMap((name) => sourceOf(name).filter((s) => !existingIn(name).includes(s)).map((s) => `${name}|${s}`));
+    expect(picks.map((p) => p.value)).toEqual(expected);
+    expect(picks.every((p) => p.checked)).toBe(true);
+    expect(picks.some((p) => p.value.startsWith("CZ24"))).toBe(false);
+  });
+
+  it("creates the chosen subjects of several classes in one step, with their settings, without grades and without touching what exists", () => {
+    const term = "2026/27-1";
+    const classes = both([{ name: "AX23" }, { name: "BY25" }]);
+    const picks = nextTermPicks(courses, classes, term).map((p) => p.value);
+    const own = { ...settings, courses: { ...settings.courses, "AX23-E": { categories: { written: { weight: 60 } } } } };
+    const result = nextTermAll(courses, own, classes, term, picks);
+    expect(result.created.length).toBe(picks.length);
+    expect(result.created.every((x) => x.to.term === "2026/27-2")).toBe(true);
+    // Every old course is still there, unchanged, and the ids are new.
+    for (const old of courses.courses) expect(result.courses.courses).toContainEqual(old);
+    expect(new Set(result.courses.courses.map((c) => c.id)).size).toBe(result.courses.courses.length);
+    const newE = result.created.find((x) => x.from?.id === "AX23-E")!.to;
+    expect(result.settings.courses[newE.id]).toEqual({ categories: { written: { weight: 60 } } });
+    expect(coursesSchema.safeParse(result.courses).success).toBe(true);
+  });
+
+  it("takes over only what is ticked and refuses an empty choice", () => {
+    const classes = both([{ name: "AX23" }]);
+    const all = nextTermPicks(courses, classes, "2026/27-1");
+    expect(nextTermAll(courses, settings, classes, "2026/27-1", [all[0]!.value]).created).toHaveLength(1);
+    expect(() => nextTermAll(courses, settings, classes, "2026/27-1", [])).toThrow(AdminError);
   });
 });

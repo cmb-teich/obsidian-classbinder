@@ -7,15 +7,13 @@ import { ConfirmModal, FormModal, type FormField } from "./form-modal.js";
 import { NotesService } from "./notes-service.js";
 import { Notice, Setting } from "obsidian";
 import { addCatalogSubject, changeCatalogSubject, removeCatalogSubject } from "./catalog.js";
-import { carriesPreviousGrades, nextTermChoices, nextTermCourses, previousGradesOf } from "./next-term.js";
 import { coursePaths, SUBJECTS_PATH, type AdminClass } from "./store.js";
 import { editClass } from "./admin-class-forms.js";
 import { group, groupNote } from "./admin-rows.js";
 import { json } from "./view-helpers.js";
 import { keyName } from "./admin-keys.js";
-import { messages, type Course, type SubjectCatalog, translations } from "../../src/core/index.js";
+import { type Course, type SubjectCatalog, translations } from "../../src/core/index.js";
 import { nextTerm, termsOf } from "./grade-book.js";
-import { schoolYearOf } from "./notes.js";
 import { text, admin } from "./admin-shared.js";
 import { weightsAreCustom, weightsForm } from "./admin-weights.js";
 
@@ -97,73 +95,6 @@ export function assignSubjectForm(ctx: AdminContext, c: AdminClass): void {
         ],
         admin.subjectAssigned(course.subject, text.term(course.term)),
       );
-      return null;
-    } catch (error) {
-      if (error instanceof AdminError) return error.message;
-      throw error;
-    }
-  }).open();
-}
-
-/** Takes the subjects of one term into the next; from the first half the final grades become the previous term. */
-export function nextTermForm(ctx: AdminContext, c: AdminClass, courses: Course[]): void {
-  const terms = [...new Set(courses.map((x) => x.term))].sort().reverse();
-  const start = terms.includes(ctx.term) ? ctx.term : terms[0]!;
-  // With subjects in several terms, first ask from which one; the subjects to check depend on it.
-  if (terms.length === 1) return subjectsForNextTerm(ctx, c, start);
-  const fields: FormField[] = [
-    { key: "term", label: admin.nextTermFrom, description: admin.nextTermFromDescription, kind: "select", value: start, options: terms.map((t) => [t, `${text.term(t)} → ${nextTerm(t) ? text.term(nextTerm(t)!) : "–"}`] as const) },
-  ];
-  new FormModal(ctx.app, admin.nextTermTitle(c.name), fields, admin.next, async (v) => {
-    window.setTimeout(() => subjectsForNextTerm(ctx, c, v.term ?? start), 0);
-    return null;
-  }).open();
-}
-
-function subjectsForNextTerm(ctx: AdminContext, c: AdminClass, term: string): void {
-  const target = nextTerm(term);
-  const choices = nextTermChoices(ctx.store.courses, c.name, term, ctx.store.subjects.subjects);
-  const name = (code: string) => ctx.store.subjects.subjects.find((s) => s.code === code)?.name;
-  const fields: FormField[] = [
-    {
-      key: "subjects",
-      label: admin.nextTermSubjects,
-      description: admin.nextTermSubjectsDescription(text.term(term), choices.existing.join(", ")),
-      kind: "checklist",
-      value: choices.checked.join("\n"),
-      options: choices.options.map((code) => [code, name(code) ? `${code} · ${name(code)}` : code] as const),
-    },
-  ];
-  if (carriesPreviousGrades(term)) {
-    fields.push({ key: "previous", label: admin.nextTermPrevious, description: admin.nextTermPreviousDescription, kind: "select", value: "yes", options: [["yes", admin.yes], ["no", admin.no]] });
-  }
-  // Across school years the notes may come along; by default they stay with the old year.
-  const newYear = target !== null && schoolYearOf(target) !== schoolYearOf(term);
-  if (newYear) fields.push({ key: "notes", label: admin.nextTermNotes, description: admin.nextTermNotesDescription, kind: "select", value: "no", options: [["no", admin.no], ["yes", admin.yes]] });
-  const title = `${admin.nextTermTitle(c.name)} · ${target ? text.term(target) : "–"}`;
-  new FormModal(ctx.app, title, fields, admin.nextTermCreate, async (v) => {
-    try {
-      const subjects = (v.subjects ?? "").split("\n").filter(Boolean);
-      const transfer = nextTermCourses(ctx.store.courses, ctx.store.settings, c.name, term, subjects, c.info ?? undefined);
-      const withGrades = v.previous === "yes";
-      const changes: FileChange[] = [{ path: `${ctx.store.root}/courses.json`, content: json(transfer.courses) }];
-      if (JSON.stringify(transfer.settings) !== JSON.stringify(ctx.store.settings)) {
-        changes.push({ path: `${ctx.store.root}/settings.json`, content: json(transfer.settings) });
-      }
-      for (const { from, to } of transfer.created) {
-        const paths = coursePaths(ctx.store.root, to.id);
-        changes.push({ path: paths.entries, content: json({ schema: 3, term: to.term, entries: [] }) });
-        if (withGrades && from) changes.push({ path: paths.previousGrades, content: json(previousGradesOf(await ctx.courseResult(from.id))) });
-      }
-      const created = transfer.created.map((x) => x.to.subject).join(", ");
-      const shown = text.term(transfer.created[0]!.to.term);
-      const copyNotes = newYear && v.notes === "yes";
-      await ctx.write(changes, withGrades ? admin.nextTermCreatedWithGrades(created, shown) : admin.nextTermCreated(created, shown));
-      if (copyNotes) {
-        const [from, to] = [schoolYearOf(term), schoolYearOf(target)];
-        const copied = await new NotesService(ctx.app).copyYear(ctx.notesFolder, c.name, from, to, messages.plugin.noteFiles.carriedFrom(from));
-        new Notice(admin.nextTermNotesCopied(copied));
-      }
       return null;
     } catch (error) {
       if (error instanceof AdminError) return error.message;

@@ -11,11 +11,11 @@ import { addClass } from "./admin-class-forms.js";
 import { addStudentsForm, renderClass } from "./admin-classes.js";
 import { areaOfPage, areasFor, firstPageOf, pageWhenAvailable, parentPage, type AdminArea, type AdminPage } from "./admin-areas.js";
 import { assignSubjectForm, catalogForm, renderSubjectGroup, showPage } from "./admin-subjects.js";
+import { renderYears } from "./admin-years.js";
 import { renderBackups } from "./admin-backups.js";
 import { renderLabelGroup } from "./admin-labels.js";
 import { renderKeyGroups } from "./admin-keys.js";
 import { renderWeightGroups } from "./admin-weights.js";
-import { termsOf } from "./grade-book.js";
 import { text, admin } from "./admin-shared.js";
 
 const MANUAL_URL = "https://github.com/niklasteich/obsidian-classbinder/blob/main/docs/handbuch/README.md";
@@ -75,7 +75,7 @@ export interface AdminShell {
   setTermClosed: (term: string, isClosed: boolean) => void;
 }
 
-const AREA_ICONS: Record<AdminArea, string> = { grades: "sliders-horizontal", subjects: "book-open", classes: "users", print: "printer", data: "database", backup: "archive-restore", about: "info" };
+const AREA_ICONS: Record<AdminArea, string> = { grades: "award", subjects: "book-open", classes: "users", years: "calendar-days", print: "printer", data: "database", backup: "archive-restore", about: "info" };
 
 /** The administration: the areas in a list on the left; each area is a page of groups, and a row can open a sub page. ctx is null without a data store. */
 export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminContext | null): void {
@@ -105,6 +105,8 @@ export function renderAdmin(root: HTMLElement, shell: AdminShell, ctx: AdminCont
     switch (state.page) {
       case "classes":
         return renderClasses(main, shell, ctx!);
+      case "years":
+        return renderYears(main, shell, ctx!);
       case "grades":
         return renderGrades(main, shell, ctx!);
       case "subjects":
@@ -197,17 +199,6 @@ export function renderClasses(main: HTMLElement, shell: AdminShell, ctx: AdminCo
     const section = main.createEl("details", { cls: "classbinder-archive" });
     section.createEl("summary", { text: admin.archivedGroup(archived.length) });
     rows(section.createDiv({ cls: "classbinder-group-box" }), archived);
-  }
-
-  const terms = [...new Set([ctx.term, ...termsOf(ctx.store.courses)].filter((t) => t !== ""))].sort().reverse();
-  if (terms.length === 0) return;
-  const termBox = group(main, admin.termGroup);
-  for (const term of terms) {
-    const isClosed = shell.closedTerms.includes(term);
-    new Setting(termBox)
-      .setName(text.term(term))
-      .setDesc(admin.termRowDescription)
-      .addToggle((toggle) => toggle.setValue(isClosed).setTooltip(admin.termClosedToggle(text.term(term))).onChange((value) => shell.setTermClosed(term, value)));
   }
 }
 

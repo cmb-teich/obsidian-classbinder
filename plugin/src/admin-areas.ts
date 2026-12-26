@@ -1,12 +1,13 @@
 /** The areas of the administration and their pages; pure, so the order, the way back and the fallbacks are tested. */
 
 /** An area has one top page; some pages open below it (a class). */
-export type AdminPage = "classes" | "class" | "grades" | "subjects" | "print" | "data" | "backup" | "about";
-export type AdminArea = "grades" | "subjects" | "classes" | "print" | "data" | "backup" | "about";
+export type AdminPage = "classes" | "class" | "years" | "grades" | "subjects" | "print" | "data" | "backup" | "about";
+export type AdminArea = "grades" | "subjects" | "classes" | "years" | "print" | "data" | "backup" | "about";
 
 const AREA_OF: Record<AdminPage, AdminArea> = {
   classes: "classes",
   class: "classes",
+  years: "years",
   grades: "grades",
   subjects: "subjects",
   print: "print",
@@ -19,9 +20,9 @@ const AREA_OF: Record<AdminPage, AdminArea> = {
 const PARENT: Partial<Record<AdminPage, AdminPage>> = { class: "classes" };
 
 /** Areas that need the data store (grades, subjects, classes) come first and are left out without it. */
-const NEEDS_STORE: readonly AdminArea[] = ["grades", "subjects", "classes", "backup"];
-const ALL_AREAS: readonly AdminArea[] = ["grades", "subjects", "classes", "print", "data", "backup", "about"];
-const STORE_PAGES: readonly AdminPage[] = ["classes", "class", "grades", "subjects", "backup"];
+const NEEDS_STORE: readonly AdminArea[] = ["grades", "subjects", "classes", "years", "backup"];
+const ALL_AREAS: readonly AdminArea[] = ["grades", "subjects", "classes", "years", "print", "data", "backup", "about"];
+const STORE_PAGES: readonly AdminPage[] = ["classes", "class", "years", "grades", "subjects", "backup"];
 
 export const areaOfPage = (page: AdminPage): AdminArea => AREA_OF[page];
 /** An area opens on the page named like it. */
