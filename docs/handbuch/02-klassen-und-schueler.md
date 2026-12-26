@@ -12,6 +12,8 @@ Bevor du Noten einträgst, legst du deine Klassen an und füllst sie mit Namen. 
 4. Hake die **Fächer** an, die die Klasse hat. Fehlt eins, legst du es vorher unter **Verwaltung › Fächer** an und weist es der Klasse danach zu (Seite 3); der Dialog sagt das unter den Haken.
 5. Klicke auf **Anlegen**.
 
+![Dialog „Klasse anlegen“ mit Klassenname, Notenschlüssel und den Fächern zum Anhaken](bilder/class-new.png)
+
 Weitere Fächer weist du später auf der Seite der Klasse zu; das beschreibt Seite 3.
 
 ## Namen von Hand eintragen
