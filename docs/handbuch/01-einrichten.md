@@ -60,7 +60,7 @@ Die Schlüsseldatei darf auch außerhalb des Vaults liegen, etwa in einem versch
 
 ## Was du danach siehst
 
-Die Datenablage ist angelegt und die Schlüsseldatei festgelegt. Als Nächstes legst du deine erste Klasse an.
+Die Datenablage ist angelegt und die Schlüsseldatei festgelegt. Als Nächstes legst du deine Fächer an, danach die erste Klasse.
 
 ## Stolperstellen
 

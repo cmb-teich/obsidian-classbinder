@@ -155,7 +155,7 @@ npm run build
 
 and copy the contents of `dist/plugin/` into the plugin folder as above.
 
-On first start in a vault without data Classbinder shows the administration and offers **Create data store** under *Data storage*: it creates `courses.json` (no subjects yet) and `settings.json` with the default weights; then you add the first class.
+On first start in a vault without data Classbinder shows the administration and offers **Create data store** under *Data storage*: it creates `courses.json` (no subjects yet) and `settings.json` with the default weights; then you add your subjects and the first class.
 
 PDF export runs on desktop only and needs no other program. Your own template additionally needs [Typst](https://typst.app), see [`docs/typst-vorlage.md`](docs/typst-vorlage.md) (German).
 

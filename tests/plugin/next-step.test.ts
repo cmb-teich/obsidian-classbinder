@@ -1,9 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { adminTarget, nextStep } from "../../plugin/src/next-step.js";
+import { inLanguage, messages } from "../../src/core/index.js";
 
 const klass = (name: string, activeMembers = 0, isArchived = false) => ({ name, activeMembers, isArchived });
 const course = (className: string, term = "2026-27-1") => ({ className, term });
 const base = { hasStore: true, classes: [], courses: [], catalogSize: 0, term: "2026-27-1" };
+
+describe("the hint after creating the data store", () => {
+  it("names the subjects first, because the administration opens there, then the class", () => {
+    expect(nextStep({ ...base, hasStore: true })).toEqual({ kind: "add-catalog-subject" });
+    expect(inLanguage("de", () => messages.plugin.setup.created("Classbinder"))).toContain("deine Fächer an, danach die erste Klasse");
+    expect(inLanguage("en", () => messages.plugin.setup.created("Classbinder"))).toContain("add your subjects, then the first class");
+  });
+});
 
 describe("the next step on an empty start", () => {
   it("asks for the data store first", () => {

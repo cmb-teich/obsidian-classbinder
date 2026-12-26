@@ -155,7 +155,7 @@ npm run build
 
 und kopiere den Inhalt von `dist/plugin/` wie oben in den Plugin-Ordner.
 
-Beim ersten Start in einem Vault ohne Daten zeigt Classbinder die Verwaltung und bietet unter *Datenablage* **Datenablage anlegen** an: Das legt `courses.json` (noch ohne Fächer) und `settings.json` mit den Standardgewichten an; danach legst du die erste Klasse an.
+Beim ersten Start in einem Vault ohne Daten zeigt Classbinder die Verwaltung und bietet unter *Datenablage* **Datenablage anlegen** an: Das legt `courses.json` (noch ohne Fächer) und `settings.json` mit den Standardgewichten an; danach legst du deine Fächer und die erste Klasse an.
 
 Der PDF-Export läuft nur am Computer und braucht kein weiteres Programm. Wer eine eigene Vorlage nutzen will, braucht zusätzlich [Typst](https://typst.app), siehe [`docs/typst-vorlage.md`](docs/typst-vorlage.md).
 

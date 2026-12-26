@@ -1141,7 +1141,7 @@ const de = {
       ],
       create: "Datenablage anlegen",
       otherFolder: "Anderen Ordner wählen",
-      created: (folder: string) => `Datenablage in „${folder}“ angelegt. Lege jetzt die erste Klasse an.`,
+      created: (folder: string) => `Datenablage in „${folder}“ angelegt. Lege jetzt deine Fächer an, danach die erste Klasse.`,
       partial: (folder: string) =>
         `Im Ordner „${folder}“ fehlt courses.json oder settings.json. Damit nichts überschrieben wird, lege ich dort nichts an. Bitte die fehlende Datei prüfen oder einen anderen Ordner wählen.`,
     },

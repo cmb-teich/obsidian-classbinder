@@ -1111,7 +1111,7 @@ export const en: Messages = {
       ],
       create: "Create data store",
       otherFolder: "Choose another folder",
-      created: (folder: string) => `Data store created in "${folder}". Now create the first class.`,
+      created: (folder: string) => `Data store created in "${folder}". Now add your subjects, then the first class.`,
       partial: (folder: string) =>
         `In the folder "${folder}" courses.json or settings.json is missing. To avoid overwriting anything, nothing is created there. Please check the missing file or choose another folder.`,
     },
