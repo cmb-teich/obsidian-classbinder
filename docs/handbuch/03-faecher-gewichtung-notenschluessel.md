@@ -45,7 +45,7 @@ Danach steht in der Spalte **Eigene Gewichtung**, und unter **Gewichtung** finde
 
 ## Notenschlüssel
 
-Der Notenschlüssel legt fest, ab wie viel Prozent welche Note gilt. Mitgeliefert sind die Schlüssel „Anlage A“, „Anlage B/C und AV“, „Anlage D (EF)“, „Anlage D (Q1/Q2) (Punkte)“ und „IHK (Prozent)“. Die Liste zeigt je Schlüssel, womit er rechnet (Noten oder Prozent) und wer ihn nutzt.
+Der Notenschlüssel legt fest, ab wie viel Prozent welche Note gilt. Mitgeliefert sind die Schlüssel „Anlage A“, „Anlage B/C und AV“, „Anlage D (EF)“, „Anlage D (Q1/Q2)“ und „IHK“. Die Liste zeigt je Schlüssel, womit er rechnet (Noten oder Prozent) und wer ihn nutzt.
 
 ![Verwaltung: Notenschlüssel mit dem, womit sie rechnen, und wer sie nutzt](../assets/grading-keys.png)
 
