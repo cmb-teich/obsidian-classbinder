@@ -28,6 +28,8 @@ export interface CellContext {
   /** Lesson marks are changed in "Stunde benoten", not here. */
   isLessonCategory: boolean;
   shortDate: (iso: string) => string;
+  /** The name of the entry as its column header has it: "SL 1 · Klausur", or just "SL 1". */
+  titleOf: (entry: Entry) => string;
   /** "74,0 % → 3" for points and percent; empty for grades or without grade key. */
   preview: (entry: Entry, change: EntryChange) => string;
   /** Grades and Notenpunkte with one decimal (profile). */
@@ -129,7 +131,7 @@ export class CellModal extends Modal {
   private entrySetting(parent: HTMLElement, entry: Entry, error: HTMLElement): void {
     const state = editStateOf(entry);
     const date = entry.date ? this.context.shortDate(entry.date) : "";
-    const setting = new Setting(parent).setName([date, entry.kind].filter(Boolean).join(" · ") || this.context.category.name);
+    const setting = new Setting(parent).setName(this.context.titleOf(entry) || this.context.category.name);
     setting.settingEl.addClass("classbinder-entry-setting");
     const preview = setting.descEl.createSpan({ cls: "classbinder-preview", attr: { "aria-live": "polite" } });
     let valueInput!: HTMLInputElement;
@@ -145,7 +147,8 @@ export class CellModal extends Modal {
       const unchanged = JSON.stringify(state) === JSON.stringify(editStateOf(entry));
       if (unchanged) this.changes.entries.delete(entry.id);
       else this.changes.entries.set(entry.id, valid ? { ...state } : "invalid");
-      preview.setText(state.status !== "graded" ? "" : !valid ? this.rangeText(state) : this.context.preview(entry, state));
+      const shown = state.status !== "graded" ? "" : !valid ? this.rangeText(state) : this.context.preview(entry, state);
+      preview.setText([date, shown].filter(Boolean).join(" · "));
       preview.toggleClass("classbinder-error-text", graded && !valid);
       error.setText("");
     };

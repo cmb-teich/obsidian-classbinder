@@ -237,7 +237,7 @@ function occasionsOf(entries: readonly Entry[]): string[] {
   return [...new Set(entries.map(occasionKey))].sort();
 }
 
-const occasionKey = (e: Entry) => e.date ?? e.id;
+export const occasionKey = (e: Entry) => e.date ?? e.id;
 
 /** Initials of the words, numbers kept: "Schriftliche Leistung" → "SL", "Teilleistung 1" → "T1". */
 export function shortName(name: string): string {

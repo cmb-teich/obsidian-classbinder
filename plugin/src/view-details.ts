@@ -1,4 +1,4 @@
-import { calculatedShown, type Column, type Detail, type Row, type Table } from "./table-model.js";
+import { calculatedShown, occasionKey, type Column, type Detail, type Row, type Table } from "./table-model.js";
 import type { FileChange } from "./changes.js";
 import type { GradesView } from "./view.js";
 import { CellModal, type CellChanges } from "./cell-modal.js";
@@ -36,6 +36,10 @@ export function editCell(view: GradesView, row: Row, column: Column): void {
       manualGrade: manual?.grade ?? null,
       isLessonCategory: column.id === view.lessonCategory()?.id,
       shortDate,
+      titleOf: (entry) => {
+        const detail = column.details.find((d) => d.date === occasionKey(entry));
+        return detail ? [detail.label, detail.topic].filter(Boolean).join(" · ") : "";
+      },
       allowsDecimals: row.student.profile.allowsDecimalGrades,
       inputs: inputScalesOf(courseScale(view.store!, view.data!)),
       addAssessment: view.isReadOnly ? undefined : () => startAssessment(view, column.id),

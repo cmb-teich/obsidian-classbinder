@@ -1008,10 +1008,24 @@ body.is-mobile .classbinder-conversation button {
   }
 }
 
-/* Editing an entry: status, input, value and maximum in one row, wrapping when narrow */
+/* Editing an entry: status, input, value and maximum in one row with the bin at the same place in every row; wrapping only on a phone */
 .classbinder-entry-setting .setting-item-control {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--size-2-3);
+}
+
+.classbinder-entry-setting .setting-item-info {
+  min-width: 0;
+}
+
+.classbinder-entry-setting .classbinder-number {
+  width: 4.5em;
+}
+
+@media (max-width: 600px) {
+  .classbinder-entry-setting .setting-item-control {
+    flex-wrap: wrap;
+  }
 }
 
 .classbinder-max {

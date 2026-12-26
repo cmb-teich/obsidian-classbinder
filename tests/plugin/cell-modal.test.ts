@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("obsidian", async () => {
@@ -24,6 +25,7 @@ const context = (id: string, manualGrade: number | null): CellContext => ({
   preview: () => "",
   allowsDecimals: true,
   inputs: ["grade"],
+  titleOf: (e) => (e.id === "a" ? "SL 1 · Klausur" : e.id === "b" ? "SL 2" : ""),
 });
 
 function open(ctx: CellContext, onSave: (c: CellChanges) => void = () => undefined): FakeModal {
@@ -64,5 +66,21 @@ describe("plugin: the cell of an area", () => {
     const save = rowsOf(FakeModal.opened[FakeModal.opened.length - 1]!).flatMap((r) => r.setting.controlEl.all()).find((e) => e.tag === "button" && e.textContent === text.saveChanges)!;
     save.listeners.get("click")![0]!({});
     expect(saved?.manualGrade).toBeNull();
+  });
+
+  it("starts every entry with the name of its column and puts the date before the result below", () => {
+    const entry = (id: string, date: string) => ({ id, studentId: "s", courseId: "c", categoryId: "written", date, scale: "percent", value: 83, status: "graded" }) as never;
+    const ctx = { ...context("written", null), entries: [entry("a", "2026-11-16"), entry("b", "2026-12-14")], preview: () => "83,0 % → 2" };
+    const rows = rowsOf(open(ctx)).filter((r) => r.label !== text.cellManual.grade && r.label !== "");
+    expect(rows.map((r) => r.label)).toEqual(["SL 1 · Klausur", "SL 2"]);
+    expect(rows.map((r) => r.description)).toEqual(["2026-11-16 · 83,0 % → 2", "2026-12-14 · 83,0 % → 2"]);
+  });
+});
+
+describe("plugin: the rows of the entries stay in one line", () => {
+  const css = readFileSync("plugin/styles.css", "utf8");
+  it("does not wrap the controls on a desktop width, so the bin has its place in every row, and wraps on a phone", () => {
+    expect(css).toMatch(/\.classbinder-entry-setting \.setting-item-control\s*\{[^}]*flex-wrap:\s*nowrap/);
+    expect(css).toMatch(/@media \(max-width: 600px\)\s*\{\s*\.classbinder-entry-setting \.setting-item-control\s*\{\s*flex-wrap:\s*wrap/);
   });
 });

@@ -70,6 +70,10 @@ export class FakeEl {
   setAttr(name: string, value: string) {
     this.attrs[name] = value;
   }
+  toggleAttribute(name: string, force: boolean) {
+    if (force) this.attrs[name] = "";
+    else delete this.attrs[name];
+  }
   setText(text: string) {
     this.textContent = text;
   }
@@ -107,11 +111,13 @@ export class FakeSetting {
   readonly settingEl: FakeEl;
   readonly infoEl: FakeEl;
   readonly controlEl: FakeEl;
+  readonly descEl: FakeEl;
   name = "";
   description = "";
   constructor(parent: FakeEl) {
     this.settingEl = parent.createDiv({ cls: "setting-item" });
     this.infoEl = this.settingEl.createDiv({ cls: "setting-item-info" });
+    this.descEl = this.infoEl.createDiv({ cls: "setting-item-description" });
     this.controlEl = this.settingEl.createDiv({ cls: "setting-item-control" });
     settingsOf.set(this.settingEl, this);
   }
@@ -290,7 +296,7 @@ export function rowsOf(modal: FakeModal): Row[] {
   return modal.contentEl.children
     .map((c) => settingsOf.get(c))
     .filter((s): s is FakeSetting => s !== undefined)
-    .map((s) => ({ label: s.name, controls: s.controlEl.all().filter((e) => ["input", "select", "textarea", "button"].includes(e.tag)).map(kindOf), description: s.description, setting: s }));
+    .map((s) => ({ label: s.name, controls: s.controlEl.all().filter((e) => ["input", "select", "textarea", "button"].includes(e.tag)).map(kindOf), description: s.description || s.descEl.all().map((e) => e.textContent).join(""), setting: s }));
 }
 
 /** Installs the globals that Obsidian provides to plugins. */
