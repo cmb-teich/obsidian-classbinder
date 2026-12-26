@@ -10,7 +10,7 @@ import { classPaths, REGISTER_PATH, type AdminClass } from "./store.js";
 import { cleanNickname, formatKeyFile, sortName } from "./key-file.js";
 import { createStudentIds, takenStudentIds, type ClassInfo, type ClassMember, translations } from "../../src/core/index.js";
 import { editClass } from "./admin-class-forms.js";
-import { group } from "./admin-rows.js";
+import { group, groupNote } from "./admin-rows.js";
 import { json } from "./view-helpers.js";
 import { keyName } from "./admin-keys.js";
 import { schoolYearOf } from "./notes.js";
@@ -72,7 +72,7 @@ const sortOf = (ctx: AdminContext, id: string) => {
 
 function renderStudents(main: HTMLElement, ctx: AdminContext, c: AdminClass): void {
   if (c.members.length === 0) {
-    main.createEl("p", { cls: "classbinder-muted", text: admin.noStudentsYet });
+    groupNote(main, admin.noStudentsYet);
     return;
   }
   const table = main.createEl("table", { cls: "classbinder-admin-table" });

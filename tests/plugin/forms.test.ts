@@ -14,6 +14,7 @@ import { newStoreFiles } from "../../plugin/src/store-setup.js";
 import { loadStore } from "../../plugin/src/store.js";
 import type { AdminContext } from "../../plugin/src/admin-view.js";
 import { FakeEl, FakeModal, focused, installGlobals, optionsOf, rowsIn, rowsOf, scrolled } from "../support/fake-ui.js";
+import { renderClass } from "../../plugin/src/admin-classes.js";
 import { renderSubjectGroup } from "../../plugin/src/admin-subjects.js";
 import { MemoryFiles } from "./memory-files.js";
 
@@ -84,6 +85,17 @@ describe("plugin: the forms of the administration build every field with its con
     renderSubjectGroup(page as unknown as HTMLElement, ctx);
     const rows = rowsIn(page).map((r) => [r.label, r.description]);
     expect(rows).toEqual([["Mathematik", "M"], ["BSP", ""]]);
+  });
+
+  it("empty lists in a group box use the one note component, not a loose paragraph", async () => {
+    const ctx = await context();
+    (ctx as unknown as { button: unknown }).button = (parent: FakeEl, o: { label: string }) => parent.createEl("button", { text: o.label });
+    const info = { gradeKeyId: "anlage-a" };
+    const page = new FakeEl("div");
+    renderClass(page as unknown as HTMLElement, ctx, { name: "NEU1", info, members: [] } as never);
+    const notes = page.all().filter((e) => e.classes.has("classbinder-group-note")).map((e) => e.textContent);
+    expect(notes).toContain(admin.noStudentsYet);
+    expect(page.all().some((e) => e.tag === "p" && e.textContent === admin.noStudentsYet)).toBe(false);
   });
 
   it("weights: every number field shows the unit % behind it and names it for screen readers", async () => {

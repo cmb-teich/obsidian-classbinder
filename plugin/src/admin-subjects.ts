@@ -33,7 +33,7 @@ export function renderSubjects(main: HTMLElement, ctx: AdminContext, c: AdminCla
     return;
   }
   if (courses.length === 0) {
-    main.createEl("p", { cls: "classbinder-muted", text: admin.noSubjectsYet });
+    groupNote(main, admin.noSubjectsYet);
     return;
   }
   // On a phone each subject is a card (see styles.css), so the table needs no side scrolling.
