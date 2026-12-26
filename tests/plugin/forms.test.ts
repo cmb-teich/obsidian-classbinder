@@ -13,7 +13,8 @@ import { weightsForm } from "../../plugin/src/admin-weights.js";
 import { newStoreFiles } from "../../plugin/src/store-setup.js";
 import { loadStore } from "../../plugin/src/store.js";
 import type { AdminContext } from "../../plugin/src/admin-view.js";
-import { FakeModal, focused, installGlobals, optionsOf, rowsOf, scrolled } from "../support/fake-ui.js";
+import { FakeEl, FakeModal, focused, installGlobals, optionsOf, rowsIn, rowsOf, scrolled } from "../support/fake-ui.js";
+import { renderSubjectGroup } from "../../plugin/src/admin-subjects.js";
 import { MemoryFiles } from "./memory-files.js";
 
 const admin = messages.plugin.admin;
@@ -74,6 +75,15 @@ describe("plugin: the forms of the administration build every field with its con
     for (const row of rows.filter((r) => r.label !== "")) expect(row.controls.length, row.label).toBeGreaterThan(0);
     expect(rows.map((r) => r.label)).toContain(admin.writtenRequired);
     expect(rows.map((r) => r.label)).toContain(admin.writtenSubject);
+  });
+
+  it("subject list: the name and the abbreviation only; the classes are a setting of the class", async () => {
+    const ctx = await context();
+    ctx.store.subjects.subjects.push({ code: "BSP" } as never);
+    const page = new FakeEl("div");
+    renderSubjectGroup(page as unknown as HTMLElement, ctx);
+    const rows = rowsIn(page).map((r) => [r.label, r.description]);
+    expect(rows).toEqual([["Mathematik", "M"], ["BSP", ""]]);
   });
 
   it("weights: every number field shows the unit % behind it and names it for screen readers", async () => {

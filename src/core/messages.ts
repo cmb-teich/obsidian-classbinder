@@ -442,7 +442,6 @@ const de = {
       editSubject: (code: string) => `Fach ${code} bearbeiten`,
       catalogSubjectChanged: (code: string) => `Fach ${code} gespeichert; die Änderung gilt in allen Klassen.`,
       noCatalogSubjects: "Noch keine Fächer vorhanden. Lege sie mit „Fach anlegen“ an.",
-      notUsed: "noch keine Klasse",
       assignSubject: "Fach zuweisen",
       assignSubjectTitle: (name: string) => `Fach zuweisen · ${name}`,
       assignSubjectDescription: "Der Notenschlüssel folgt dem Schlüssel der Klasse; ein anderer lässt sich danach beim Fach einstellen.",

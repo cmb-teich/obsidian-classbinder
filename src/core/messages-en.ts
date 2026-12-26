@@ -426,7 +426,6 @@ export const en: Messages = {
       editSubject: (code: string) => `Edit subject ${code}`,
       catalogSubjectChanged: (code: string) => `Subject ${code} saved; the change applies in all classes.`,
       noCatalogSubjects: "No subjects yet. Create them with \"Create subject\".",
-      notUsed: "no class yet",
       assignSubject: "Assign subject",
       assignSubjectTitle: (name: string) => `Assign subject · ${name}`,
       assignSubjectDescription: "The grading key follows the class's key; you can set another one for the subject afterwards.",

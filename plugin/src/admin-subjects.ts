@@ -188,10 +188,10 @@ export function renderSubjectGroup(main: HTMLElement, ctx: AdminContext): void {
     return;
   }
   for (const subject of subjects) {
-    const classes = [...new Set(ctx.store.courses.courses.filter((x) => x.subject === subject.code).map((x) => x.className))].sort();
+    // The classes of a subject are a setting of the class, not shown here.
     new Setting(box)
       .setName(subject.name ?? subject.code)
-      .setDesc(`${subject.code} · ${classes.length === 0 ? admin.notUsed : classes.join(", ")}`)
+      .setDesc(subject.name === undefined ? "" : subject.code)
       .addExtraButton((button) => button.setIcon("pencil").setTooltip(admin.editSubject(subject.code)).onClick(() => catalogForm(ctx, subject)))
       .addExtraButton((button) => button.setIcon("trash-2").setTooltip(admin.removeCatalogSubject(subject.code)).onClick(() => void removeFromCatalog(ctx, subject.code)));
   }

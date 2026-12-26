@@ -276,6 +276,15 @@ export interface Row {
 
 const kindOf = (el: FakeEl) => (el.tag === "input" ? el.type || "text" : el.tag);
 
+/** The rows of any container (a group box of a page), in order. */
+export function rowsIn(container: FakeEl): Row[] {
+  return container
+    .all()
+    .map((c) => settingsOf.get(c))
+    .filter((s): s is FakeSetting => s !== undefined)
+    .map((s) => ({ label: s.name, controls: [], description: s.description, setting: s }));
+}
+
 /** The rows of a form, in order: its label and the controls it really contains. */
 export function rowsOf(modal: FakeModal): Row[] {
   return modal.contentEl.children
