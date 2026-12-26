@@ -43,7 +43,7 @@ Classbinder rechnet intern mit exakten Brüchen und rundet erst bei der Anzeige.
 
 ## Fächer mit Prozentrechnung (IHK)
 
-Rechnet der Notenschlüssel in Prozent (z. B. „IHK“), bleibt die Note bis zum Schluss ein Prozentwert. Noten eines Bereichs werden gemittelt, auf eine Stelle gekürzt und über den Schlüssel in Prozent verwandelt; die Tabelle zeigt dann „2,0 (85 %)“. Bereiche und Gesamtwert stehen in Prozent, und erst der Gesamtwert ergibt die Note. Hier sagt der Schalter **Genau x,5 zählt zur besseren Note**, wie ein Schnitt wie 2,5 in Prozent umgerechnet wird. Aus (so ist „IHK (Prozent)“ eingestellt): wie die IHK-Tabelle, 2,5 sind 80 % und damit schon eine 3. An: 2,5 bekommt die untere Grenze der besseren Note, 81 %, und damit eine 2.
+Rechnet der Notenschlüssel in Prozent (z. B. „IHK“), bleibt die Note bis zum Schluss ein Prozentwert. Noten eines Bereichs werden gemittelt, auf eine Stelle gekürzt und über den Schlüssel in Prozent verwandelt; die Tabelle zeigt dann „2,0 (85 %)“. Hast du Prozent oder Punkte eingegeben, steht die ganze Note laut Schlüssel davor, z. B. „1 (92 %)“ (nicht „1,0“, denn 1,0 wären 100 %). Ein von dir gesetzter Wert steht als „4,0 (57 %)“. Der Gesamtwert steht in Prozent, und erst der Gesamtwert ergibt die Note. Hier sagt der Schalter **Genau x,5 zählt zur besseren Note**, wie ein Schnitt wie 2,5 in Prozent umgerechnet wird. Aus (so ist „IHK“ eingestellt): wie die IHK-Tabelle, 2,5 sind 80 % und damit schon eine 3. An: 2,5 bekommt die untere Grenze der besseren Note, 81 %, und damit eine 2.
 
 ## Fächer mit Notenpunkten
 
