@@ -1,7 +1,7 @@
 {
   "id": "classbinder",
   "name": "Classbinder",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "minAppVersion": "1.8.7",
   "description": "Grade book for vocational schools (Berufskolleg) in NRW, Germany, adaptable to other schools with your own grade keys, weightings and category names. Calculates and explains every grade with exact arithmetic.",
   "author": "Niklas Teich",
