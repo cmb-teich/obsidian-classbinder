@@ -42,6 +42,9 @@ function chart(p: NonNullable<DataSheet["participation"]>): string {
 <p class="legend"><span class="key-dot"></span>${escapeHtml(t.legendGrade)}<span class="key-line"></span>${escapeHtml(t.legendMean)}</p>`;
 }
 
+/** Up to this many results the list stays one table below the rest of the sheet on the page; more are split into two columns. */
+const ONE_COLUMN_MAX = 10;
+
 function sheetBody(s: DataSheet, look: SheetLook): string {
   const t = messages.plugin.dataSheet;
   const e = escapeHtml;
@@ -69,12 +72,14 @@ function sheetBody(s: DataSheet, look: SheetLook): string {
     : "";
   const half = Math.ceil(s.entries.length / 2);
   const entryTable = (part: DataSheet["entries"]) =>
-    `<table class="entries"><thead><tr><th>${e(t.date)}</th><th>${e(t.area)}</th><th class="num">${e(t.result)}</th></tr></thead><tbody>${part
+    `<table class="entries${part.length === s.entries.length ? " full" : ""}"><thead><tr><th>${e(t.date)}</th><th>${e(t.area)}</th><th class="num">${e(t.result)}</th></tr></thead><tbody>${part
       .map((x) => `<tr><td>${e(x.date)}</td><td>${e(x.category)}${x.kind ? ` · ${e(x.kind)}` : ""}</td><td class="num">${e(x.result)}</td></tr>`)
       .join("")}</tbody></table>`;
-  const entries = s.entries.length
-    ? `<section class="block"><h2>${e(t.allEntries)}</h2><div class="columns">${entryTable(s.entries.slice(0, half))}${half < s.entries.length ? entryTable(s.entries.slice(half)) : "<div></div>"}</div></section>`
-    : "";
+  // One table over the full width; two columns only when the list is too long for it to fit under the rest of the page.
+  const entryBody = s.entries.length <= ONE_COLUMN_MAX
+    ? entryTable(s.entries)
+    : `<div class="columns">${entryTable(s.entries.slice(0, half))}${entryTable(s.entries.slice(half))}</div>`;
+  const entries = s.entries.length ? `<section class="block"><h2>${e(t.allEntries)}</h2>${entryBody}</section>` : "";
   const remarks = s.remarks.length
     ? `<section class="block"><h2>${e(t.remarks)}</h2>${s.remarks.map((r) => `<p class="remark"><span class="date">${e(r.date)}</span>${e(r.note)}</p>`).join("")}</section>`
     : "";
@@ -148,6 +153,9 @@ tr { break-inside: avoid; }
 .key-line { width: 5mm; border-top: 1.2pt solid #666; display: inline-block; margin-left: 4mm; }
 .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: start; }
 .entries { font-size: 8pt; }
+.entries.full { font-size: 9pt; }
+.entries.full td:first-child, .entries.full th:first-child { width: 24mm; }
+.entries.full td.num, .entries.full th.num { width: 34mm; }
 .entries tbody td { border-top: 0.4pt solid #ddd; }
 .entries thead { display: table-header-group; }
 .remark { display: grid; grid-template-columns: 20mm 1fr; margin: 0 0 1mm; font-size: 8.5pt; break-inside: avoid; }

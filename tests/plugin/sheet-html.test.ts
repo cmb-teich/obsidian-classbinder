@@ -34,6 +34,22 @@ describe("plugin: standard grade sheet as HTML", () => {
     for (const value of ["AX23", "1. Halbjahr 2026/27", "Endnote", "Benotung", "Lehrkraft Beispiel"]) expect(html).toContain(value);
   });
 
+  it("lists the results in one table over the full width, and in two columns only when the list is long", async () => {
+    const base = (await sheets({ ...DEFAULT_SHEET_CONTENTS, assessments: true }))[0]!;
+    const withEntries = (n: number) => sheetsHtml([{ ...base, entries: Array.from({ length: n }, (_, i) => ({ ...base.entries[0]!, date: `0${(i % 9) + 1}.01.2027` })) }], DEFAULT_LOOK);
+    for (const n of [1, 6, 10]) {
+      const html = withEntries(n);
+      expect(html, `n=${n}`).not.toContain('<div class="columns">');
+      expect(html.match(/<table class="entries/g), `n=${n}`).toHaveLength(1);
+    }
+    for (const n of [11, 40, 120]) {
+      const html = withEntries(n);
+      expect(html, `n=${n}`).toContain('<div class="columns">');
+      expect(html.match(/<table class="entries/g), `n=${n}`).toHaveLength(2);
+    }
+    expect(withEntries(0)).not.toContain("Alle Leistungen");
+  });
+
   it("leaves out what is not chosen and never a note", async () => {
     const none = { assessments: false, participationTrend: false, calculation: false, remarks: false, courseAverage: false };
     const short = sheetsHtml((await sheets(none)).slice(0, 1), DEFAULT_LOOK);
