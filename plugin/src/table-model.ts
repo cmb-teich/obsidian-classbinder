@@ -107,15 +107,18 @@ export interface Table {
 const toNumber = (value: Fraction) => Number(value.toDecimal(6));
 
 /**
- * What an area shows. With grades: its mean (a set grade as set). In the percent way: its percent, and where it comes from
- * grades alone or was set the grade with the percent, "2,0 (85 %)".
+ * What an area shows. With grades: its mean (a set grade as set). In the percent way always "grade (percent)": "1 (92 %)" from percent,
+ * "3,0 (73 %)" from the mean of grades, "4,0 (57 %)" where the grade was set.
  */
 export function areaShown(basis: CourseStudentResult["basis"], result: CategoryResult | undefined): string {
   if (!result?.value) return text.empty;
   if (basis === "grades") return result.isManual ? formatSetGrade(result.value) : formatFraction(result.value);
-  if (result.isManual && result.setGrade) return `${formatSetGrade(result.setGrade)} (${formatPercent(result.value)})`;
+  const percent = formatPercent(result.value);
+  if (result.isManual && result.setGrade) return `${formatDecimalString(result.setGrade.toDecimal(1))} (${percent})`;
   const onlyGrades = result.gradeMean && result.entries.every((e) => !e.percent);
-  return onlyGrades ? `${formatDecimalString(result.gradeMean!.toDecimal(1))} (${formatPercent(result.value)})` : formatPercent(result.value);
+  if (onlyGrades) return `${formatDecimalString(result.gradeMean!.toDecimal(1))} (${percent})`;
+  // Percent or points (also mixed with grades): the whole grade the percent gives, "1 (92 %)".
+  return result.areaGrade ? `${result.areaGrade} (${percent})` : percent;
 }
 
 function cellOf(student: CourseStudentResult, categoryId: string): Cell {

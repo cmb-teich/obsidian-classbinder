@@ -22,3 +22,6 @@ export const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 export const PHONE_WIDTH = 480;
 /** A width of 0 means the view is not laid out yet, which is not a phone. */
 export const isPhoneWidth = (width: number) => width > 0 && width <= PHONE_WIDTH;
+
+/** "How is the grade made?": the grey line with the single results under an area only where there are several; one result stands in the area itself. */
+export const showsEntryLine = (results: number) => results > 1;

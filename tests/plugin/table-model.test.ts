@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildTable, participationTrend, shortName, sortRows } from "../../plugin/src/table-model.js";
-import { formatSetGrade, Fraction } from "../../src/core/index.js";
+import { areaShown, buildTable, participationTrend, shortName, sortRows } from "../../plugin/src/table-model.js";
+import { calculateStudent, formatSetGrade, Fraction } from "../../src/core/index.js";
 import { loadCourse, loadStore } from "../../plugin/src/store.js";
 import { MemoryFiles } from "./memory-files.js";
+import { gradeKey, profile } from "../support/fixtures.js";
+import { graded } from "../support/grading.js";
+import type { Entry } from "../../src/core/index.js";
 
 const ROOT = "Classbinder";
 
@@ -11,6 +14,33 @@ async function table(courseId: string, names = new Map<string, string>(), showNa
   const store = await loadStore(files, ROOT);
   return buildTable(store, await loadCourse(files, store, courseId), names, showNames);
 }
+
+describe("plugin: an area in the percent way reads grade (percent)", () => {
+  const rules = profile();
+  rules.gradeKeyId = "ihk";
+  rules.allowsDecimalGrades = true;
+  const shown = (entries: Entry[], manual: { grade: number }[] = []) => {
+    const result = calculateStudent({
+      profile: rules, gradeKey: gradeKey("ihk"), entries,
+      manualGrades: manual.map((m, i) => ({ id: `m${i}`, studentId: "S01", courseId: "AX23-D", level: "participation", ...m })) as never,
+    });
+    return (id: string) => areaShown(result.basis, result.categories.find((c) => c.categoryId === id));
+  };
+  const percent = (value: number) => graded("written", value, { scale: "percent" });
+
+  it("gives a whole grade for percent entries: 92 % is a 1 in the table of the IHK", () => {
+    expect(shown([percent(92)])("written")).toBe("1 (92 %)");
+    expect(shown([graded("written", 17, { scale: "points", max: 30 })])("written")).toMatch(/^\d \(\d+(,\d)? %\)$/);
+  });
+  it("gives the mean of grades with one decimal, and a set grade the same", () => {
+    const grades = shown([graded("assessment1", 2), graded("assessment1", 4)])("assessment1");
+    expect(grades).toMatch(/^3,0 \(\d+(,\d)? %\)$/);
+    expect(shown([], [{ grade: 4 }])("participation")).toMatch(/^4,0 \(\d+(,\d)? %\)$/);
+  });
+  it("is plain for the way of grades and empty without a result", () => {
+    expect(areaShown("grades", undefined)).toBe("–");
+  });
+});
 
 describe("plugin: table of a course", () => {
   it("has one column per category with its weight and a previous-term column", async () => {
@@ -221,7 +251,7 @@ describe("plugin: table of a course that calculates in percent (IHK)", () => {
     const t = await percentTable();
     expect(t.basis).toBe("percent");
     const row = t.rows.find((r) => r.cells.get("written")!.sortValue !== null && r.cells.get("participation")!.sortValue !== null)!;
-    expect(row.cells.get("written")!.text).toMatch(/^\d{1,3}(,\d)? %$/);
+    expect(row.cells.get("written")!.text).toMatch(/^\d \(\d{1,3}(,\d)? %\)$/);
     expect(row.cells.get("participation")!.text).toMatch(/^\d,\d \(\d{1,3} %\)$/);
     expect(row.decimal).toMatch(/^\d{1,3}(,\d)? %$/);
     expect(Number.isInteger(row.final.grade)).toBe(true);

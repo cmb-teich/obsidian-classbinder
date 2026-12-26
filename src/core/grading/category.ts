@@ -31,6 +31,8 @@ export interface CategoryEvaluation {
   gradeMean?: Fraction | null;
   /** Percent path only: the grade the teacher set for the area, which then counts as its percent. */
   setGrade?: Fraction | null;
+  /** Percent path only: the whole grade the percent of the area gives in the key ("1 (92 %)"). */
+  areaGrade?: number | null;
 }
 
 export interface CategoryContext {

@@ -73,6 +73,7 @@ function evaluate(category: Category, context: CategoryContext, key: GradeKey): 
     hints: categoryHints(category, own.length > 0 || manual !== undefined, value !== null),
     gradeMean,
     setGrade: manual ? Fraction.fromNumber(manual.grade) : null,
+    areaGrade: value ? gradeForPercent(value, key) : null,
   };
 }
 

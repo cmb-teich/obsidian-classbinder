@@ -6,7 +6,7 @@ import { decimal, renderLine } from "./charts.js";
 import { entryShort } from "./data-sheet.js";
 import { explainStudent, Fraction, formatFraction, formatPercent, formatNumber, remarksSchema, manualGradesSchema, type Category, type Entry, shownDecimal } from "../../src/core/index.js";
 import { exportDataSheets } from "./view-print.js";
-import { json, shortDate, today } from "./view-helpers.js";
+import { json, shortDate, showsEntryLine, today } from "./view-helpers.js";
 import { renderPreviousChoice, selectStudent } from "./view-table.js";
 import { setIcon } from "obsidian";
 import { setRemark, setManualGrade } from "./grade-book.js";
@@ -106,7 +106,7 @@ export function renderDerivation(view: GradesView, panel: HTMLElement, row: Row)
     const share = result?.effectiveWeight;
     tr.createEl("td", { cls: "classbinder-number", text: share ? percent(share) : text.categoryNotCounted });
     const values = result?.entries.map(({ entry, grade }) => entryShort(entry, grade, unit)) ?? [];
-    if (values.length > 0) {
+    if (showsEntryLine(values.length)) {
       body.createEl("tr", { cls: "classbinder-derivation-values" }).createEl("td", { text: values.join(" · "), attr: { colspan: "3" } });
     }
   }
