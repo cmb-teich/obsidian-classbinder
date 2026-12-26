@@ -1,4 +1,4 @@
-import type { Column, Detail, Row, Table } from "./table-model.js";
+import { calculatedShown, type Column, type Detail, type Row, type Table } from "./table-model.js";
 import type { FileChange } from "./changes.js";
 import type { GradesView } from "./view.js";
 import { CellModal, type CellChanges } from "./cell-modal.js";
@@ -7,7 +7,7 @@ import { ISO_DATE, json, isPhoneWidth, shortDate, today } from "./view-helpers.j
 import { addLateResult, changeOccasion, setOccasionTopic, occasionTemplate, OccasionError, removeOccasion, resultsAt, changeEntry, setManualGrade } from "./grade-book.js";
 import { cleanTopic, fieldsOfTopic, isAutoKind, TOPIC_MAX, topicOfEntry, withTopic } from "./topic.js";
 import { courseScale, inputScalesOf, previewOf as resultPreview, rangeOf, resultOf } from "./marks.js";
-import { formatFraction, formatNumber, manualGradesSchema, entriesSchema, messages } from "../../src/core/index.js";
+import { formatNumber, manualGradesSchema, entriesSchema, messages } from "../../src/core/index.js";
 import { improvingStudents, setPreviousIncluded } from "./previous-term.js";
 import { Notice, setIcon, setTooltip } from "obsidian";
 import { startAssessment } from "./view-assessment.js";
@@ -20,7 +20,7 @@ export function editCell(view: GradesView, row: Row, column: Column): void {
   const manual = view.data!.manualGrades.find(
     (g) => g.studentId === row.studentId && g.courseId === course.id && g.term === course.term && g.level === column.id,
   );
-  const calculated = row.student.categories.find((c) => c.categoryId === column.id)?.calculatedValue;
+  const calculatedText = calculatedShown(row.student.basis, row.student.categories.find((c) => c.categoryId === column.id));
   const entries = view.data!.entries.entries
     .filter((e) => e.studentId === row.studentId && e.courseId === course.id && e.categoryId === column.id)
     .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
@@ -31,7 +31,8 @@ export function editCell(view: GradesView, row: Row, column: Column): void {
       studentLabel: row.label,
       category,
       entries,
-      calculated: calculated ? formatFraction(calculated) : text.empty,
+      calculated: calculatedText.text,
+      calculatedGrade: calculatedText.grade,
       manualGrade: manual?.grade ?? null,
       isLessonCategory: column.id === view.lessonCategory()?.id,
       shortDate,

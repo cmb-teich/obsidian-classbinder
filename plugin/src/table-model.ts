@@ -121,6 +121,20 @@ export function areaShown(basis: CourseStudentResult["basis"], result: CategoryR
   return result.areaGrade ? `${result.areaGrade} (${percent})` : percent;
 }
 
+/** What the area calculates, ignoring a grade set by the teacher: its text and the grade alone (the placeholder of the field "own grade"). */
+export function calculatedShown(basis: CourseStudentResult["basis"], result: CategoryResult | undefined): { grade: string; text: string } {
+  const value = result?.calculatedValue;
+  if (!result || !value) return { grade: "", text: text.empty };
+  if (basis === "grades") {
+    const grade = formatFraction(value);
+    return { grade, text: grade };
+  }
+  const onlyGrades = result.gradeMean && result.entries.every((e) => !e.percent);
+  if (!onlyGrades) return { grade: "", text: formatPercent(value) };
+  const grade = formatDecimalString(result.gradeMean!.toDecimal(1));
+  return { grade, text: `${grade} (${formatPercent(value)})` };
+}
+
 function cellOf(student: CourseStudentResult, categoryId: string): Cell {
   const result = student.categories.find((c) => c.categoryId === categoryId);
   if (!result?.value) return { text: text.empty, isManual: false, sortValue: null };

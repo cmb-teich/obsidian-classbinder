@@ -68,7 +68,7 @@ In Klassen der Anlage D in der Qualifikationsphase (Q1/Q2) gelten Notenpunkte vo
 
 Die Rechnung ist ein Vorschlag. An zwei Stellen entscheidest du selbst:
 
-- **Note für einen Bereich:** Klicke in der Tabelle auf den Schnitt eines Bereichs und trage unten eine eigene Note ein. Sie ersetzt den berechneten Schnitt; im Rechenweg steht beides.
+- **Note für die Mitarbeit:** Klicke in der Tabelle auf den Schnitt der Mitarbeit und trage unten eine eigene Note ein. Sie ersetzt den berechneten Schnitt; im Rechenweg steht beides. Für schriftliche Leistung und Teilleistungen gibt es das nicht, dort zählen deine Ergebnisse. Eine eigene Note, die du in einer früheren Version dort gesetzt hast, gilt weiter, trägt einen Stift und lässt sich nur noch entfernen.
 - **Eigene Endnote:** Wähle in der rechten Spalte unter **Eigene Endnote** eine Note. Sie hat Vorrang vor dem Vorschlag; der Vorschlag bleibt sichtbar. In der Tabelle zeigt ein Stift neben der Endnote, dass du sie selbst gesetzt hast.
 
 Beides nimmst du zurück, indem du das Feld leerst oder „Keine eigene Note“ wählst.

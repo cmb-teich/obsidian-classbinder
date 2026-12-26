@@ -4,6 +4,8 @@ All notable changes to this project. Versions follow [Semantic Versioning](https
 
 ## Unreleased (1.5, not published)
 
+- Changed: an own grade for an area can be set for **participation** only; the final grade stays adjustable in the side panel. An own grade set earlier for another area keeps counting, is marked with a pencil and can only be removed. In the percent way the field shows the calculated grade with its percent, e.g. 2,3 (81 %).
+- Changed: in the percent way every area reads *grade (percent)*, e.g. 1 (92 %), 3,0 (73 %); the grey line under an area with a single result is gone.
 - Changed: in *Grade a lesson*, an excused student's grade buttons 1 to 6 are faded and struck through; they stay clickable, and a click sets the grade and ends the excuse.
 - Changed: the names of the grades 1 to 6 are set **once** (*Administration › Grades › Names of the grades*) instead of in every key; points take them with plus and minus (15 points = *sehr gut plus*; 4 points are *schwach ausreichend*, as in the NRW ordinances). They are plain labels and apply to past terms too. A 1.4 store takes the names of the first key in use whose names differ from the usual wording; key files with `labels` (also exports from 1.4) are still read, the names in them are ignored.
 - New: **grading key per class and per subject** instead of the Anlage. A class has one key, a single subject may use another. Included keys: Anlage A, Anlage B/C and AV, Anlage D (EF), Anlage D (Q1/Q2) and IHK. The administration lists each key with what it calculates with and who uses it; the assignment of Anlagen to keys is gone.

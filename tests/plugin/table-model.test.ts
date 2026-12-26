@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { areaShown, buildTable, participationTrend, shortName, sortRows } from "../../plugin/src/table-model.js";
+import { areaShown, buildTable, calculatedShown, participationTrend, shortName, sortRows } from "../../plugin/src/table-model.js";
 import { calculateStudent, formatSetGrade, Fraction } from "../../src/core/index.js";
 import { loadCourse, loadStore } from "../../plugin/src/store.js";
 import { MemoryFiles } from "./memory-files.js";
@@ -36,6 +36,14 @@ describe("plugin: an area in the percent way reads grade (percent)", () => {
     const grades = shown([graded("assessment1", 2), graded("assessment1", 4)])("assessment1");
     expect(grades).toMatch(/^3,0 \(\d+(,\d)? %\)$/);
     expect(shown([], [{ grade: 4 }])("participation")).toMatch(/^4,0 \(\d+(,\d)? %\)$/);
+  });
+  it("shows the calculated value of an area as grade and as text, for the field of the own grade", () => {
+    const result = calculateStudent({ profile: rules, gradeKey: gradeKey("ihk"), entries: [graded("participation", 2), graded("participation", 2), graded("participation", 3)], manualGrades: [{ id: "m", studentId: "S01", courseId: "AX23-D", level: "participation", grade: 5 }] as never });
+    const area = result.categories.find((c) => c.categoryId === "participation");
+    expect(calculatedShown("percent", area)).toEqual({ grade: "2,3", text: expect.stringMatching(/^2,3 \(\d+(,\d)? %\)$/) });
+    // The grade set by the teacher does not change what is calculated.
+    expect(areaShown("percent", area)).toMatch(/^5,0 /);
+    expect(calculatedShown("percent", undefined)).toEqual({ grade: "", text: "–" });
   });
   it("is plain for the way of grades and empty without a result", () => {
     expect(areaShown("grades", undefined)).toBe("–");

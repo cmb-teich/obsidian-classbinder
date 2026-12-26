@@ -45,7 +45,7 @@ Wie aus diesen Werten die Note wird, zeigt Seite 6.
 - **Ein einzelnes Ergebnis ändern:** auf den Wert in der Tabelle klicken.
 - **Datum, Zusatz oder Höchstpunkte ändern:** auf den Spaltenkopf der Leistung klicken, z. B. „SL 3“. Neue Höchstpunkte gelten für alle Ergebnisse dieser Leistung; Prozente und Noten werden neu berechnet.
 - **Leistung löschen:** ebenfalls über den Spaltenkopf.
-- **Einen Bereich selbst festlegen:** auf den Schnitt des Bereichs klicken und unten eine eigene Note eintragen. Sie ersetzt den berechneten Wert, bis du das Feld wieder leerst.
+- **Die Mitarbeitsnote selbst festlegen:** auf den Schnitt der Mitarbeit klicken und unten eine eigene Note eintragen. Sie ersetzt den berechneten Wert, bis du das Feld wieder leerst. Bei schriftlicher Leistung und Teilleistungen geht das nicht: Dort zählen die Ergebnisse, die du eingetragen hast. Die Endnote passt du in der rechten Spalte an.
 - **Übersicht:** Mit dem Pfeil im Kopf eines Bereichs blendest du seine einzelnen Leistungen aus und wieder ein; ein Klick auf einen Spaltennamen sortiert.
 
 ## Stolperstellen

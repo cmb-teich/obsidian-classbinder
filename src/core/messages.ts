@@ -972,6 +972,9 @@ const de = {
     cellNoEntries: "Noch keine Leistung in diesem Bereich. Eine Klassenarbeit oder Teilleistung legst du mit „Leistung hinzufügen“ an; nur sie zählt als gehaltene Leistung („1 von 2“). Die Note unten ersetzt dagegen nur den berechneten Wert.",
     cellNoEntriesButton: "Leistung hinzufügen",
     cellManual: { grade: "Note für den Bereich", points: "Punkte für den Bereich" },
+    cellManualKept: "Diese eigene Note gilt weiter, kann aber nur noch entfernt werden. Eigene Noten setzt man nur für die Mitarbeit; die Endnote lässt sich in der Seitenleiste anpassen.",
+    cellManualRemove: "Entfernen",
+    cellManualRemoved: "Wird beim Speichern entfernt.",
     cellManualDescription: (calculated: string, unit: "grade" | "points") =>
       `Ersetzt den berechneten Wert (${calculated}). Erlaubt sind ${unit === "grade" ? "1 bis 6 mit einer Nachkommastelle, z. B. 2,3" : "0 bis 15 Punkte mit einer Nachkommastelle, z. B. 12,5"}. Leer lassen, um den berechneten Wert zu nutzen.`,
     cellManualInvalid: {

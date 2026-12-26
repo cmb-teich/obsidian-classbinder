@@ -1,7 +1,7 @@
 import { Modal, Setting, type App } from "obsidian";
 import { formatNumber, messages, type Category, type Entry, type GradeScale } from "../../src/core/index.js";
 import { isCategoryMark, rangeOf, resultOf } from "./marks.js";
-import { editStateOf, type EntryChange } from "./grade-book.js";
+import { PARTICIPATION, editStateOf, type EntryChange } from "./grade-book.js";
 
 const text = messages.plugin;
 const STATES = ["graded", "notGraded", "excused"] as const;
@@ -20,7 +20,10 @@ export interface CellContext {
   category: Category;
   /** Entries of this student in this category, oldest first. */
   entries: readonly Entry[];
+  /** What the area calculates, e.g. "2,3 (81 %)" in the percent way. */
   calculated: string;
+  /** The calculated grade alone ("2,3"), the placeholder of the field. */
+  calculatedGrade: string;
   manualGrade: number | null;
   /** Lesson marks are changed in "Stunde benoten", not here. */
   isLessonCategory: boolean;
@@ -77,12 +80,41 @@ export class CellModal extends Modal {
     }
 
     const unit = c.scale.unit;
-    const manual = new Setting(contentEl).setName(text.cellManual[unit]).setDesc(text.cellManualDescription(c.calculated, unit));
+    // An own grade is Handlungsspielraum of the participation only; one set earlier elsewhere stays valid and can only be removed.
+    if (c.category.id === PARTICIPATION) this.ownGradeField(contentEl, error, unit);
+    else if (c.manualGrade !== null) this.keptGradeField(contentEl, unit);
+    contentEl.appendChild(error);
+
+    new Setting(contentEl)
+      .addButton((b) => b.setButtonText(text.cancel).onClick(() => this.close()))
+      .addButton((b) => b.setButtonText(text.saveChanges).setCta().onClick(() => this.save(error)));
+  }
+
+  private keptGradeField(parent: HTMLElement, unit: "grade" | "points"): void {
+    const c = this.context;
+    const kept = new Setting(parent).setName(text.cellManual[unit]).setDesc(text.cellManualKept);
+    kept.addText((t) => {
+      t.setValue(formatNumber(c.manualGrade!));
+      t.inputEl.setAttr("disabled", "true");
+      t.inputEl.setAttr("aria-label", text.cellManual[unit]);
+    });
+    kept.addButton((b) =>
+      b.setButtonText(text.cellManualRemove).onClick(() => {
+        this.changes.manualGrade = null;
+        b.setButtonText(text.cellManualRemoved);
+        b.buttonEl.setAttr("disabled", "true");
+      }),
+    );
+  }
+
+  private ownGradeField(parent: HTMLElement, error: HTMLElement, unit: "grade" | "points"): void {
+    const c = this.context;
+    const manual = new Setting(parent).setName(text.cellManual[unit]).setDesc(text.cellManualDescription(c.calculated, unit));
     manual.addText((t) => {
       t.inputEl.inputMode = "decimal";
       t.inputEl.addClass("classbinder-number");
       t.inputEl.setAttr("aria-label", text.cellManual[unit]);
-      t.setPlaceholder(c.calculated).setValue(c.manualGrade === null ? "" : formatNumber(c.manualGrade));
+      t.setPlaceholder(c.calculatedGrade || c.calculated).setValue(c.manualGrade === null ? "" : formatNumber(c.manualGrade));
       t.onChange((raw) => {
         const grade = parse(raw);
         const valid = raw.trim() === "" || isCategoryMark(c.scale, grade);
@@ -92,11 +124,6 @@ export class CellModal extends Modal {
         else this.changes.manualGrade = valid ? grade : Number.NaN;
       });
     });
-    contentEl.appendChild(error);
-
-    new Setting(contentEl)
-      .addButton((b) => b.setButtonText(text.cancel).onClick(() => this.close()))
-      .addButton((b) => b.setButtonText(text.saveChanges).setCta().onClick(() => this.save(error)));
   }
 
   private entrySetting(parent: HTMLElement, entry: Entry, error: HTMLElement): void {

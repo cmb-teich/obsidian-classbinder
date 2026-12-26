@@ -948,6 +948,9 @@ export const en: Messages = {
       "No assessment in this category yet. Create a class test or partial assessment with \"Add assessment\"; only that counts as a held assessment (\"1 of 2\"). The grade below only replaces the calculated value.",
     cellNoEntriesButton: "Add assessment",
     cellManual: { grade: "Grade for the category", points: "Points for the category" },
+    cellManualKept: "This own grade stays valid but can only be removed. Own grades are set for participation only; the final grade can be changed in the side panel.",
+    cellManualRemove: "Remove",
+    cellManualRemoved: "Will be removed when you save.",
     cellManualDescription: (calculated: string, unit: "grade" | "points") =>
       `Replaces the calculated value (${calculated}). Allowed: ${unit === "grade" ? "1 to 6 with one decimal place, e.g. 2.3" : "0 to 15 points with one decimal place, e.g. 12.5"}. Leave empty to use the calculated value.`,
     cellManualInvalid: {
