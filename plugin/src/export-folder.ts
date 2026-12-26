@@ -7,8 +7,6 @@
 import { languageInUse, messages } from "../../src/core/index.js";
 import { defaultFolders } from "./settings-data.js";
 
-export const isOutsideVault = (folder: string) => folder.startsWith("/") || folder === "~" || folder.startsWith("~/");
-
 const trimSlashes = (folder: string) => folder.replace(/\/+$/, "");
 
 /** "2026/27-1" → "2026-27": one folder per school year, both halves together. */

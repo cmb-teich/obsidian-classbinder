@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 import { viewSource } from "../support/view-source.js";
 import { describe, expect, it } from "vitest";
-import { NICKNAME_MAX, cleanNickname, displayName, formatKeyFile, shownName, parseKeyFile, parseKeyFileEmails, parseKeyFilePeople, sortName, splitName } from "../../plugin/src/key-file.js";
+import { NICKNAME_MAX, cleanNickname, displayName, formatKeyFile, shownName, parseKeyFilePeople, sortName, splitName } from "../../plugin/src/key-file.js";
+
+/** The names as shown, "Vorname Nachname", by ID. */
+const parseKeyFile = (content: string) => new Map([...parseKeyFilePeople(content)].map(([id, p]) => [id, displayName(p)]));
+/** The e-mail addresses by ID; empty ones are left out. */
+const parseKeyFileEmails = (content: string) => new Map([...parseKeyFilePeople(content)].flatMap(([id, p]) => (p.email ? [[id, p.email] as const] : [])));
 
 describe("plugin: key file", () => {
   it("reads ID and name per line, with BOM, Windows line ends and blank lines (old two-column file)", () => {

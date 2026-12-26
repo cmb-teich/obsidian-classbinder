@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { ALL_SHEET_CONTENTS, buildDataSheet, DEFAULT_SHEET_CONTENTS, type SheetContents } from "../../plugin/src/data-sheet.js";
-import { DEFAULT_LOOK, escapeHtml, sheetsHtml } from "../../plugin/src/sheet-html.js";
+import { escapeHtml, sheetsHtml, type SheetLook } from "../../plugin/src/sheet-html.js";
 import { inLanguage } from "../../src/core/index.js";
 import { loadCourse, loadStore } from "../../plugin/src/store.js";
 import { buildTable } from "../../plugin/src/table-model.js";
 import { MemoryFiles } from "./memory-files.js";
 
 const ROOT = "Classbinder";
+const DEFAULT_LOOK: SheetLook = { title: "", school: "", footer: "", signature: true };
 
 async function sheets(contents: SheetContents, name = "Testperson Beispiel") {
   const files = MemoryFiles.fromFolder("fixtures/store", ROOT);

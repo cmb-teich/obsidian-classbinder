@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { absoluteFolder, exportFolderFor, folderProblem, isOutsideVault } from "../../plugin/src/export-folder.js";
+import { absoluteFolder, exportFolderFor, folderProblem } from "../../plugin/src/export-folder.js";
 
 describe("plugin: folder for the Benotung PDFs", () => {
   it("lies in the vault by default, with a folder per school year and class", () => {
@@ -9,9 +9,6 @@ describe("plugin: folder for the Benotung PDFs", () => {
   });
 
   it("can also lie outside the vault, given as a full path or from the home folder", () => {
-    expect(isOutsideVault("/Users/x/Benotungen")).toBe(true);
-    expect(isOutsideVault("~/Documents/Benotungen")).toBe(true);
-    expect(isOutsideVault("Benotungen")).toBe(false);
     expect(exportFolderFor("~/Documents/Benotungen", "2026/27-1", "AX23")).toBe("~/Documents/Benotungen/2026-27/AX23");
   });
 

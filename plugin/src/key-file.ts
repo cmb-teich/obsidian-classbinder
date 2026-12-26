@@ -65,11 +65,3 @@ export function formatKeyFile(people: ReadonlyMap<string, Person>): string {
   const line = ([id, p]: [string, Person]) => [id, p.lastName, p.firstName, p.email ?? "", ...(withNickname ? [nicknameOf(p)] : [])].join(SEPARATOR);
   return [withNickname ? HEADER_WITH_NICKNAME : HEADER, ...[...people].map(line)].join("\n") + "\n";
 }
-
-/** Shown names, "Vorname Nachname". */
-export const parseKeyFile = (content: string): Map<string, string> =>
-  new Map([...parseKeyFilePeople(content)].map(([id, p]) => [id, displayName(p)]));
-
-/** E-mail addresses, for later use (e.g. sending grade sheets); empty ones are left out. */
-export const parseKeyFileEmails = (content: string): Map<string, string> =>
-  new Map([...parseKeyFilePeople(content)].flatMap(([id, p]) => (p.email ? [[id, p.email] as const] : [])));

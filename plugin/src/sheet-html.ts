@@ -16,8 +16,6 @@ export interface SheetLook {
   signature: boolean;
 }
 
-export const DEFAULT_LOOK: SheetLook = { title: "", school: "", footer: "", signature: true };
-
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (c) => ESCAPES[c]!);
 

@@ -1,10 +1,12 @@
 /** Development aid: writes the standard grade sheet as HTML for a few invented cases into out/sheet-cases (not committed). */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { ALL_SHEET_CONTENTS, buildDataSheet, DEFAULT_SHEET_CONTENTS, type SheetContents } from "../plugin/src/data-sheet.js";
-import { DEFAULT_LOOK, sheetsHtml } from "../plugin/src/sheet-html.js";
+import { sheetsHtml, type SheetLook } from "../plugin/src/sheet-html.js";
 import { loadCourse, loadStore } from "../plugin/src/store.js";
 import { buildTable } from "../plugin/src/table-model.js";
 import { inLanguage } from "../src/core/index.js";
+
+const DEFAULT_LOOK: SheetLook = { title: "", school: "", footer: "", signature: true };
 import { MemoryFiles } from "../tests/plugin/memory-files.js";
 
 const NONE: SheetContents = { assessments: false, participationTrend: false, calculation: false, remarks: false, courseAverage: false };
