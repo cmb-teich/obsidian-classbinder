@@ -128,7 +128,7 @@ Die Oberfläche ist deutsch oder englisch, je nach Sprache von Obsidian. Code, B
 4. **Vorhalbjahr (wahlweise).** Entweder als Anteil (z. B. 20 %) oder als zusätzliche Gewichtung; eine wohlwollende Variante nimmt das bessere der beiden Ergebnisse.
 5. **Rundung.** Keine Zwischenrundung. Der letzte Schritt folgt der Regel des Kurses (Standard: auf eine Nachkommastelle abschneiden, dann die Notenstufen der Schule; in der Qualifikationsphase der gymnasialen Oberstufe: Punkte 15–0, halbe Punkte zugunsten der Schülerin oder des Schülers).
 
-Jede Klasse hat einen **Notenschlüssel**, ein einzelnes Fach darf einen anderen nutzen. Mitgeliefert sind die Schlüssel des Berufskollegs in NRW (APO-BK): **Anlage A**, **Anlage B/C und AV**, **Anlage D (EF)**, **Anlage D (Q1/Q2) (Punkte 0–15)** und **IHK (Prozent)**. Schlüssel kopierst, änderst oder legst du unter *Verwaltung › Noten › Notenschlüssel* an; Gewichtungen und Bereichsnamen stellst du je Fach ein.
+Jede Klasse hat einen **Notenschlüssel**, ein einzelnes Fach darf einen anderen nutzen. Mitgeliefert sind die Schlüssel des Berufskollegs in NRW (APO-BK): **Anlage A**, **Anlage B/C und AV**, **Anlage D (EF)**, **Anlage D (Q1/Q2)** (Punkte 0–15) und **IHK** (Prozent). Schlüssel kopierst, änderst oder legst du unter *Verwaltung › Noten › Notenschlüssel* an; Gewichtungen und Bereichsnamen stellst du je Fach ein.
 
 Ein Schlüssel, der in Prozent rechnet (IHK), arbeitet anders: Die Noten eines Bereichs werden gemittelt, auf eine Stelle gekürzt und über den Schlüssel in Prozent verwandelt; Bereiche und Gesamtwert stehen dann in Prozent, eine Mitarbeitsnote liest sich „2,0 (85 %)“, und erst der letzte Schritt ergibt die Note.
 

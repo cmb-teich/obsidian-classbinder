@@ -128,7 +128,7 @@ The user interface is German or English, following Obsidian's language. Code, id
 4. **Previous term (optional).** Either as a share (e.g. 20 %) or as an extra weight; a lenient mode takes the better of both results.
 5. **Rounding.** No intermediate rounding. The final step follows the rule set for the course (default: truncate to one decimal, then the school's grade bands; for the upper secondary Q phase: points 15–0, half points rounded in the student's favour).
 
-Every class has a **grading key**, and a single subject may use another one. Included are the keys of the NRW vocational school (APO-BK): **Anlage A**, **Anlage B/C and AV**, **Anlage D (EF)**, **Anlage D (Q1/Q2) (points 0–15)**, and **IHK (percent)**. You can copy, change or add keys in *Administration › Grades › Grading keys*; weightings and area names are set per subject.
+Every class has a **grading key**, and a single subject may use another one. Included are the keys of the NRW vocational school (APO-BK): **Anlage A**, **Anlage B/C and AV**, **Anlage D (EF)**, **Anlage D (Q1/Q2) (points 0–15)**, and **IHK** (percent). You can copy, change or add keys in *Administration › Grades › Grading keys*; weightings and area names are set per subject.
 
 A key that calculates in percent (IHK) works differently: the grades of an area are averaged, cut to one decimal and turned into percent through the key; the areas and the total are then shown in percent, a participation grade reads "2,0 (85 %)", and only the final step gives the grade.
 
